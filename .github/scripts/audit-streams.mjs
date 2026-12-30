@@ -37,8 +37,8 @@ const candidateFile = ".github/scripts/user-candidate-streams.txt";
 if (fs.existsSync(candidateFile)) {
   for (const raw of fs.readFileSync(candidateFile, "utf8").split(/\r?\n/)) {
     const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
-    const [type, ...parts] = line.split("|");
+    if (!line || (line.startsWith("#") && !line.startsWith("#SOURCE|"))) continue;
+    const [type, ...parts] = line.replace(/^#SOURCE\|/, "SOURCE|").split("|");
     if (type === "DIRECT" && parts.length >= 2) {
       const channel = parts[0].trim();
       const url = parts[1].trim();
