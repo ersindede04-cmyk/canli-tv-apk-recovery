@@ -1256,6 +1256,10 @@ public class MainActivity extends Activity {
     private String canonicalChannelGroup(String channelName, String sourceGroup) {
         String group = normalizeChannelName(sourceGroup);
         String name = normalizeChannelName(channelName);
+        // Dini yayınlar, kaynak M3U'da farklı gruplarda görünse bile tek kategoride toplanır.
+        if (name.equals("on4tv") || name.equals("kanal12") || name.equals("kudustv")
+                || name.equals("alzahratvturkce") || name.equals("alzahratv")
+                || name.equals("alzahraturktv") || name.equals("zehratv")) return "Dini";
         if (name.equals("trtebaortaokul") || name.equals("trtebailkokul") || name.equals("trtebalise")
                 || name.equals("trtgenc") || name.equals("tbmmtv")) return "Eğitim ve Kamu";
         if (name.equals("ulusalkanal") || name.equals("ulusal")) return "Ulusal";
@@ -1732,7 +1736,7 @@ public class MainActivity extends Activity {
                 "cine1.com.tr", "tjk.org", "taksimbilisim.com", "artidijitalmedya.com",
                 "ensonhaber.com", "tv42.com.tr", "yoltv.com", "ekoturk.net",
                 "bikanal.com", "edessatv.com", "castpin.com", "rocketcdn.com",
-                "radyotelekomtv.com", "radyotelekom.com", "ilketv.com.tr", "spacetoongo.com", "4utv.live", "al-zahratv.com", "emsal.im", "sercemtv.com.tr", "fasttvcdn.com", "wns.live", "cgtn.com"
+                "radyotelekomtv.com", "radyotelekom.com", "ilketv.com.tr", "spacetoongo.com", "4utv.live", "al-zahratv.com", "emsal.im", "sercemtv.com.tr", "fasttvcdn.com", "wns.live", "cgtn.com", "haber100.com", "tvcdn.net"
             };
             for (String suffix : allowed) if (host.equals(suffix) || host.endsWith("." + suffix)) return true;
         } catch (Exception ignored) { }
