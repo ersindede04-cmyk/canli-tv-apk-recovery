@@ -556,6 +556,9 @@ public class MainActivity extends Activity {
             player.setMediaItem(MediaItem.fromUri(channel.url));
             player.prepare();
             player.play();
+            // Kanal listesinden ilk seçimde otomatik tam ekrana geç; sonraki kanal seçimlerinde
+            // zaten tam ekrandaysa görünümü ve kanal panelini koru.
+            if (!fullscreen) toggleFullscreen();
         } catch (Exception ex) {
             android.util.Log.e("CanliTV", "Channel start failed: " + channel.name, ex);
             status.setText("Kanal başlatılamadı: " + ex.getClass().getSimpleName()
