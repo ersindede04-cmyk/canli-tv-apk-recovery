@@ -1,6 +1,7 @@
 package com.canlitv.independent;
 
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -52,7 +53,11 @@ public class MainActivity extends Activity {
     private ExoPlayer player;
     private DefaultTrackSelector trackSelector;
     private PlayerView playerView;
-    private LinearLayout channelItems, overlayPanel;
+    private LinearLayout channelItems, overlayPanel, rootLayout;
+    private FrameLayout videoFrame;
+    private View titleView, playlistEntry, statusView, nowPlayingView;
+    private TextView fullscreenButton;
+    private boolean fullscreen = false;
     private EditText playlistUrl;
     private TextView status, nowPlaying, overlayToggle, qualityButton;
     private ScrollView channelScroll;
@@ -74,9 +79,9 @@ public class MainActivity extends Activity {
             }
         });
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(10,15,23));
+        rootLayout = new LinearLayout(this);
+        rootLayout.setOrientation(LinearLayout.VERTICAL);
+        rootLayout.setBackgroundColor(Color.rgb(10,15,23));
 
         TextView title = new TextView(this);
         title.setText("CANLI TV");
@@ -85,7 +90,8 @@ public class MainActivity extends Activity {
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setGravity(Gravity.CENTER_VERTICAL);
         title.setPadding(dp(16),dp(8),dp(16),dp(8));
-        root.addView(title, new LinearLayout.LayoutParams(-1,dp(48)));
+        titleView = title;
+        rootLayout.addView(title, new LinearLayout.LayoutParams(-1,dp(48)));
 
         LinearLayout entry = new LinearLayout(this);
         entry.setGravity(Gravity.CENTER_VERTICAL);
@@ -101,16 +107,18 @@ public class MainActivity extends Activity {
         Button load = new Button(this);
         load.setText("YENİLE");
         entry.addView(load,new LinearLayout.LayoutParams(dp(88),dp(48)));
-        root.addView(entry);
+        playlistEntry = entry;
+        rootLayout.addView(entry);
 
         status = new TextView(this);
         status.setTextColor(Color.LTGRAY);
         status.setTextSize(12);
         status.setPadding(dp(12),dp(3),dp(12),dp(5));
         status.setText("Kanal listesi adresini girip Yükle'ye dokunun.");
-        root.addView(status);
+        statusView = status;
+        rootLayout.addView(status);
 
-        FrameLayout videoFrame = new FrameLayout(this);
+        videoFrame = new FrameLayout(this);
         playerView = new PlayerView(this);
         playerView.setPlayer(player);
         playerView.setUseController(true);
@@ -130,6 +138,22 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams qualityLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.RIGHT);
         qualityLp.setMargins(0,dp(8),dp(8),0);
         videoFrame.addView(qualityButton,qualityLp);
+
+        fullscreenButton = new TextView(this);
+        fullscreenButton.setText("⛶ TAM EKRAN");
+        fullscreenButton.setTextColor(Color.WHITE);
+        fullscreenButton.setTextSize(12);
+        fullscreenButton.setTypeface(Typeface.DEFAULT_BOLD);
+        fullscreenButton.setGravity(Gravity.CENTER);
+        fullscreenButton.setPadding(dp(12),dp(7),dp(12),dp(7));
+        GradientDrawable fullscreenBg = new GradientDrawable();
+        fullscreenBg.setColor(0xCC101722);
+        fullscreenBg.setCornerRadius(dp(8));
+        fullscreenButton.setBackground(fullscreenBg);
+        FrameLayout.LayoutParams fullscreenLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.BOTTOM | Gravity.RIGHT);
+        fullscreenLp.setMargins(0,0,dp(8),dp(8));
+        videoFrame.addView(fullscreenButton,fullscreenLp);
+        fullscreenButton.setOnClickListener(v -> toggleFullscreen());
 
         overlayPanel = new LinearLayout(this);
         overlayPanel.setOrientation(LinearLayout.VERTICAL);
@@ -163,16 +187,17 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(dp(174),dp(300),Gravity.TOP | Gravity.LEFT);
         overlayLp.setMargins(dp(8),dp(8),0,0);
         videoFrame.addView(overlayPanel,overlayLp);
-        root.addView(videoFrame,new LinearLayout.LayoutParams(-1,0,1));
+        rootLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,0,1));
 
         nowPlaying = new TextView(this);
         nowPlaying.setTextColor(Color.WHITE);
         nowPlaying.setTextSize(13);
         nowPlaying.setPadding(dp(12),dp(7),dp(12),dp(7));
         nowPlaying.setText("Şu anda oynatılan: -");
-        root.addView(nowPlaying);
+        nowPlayingView = nowPlaying;
+        rootLayout.addView(nowPlaying);
 
-        setContentView(root);
+        setContentView(rootLayout);
         load.setOnClickListener(v -> {
             String value = playlistUrl.getText().toString().trim();
             loadPlaylist("Yerleşik Türkiye kanal listesi".equals(value) ? DEFAULT_PLAYLIST_URL : value);
@@ -190,6 +215,24 @@ public class MainActivity extends Activity {
         }
         playlistUrl.setText(DEFAULT_PLAYLIST_URL.equals(saved) ? "Yerleşik Türkiye kanal listesi" : saved);
         if (!saved.isEmpty()) loadPlaylist(saved);
+    }
+
+    private void toggleFullscreen() {
+        fullscreen = !fullscreen;
+        int immersiveFlags = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            | View.SYSTEM_UI_FLAG_FULLSCREEN
+            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+        getWindow().getDecorView().setSystemUiVisibility(fullscreen ? immersiveFlags : View.SYSTEM_UI_FLAG_VISIBLE);
+        titleView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
+        playlistEntry.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
+        statusView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
+        nowPlayingView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
+        fullscreenButton.setText(fullscreen ? "⤢ TAM EKRANDAN ÇIK" : "⛶ TAM EKRAN");
+        setRequestedOrientation(fullscreen ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
     }
 
     private int dp(int value) {
@@ -426,7 +469,8 @@ public class MainActivity extends Activity {
                 androidx.media3.common.Format format = group.getTrackFormat(i);
                 if (format.height <= 0) continue;
                 String label = format.height + "p";
-                if (format.height == 360) label += " · düşük veri";
+                if (format.height == 240) label += " · en düşük veri";
+                else if (format.height == 360) label += " · düşük veri";
                 if (format.width > 0) label += " (" + format.width + "×" + format.height + ")";
                 if (format.bitrate > 0) label += " · " + Math.round(format.bitrate / 1000f) + " kbps";
                 choices.add(new VideoChoice(group, i, label));
