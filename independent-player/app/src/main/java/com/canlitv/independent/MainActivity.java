@@ -58,7 +58,9 @@ public class MainActivity extends Activity {
     private LinearLayout channelItems, overlayPanel, rootLayout, contentLayout;
     private FrameLayout videoFrame;
     private View titleView, playlistEntry, statusView, nowPlayingView;
-    private TextView fullscreenButton;
+    private TextView fullscreenButton, orientationButton;
+    private boolean manualOrientationSet = false;
+    private boolean manualLandscape = false;
     private boolean fullscreen = false;
     private EditText playlistUrl;
     private TextView status, nowPlaying, overlayToggle, qualityButton, favoriteToggle;
@@ -205,11 +207,35 @@ public class MainActivity extends Activity {
         videoFrame.addView(fullscreenButton,fullscreenLp);
         fullscreenButton.setOnClickListener(v -> toggleFullscreen());
 
+        orientationButton = new TextView(this);
+        orientationButton.setText("▯  DÖNDÜR");
+        orientationButton.setTextColor(Color.WHITE);
+        orientationButton.setTextSize(11);
+        orientationButton.setTypeface(Typeface.DEFAULT_BOLD);
+        orientationButton.setGravity(Gravity.CENTER);
+        orientationButton.setPadding(dp(8),dp(6),dp(8),dp(6));
+        GradientDrawable orientationBg = new GradientDrawable();
+        orientationBg.setColor(0xDD26384D);
+        orientationBg.setCornerRadius(dp(10));
+        orientationBg.setStroke(dp(1),0xAA65DAD2);
+        orientationButton.setBackground(orientationBg);
+        FrameLayout.LayoutParams orientationLp = new FrameLayout.LayoutParams(-2,dp(40),Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        orientationLp.setMargins(0,0,dp(8),0);
+        videoFrame.addView(orientationButton,orientationLp);
+        orientationButton.setOnClickListener(v -> {
+            manualOrientationSet = true;
+            manualLandscape = !manualLandscape;
+            int requested = manualLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+            setRequestedOrientation(requested);
+            orientationButton.setText(manualLandscape ? "▭  YATAY" : "▯  DİKEY");
+        });
+
         overlayPanel = new LinearLayout(this);
         overlayPanel.setOrientation(LinearLayout.VERTICAL);
         overlayPanel.setPadding(dp(7),dp(7),dp(7),dp(7));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xE8111C2B);
+        panelBg.setColor(0xA8111C2B);
         panelBg.setCornerRadius(dp(14));
         panelBg.setStroke(dp(1),0x8844D8D0);
         overlayPanel.setBackground(panelBg);
@@ -307,8 +333,10 @@ public class MainActivity extends Activity {
         statusView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         nowPlayingView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         fullscreenButton.setText(fullscreen ? "⤢ TAM EKRANDAN ÇIK" : "⛶ TAM EKRAN");
-        setRequestedOrientation(fullscreen ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
-            : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        int orientation = manualOrientationSet
+            ? (manualLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+            : (fullscreen ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        setRequestedOrientation(orientation);
     }
 
     private void adaptResponsiveLayout() {
