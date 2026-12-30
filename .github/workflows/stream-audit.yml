@@ -1,4 +1,4 @@
-# 1.8.7 audit: include supplemental channels and alternate URLs from MainActivity.
+# 1.8.8 audit: include Umay and Güneş public sources plus backup URLs.
 name: Canli TV stream health audit
 on:
   workflow_dispatch:
