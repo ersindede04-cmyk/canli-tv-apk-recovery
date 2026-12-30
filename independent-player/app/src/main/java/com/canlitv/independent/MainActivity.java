@@ -1847,8 +1847,8 @@ public class MainActivity extends Activity {
                 if (!group.isTrackSupported(i)) continue;
                 androidx.media3.common.Format format = group.getTrackFormat(i);
                 if (format.height <= 0) continue;
-                has360 |= format.height <= 360;
-                has480 |= format.height <= 480;
+                has360 |= format.height == 360;
+                has480 |= format.height == 480;
                 String label = format.height + "p";
                 if (format.width > 0) label += " (" + format.width + "×" + format.height + ")";
                 if (format.bitrate > 0) label += " · " + Math.round(format.bitrate / 1000f) + " kbps";
@@ -1874,11 +1874,11 @@ public class MainActivity extends Activity {
             for (int i = 0; i < group.length; i++) {
                 if (!group.isTrackSupported(i)) continue;
                 int h = group.getTrackFormat(i).height;
-                has576 |= h >= 576;
-                has720 |= h >= 720;
-                has1080 |= h >= 1080;
-                has1440 |= h >= 1440;
-                has2160 |= h >= 2160;
+                has576 |= h == 576;
+                has720 |= h == 720;
+                has1080 |= h == 1080;
+                has1440 |= h == 1440;
+                has2160 |= h == 2160;
             }
         }
         if (has360) { cap360Index = labels.size(); labels.add("Veri tasarrufu · en fazla 360p"); }
