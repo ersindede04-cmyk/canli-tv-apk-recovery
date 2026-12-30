@@ -947,18 +947,39 @@ public class MainActivity extends Activity {
         labels.add("Otomatik · ana yayın");
         Tracks tracks = player.getCurrentTracks();
         java.util.HashSet<String> seen = new java.util.HashSet<>();
+        boolean has360 = false;
+        boolean has480 = false;
         for (Tracks.Group group : tracks.getGroups()) {
             if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
             for (int i = 0; i < group.length; i++) {
                 if (!group.isTrackSupported(i)) continue;
                 androidx.media3.common.Format format = group.getTrackFormat(i);
                 if (format.height <= 0) continue;
+                has360 |= format.height <= 360;
+                has480 |= format.height <= 480;
                 String label = format.height + "p";
                 if (format.width > 0) label += " (" + format.width + "×" + format.height + ")";
                 if (format.bitrate > 0) label += " · " + Math.round(format.bitrate / 1000f) + " kbps";
-                if (seen.add(label)) { choices.add(new VideoChoice(group, i, label)); labels.add(label); }
+                if (seen.add(label)) choices.add(new VideoChoice(group, i, label));
             }
         }
+
+        // HLS master playlist gerçekten bu seviyeleri sunuyorsa hızlı kalite sınırları gösterilir.
+        int cap360Index = -1;
+        int cap480Index = -1;
+        if (has360) {
+            cap360Index = labels.size();
+            labels.add("Düşük veri · en fazla 360p");
+        }
+        if (has480) {
+            cap480Index = labels.size();
+            labels.add("Dengeli · en fazla 480p");
+        }
+
+        int trackChoiceStart = labels.size();
+        for (VideoChoice choice : choices) labels.add(choice.label);
+        int variantChoiceStart = labels.size();
+
         Channel current = selectedChannel >= 0 && selectedChannel < channels.size() ? channels.get(selectedChannel) : null;
         if (current != null) {
             for (StreamVariant variant : current.variants) {
@@ -970,28 +991,45 @@ public class MainActivity extends Activity {
             androidx.media3.common.VideoSize size = player.getVideoSize();
             String currentSize = size.width > 0 && size.height > 0 ? size.width + "×" + size.height + " (" + size.height + "p)" : "bilgi bekleniyor";
             new AlertDialog.Builder(this).setTitle("Görüntü kalitesi")
-                .setMessage("Bu kanal için listelerde doğrulanabilir alternatif kalite adresi bulunamadı. Aktif görüntü: " + currentSize + ". Otomatik yayın kalitesi kullanılmaya devam ediyor.")
+                .setMessage("Bu kanalın yayın kaynağı yalnızca tek kalite sunuyor. 360p/480p seçeneği kaynakta bulunmadığı için üretilemez. Otomatik yayın kalitesi kullanılmaya devam ediyor. Aktif görüntü: " + currentSize + ".")
                 .setPositiveButton("Tamam", null).show();
             return;
         }
+        final int lowIndex = cap360Index;
+        final int balancedIndex = cap480Index;
         new AlertDialog.Builder(this).setTitle("Görüntü kalitesi")
             .setItems(labels.toArray(new String[0]), (dialog, which) -> {
                 if (which == 0) {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                        .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE).build());
                     if (current != null) {
                         player.setMediaItem(MediaItem.fromUri(current.url));
                         player.prepare(); player.play();
                     }
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).build());
                     qualityButton.setText("⚙  OTOMATİK");
-                } else if (which <= choices.size()) {
-                    VideoChoice choice = choices.get(which - 1);
+                } else if (which == lowIndex && lowIndex >= 0) {
                     player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                        .setMaxVideoSize(640, 360).build());
+                    qualityButton.setText("⚙  360p'ye kadar");
+                } else if (which == balancedIndex && balancedIndex >= 0) {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                        .setMaxVideoSize(854, 480).build());
+                    qualityButton.setText("⚙  480p'ye kadar");
+                } else if (which >= trackChoiceStart && which < variantChoiceStart) {
+                    VideoChoice choice = choices.get(which - trackChoiceStart);
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
                         .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
                         .setOverrideForType(new TrackSelectionOverride(choice.group.getMediaTrackGroup(), choice.trackIndex)).build());
                     qualityButton.setText("⚙  " + choice.label);
-                } else {
-                    StreamVariant variant = sourceChoices.get(which - 1 - choices.size());
+                } else if (which >= variantChoiceStart) {
+                    StreamVariant variant = sourceChoices.get(which - variantChoiceStart);
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).build());
                     player.setMediaItem(MediaItem.fromUri(variant.url));
                     player.prepare(); player.play();
                     qualityButton.setText("⚙  " + variant.label);

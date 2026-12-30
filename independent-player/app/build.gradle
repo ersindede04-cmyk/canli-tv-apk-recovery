@@ -1,9 +1,9 @@
-// Build target: 1.8.1, restored 101 curated free Turkish channels and CNN Türk.
+// Build target: 1.8.2, adds source-aware 360p/480p low-bandwidth selection.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 25; versionName '1.8.1' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 26; versionName '1.8.2' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
