@@ -1,0 +1,1 @@
+This file triggers the split-APK recovery and rebuild workflow after the workflow definition is updated.
