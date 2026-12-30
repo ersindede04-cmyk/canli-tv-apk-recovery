@@ -243,6 +243,8 @@ public class MainActivity extends Activity {
         qualityButton.setBackground(qualityBg);
         FrameLayout.LayoutParams qualityLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.RIGHT);
         qualityLp.setMargins(0,dp(8),dp(8),0);
+        qualityButton.setFocusable(true);
+        qualityButton.setFocusableInTouchMode(false);
         videoFrame.addView(qualityButton,qualityLp);
 
         fullscreenButton = new TextView(this);
@@ -259,6 +261,8 @@ public class MainActivity extends Activity {
         fullscreenButton.setBackground(fullscreenBg);
         FrameLayout.LayoutParams fullscreenLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.BOTTOM | Gravity.RIGHT);
         fullscreenLp.setMargins(0,0,dp(8),dp(8));
+        fullscreenButton.setFocusable(true);
+        fullscreenButton.setFocusableInTouchMode(false);
         videoFrame.addView(fullscreenButton,fullscreenLp);
         fullscreenButton.setOnClickListener(v -> { showPlayerOverlays(); toggleFullscreen(); });
 
@@ -276,6 +280,8 @@ public class MainActivity extends Activity {
         orientationButton.setBackground(orientationBg);
         FrameLayout.LayoutParams orientationLp = new FrameLayout.LayoutParams(-2,dp(40),Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         orientationLp.setMargins(0,0,dp(8),0);
+        orientationButton.setFocusable(true);
+        orientationButton.setFocusableInTouchMode(false);
         videoFrame.addView(orientationButton,orientationLp);
         orientationButton.setOnClickListener(v -> {
             showPlayerOverlays();
@@ -306,6 +312,8 @@ public class MainActivity extends Activity {
         overlayToggle.setTypeface(Typeface.DEFAULT_BOLD);
         overlayToggle.setGravity(Gravity.CENTER);
         overlayToggle.setBackground(rounded(0xFF20364A,dp(10)));
+        overlayToggle.setFocusable(true);
+        overlayToggle.setFocusableInTouchMode(false);
         channelHeader.addView(overlayToggle,new LinearLayout.LayoutParams(0,dp(40),1));
         favoriteToggle = new TextView(this);
         favoriteToggle.setText("★");
@@ -315,6 +323,8 @@ public class MainActivity extends Activity {
         favoriteToggle.setBackground(rounded(0xFF26364A,dp(10)));
         LinearLayout.LayoutParams favHeadLp = new LinearLayout.LayoutParams(dp(42),dp(40));
         favHeadLp.setMargins(dp(5),0,0,0);
+        favoriteToggle.setFocusable(true);
+        favoriteToggle.setFocusableInTouchMode(false);
         channelHeader.addView(favoriteToggle,favHeadLp);
         TextView searchHead = new TextView(this);
         searchHead.setText("⌕");
@@ -324,6 +334,8 @@ public class MainActivity extends Activity {
         searchHead.setBackground(rounded(0xFF26364A,dp(10)));
         LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(dp(40),dp(40));
         searchLp.setMargins(dp(5),0,0,0);
+        searchHead.setFocusable(true);
+        searchHead.setFocusableInTouchMode(false);
         channelHeader.addView(searchHead,searchLp);
         searchHead.setOnClickListener(v -> {
             EditText query = new EditText(this);
@@ -411,6 +423,8 @@ public class MainActivity extends Activity {
         screenModeButton.setBackground(rounded(0xB826384D,dp(10)));
         FrameLayout.LayoutParams screenModeLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.LEFT);
         screenModeLp.setMargins(dp(8),dp(8),0,0);
+        screenModeButton.setFocusable(true);
+        screenModeButton.setFocusableInTouchMode(false);
         videoFrame.addView(screenModeButton,screenModeLp);
         screenModeButton.setOnClickListener(v -> { showPlayerOverlays(); showScreenModeDialog(); });
 
@@ -581,6 +595,16 @@ public class MainActivity extends Activity {
             if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
             if (orientationButton != null) orientationButton.setVisibility(View.GONE);
             if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
+            // TV kumandasıyla kanal listesi başlığı ve oynatıcı kontrolleri de odak alabilir.
+            View header = overlayPanel.getChildAt(0);
+            if (header instanceof android.view.ViewGroup) {
+                android.view.ViewGroup headerGroup = (android.view.ViewGroup) header;
+                for (int i=0;i<headerGroup.getChildCount();i++) {
+                    View control=headerGroup.getChildAt(i);
+                    control.setFocusable(true);
+                    control.setFocusableInTouchMode(false);
+                }
+            }
             overlayPanel.setFocusable(false);
             channelScroll.setFocusable(false);
             if (channelItems.getChildCount() > 0) {
