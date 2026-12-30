@@ -1173,6 +1173,8 @@ public class MainActivity extends Activity {
         // Sabit kalite adresleri yalnızca topluluk M3U listelerinde yayımlanan varyantlar bulunduğunda eklenir.
         addVariant(list, "TRT Haber", "360p", "https://tv-trthaber.medya.trt.com.tr/master_360.m3u8");
         addVariant(list, "TRT Haber", "720p", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Haber", "480p", "https://tv-trthaber.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT Haber", "1080p", "https://tv-trthaber.medya.trt.com.tr/master_1080.m3u8");
         addVariant(list, "Habertürk", "Alternatif", "https://tv.ensonhaber.com/haberturk/haberturk.m3u8");
         addVariant(list, "TRT Müzik", "360p", "https://tv-trtmuzik.medya.trt.com.tr/master_360.m3u8");
         addVariant(list, "TRT Müzik", "720p", "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8");
