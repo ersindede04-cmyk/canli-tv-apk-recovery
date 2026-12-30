@@ -855,9 +855,9 @@ public class MainActivity extends Activity {
                 || name.contains("dreamturk") || name.contains("powerturk") || name.equals("powertv")
                 || name.contains("number1") || name.contains("kralpop") || name.contains("knmusictv")) return "Müzik";
         if (group.contains("spor") || group.contains("sport") || isSportsChannel(name)) return "Spor";
-        if (group.contains("ulusal") || group.contains("national")) return "Ulusal";
         if (group.contains("sinema") || group.contains("movie") || group.contains("film") || group.contains("yesilcam")) return "Sinema";
         if (group.contains("yerel") || group.contains("local") || isLocalChannel(name)) return "Yerel";
+        if (group.contains("ulusal") || group.contains("national")) return "Ulusal";
         if (group.contains("egitim") || group.contains("kamu")) return "Eğitim ve Kamu";
         if (group.contains("kultur") || group.contains("sanat") || name.equals("trtarabi") || name.equals("trtkurdi")) return "Kültür ve Sanat";
         if (group.contains("yasam") || group.contains("tarim")) return "Yaşam";
