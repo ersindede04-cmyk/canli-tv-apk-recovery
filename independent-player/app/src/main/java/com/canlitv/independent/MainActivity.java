@@ -1338,6 +1338,11 @@ public class MainActivity extends Activity {
         addChannelIfMissing(list, "BRTV", "https://live.artidijitalmedya.com/artidijital_brtv/brtv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "Deniz Postası TV", "https://live.artidijitalmedya.com/artidijital_denizpostasi/denizpostasi/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "DMAX", "https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7", "Belgesel");
+        // Alternatif DMAX yayıncı CDN yolları. Denetim raporunda erişilebilirliği
+        // görülene kadar mevcut ana akışın yerine geçirilmez.
+        addVariant(list, "DMAX", "720p yedek", "https://dogus-live.daioncdn.net/dmax/dmax_720p.m3u8");
+        addVariant(list, "DMAX", "CDN yedek", "https://dogus-live.daioncdn.net/dmax/dmax.m3u8");
+        addVariant(list, "DMAX", "Daion 720p yedek", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7");
         addChannelIfMissing(list, "ERTV", "https://live.artidijitalmedya.com/artidijital_ertv_new/ertv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "Haber61 TV", "https://cdn-haber61tv.yayin.com.tr/haber61tv/smil:haber61tv.smil/index.m3u8", "Haber");
         addChannelIfMissing(list, "Hunat TV", "https://live.artidijitalmedya.com/artidijital_hunattv/hunattv/playlist.m3u8", "Yerel");
@@ -1353,6 +1358,13 @@ public class MainActivity extends Activity {
         addChannelIfMissing(list, "Olay Türk TV", "https://live.artidijitalmedya.com/artidijital_olayturk/olayturk/playlist.m3u8", "Haber");
         addChannelIfMissing(list, "Sun RTV", "https://live.artidijitalmedya.com/artidijital_sunrtv/sunrtv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "TLC", "https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469", "Belgesel");
+        // TLC alternatif yayıncı CDN yolları.
+        addVariant(list, "TLC", "720p yedek", "https://dogus-live.daioncdn.net/tlc/tlc_720p.m3u8");
+        addVariant(list, "TLC", "CDN yedek", "https://dogus-live.daioncdn.net/tlc/tlc.m3u8");
+        addVariant(list, "TLC", "Daion 720p yedek", "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469");
+        addChannelIfMissing(list, "TRT Belgesel", "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8", "Belgesel");
+        addVariant(list, "TRT Belgesel", "TRT DAI yedek", "https://tv-trtbelgesel-dai.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Belgesel", "TRT 720p yedek", "https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8");
         addChannelIfMissing(list, "Ton TV", "https://live.artidijitalmedya.com/artidijital_tontv/tontv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "TRT Arabi", "https://tv-trtarabi.medya.trt.com.tr/master.m3u8", "Kültür ve Sanat");
         addChannelIfMissing(list, "TRT Diyanet Çocuk", "https://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8", "Çizgi Film");
