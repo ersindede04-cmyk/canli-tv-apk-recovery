@@ -1,9 +1,9 @@
-// Build target: 1.8.4, adds source-aware 360p/480p low-bandwidth selection.
+// Build target: 1.8.5, expands thematic channels and improves M3U parsing.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 28; versionName '1.8.4' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 29; versionName '1.8.5' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
