@@ -187,6 +187,7 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(dp(174),dp(300),Gravity.TOP | Gravity.LEFT);
         overlayLp.setMargins(dp(8),dp(8),0,0);
         videoFrame.addView(overlayPanel,overlayLp);
+        updateChannelPanelSize();
         rootLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,0,1));
 
         nowPlaying = new TextView(this);
@@ -233,6 +234,24 @@ public class MainActivity extends Activity {
         fullscreenButton.setText(fullscreen ? "⤢ TAM EKRANDAN ÇIK" : "⛶ TAM EKRAN");
         setRequestedOrientation(fullscreen ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    }
+
+    private void updateChannelPanelSize() {
+        if (overlayPanel == null || videoFrame == null) return;
+        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        boolean tabletLike = Math.min(metrics.widthPixels, metrics.heightPixels) / metrics.density >= 600f;
+        boolean landscape = metrics.widthPixels > metrics.heightPixels;
+        int panelWidth = dp(tabletLike ? (landscape ? 238 : 220) : 174);
+        int panelHeight = dp(tabletLike ? (landscape ? 390 : 440) : (landscape ? 260 : 300));
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) overlayPanel.getLayoutParams();
+        lp.width = Math.min(panelWidth, Math.max(dp(140), metrics.widthPixels - dp(24)));
+        lp.height = Math.min(panelHeight, Math.max(dp(180), metrics.heightPixels - dp(180)));
+        overlayPanel.setLayoutParams(lp);
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        videoFrame.post(this::updateChannelPanelSize);
     }
 
     private int dp(int value) {
