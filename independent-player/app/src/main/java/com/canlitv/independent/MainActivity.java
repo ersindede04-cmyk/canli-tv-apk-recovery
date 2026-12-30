@@ -574,6 +574,7 @@ public class MainActivity extends Activity {
             overlayPanel.setVisibility(View.VISIBLE);
             channelScroll.setVisibility(View.VISIBLE);
             overlayToggle.setText("KANALLAR  ·  " + channels.size());
+            overlayToggle.setTextSize(15);
             playlistEntry.setVisibility(View.GONE);
             statusView.setVisibility(View.VISIBLE);
             status.setTextSize(11);
@@ -941,7 +942,7 @@ public class MainActivity extends Activity {
                 TextView heading = new TextView(this);
                 heading.setText(group.toUpperCase(Locale.forLanguageTag("tr-TR")));
                 heading.setTextColor(0xFFFFD36A);
-                heading.setTextSize(10);
+                heading.setTextSize(tvLayoutActive ? 12 : 10);
                 heading.setTypeface(Typeface.DEFAULT_BOLD);
                 heading.setPadding(dp(8),dp(9),dp(4),dp(4));
                 channelItems.addView(heading);
@@ -962,7 +963,7 @@ public class MainActivity extends Activity {
             String initials = words.length > 1 ? (words[0].substring(0,1) + words[1].substring(0,1)) : shortName.substring(0,Math.min(2,shortName.length()));
             logo.setText(initials.toUpperCase(Locale.forLanguageTag("tr-TR")));
             logo.setTextColor(index == selectedChannel ? 0xFF062D36 : 0xFFB8F4EE);
-            logo.setTextSize(10);
+            logo.setTextSize(tvLayoutActive ? 12 : 10);
             logo.setTypeface(Typeface.DEFAULT_BOLD);
             logo.setGravity(Gravity.CENTER);
             logo.setBackground(rounded(index == selectedChannel ? 0xFF8DF1E5 : 0xFF36566A,dp(10)));
@@ -970,7 +971,7 @@ public class MainActivity extends Activity {
             TextView name = new TextView(this);
             name.setText(channel.name);
             name.setTextColor(Color.WHITE);
-            name.setTextSize(12);
+            name.setTextSize(tvLayoutActive ? 15 : 12);
             name.setTypeface(index == selectedChannel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             name.setGravity(Gravity.CENTER_VERTICAL);
             name.setMaxLines(2);
@@ -979,11 +980,11 @@ public class MainActivity extends Activity {
             TextView star = new TextView(this);
             star.setText(isFavorite ? "★" : "☆");
             star.setTextColor(isFavorite ? 0xFFFFD36A : 0xFF9FB2C4);
-            star.setTextSize(19);
+            star.setTextSize(tvLayoutActive ? 22 : 19);
             star.setGravity(Gravity.CENTER);
             tile.addView(star,new LinearLayout.LayoutParams(dp(27),-1));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(48));
-            lp.setMargins(0,dp(3),0,dp(3));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(tvLayoutActive ? 58 : 48));
+            lp.setMargins(0,dp(tvLayoutActive ? 4 : 3),0,dp(tvLayoutActive ? 4 : 3));
             channelItems.addView(tile,lp);
             // Android TV / TV Box: channel rows must be reachable with a D-pad remote.
             tile.setFocusable(true);
