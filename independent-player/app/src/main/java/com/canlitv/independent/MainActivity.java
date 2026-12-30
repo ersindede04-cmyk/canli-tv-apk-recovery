@@ -1017,6 +1017,15 @@ public class MainActivity extends Activity {
             empty.setPadding(dp(8),dp(14),dp(8),dp(14));
             channelItems.addView(empty);
         }
+        else if (tvLayoutActive && channelItems.findFocus() == null) {
+            // Liste ilk kez yüklendiğinde TV kumandasının odağını ilk seçilebilir kanala ver.
+            channelItems.post(() -> {
+                for (int i=0;i<channelItems.getChildCount();i++) {
+                    View item=channelItems.getChildAt(i);
+                    if (item.isFocusable()) { item.requestFocus(); break; }
+                }
+            });
+        }
     }
 
 
