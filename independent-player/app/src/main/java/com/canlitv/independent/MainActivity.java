@@ -651,7 +651,7 @@ public class MainActivity extends Activity {
         addVariant(list, "Kanal 7", "720p", "https://kanal7-live.daioncdn.net/kanal7/kanal7_720p.m3u8");
         addVariant(list, "Beyaz TV", "720p", "https://beyaztv-live.daioncdn.net/beyaztv/beyaztv_720p.m3u8");
         addVariant(list, "Show TV", "720p", "https://ciner-live.daioncdn.net/showtv/showtv_720p.m3u8");
-        addVariant(list, "TGRT Haber", "720p", "https://tv.ensonhaber.com/benguturk/benguturk_720p.m3u8");
+        addVariant(list, "TGRT Haber", "720p", "https://canli.tgrthaber.com/tgrt.m3u8");
         addVariant(list, "Bloomberg HT", "720p", "https://ciner.daioncdn.net/bloomberght/bloomberght_720p.m3u8");
         addVariant(list, "360", "480p", "https://360tv-live.lg.mncdn.com/tv360_turkmedya/live_480p1250000kbps/index.m3u8");
         addVariant(list, "24 TV", "360p", "https://turkmedya-live.ercdn.net/tv24/tv24_360p.m3u8");
