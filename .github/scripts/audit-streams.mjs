@@ -72,10 +72,15 @@ if (fs.existsSync(candidateFile)) {
     }
   }
 }
+// Optional focused pass: PROBE_CHANNELS is a comma-separated channel-name filter.
+const filterTokens = (process.env.PROBE_CHANNELS || "").split(",").map(value => value.trim().toLocaleLowerCase("tr-TR")).filter(Boolean);
+const auditEntries = filterTokens.length
+  ? entries.filter(item => filterTokens.some(token => item.channel.toLocaleLowerCase("tr-TR").includes(token)))
+  : entries;
 // CNN Türk, Sözcü TV ve Ekotürk için HLS master içindeki gerçek kalite varyantlarını
 // ayrı ayrı çözümleyip FFprobe ile denetle. Ana playlist adresi de ayrıca test edilir.
 const qualityMasterTargets = /cnn\s*türk|cnn\s*turk|sözcü|sozcu|ekotürk|ekoturk/i;
-const masterCandidates = [...new Map(entries
+const masterCandidates = [...new Map(auditEntries
   .filter(item => qualityMasterTargets.test(item.channel) && /\.m3u8(?:[?#]|$)/i.test(item.url))
   .map(item => [item.channel + "\n" + item.url, item])).values()];
 const masterExpansionNotes = [];
@@ -101,7 +106,7 @@ for (const item of masterCandidates) {
       const height = Number((line.match(/RESOLUTION=\d+x(\d+)/i) || [])[1] || 0);
       const quality = height ? height + "p" : "HLS varyantı";
       const variantUrl = new URL(uri, item.url).toString();
-      entries.push({
+      auditEntries.push({
         channel: item.channel,
         label: quality,
         kind: "HLS master kalite varyantı",
@@ -114,7 +119,7 @@ for (const item of masterCandidates) {
   }
 }
 console.log("HLS kalite taraması: " + masterExpansionNotes.join(" | "));
-const unique = [...new Map(entries.map(item => [item.channel + "\n" + item.url, item])).values()];
+const unique = [...new Map(auditEntries.map(item => [item.channel + "\n" + item.url, item])).values()];
 const timeoutMs = Math.max(5000, Number(process.env.PROBE_TIMEOUT_SECONDS || 14) * 1000);
 const concurrency = Math.max(1, Math.min(8, Number(process.env.PROBE_CONCURRENCY || 4)));
 let cursor = 0;
