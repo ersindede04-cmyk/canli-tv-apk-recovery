@@ -131,3 +131,7 @@ DIRECT|TRT Belgesel official DAI candidate|https://tv-trtbelgesel-dai.medya.trt.
 DIRECT|TRT Belgesel 720 candidate|https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8
 DIRECT|Sözcü TV community candidate|http://5.178.103.239:55/yt1/szctv.m3u8
 DIRECT|Sözcü TV community fulltvizle candidate|https://b.fulltvizle.com/sozcu/tracks-v1a1/mono.m3u8
+
+DIRECT|Sözcü TV additional candidate|http://45.88.139.156/yt1/szctv.m3u8
+DIRECT|Sözcü TV TVCDN candidate|https://stream.tvcdn.net/haber/sozcu-tv.m3u8
+DIRECT|Sözcü TV playlist candidate|https://raw.githubusercontent.com/tecotv2025/tecotv/refs/heads/main/playlist/Sozcu_Tv.m3u8
