@@ -47,34 +47,38 @@ jobs:
           "$RUNNER_TEMP/jadx/bin/jadx" --version
           apktool --version
 
-      - name: APK paketini bul ve base APK'yı seç
+      - name: APK parçalarını birleştir ve doğrula
         id: apk
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p input recovery/package
-          PACKAGE="$(find input -maxdepth 3 -type f \( -iname '*.apk' -o -iname '*.apks' -o -iname '*.apk+' -o -iname '*.zip' \) -print -quit)"
-          if [ -z "$PACKAGE" ]; then
-            echo "::error::input/ klasöründe APK paketi bulunamadı."
-            exit 1
-          fi
-          if unzip -t "$PACKAGE" >/dev/null 2>&1; then
-            unzip -q "$PACKAGE" -d recovery/package
-            APK="$(find recovery/package -type f -name 'base.apk' -print -quit)"
-            if [ -z "$APK" ]; then
-              APK="$(find recovery/package -type f -iname '*.apk' -print -quit)"
+          mkdir -p recovery/package
+          PART0="input/CANLI_TV_3_2.part-00"
+          PART1="input/CANLI_TV_3_2.part-01"
+          PART2="input/CANLI_TV_3_2.part-02"
+          for part in "$PART0" "$PART1" "$PART2"; do
+            if [ ! -s "$part" ]; then
+              echo "::error::Eksik veya boş parça: $part"
+              exit 1
             fi
-          else
-            APK="$PACKAGE"
-          fi
-          if [ -z "$APK" ] || [ ! -f "$APK" ]; then
-            echo "::error::Paket içinde analiz edilebilir APK bulunamadı."
+          done
+          cat "$PART0" "$PART1" "$PART2" > recovery/CANLI_TV_3_2.apk
+          ACTUAL_SIZE="$(stat -c%s recovery/CANLI_TV_3_2.apk)"
+          EXPECTED_SIZE="45659445"
+          if [ "$ACTUAL_SIZE" != "$EXPECTED_SIZE" ]; then
+            echo "::error::Birleştirilen APK boyutu hatalı: $ACTUAL_SIZE (beklenen $EXPECTED_SIZE)"
             exit 1
           fi
-          echo "path=$APK" >> "$GITHUB_OUTPUT"
-          sha256sum "$PACKAGE" | tee recovery/upload-sha256.txt
-          sha256sum "$APK" | tee recovery/base-apk-sha256.txt
-          ls -lh "$PACKAGE" "$APK"
+          ACTUAL_SHA="$(sha256sum recovery/CANLI_TV_3_2.apk | awk '{print $1}')"
+          EXPECTED_SHA="eee97a187ca90bf41e8ac0c3e158a454efe359ccae6afea239c3dd0278da703f"
+          if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+            echo "::error::APK SHA-256 eşleşmedi: $ACTUAL_SHA"
+            exit 1
+          fi
+          unzip -t recovery/CANLI_TV_3_2.apk
+          echo "path=recovery/CANLI_TV_3_2.apk" >> "$GITHUB_OUTPUT"
+          echo "$ACTUAL_SHA  recovery/CANLI_TV_3_2.apk" | tee recovery/base-apk-sha256.txt
+          ls -lh "$PART0" "$PART1" "$PART2" recovery/CANLI_TV_3_2.apk
 
       - name: APKTool ile kaynakları çıkar
         shell: bash
@@ -92,11 +96,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK_NAME="$(basename "${{ steps.apk.outputs.path }}")"
           APK_SHA="$(sha256sum "${{ steps.apk.outputs.path }}" | awk '{print $1}')"
           {
             printf '# CANLI TV 3.2 APK kurtarma raporu\n\n'
-            printf -- '- APK: %s\n' "$APK_NAME"
+            printf -- '- APK: CANLI_TV_3_2.apk\n'
+            printf -- '- Boyut: %s bayt\n' "$(stat -c%s "${{ steps.apk.outputs.path }}")"
             printf -- '- SHA-256: %s\n\n' "$APK_SHA"
             printf '## Çıktılar\n'
             printf -- '- `apktool/`: Manifest, kaynaklar ve smali dosyaları\n'
