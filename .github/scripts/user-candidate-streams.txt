@@ -80,3 +80,4 @@ DIRECT|A Para|https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/apara/apara.m3u8
 DIRECT|Ülke TV|https://livetv.radyotvonline.net/kanal7live/ulketv/playlist.m3u8
 DIRECT|DMAX 720p|https://dogus-live.daioncdn.net/dmax/dmax_720p.m3u8
 DIRECT|TLC 720p|https://dogus-live.daioncdn.net/tlc/tlc_720p.m3u8
+DIRECT|TV100 Ensonhaber HLS|https://tv.ensonhaber.com/tv100/tv100.m3u8
