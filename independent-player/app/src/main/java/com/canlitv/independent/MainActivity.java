@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
         brand.setOrientation(LinearLayout.VERTICAL);
         brand.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
-        title.setText("CANLI TV");
+        title.setText("UMUT TV");
         title.setTextColor(Color.WHITE);
         title.setTextSize(20);
         title.setLetterSpacing(0.08f);
@@ -985,6 +985,10 @@ public class MainActivity extends Activity {
                     } else if (!line.isEmpty() && !line.startsWith("#")) {
                         try {
                             String stream = URI.create(address).resolve(line).toString();
+                            String channelKey = normalizeChannelName(name);
+                            // M3U kaynağında DMAX adıyla yanlışlıkla TLC akışı eşleştirilmişti.
+                            if (channelKey.equals("dmax") && stream.toLowerCase(Locale.US).contains("/tlc/")) continue;
+                            if (channelKey.equals("tlc") && stream.toLowerCase(Locale.US).contains("/dmax/")) continue;
                             if (stream.startsWith("http://") || stream.startsWith("https://")) {
                                 found.add(new Channel(name,stream,group,logo));
                             }
@@ -1127,7 +1131,8 @@ public class MainActivity extends Activity {
                 || name.equals("tvnet") || name.equals("tele1") || name.equals("ekoltv")
                 || name.equals("haberglobal") || name.equals("ilketv") || name.equals("cnbce")
                 || name.equals("tv100") || name.equals("benguturk") || name.equals("gzt") || name.equals("akittv")
-                || name.equals("haber61tv") || name.equals("olayturktv") || name.equals("dhahaber");
+                || name.equals("haber61tv") || name.equals("olayturktv") || name.equals("dhahaber")
+                || name.equals("kozatv") || name.equals("sozcutv") || name.equals("sozcutelevizyonu");
     }
 
     private boolean isSportsChannel(String name) {
@@ -1208,10 +1213,20 @@ public class MainActivity extends Activity {
     // Resmî kanalların herkese açık YouTube canlı sekmeleri ikinci kaynak olarak sunulur.
     // Bunlar HLS değildir; seçildiğinde YouTube uygulaması veya uyumlu tarayıcı açılır.
     private void addOfficialYouTubeAlternatives(ArrayList<Channel> list) {
-        // CNN Türk, Sözcü TV ve Koza TV için doğrulanmış yayıncı YouTube canlı sayfaları ana kaynak.
-        setYouTubePrimary(list, "CNN Türk", "https://www.youtube.com/@cnnturk/live");
-        setYouTubePrimary(list, "Sözcü TV", "https://www.youtube.com/@Sozcutelevizyonu/live");
-        setYouTubePrimary(list, "Koza TV SD", "https://www.youtube.com/@KozaTv/live");
+        // Yayıncıların resmî YouTube canlı sayfaları alternatif kaynak olarak saklanır.
+        // CNN Türk ve Koza TV'nin mevcut M3U/HLS adresleri ana yayın olarak korunur.
+        addYouTubeVariant(list, "CNN Türk", "https://www.youtube.com/@cnnturk/live");
+        addYouTubeVariant(list, "Koza TV SD", "https://www.youtube.com/@KozaTv/live");
+        addYouTubeVariant(list, "Sözcü TV", "https://www.youtube.com/@Sozcutelevizyonu/live");
+        boolean hasSozcu = false;
+        for (Channel channel : list) {
+            String key = normalizeChannelName(channel.name);
+            if (key.equals("kozatv")) channel.group = "Haber";
+            if (key.equals("sozcutelevizyonu") || key.equals("sozcutv")) hasSozcu = true;
+        }
+        // Sözcü TV için doğrulanmış yayıncı M3U/HLS adresi bulunmadığında resmî YouTube sayfası tek kaynak kalır.
+        if (!hasSozcu) list.add(new Channel("Sözcü TV",
+            "https://www.youtube.com/@Sozcutelevizyonu/live", "Haber", ""));
         addYouTubeVariant(list, "TRT Haber", "https://www.youtube.com/channel/UCBgTP2LOFVPmq15W-RH-WXA/live");
         addYouTubeVariant(list, "NTV", "https://www.youtube.com/channel/UC9TDTjbOjFB9jADmPhSAPsw/live");
         addYouTubeVariant(list, "A Haber", "https://www.youtube.com/channel/UCKQhfw-lzz0uKnE1fY1PsAA/live");
@@ -1815,23 +1830,35 @@ public class MainActivity extends Activity {
         // HLS master playlist gerçekten bu seviyeleri sunuyorsa hızlı kalite sınırları gösterilir.
         int cap360Index = -1;
         int cap480Index = -1;
+        int cap576Index = -1;
         int cap720Index = -1;
         int cap1080Index = -1;
+        int cap1440Index = -1;
+        int cap2160Index = -1;
         boolean has720 = false;
         boolean has1080 = false;
+        boolean has576 = false;
+        boolean has1440 = false;
+        boolean has2160 = false;
         for (Tracks.Group group : tracks.getGroups()) {
             if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
             for (int i = 0; i < group.length; i++) {
                 if (!group.isTrackSupported(i)) continue;
                 int h = group.getTrackFormat(i).height;
+                has576 |= h >= 576;
                 has720 |= h >= 720;
                 has1080 |= h >= 1080;
+                has1440 |= h >= 1440;
+                has2160 |= h >= 2160;
             }
         }
         if (has360) { cap360Index = labels.size(); labels.add("Veri tasarrufu · en fazla 360p"); }
         if (has480) { cap480Index = labels.size(); labels.add("Dengeli · en fazla 480p"); }
+        if (has576) { cap576Index = labels.size(); labels.add("SD+ · en fazla 576p"); }
         if (has720) { cap720Index = labels.size(); labels.add("HD · en fazla 720p"); }
         if (has1080) { cap1080Index = labels.size(); labels.add("Full HD · en fazla 1080p"); }
+        if (has1440) { cap1440Index = labels.size(); labels.add("QHD · en fazla 1440p"); }
+        if (has2160) { cap2160Index = labels.size(); labels.add("4K · en fazla 2160p"); }
 
         int trackChoiceStart = labels.size();
         for (VideoChoice choice : choices) labels.add(choice.label);
@@ -1854,8 +1881,11 @@ public class MainActivity extends Activity {
         }
         final int lowIndex = cap360Index;
         final int balancedIndex = cap480Index;
+        final int sdPlusIndex = cap576Index;
         final int hdIndex = cap720Index;
         final int fullHdIndex = cap1080Index;
+        final int qhdIndex = cap1440Index;
+        final int uhdIndex = cap2160Index;
         new AlertDialog.Builder(this).setTitle("Görüntü kalitesi")
             .setItems(labels.toArray(new String[0]), (dialog, which) -> {
                 if (which == 0) {
@@ -1877,6 +1907,10 @@ public class MainActivity extends Activity {
                         .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
                         .setMaxVideoSize(854, 480).build());
                     qualityButton.setText("⚙  480p'ye kadar");
+                } else if (which == sdPlusIndex && sdPlusIndex >= 0) {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(1024, 576).build());
+                    qualityButton.setText("⚙  576p'ye kadar");
                 } else if (which == hdIndex && hdIndex >= 0) {
                     player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
                         .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(1280, 720).build());
@@ -1885,6 +1919,14 @@ public class MainActivity extends Activity {
                     player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
                         .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(1920, 1080).build());
                     qualityButton.setText("⚙  1080p'ye kadar");
+                } else if (which == qhdIndex && qhdIndex >= 0) {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(2560, 1440).build());
+                    qualityButton.setText("⚙  1440p'ye kadar");
+                } else if (which == uhdIndex && uhdIndex >= 0) {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(3840, 2160).build());
+                    qualityButton.setText("⚙  2160p'ye kadar");
                 } else if (which >= trackChoiceStart && which < variantChoiceStart) {
                     VideoChoice choice = choices.get(which - trackChoiceStart);
                     player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
