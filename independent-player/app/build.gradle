@@ -1,3 +1,4 @@
+// Build target: 1.6.5, includes manual orientation toggle and translucent channel overlay.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
