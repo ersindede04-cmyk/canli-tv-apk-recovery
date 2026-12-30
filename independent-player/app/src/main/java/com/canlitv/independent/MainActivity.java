@@ -788,7 +788,7 @@ public class MainActivity extends Activity {
                 "cine1.com.tr", "tjk.org", "taksimbilisim.com", "artidijitalmedya.com",
                 "ensonhaber.com", "tv42.com.tr", "yoltv.com", "ekoturk.net",
                 "bikanal.com", "edessatv.com", "castpin.com", "rocketcdn.com",
-                "radyotelekomtv.com", "radyotelekom.com", "ilketv.com.tr", "spacetoongo.com", "4utv.live", "al-zahratv.com", "emsal.im", "sercemtv.com.tr", "fasttvcdn.com", "wns.live"
+                "radyotelekomtv.com", "radyotelekom.com", "ilketv.com.tr", "spacetoongo.com", "4utv.live", "al-zahratv.com", "emsal.im", "sercemtv.com.tr", "fasttvcdn.com", "wns.live", "cgtn.com"
             };
             for (String suffix : allowed) if (host.equals(suffix) || host.endsWith("." + suffix)) return true;
         } catch (Exception ignored) { }
