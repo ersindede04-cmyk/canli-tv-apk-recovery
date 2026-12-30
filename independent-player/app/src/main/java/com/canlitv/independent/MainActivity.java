@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private int selectedChannel = -1;
     private boolean overlayVisible = true;
+    private boolean tvLayoutActive = false;
     private SharedPreferences prefs;
 
     @Override public void onCreate(Bundle state) {
@@ -531,13 +532,24 @@ public class MainActivity extends Activity {
         setRequestedOrientation(orientation);
     }
 
+    private boolean isTelevisionDevice() {
+        android.content.res.UiModeManager uiMode =
+            (android.content.res.UiModeManager) getSystemService(UI_MODE_SERVICE);
+        boolean televisionMode = uiMode != null
+            && uiMode.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
+        boolean noTouchscreen = !getPackageManager().hasSystemFeature(
+            android.content.pm.PackageManager.FEATURE_TOUCHSCREEN);
+        return televisionMode || noTouchscreen;
+    }
+
     private void adaptResponsiveLayout() {
         if (overlayPanel == null || videoFrame == null || contentLayout == null) return;
         android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
         boolean tabletLike = Math.min(metrics.widthPixels, metrics.heightPixels) / metrics.density >= 600f;
         boolean landscape = metrics.widthPixels > metrics.heightPixels;
+        tvLayoutActive = isTelevisionDevice();
 
-        // Önce mevcut ebeveynlerden ayır; yeniden yönlendirmede çift ebeveyn oluşmasını önle.
+        // Önce mevcut ebeveynlerden ayır; yön değişiminde çift ebeveyn oluşmasını önle.
         if (overlayPanel.getParent() instanceof android.view.ViewGroup) {
             ((android.view.ViewGroup) overlayPanel.getParent()).removeView(overlayPanel);
         }
@@ -546,43 +558,86 @@ public class MainActivity extends Activity {
         }
         contentLayout.removeAllViews();
 
-        if (tabletLike && landscape) {
+        if (tvLayoutActive) {
+            // Android TV / TV Box: solda sabit kanal rehberi, sağda geniş yayın alanı.
+            // Dokunmatik telefon düzenine dokunulmaz; TV kumandasıyla kanal satırları seçilebilir.
+            contentLayout.setOrientation(LinearLayout.HORIZONTAL);
+            overlayPanel.setPadding(dp(12),dp(12),dp(12),dp(12));
+            overlayPanel.setBackground(rounded(0xFF111C2B,dp(12)));
+            contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(dp(286),-1));
+            LinearLayout.LayoutParams playerLp = new LinearLayout.LayoutParams(0,-1,1f);
+            playerLp.setMargins(dp(8),dp(8),dp(8),dp(8));
+            contentLayout.addView(videoFrame,playerLp);
+            overlayVisible = true;
+            overlayPanel.setVisibility(View.VISIBLE);
+            channelScroll.setVisibility(View.VISIBLE);
+            overlayToggle.setText("KANALLAR  ·  " + channels.size());
+            playlistEntry.setVisibility(View.GONE);
+            statusView.setVisibility(View.VISIBLE);
+            status.setTextSize(11);
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
+            if (orientationButton != null) orientationButton.setVisibility(View.GONE);
+            if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
+            overlayPanel.setFocusable(false);
+            channelScroll.setFocusable(false);
+            if (channelItems.getChildCount() > 0) {
+                channelItems.getChildAt(0).post(() -> {
+                    if (selectedChannel >= 0 && selectedChannel < channelItems.getChildCount()) {
+                        channelItems.getChildAt(selectedChannel).requestFocus();
+                    } else {
+                        for (int i=0;i<channelItems.getChildCount();i++) {
+                            View item=channelItems.getChildAt(i);
+                            if (item.isFocusable()) { item.requestFocus(); break; }
+                        }
+                    }
+                });
+            }
+        } else if (tabletLike && landscape) {
             // Tablet yatay: solda bağımsız kanal sütunu, sağda geniş yayın.
             contentLayout.setOrientation(LinearLayout.HORIZONTAL);
             overlayPanel.setPadding(dp(10),dp(10),dp(10),dp(10));
+            overlayPanel.setBackground(rounded(0xA8111C2B,dp(14)));
             contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(dp(270),-1));
             contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(0,-1,1));
             overlayToggle.setText("▤  " + channels.size());
+            playlistEntry.setVisibility(View.VISIBLE);
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
         } else if (tabletLike) {
-            // Tablet dikey: üstte geniş video, altta yatay ekranı kullanan kanal alanı.
+            // Tablet dikey: üstte geniş video, altta kanal alanı.
             contentLayout.setOrientation(LinearLayout.VERTICAL);
             overlayPanel.setPadding(dp(10),dp(8),dp(10),dp(8));
+            overlayPanel.setBackground(rounded(0xA8111C2B,dp(14)));
             contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,0,1));
             contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(-1,dp(220)));
             overlayToggle.setText("▤  KANALLAR  ·  " + channels.size());
+            playlistEntry.setVisibility(View.VISIBLE);
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
         } else {
             // Telefon: video tam alanı kullanır, kanal listesi video üzerinde açılır.
             contentLayout.setOrientation(LinearLayout.HORIZONTAL);
             contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,-1));
             overlayPanel.setPadding(dp(7),dp(7),dp(7),dp(7));
+            overlayPanel.setBackground(rounded(0xA8111C2B,dp(14)));
             FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(dp(174),dp(300),Gravity.TOP | Gravity.LEFT);
             overlayLp.setMargins(dp(8),dp(8),0,0);
             videoFrame.addView(overlayPanel,overlayLp);
             updateChannelPanelSize();
+            playlistEntry.setVisibility(View.VISIBLE);
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
         }
-        boolean phoneLandscape = !tabletLike && landscape;
-        // Telefonda yatay player açıldığında kanal listesi otomatik gizlenir.
-        // Kenardaki tutamak listiyi tekrar açıp kapatır; dikeyde panel varsayılan görünür.
-        overlayVisible = !phoneLandscape;
-        overlayPanel.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
-        channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
-        if (channelEdgeToggle != null) {
-            channelEdgeToggle.setVisibility(View.VISIBLE);
-            channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
-            FrameLayout.LayoutParams edge = (FrameLayout.LayoutParams) channelEdgeToggle.getLayoutParams();
-            edge.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-            edge.setMargins(0,0,dp(8),0);
-            channelEdgeToggle.setLayoutParams(edge);
+        boolean phoneLandscape = !tvLayoutActive && !tabletLike && landscape;
+        if (!tvLayoutActive) {
+            overlayVisible = !phoneLandscape;
+            overlayPanel.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
+            channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
+            if (channelEdgeToggle != null) {
+                channelEdgeToggle.setVisibility(View.VISIBLE);
+                channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
+                FrameLayout.LayoutParams edge = (FrameLayout.LayoutParams) channelEdgeToggle.getLayoutParams();
+                edge.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
+                edge.setMargins(0,0,dp(8),0);
+                channelEdgeToggle.setLayoutParams(edge);
+            }
         }
     }
 
