@@ -136,5 +136,15 @@ final class EpgGuide {
                 .replaceAll("\\s*\\([^)]*\\)", "")
                 .replaceAll("\\s+(sd|hd|uhd|fhd|1080p|720p|576p|480p|360p)$", "")
                 .replaceAll("[^a-z0-9]", "");
+        if (value.equals("tv2")) return "teve2";
+        if (value.equals("360tv")) return "360";
+        if (value.equals("mavikaradeniz")) return "mavikaradeniztv";
+        if (value.equals("htspor")) return "htsportv";
+        if (value.equals("nowtv")) return "now";
+        if (value.equals("powerturk")) return "powerturktv";
+        if (value.equals("benguturktv")) return "benguturk";
+        if (value.equals("haberturktv")) return "haberturk";
+        if (value.equals("trteba")) return "trtebaortaokul";
+        return value;
     }
 }
