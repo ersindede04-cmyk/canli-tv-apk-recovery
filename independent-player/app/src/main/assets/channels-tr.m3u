@@ -1,5 +1,5 @@
 #EXTM3U
-# CANLI TV yerleşik liste | 125 seçilmiş ücretsiz Türkiye kanalı | 30.12.2026
+# CANLI TV yerleşik liste | 124 seçilmiş ücretsiz Türkiye kanalı | 30.12.2026
 # Kaynak: günlük güncellenen alpayaydemir-ui/tv-kanal-listesi + iptv-org Türkiye akışları + TRT yayıncı CDN'leri.
 # Filtre: geo-blocked, 7/24 olmayan, kapalı/yanlış eşleşen, mükerrer, ücretli ve üçüncü taraf proxy yayınları hariç.
 # Not: CNN Türk HLS adresi eklendi; yayıncı erişim politikası değişirse bağlantı değişebilir.
@@ -245,8 +245,6 @@ https://live.artidijitalmedya.com/artidijital_diyartv/diyartv/playlist.m3u8
 https://dost.stream.emsal.im/tv/live.m3u8
 #EXTINF:-1 tvg-id="SercemTV.tr@HD" group-title="Kültür ve Dünya",Sercem TV
 https://canli.sercemtv.com.tr/hls/0/stream.m3u8
-#EXTINF:-1 tvg-id="TRTArabi.tr@SD" group-title="Haber ve Dünya",TRT Arabi
-https://tv-trtarabi.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="TRTAvaz.tr@SD" group-title="Kültür ve Dünya",TRT Avaz
 https://tv-trtavaz.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="TRTKurdi.tr@SD" group-title="Kültür ve Dünya",TRT Kurdî
