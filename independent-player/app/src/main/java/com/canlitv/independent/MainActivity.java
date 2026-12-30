@@ -784,7 +784,10 @@ public class MainActivity extends Activity {
                 }
                 addPublishedQualityVariants(found);
                 addOfficialYouTubeAlternatives(found);
-                if (bundled) addUmayPublicChannels(found);
+                if (bundled) {
+                    addUmayPublicChannels(found);
+                    addGunesPublicChannels(found);
+                }
                 normalizeAndGroupChannels(found);
                 final int updatedCount = refreshedLinks;
                 runOnUiThread(() -> {
@@ -841,6 +844,8 @@ public class MainActivity extends Activity {
     private String canonicalChannelGroup(String channelName, String sourceGroup) {
         String group = normalizeChannelName(sourceGroup);
         String name = normalizeChannelName(channelName);
+        if (name.equals("trtebaortaokul") || name.equals("trtebailkokul") || name.equals("trtebalise")
+                || name.equals("trtgenc") || name.equals("tbmmtv")) return "Eğitim ve Kamu";
         if (group.contains("haber") || isNewsChannel(name)) return "Haber";
         if (group.contains("cocuk") || group.contains("cartoon") || group.contains("animation")
                 || name.contains("minikacocuk") || name.contains("minikago") || name.contains("trtcocuk")
@@ -851,7 +856,7 @@ public class MainActivity extends Activity {
                 || name.contains("number1") || name.contains("kralpop") || name.contains("knmusictv")) return "Müzik";
         if (group.contains("spor") || group.contains("sport") || isSportsChannel(name)) return "Spor";
         if (group.contains("ulusal") || group.contains("national")) return "Ulusal";
-        if (group.contains("sinema") || group.contains("movie") || group.contains("film")) return "Sinema";
+        if (group.contains("sinema") || group.contains("movie") || group.contains("film") || group.contains("yesilcam")) return "Sinema";
         if (group.contains("yerel") || group.contains("local") || isLocalChannel(name)) return "Yerel";
         if (group.contains("egitim") || group.contains("kamu")) return "Eğitim ve Kamu";
         if (group.contains("kultur") || group.contains("sanat") || name.equals("trtarabi") || name.equals("trtkurdi")) return "Kültür ve Sanat";
@@ -1207,6 +1212,64 @@ public class MainActivity extends Activity {
         addVariant(list, "TRT Türk", "Yedek yayın", "https://tv-trtturk.medya.trt.com.tr/master_360.m3u8");
     }
 
+    private void addGunesChannel(ArrayList<Channel> list, String name, String url, String group) {
+        if (name == null || url == null || !url.startsWith("https://") || !isTrustedStreamHost(url)) return;
+        String key = normalizeChannelName(name);
+        for (Channel channel : list) {
+            if (key.equals(normalizeChannelName(channel.name))) {
+                addVariant(list, name, "Güneş TV alternatifi", url);
+                return;
+            }
+        }
+        list.add(new Channel(name, url, group, ""));
+    }
+
+    // Public HTTPS entries from the channel manifest referenced by Güneş TV.
+    // Only its primary public URL field is imported; private portal/MAC URLs in "urls" are excluded.
+    private void addGunesPublicChannels(ArrayList<Channel> list) {
+        addGunesChannel(list, "KANAL D", "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3", "Ulusal");
+        addGunesChannel(list, "ATV", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8", "Ulusal");
+        addGunesChannel(list, "STAR TV", "https://dogus.daioncdn.net/startv/startv_720p.m3u8?&sid=7982pzka0gvp&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3", "Ulusal");
+        addGunesChannel(list, "TV8", "https://tv8.daioncdn.net/tv8/tv8_1080p.m3u8?&sid=79924vxc2fp5&app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3", "Ulusal");
+        addGunesChannel(list, "TV8.5", "https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?&sid=79928ef2mqp9&app=bf58ab52-4865-4c81-b223-26b41009801e&ce=3", "Ulusal");
+        addGunesChannel(list, "HALK TV", "https://halktv.daioncdn.net/halktv/halktv_1080p.m3u8?sid=798fhlczp48c&app=c86957d3-74a7-44da-9ad2-dc358c769609&ce=3", "Haber");
+        addGunesChannel(list, "TRT 2", "https://tv-trt2.medya.trt.com.tr/master.m3u8", "Ulusal");
+        addGunesChannel(list, "TRT 1", "https://trt.daioncdn.net/trt-1/master.m3u8?app=web", "Ulusal");
+        addGunesChannel(list, "TRT BELGESEL", "https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8", "Belgesel");
+        addGunesChannel(list, "TRT EBA", "https://tv-e-okul01.medya.trt.com.tr/master_720.m3u8", "Ulusal");
+        addGunesChannel(list, "TRT HABER", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8", "Haber");
+        addGunesChannel(list, "TRT SPOR", "https://trt.daioncdn.net/trtspor/master_1080p.m3u8?&sid=7990pkt0m3yd&app=71ff325a-50b6-48f4-8a67-3daa89386c24&ce=2", "Spor");
+        addGunesChannel(list, "TRT SPOR YILDIZ", "https://trt.daioncdn.net/trtspor-yildiz/master_1080p.m3u8?platform=trtspor&sid=7i9gjvz1c1wm&app=6d14425d-4281-477b-8b74-49c40e4aa8b8&ce=2", "Spor");
+        addGunesChannel(list, "TRT MÜZİK", "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8", "Müzik");
+        addGunesChannel(list, "TRT TÜRK", "https://tv-trtturk.medya.trt.com.tr/master_720.m3u8", "Ulusal");
+        addGunesChannel(list, "TRT ÇOCUK", "https://tv-trtcocuk.medya.trt.com.tr/master_720.m3u8", "Çocuk");
+        addGunesChannel(list, "A SPOR", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8", "Spor");
+        addGunesChannel(list, "360 TV", "https://turkmedya-live.ercdn.net/tv360/tv360_1080p.m3u8", "Ulusal");
+        addGunesChannel(list, "DMAX", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?token=djBLVDVJSVNjRjNmaGgxMUpCNjVaU1VwSk9IZ3ZuVUU1eENNTHYyTWVmTT0=&sid=798epwgsdsxe&app=5a02c599-d17e-4982-9b04-090934d51af7&ce=3", "Ulusal");
+        addGunesChannel(list, "EKOL TV", "https://ekoltv-live.ercdn.net/ekoltv/ekoltv_1080p.m3u8", "Ulusal");
+        addGunesChannel(list, "HABERTÜRK", "https://ciner.daioncdn.net/haberturktv/haberturktv_1080p.m3u8?sid=798fdlc3d64d&app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3", "Haber");
+        addGunesChannel(list, "KANAL 7", "https://kanal7.daioncdn.net/kanal7/kanal7_1080p.m3u8?&sid=798fsk97cfv5&app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3", "Ulusal");
+        addGunesChannel(list, "MAVİ KARADENİZ", "https://live.artidijitalmedya.com/artidijital_mavikaradeniz/mavikaradeniz/playlist.m3u8", "Ulusal");
+        addGunesChannel(list, "NTV", "https://dogus.daioncdn.net/ntv/ntv.m3u8?app=7c4bb802-0c41-409e-8cd2-799984995694", "Haber");
+        addGunesChannel(list, "POWER LOVE", "https://listen.powerapp.com.tr/plove/love.smil/playlist.m3u8", "Müzik");
+        addGunesChannel(list, "POWER DANCE", "https://listen.powerapp.com.tr/dance/dance.smil/playlist.m3u8", "Müzik");
+        addGunesChannel(list, "POWER HİTS", "https://livetv.powerapp.com.tr/powerTV/powerhd.smil/playlists.m3u8", "Müzik");
+        addGunesChannel(list, "POWERTÜRK AKUSTİK", "https://listen.powerapp.com.tr/pturkakustik/akustik.smil/playlist.m3u8", "Müzik");
+        addGunesChannel(list, "POWERTÜRK SLOW", "https://listen.powerapp.com.tr/pturkslow/slow.smil/playlist.m3u8", "Müzik");
+        addGunesChannel(list, "POWERTÜRK", "https://livetv.powerapp.com.tr/powerturkTV/powerturkhd.smil/playlists.m3u8", "Müzik");
+        addGunesChannel(list, "POWERTÜRK TAPTAZE", "https://listen.powerapp.com.tr/pturktaptaze/taptaze.smil/playlist.m3u8", "Müzik");
+        addGunesChannel(list, "TLC", "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?token=Sk5QZ1Y0VG1YMmJBa082all3VkdBcCtDUDI5T2VOT29MZitvUHhQbVRxZz0=&sid=7991xi7llbrw&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469&ce=3", "Ulusal");
+        addGunesChannel(list, "A2 TV", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8", "Ulusal");
+        addGunesChannel(list, "TEVE 2", "https://demiroren.daioncdn.net/teve2/teve2_1080p.m3u8?&sid=79g13gdxxsc7&app=6aab838a-437e-4a1b-bbd0-e30f79cdbbbd&ce=3", "Ulusal");
+        addGunesChannel(list, "TJK TV", "https://tjktv-live.tjk.org/tjktv/tjktv_1080p.m3u8", "Spor");
+        addGunesChannel(list, "TJK 2 TV", "https://tjktv-live.tjk.org/tjktv2/tjktv2_1080p.m3u8", "Spor");
+        addGunesChannel(list, "HT SPOR", "https://ciner-live.ercdn.net/htspor/htspor.m3u8", "Spor");
+        addGunesChannel(list, "NOW TV", "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8", "Ulusal");
+        addGunesChannel(list, "TRT GENÇ", "https://tv-trtgenc.medya.trt.com.tr/master.m3u8", "Ulusal");
+        addGunesChannel(list, "TYT TÜRK", "https://tytturk-live.ercdn.net/tytturk/tytturk.m3u8", "Haber");
+        addGunesChannel(list, "CNBC-e", "https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8", "Haber");
+    }
+
     private ArrayList<Channel> fetchRemoteCandidates() throws Exception {
         ArrayList<Channel> result = new ArrayList<>();
         HttpURLConnection connection = null;
@@ -1269,6 +1332,11 @@ public class MainActivity extends Activity {
             .replaceAll("\\s+(sd|hd|uhd|1080p|720p|576p|480p|360p)$", "")
             .replaceAll("[^a-z0-9]", "");
         if (value.equals("tv2")) return "teve2";
+        if (value.equals("360tv")) return "360";
+        if (value.equals("mavikaradeniz")) return "mavikaradeniztv";
+        if (value.equals("htspor")) return "htsportv";
+        if (value.equals("nowtv")) return "now";
+        if (value.equals("powerturk")) return "powerturktv";
         if (value.equals("benguturktv")) return "benguturk";
         if (value.equals("haberturktv")) return "haberturk";
         if (value.equals("trteba")) return "trtebaortaokul";
