@@ -72,18 +72,17 @@ jobs:
       - name: Paket bilgilerini ve analiz notlarını oluştur
         shell: bash
         run: |
+          set -euo pipefail
+          APK_NAME="$(basename "${{ steps.apk.outputs.path }}")"
+          APK_SHA="$(sha256sum "${{ steps.apk.outputs.path }}" | awk '{print $1}')"
           {
-            echo "# CANLI TV 3.2 APK kurtarma raporu"
-            echo
-            echo "- APK: `$(basename "${{ steps.apk.outputs.path }}")`"
-            echo "- SHA-256:"
-            echo '  `'"`sha256sum "${{ steps.apk.outputs.path }}" | cut -d ' ' -f 1`"'"`'
-            echo
-            echo "## Çıktılar"
-            echo "- `apktool/`: Manifest, kaynaklar ve smali dosyaları"
-            echo "- `jadx/`: JADX tarafından çözümlenen Java kaynakları"
-            echo
-            echo "Bu işlem statik kaynak kurtarma yapar. Sunucu tarafındaki hesap, lisans veya abonelik kontrollerini değiştirmez."
+            printf '# CANLI TV 3.2 APK kurtarma raporu\n\n'
+            printf -- '- APK: %s\n' "$APK_NAME"
+            printf -- '- SHA-256: %s\n\n' "$APK_SHA"
+            printf '## Çıktılar\n'
+            printf -- '- `apktool/`: Manifest, kaynaklar ve smali dosyaları\n'
+            printf -- '- `jadx/`: JADX tarafından çözümlenen Java kaynakları\n\n'
+            printf 'Bu işlem statik kaynak kurtarma yapar. Sunucu tarafındaki hesap, lisans veya abonelik kontrollerini değiştirmez.\n'
           } > recovery/RECOVERY_REPORT.md
 
       - name: Kurtarma çıktısını ZIP yap
