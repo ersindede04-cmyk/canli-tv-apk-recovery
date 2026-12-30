@@ -1,5 +1,5 @@
 #EXTM3U
-# CANLI TV yerleşik liste | 124 seçilmiş ücretsiz Türkiye kanalı | 30.12.2026
+# CANLI TV yerleşik liste | 125 seçilmiş ücretsiz Türkiye kanalı | 30.12.2026
 # Kaynak: günlük güncellenen alpayaydemir-ui/tv-kanal-listesi + iptv-org Türkiye akışları + TRT yayıncı CDN'leri.
 # Filtre: geo-blocked, 7/24 olmayan, kapalı/yanlış eşleşen, mükerrer, ücretli ve üçüncü taraf proxy yayınları hariç.
 # Not: CNN Türk HLS adresi eklendi; yayıncı erişim politikası değişirse bağlantı değişebilir.
@@ -197,7 +197,7 @@ https://live.artidijitalmedya.com/artidijital_powerturktv/powerturktv/playlist.m
 https://tv-trtmuzik.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="ZarokTV.tr@SD" tvg-logo="https://i.imgur.com/o0eevnb.png" group-title="Genel",Zarok TV
 https://zindikurmanci.zaroktv.com.tr/hls/stream.m3u8
-#EXTINF:-1 tvg-id="TRT2.tr" group-title="Belgesel ve Yaşam",TRT 2
+#EXTINF:-1 tvg-id="TRT2.tr" group-title="Kültür ve Sanat",TRT 2
 https://tv-trt2.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="TRTSpor.tr" group-title="Spor",TRT Spor
 https://tv-trtspor1.medya.trt.com.tr/master.m3u8
@@ -253,3 +253,5 @@ https://tv-trtavaz.medya.trt.com.tr/master.m3u8
 https://tv-trtkurdi.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="VavTV.tr@SD" group-title="Kültür ve Sanat",Vav TV
 https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/kltr-sanat-tv/playlist.m3u8
+#EXTINF:-1 tvg-id="GrandCinema.tr@SD" group-title="Sinema",Grand Cinema (Farsça)
+https://gcinemahls.wns.live/hls/stream.m3u8
