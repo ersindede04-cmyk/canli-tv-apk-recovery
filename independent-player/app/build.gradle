@@ -1,9 +1,9 @@
-// Build target: 1.7.2, prunes discontinued/unverified channels, removes duplicate playlist entries, enables full sensor phone/tablet orientation.
+// Build target: 1.7.3, removes channels without current community verification and updates playlist URLs to latest verified sources.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 20; versionName '1.7.2' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 21; versionName '1.7.3' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
