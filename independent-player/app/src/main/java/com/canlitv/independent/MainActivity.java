@@ -93,6 +93,13 @@ public class MainActivity extends Activity {
     private int selectedChannel = -1;
     private boolean overlayVisible = true;
     private boolean tvLayoutActive = false;
+    private boolean quickChannelGesture = false;
+    private boolean quickChannelHoldTriggered = false;
+    private float quickChannelLastY = 0f;
+    private float quickChannelDownX = 0f;
+    private float quickChannelDownY = 0f;
+    private final Handler quickChannelHandler = new Handler();
+    private Runnable quickChannelHoldRunnable;
     private SharedPreferences prefs;
     private volatile EpgGuide epgGuide;
     private volatile boolean epgLoading = false;
@@ -461,7 +468,55 @@ public class MainActivity extends Activity {
 
         qualityButton.setOnClickListener(v -> { showPlayerOverlays(); showQualityDialog(); });
         playerView.setOnTouchListener((view, event) -> {
-            if (event.getAction() == MotionEvent.ACTION_DOWN) showPlayerOverlays();
+            if (!fullscreen || tvLayoutActive || getResources().getConfiguration().smallestScreenWidthDp >= 600) {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) showPlayerOverlays();
+                return false;
+            }
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    quickChannelGesture = event.getX() <= view.getWidth() * 0.42f;
+                    quickChannelHoldTriggered = false;
+                    quickChannelDownX = event.getX();
+                    quickChannelDownY = event.getY();
+                    quickChannelLastY = event.getY();
+                    if (quickChannelGesture) {
+                        quickChannelHoldRunnable = () -> {
+                            quickChannelHoldTriggered = true;
+                            showQuickChannelOverlay();
+                        };
+                        quickChannelHandler.postDelayed(quickChannelHoldRunnable, 360);
+                    } else {
+                        showPlayerOverlays();
+                    }
+                    return quickChannelGesture;
+                case MotionEvent.ACTION_MOVE:
+                    if (quickChannelGesture && quickChannelHoldTriggered) {
+                        float y = event.getY();
+                        channelScroll.scrollBy(0, Math.round(quickChannelLastY - y));
+                        quickChannelLastY = y;
+                        updateQuickChannelSelectionFromViewport();
+                        return true;
+                    }
+                    if (quickChannelGesture && Math.abs(event.getY() - quickChannelDownY) > dp(12)) {
+                        quickChannelHandler.removeCallbacks(quickChannelHoldRunnable);
+                    }
+                    return quickChannelGesture;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    quickChannelHandler.removeCallbacks(quickChannelHoldRunnable);
+                    if (quickChannelGesture && quickChannelHoldTriggered) {
+                        if (event.getAction() == MotionEvent.ACTION_UP) {
+                            int chosen = getQuickChannelSelectionFromViewport();
+                            hideQuickChannelOverlay();
+                            if (chosen >= 0) play(chosen);
+                        } else hideQuickChannelOverlay();
+                        quickChannelGesture = false;
+                        quickChannelHoldTriggered = false;
+                        return true;
+                    }
+                    quickChannelGesture = false;
+                    return false;
+            }
             return false;
         });
         videoFrame.setOnClickListener(v -> showPlayerOverlays());
@@ -559,6 +614,78 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void showQuickChannelOverlay() {
+        if (!fullscreen || overlayPanel == null || channelScroll == null) return;
+        overlayPanel.setBackground(rounded(0xD9101928,dp(16)));
+        overlayPanel.setVisibility(View.VISIBLE);
+        overlayPanel.setAlpha(0f);
+        overlayPanel.animate().alpha(1f).setDuration(140).start();
+        overlayVisible = true;
+        if (selectedChannel >= 0 && selectedChannel < channels.size()) {
+            View target = findChannelRow(selectedChannel);
+            if (target != null) channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,target.getTop()-dp(110))));
+        }
+        status.setText("KANAL SEÇ  ·  Kaydır ve bırak");
+    }
+
+    private View findChannelRow(int channelIndex) {
+        if (channelItems == null || channelIndex < 0 || channelIndex >= channels.size()) return null;
+        String targetName = channels.get(channelIndex).name;
+        for (int i=0;i<channelItems.getChildCount();i++) {
+            View v=channelItems.getChildAt(i);
+            if (v instanceof LinearLayout) {
+                Object tag=v.getTag();
+                if (tag instanceof Integer && ((Integer)tag)==channelIndex) return v;
+            }
+        }
+        return null;
+    }
+
+    private void updateQuickChannelSelectionFromViewport() {
+        int index=getQuickChannelSelectionFromViewport();
+        if (index>=0 && index<channels.size()) {
+            selectedChannel=index;
+            renderQuickSelectionOnly(index);
+        }
+    }
+
+    private void renderQuickSelectionOnly(int index) {
+        for (int i=0;i<channelItems.getChildCount();i++) {
+            View v=channelItems.getChildAt(i);
+            if (!(v instanceof LinearLayout) || !(v.getTag() instanceof Integer)) continue;
+            int channelIndex=(Integer)v.getTag();
+            GradientDrawable bg=new GradientDrawable();
+            bg.setColor(channelIndex==index?0xEE087F8C:0xCC26384D);
+            bg.setCornerRadius(dp(13));
+            bg.setStroke(dp(channelIndex==index?2:1),channelIndex==index?0xFFFFD36A:0x334DD8D0);
+            v.setBackground(bg);
+        }
+    }
+
+    private int getQuickChannelSelectionFromViewport() {
+        if (channelItems==null || channelScroll==null || channels.isEmpty()) return -1;
+        int center=channelScroll.getScrollY()+channelScroll.getHeight()/2;
+        int best=-1, distance=Integer.MAX_VALUE;
+        for (int i=0;i<channelItems.getChildCount();i++) {
+            View v=channelItems.getChildAt(i);
+            if (!(v.getTag() instanceof Integer)) continue;
+            int d=Math.abs((v.getTop()+v.getBottom())/2-center);
+            if(d<distance){distance=d;best=(Integer)v.getTag();}
+        }
+        return best;
+    }
+
+    private void hideQuickChannelOverlay() {
+        if (overlayPanel!=null) {
+            overlayPanel.animate().alpha(0f).setDuration(100).withEndAction(() -> {
+                if (!fullscreen) return;
+                overlayPanel.setVisibility(View.GONE);
+                overlayPanel.setAlpha(1f);
+            }).start();
+        }
+        overlayVisible=false;
+    }
+
     private void toggleFullscreen() {
         fullscreen = !fullscreen;
         int immersiveFlags = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -610,6 +737,13 @@ public class MainActivity extends Activity {
         if (fullscreen) {
             contentLayout.setOrientation(LinearLayout.HORIZONTAL);
             contentLayout.addView(videoFrame, new LinearLayout.LayoutParams(-1, -1));
+            // Tam ekranda kanal paneli gizli bekler; telefonda sol kenara basılı tutunca açılır.
+            overlayPanel.setPadding(dp(10),dp(10),dp(10),dp(10));
+            overlayPanel.setBackground(rounded(0xD9101928,dp(16)));
+            FrameLayout.LayoutParams quickLp = new FrameLayout.LayoutParams(dp(236),-1,Gravity.LEFT | Gravity.CENTER_VERTICAL);
+            quickLp.setMargins(dp(8),dp(10),0,dp(10));
+            videoFrame.addView(overlayPanel,quickLp);
+            overlayPanel.setVisibility(View.GONE);
             overlayVisible = false;
             if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
             if (screenModeButton != null) screenModeButton.setVisibility(View.VISIBLE);
@@ -1461,6 +1595,7 @@ public class MainActivity extends Activity {
             tileBg.setCornerRadius(dp(13));
             tileBg.setStroke(dp(1), index == selectedChannel ? 0xFF65E8DC : 0x334DD8D0);
             tile.setBackground(tileBg);
+            tile.setTag(index);
             TextView logo = new TextView(this);
             String shortName = channel.name == null ? "TV" : channel.name.trim();
             String[] words = shortName.split("\\s+");
