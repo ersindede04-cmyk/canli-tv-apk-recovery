@@ -844,7 +844,7 @@ public class MainActivity extends Activity {
         if (group.contains("haber") || group.contains("dunya") || isNewsChannel(name)) return "Haber";
         if (group.contains("cocuk") || group.contains("cartoon") || group.contains("animation")
                 || name.contains("minikacocuk") || name.contains("minikago") || name.contains("trtcocuk")
-                || name.contains("trtdiyanetcocuk") || name.contains("spacetoon")) return "Çizgi Film";
+                || name.contains("trtdiyanetcocuk") || name.contains("spacetoon") || name.equals("zaroktv")) return "Çizgi Film";
         if (group.contains("belgesel") || group.contains("documentary") || name.equals("dmax") || name.equals("tlc")) return "Belgesel";
         if (group.contains("muzik") || group.contains("music")) return "Müzik";
         if (group.contains("spor") || group.contains("sport") || isSportsChannel(name)) return "Spor";
@@ -880,7 +880,7 @@ public class MainActivity extends Activity {
                 || name.equals("finansturktv") || name.equals("flashhabertv") || name.equals("turkhabertv")
                 || name.equals("tvnet") || name.equals("tele1") || name.equals("ekoltv")
                 || name.equals("haberglobal") || name.equals("ilketv") || name.equals("cnbce")
-                || name.equals("tv100") || name.equals("benguturk") || name.equals("gzt")
+                || name.equals("tv100") || name.equals("benguturk") || name.equals("gzt") || name.equals("akittv")
                 || name.equals("haber61tv") || name.equals("olayturktv") || name.equals("dhahaber");
     }
 
@@ -889,7 +889,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean isLocalChannel(String name) {
-        return name.equals("aksutv") || name.equals("aksutv") || name.equals("alanyapostatv")
+        return name.equals("aksutv") || name.equals("alanyapostatv")
                 || name.equals("alanyatv") || name.equals("anadolunettv") || name.equals("as tv")
                 || name.equals("brtv") || name.equals("denizpostasitv") || name.equals("ertv")
                 || name.equals("erzurumwebtv") || name.equals("hunattv") || name.equals("kanal15")
