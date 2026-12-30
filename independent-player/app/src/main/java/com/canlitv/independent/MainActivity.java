@@ -88,6 +88,12 @@ public class MainActivity extends Activity {
         trackSelector = new DefaultTrackSelector(this);
         player = new ExoPlayer.Builder(this).setTrackSelector(trackSelector).build();
         player.addListener(new Player.Listener() {
+            @Override public void onTracksChanged(Tracks tracks) {
+                runOnUiThread(() -> updateQualityButton());
+            }
+            @Override public void onVideoSizeChanged(androidx.media3.common.VideoSize videoSize) {
+                runOnUiThread(() -> updateQualityButton());
+            }
             @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
                 android.util.Log.e("CanliTV", "Playback error: " + error.getErrorCodeName(), error);
                 runOnUiThread(() -> status.setText("Yayın hatası: " + error.getErrorCodeName() + ". Alternatif adres kontrol ediliyor..."));
@@ -827,6 +833,24 @@ public class MainActivity extends Activity {
             .show();
     }
 
+    private void updateQualityButton() {
+        if (qualityButton == null || player == null) return;
+        int count = 0;
+        java.util.HashSet<Integer> heights = new java.util.HashSet<>();
+        for (Tracks.Group group : player.getCurrentTracks().getGroups()) {
+            if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
+            for (int i = 0; i < group.length; i++) {
+                if (!group.isTrackSupported(i)) continue;
+                int h = group.getTrackFormat(i).height;
+                if (h > 0 && heights.add(h)) count++;
+            }
+        }
+        androidx.media3.common.VideoSize size = player.getVideoSize();
+        if (count > 1) qualityButton.setText("⚙  KALİTE");
+        else if (size.height > 0) qualityButton.setText("⚙  " + size.height + "p");
+        else qualityButton.setText("⚙  OTOMATİK");
+    }
+
     private void showQualityDialog() {
         ArrayList<VideoChoice> choices = new ArrayList<>();
         ArrayList<String> labels = new ArrayList<>();
@@ -848,11 +872,16 @@ public class MainActivity extends Activity {
             }
         }
         if (choices.isEmpty()) {
+            androidx.media3.common.VideoSize size = player.getVideoSize();
+            String current = size.width > 0 && size.height > 0
+                ? size.width + "×" + size.height + " (" + size.height + "p)"
+                : "aktif çözünürlük bilgisi henüz alınamadı";
             new AlertDialog.Builder(this)
                 .setTitle("Görüntü kalitesi")
-                .setMessage("Bu yayın çözünürlük seçeneklerini henüz bildirmedi. Yayın otomatik kalitede oynatılıyor olabilir.")
+                .setMessage("Bu kanalın yayın kaynağı oynatıcıya alternatif çözünürlük seçenekleri sunmuyor.\n\nŞu an alınan görüntü: " + current + ".\n\n360p, 480p veya 720p gibi seçenekler ancak yayın sağlayıcısı bunları ayrıca sunarsa seçilebilir. Bu nedenle burada gerçekte bulunmayan kalite seçenekleri gösterilmiyor.")
                 .setPositiveButton("Tamam", null)
                 .show();
+            qualityButton.setText(size.height > 0 ? "⚙  " + size.height + "p" : "⚙  OTOMATİK");
             return;
         }
         String[] options = labels.toArray(new String[0]);
