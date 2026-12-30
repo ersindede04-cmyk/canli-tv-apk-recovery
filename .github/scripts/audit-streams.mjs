@@ -71,7 +71,49 @@ if (fs.existsSync(candidateFile)) {
     }
   }
 }
-const unique = [...new Map(entries.map(item => [item.channel + "\n" + item.url, item])).values()];
+// CNN Türk, Sözcü TV ve Ekotürk için HLS master içindeki gerçek kalite varyantlarını
+// ayrı ayrı çözümleyip FFprobe ile denetle. Ana playlist adresi de ayrıca test edilir.
+const qualityMasterTargets = /cnn\\s*türk|cnn\\s*turk|sözcü|sozcu|ekotürk|ekoturk/i;
+const masterCandidates = [...new Map(entries
+  .filter(item => qualityMasterTargets.test(item.channel) && /\\.m3u8(?:[?#]|$)/i.test(item.url))
+  .map(item => [item.channel + "\\n" + item.url, item])).values()];
+const masterExpansionNotes = [];
+for (const item of masterCandidates) {
+  try {
+    const response = await fetch(item.url, {
+      headers: { "user-agent": "CanliTVStreamAudit/1.0", "accept": "application/vnd.apple.mpegurl,application/x-mpegURL,*/*" },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const body = (await response.text()).slice(0, 1000000);
+    if (!body.includes("#EXTM3U")) throw new Error("HLS manifest değil");
+    const rows = body.split(/\\r?\\n/);
+    for (let i = 0; i < rows.length; i++) {
+      const line = rows[i].trim();
+      if (!line.startsWith("#EXT-X-STREAM-INF:")) continue;
+      let uri = "";
+      for (let j = i + 1; j < rows.length; j++) {
+        const candidate = rows[j].trim();
+        if (candidate && !candidate.startsWith("#")) { uri = candidate; break; }
+      }
+      if (!uri) continue;
+      const height = Number((line.match(/RESOLUTION=\\d+x(\\d+)/i) || [])[1] || 0);
+      const quality = height ? height + "p" : "HLS varyantı";
+      const variantUrl = new URL(uri, item.url).toString();
+      entries.push({
+        channel: item.channel,
+        label: quality,
+        kind: "HLS master kalite varyantı",
+        url: variantUrl
+      });
+    }
+    masterExpansionNotes.push(item.channel + ": master incelendi");
+  } catch (error) {
+    masterExpansionNotes.push(item.channel + ": master varyantları okunamadı — " + error.message);
+  }
+}
+console.log("HLS kalite taraması: " + masterExpansionNotes.join(" | "));
+const unique = [...new Map(entries.map(item => [item.channel + "\\n" + item.url, item])).values()];
 const timeoutMs = Math.max(5000, Number(process.env.PROBE_TIMEOUT_SECONDS || 14) * 1000);
 const concurrency = Math.max(1, Math.min(8, Number(process.env.PROBE_CONCURRENCY || 4)));
 let cursor = 0;
