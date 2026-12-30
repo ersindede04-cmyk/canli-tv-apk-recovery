@@ -1,9 +1,9 @@
-// Build target: 1.7.0, adds curated public alternate quality streams where listed.
+// Build target: 1.7.1, expands public 360p, 480p and 720p alternatives using recent community validation reports.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 18; versionName '1.7.0' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 19; versionName '1.7.1' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
