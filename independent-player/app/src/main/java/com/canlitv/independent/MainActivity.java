@@ -844,16 +844,20 @@ public class MainActivity extends Activity {
         if (group.contains("haber") || group.contains("dunya") || isNewsChannel(name)) return "Haber";
         if (group.contains("cocuk") || group.contains("cartoon") || group.contains("animation")
                 || name.contains("minikacocuk") || name.contains("minikago") || name.contains("trtcocuk")
-                || name.contains("spacetoon") || name.contains("zaroktv")) return "Çizgi Film";
-        if (group.contains("belgesel") || group.contains("documentary")) return "Belgesel";
+                || name.contains("trtdiyanetcocuk") || name.contains("spacetoon")) return "Çizgi Film";
+        if (group.contains("belgesel") || group.contains("documentary") || name.equals("dmax") || name.equals("tlc")) return "Belgesel";
         if (group.contains("muzik") || group.contains("music")) return "Müzik";
-        if (group.contains("spor") || group.contains("sport")) return "Spor";
+        if (group.contains("spor") || group.contains("sport") || isSportsChannel(name)) return "Spor";
         if (group.contains("ulusal") || group.contains("national")) return "Ulusal";
         if (group.contains("sinema") || group.contains("movie") || group.contains("film")) return "Sinema";
-        if (group.contains("yerel") || group.contains("local")) return "Yerel";
+        if (group.contains("yerel") || group.contains("local") || isLocalChannel(name)) return "Yerel";
         if (group.contains("egitim") || group.contains("kamu")) return "Eğitim ve Kamu";
-        if (group.contains("kultur") || group.contains("sanat")) return "Kültür ve Sanat";
+        if (group.contains("kultur") || group.contains("sanat") || name.equals("trtarabi") || name.equals("trtkurdi")) return "Kültür ve Sanat";
         if (group.contains("yasam") || group.contains("tarim")) return "Yaşam";
+        if (group.contains("eglence")) return "Eğlence";
+        if (group.contains("dini")) return "Dini";
+        if (group.contains("ekonomi")) return "Ekonomi";
+        if (group.contains("bilim")) return "Bilim";
         if (group.contains("genel")) return "Genel";
         if (group.isEmpty()) {
             if (name.contains("trtbelgesel") || name.contains("cgtn")) return "Belgesel";
@@ -876,7 +880,28 @@ public class MainActivity extends Activity {
                 || name.equals("finansturktv") || name.equals("flashhabertv") || name.equals("turkhabertv")
                 || name.equals("tvnet") || name.equals("tele1") || name.equals("ekoltv")
                 || name.equals("haberglobal") || name.equals("ilketv") || name.equals("cnbce")
-                || name.equals("tv100") || name.equals("benguturk") || name.equals("gzt");
+                || name.equals("tv100") || name.equals("benguturk") || name.equals("gzt")
+                || name.equals("haber61tv") || name.equals("olayturktv") || name.equals("dhahaber");
+    }
+
+    private boolean isSportsChannel(String name) {
+        return name.contains("spor") || name.equals("tjk") || name.equals("tjktv") || name.equals("fbtv");
+    }
+
+    private boolean isLocalChannel(String name) {
+        return name.equals("aksutv") || name.equals("aksutv") || name.equals("alanyapostatv")
+                || name.equals("alanyatv") || name.equals("anadolunettv") || name.equals("as tv")
+                || name.equals("brtv") || name.equals("denizpostasitv") || name.equals("ertv")
+                || name.equals("erzurumwebtv") || name.equals("hunattv") || name.equals("kanal15")
+                || name.equals("kanal26") || name.equals("kanal3") || name.equals("kanal58")
+                || name.equals("kanalfirat") || name.equals("kanalv") || name.equals("kaytv")
+                || name.equals("kentturk") || name.equals("mavikaradeniztv") || name.equals("mercantv")
+                || name.equals("sunrtv") || name.equals("tontv") || name.equals("tv41")
+                || name.equals("tv1") || name.equals("tv264") || name.equals("tv42")
+                || name.equals("kocaelitv") || name.equals("konyaolaytv") || name.equals("kozatv")
+                || name.equals("meltemtv") || name.equals("mturktv") || name.equals("obbtv")
+                || name.equals("on4tv") || name.equals("tempotv") || name.equals("urfanatiktv")
+                || name.equals("van65tv") || name.equals("vuslattv") || name.equals("yoltv");
     }
 
     private int channelGroupRank(String group) {
@@ -892,7 +917,11 @@ public class MainActivity extends Activity {
         if (value.equals("egitimvekamu")) return 8;
         if (value.equals("kulturvesanat")) return 9;
         if (value.equals("yasam")) return 10;
-        if (value.equals("genel")) return 11;
+        if (value.equals("eglence")) return 11;
+        if (value.equals("dini")) return 12;
+        if (value.equals("ekonomi")) return 13;
+        if (value.equals("bilim")) return 14;
+        if (value.equals("genel")) return 15;
         return 12;
     }
 
@@ -978,7 +1007,7 @@ public class MainActivity extends Activity {
                 for (StreamVariant v : channel.variants) if (v.url.equals(url)) duplicate = true;
                 if (!duplicate) {
                     String resolvedLabel = label;
-                    Matcher quality = Pattern.compile("(?:_|/)(360|480|576|720|1080|1440|2160)(?:p)?(?=\\\\.|/|\\\\?|$)", Pattern.CASE_INSENSITIVE).matcher(url);
+                    Matcher quality = Pattern.compile("(?:_|/)(360|480|576|720|1080|1440|2160)(?:p)?[./?]", Pattern.CASE_INSENSITIVE).matcher(url);
                     if (quality.find()) resolvedLabel = quality.group(1) + "p";
                     channel.variants.add(new StreamVariant(resolvedLabel, url));
                 }
