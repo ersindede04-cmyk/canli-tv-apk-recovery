@@ -22,8 +22,6 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: independent-android-player
       - name: Install FFmpeg
         run: |
           sudo apt-get update
