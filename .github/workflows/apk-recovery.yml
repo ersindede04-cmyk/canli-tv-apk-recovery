@@ -31,7 +31,17 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y apktool unzip jq curl apksigner zipalign
+          sudo apt-get install -y unzip jq curl apksigner zipalign
+          APKTOOL_URL="$(curl -fsSL https://api.github.com/repos/iBotPeaches/Apktool/releases/latest | jq -r '[.assets[] | select(.name | test("^apktool_.*\\.jar$"))][0].browser_download_url // empty')"
+          test -n "$APKTOOL_URL"
+          mkdir -p "$RUNNER_TEMP/apktool-bin"
+          curl -fL "$APKTOOL_URL" -o "$RUNNER_TEMP/apktool.jar"
+          cat > "$RUNNER_TEMP/apktool-bin/apktool" <<'EOF'
+          #!/usr/bin/env bash
+          exec java -jar "$RUNNER_TEMP/apktool.jar" "$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/apktool-bin/apktool"
+          echo "$RUNNER_TEMP/apktool-bin" >> "$GITHUB_PATH"
 
       - name: JADX kur
         shell: bash
