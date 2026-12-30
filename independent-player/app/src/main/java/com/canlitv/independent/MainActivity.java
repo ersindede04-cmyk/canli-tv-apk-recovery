@@ -289,6 +289,7 @@ public class MainActivity extends Activity {
                 androidx.media3.common.Format format = group.getTrackFormat(i);
                 if (format.height <= 0) continue;
                 String label = format.height + "p";
+                if (format.height == 360) label += " · düşük veri";
                 if (format.width > 0) label += " (" + format.width + "×" + format.height + ")";
                 if (format.bitrate > 0) label += " · " + Math.round(format.bitrate / 1000f) + " kbps";
                 choices.add(new VideoChoice(group, i, label));
