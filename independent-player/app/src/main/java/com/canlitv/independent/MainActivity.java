@@ -26,6 +26,8 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -59,7 +61,9 @@ public class MainActivity extends Activity {
     private TextView fullscreenButton;
     private boolean fullscreen = false;
     private EditText playlistUrl;
-    private TextView status, nowPlaying, overlayToggle, qualityButton;
+    private TextView status, nowPlaying, overlayToggle, qualityButton, favoriteToggle;
+    private final Set<String> favorites = new HashSet<>();
+    private boolean showingFavorites = false;
     private ScrollView channelScroll;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private int selectedChannel = -1;
@@ -71,6 +75,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(10,15,23));
         getWindow().setNavigationBarColor(Color.BLACK);
         prefs = getSharedPreferences("canlitv_settings", MODE_PRIVATE);
+        favorites.addAll(prefs.getStringSet("favorite_channels", new HashSet<>()));
         trackSelector = new DefaultTrackSelector(this);
         player = new ExoPlayer.Builder(this).setTrackSelector(trackSelector).build();
         player.addListener(new Player.Listener() {
@@ -209,15 +214,27 @@ public class MainActivity extends Activity {
         panelBg.setStroke(dp(1),0x8844D8D0);
         overlayPanel.setBackground(panelBg);
 
+        LinearLayout channelHeader = new LinearLayout(this);
+        channelHeader.setGravity(Gravity.CENTER_VERTICAL);
+        channelHeader.setOrientation(LinearLayout.HORIZONTAL);
         overlayToggle = new TextView(this);
-        overlayToggle.setText("▤  KANALLAR  ·  " + channels.size());
+        overlayToggle.setText("▤  " + channels.size());
         overlayToggle.setTextColor(Color.WHITE);
-        overlayToggle.setTextSize(13);
+        overlayToggle.setTextSize(12);
         overlayToggle.setTypeface(Typeface.DEFAULT_BOLD);
-        overlayToggle.setGravity(Gravity.CENTER_VERTICAL);
-        overlayToggle.setPadding(dp(10),0,dp(8),0);
-        overlayToggle.setBackground(rounded(0xFF20364A,dp(9)));
-        overlayPanel.addView(overlayToggle,new LinearLayout.LayoutParams(-1,dp(38)));
+        overlayToggle.setGravity(Gravity.CENTER);
+        overlayToggle.setBackground(rounded(0xFF20364A,dp(10)));
+        channelHeader.addView(overlayToggle,new LinearLayout.LayoutParams(0,dp(40),1));
+        favoriteToggle = new TextView(this);
+        favoriteToggle.setText("★");
+        favoriteToggle.setTextColor(0xFFFFD36A);
+        favoriteToggle.setTextSize(19);
+        favoriteToggle.setGravity(Gravity.CENTER);
+        favoriteToggle.setBackground(rounded(0xFF26364A,dp(10)));
+        LinearLayout.LayoutParams favHeadLp = new LinearLayout.LayoutParams(dp(42),dp(40));
+        favHeadLp.setMargins(dp(5),0,0,0);
+        channelHeader.addView(favoriteToggle,favHeadLp);
+        overlayPanel.addView(channelHeader,new LinearLayout.LayoutParams(-1,dp(44)));
 
         channelScroll = new ScrollView(this);
         channelScroll.setFillViewport(false);
@@ -259,7 +276,13 @@ public class MainActivity extends Activity {
         overlayToggle.setOnClickListener(v -> {
             overlayVisible = !overlayVisible;
             channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
-            overlayToggle.setText(overlayVisible ? "▤  KANALLAR  ·  " + channels.size() : "▤  LİSTEYİ AÇ");
+            overlayToggle.setText(overlayVisible ? "▤  " + channels.size() : "▤");
+        });
+        favoriteToggle.setOnClickListener(v -> {
+            showingFavorites = !showingFavorites;
+            favoriteToggle.setText(showingFavorites ? "★" : "☆");
+            favoriteToggle.setTextColor(showingFavorites ? 0xFFFFD36A : Color.WHITE);
+            renderChannels();
         });
 
         String saved = prefs.getString("playlist_url","");
@@ -309,7 +332,7 @@ public class MainActivity extends Activity {
             overlayPanel.setPadding(dp(10),dp(10),dp(10),dp(10));
             contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(dp(270),-1));
             contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(0,-1,1));
-            overlayToggle.setText("▤  KANALLAR  ·  " + channels.size());
+            overlayToggle.setText("▤  " + channels.size());
         } else if (tabletLike) {
             // Tablet dikey: üstte geniş video, altta yatay ekranı kullanan kanal alanı.
             contentLayout.setOrientation(LinearLayout.VERTICAL);
@@ -547,59 +570,80 @@ public class MainActivity extends Activity {
     private void renderChannels() {
         channelItems.removeAllViews();
         String lastGroup = null;
+        int shown = 0;
         for (int i=0; i<channels.size(); i++) {
             final int index = i;
             Channel channel = channels.get(i);
+            String favoriteKey = normalizeChannelName(channel.name);
+            boolean isFavorite = favorites.contains(favoriteKey);
+            if (showingFavorites && !isFavorite) continue;
             String group = channel.group == null ? "" : channel.group.trim();
-            if (!group.isEmpty() && !group.equals(lastGroup)) {
+            if (!showingFavorites && !group.isEmpty() && !group.equals(lastGroup)) {
                 TextView heading = new TextView(this);
                 heading.setText(group.toUpperCase(Locale.forLanguageTag("tr-TR")));
                 heading.setTextColor(0xFFFFD36A);
                 heading.setTextSize(10);
                 heading.setTypeface(Typeface.DEFAULT_BOLD);
-                heading.setPadding(dp(8),dp(8),dp(4),dp(3));
+                heading.setPadding(dp(8),dp(9),dp(4),dp(4));
                 channelItems.addView(heading);
                 lastGroup = group;
             }
-            LinearLayout item = new LinearLayout(this);
-            item.setOrientation(LinearLayout.HORIZONTAL);
-            item.setGravity(Gravity.CENTER_VERTICAL);
-            item.setPadding(dp(7),dp(3),dp(5),dp(3));
-            item.setBackground(rounded(index == selectedChannel ? 0xFF126B76 : 0xCC26364A,dp(8)));
-            TextView mark = new TextView(this);
+            LinearLayout tile = new LinearLayout(this);
+            tile.setOrientation(LinearLayout.HORIZONTAL);
+            tile.setGravity(Gravity.CENTER_VERTICAL);
+            tile.setPadding(dp(8),dp(4),dp(7),dp(4));
+            GradientDrawable tileBg = new GradientDrawable();
+            tileBg.setColor(index == selectedChannel ? 0xEE087F8C : 0xCC26384D);
+            tileBg.setCornerRadius(dp(13));
+            tileBg.setStroke(dp(1), index == selectedChannel ? 0xFF65E8DC : 0x334DD8D0);
+            tile.setBackground(tileBg);
+            TextView logo = new TextView(this);
             String shortName = channel.name == null ? "TV" : channel.name.trim();
             String[] words = shortName.split("\\s+");
             String initials = words.length > 1 ? (words[0].substring(0,1) + words[1].substring(0,1)) : shortName.substring(0,Math.min(2,shortName.length()));
-            mark.setText(initials.toUpperCase(Locale.forLanguageTag("tr-TR")));
-            mark.setTextColor(index == selectedChannel ? 0xFF062D36 : 0xFFB8F4EE);
-            mark.setTextSize(9);
-            mark.setTypeface(Typeface.DEFAULT_BOLD);
-            mark.setGravity(Gravity.CENTER);
-            mark.setBackground(rounded(index == selectedChannel ? 0xFF8DF1E5 : 0xFF36566A,dp(7)));
-            item.addView(mark,new LinearLayout.LayoutParams(dp(28),dp(28)));
+            logo.setText(initials.toUpperCase(Locale.forLanguageTag("tr-TR")));
+            logo.setTextColor(index == selectedChannel ? 0xFF062D36 : 0xFFB8F4EE);
+            logo.setTextSize(10);
+            logo.setTypeface(Typeface.DEFAULT_BOLD);
+            logo.setGravity(Gravity.CENTER);
+            logo.setBackground(rounded(index == selectedChannel ? 0xFF8DF1E5 : 0xFF36566A,dp(10)));
+            tile.addView(logo,new LinearLayout.LayoutParams(dp(34),dp(34)));
             TextView name = new TextView(this);
             name.setText(channel.name);
             name.setTextColor(Color.WHITE);
-            name.setTextSize(11);
+            name.setTextSize(12);
             name.setTypeface(index == selectedChannel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             name.setGravity(Gravity.CENTER_VERTICAL);
             name.setMaxLines(2);
-            name.setPadding(dp(8),0,dp(2),0);
-            item.addView(name,new LinearLayout.LayoutParams(0,-1,1));
-            if (index == selectedChannel) {
-                TextView playing = new TextView(this);
-                playing.setText("▶");
-                playing.setTextColor(0xFF8DF1E5);
-                playing.setTextSize(10);
-                item.addView(playing);
-            }
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(39));
-            lp.setMargins(0,dp(2),0,dp(2));
-            channelItems.addView(item,lp);
-            item.setOnClickListener(v -> play(index));
+            name.setPadding(dp(9),0,dp(2),0);
+            tile.addView(name,new LinearLayout.LayoutParams(0,-1,1));
+            TextView star = new TextView(this);
+            star.setText(isFavorite ? "★" : "☆");
+            star.setTextColor(isFavorite ? 0xFFFFD36A : 0xFF9FB2C4);
+            star.setTextSize(19);
+            star.setGravity(Gravity.CENTER);
+            tile.addView(star,new LinearLayout.LayoutParams(dp(27),-1));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(48));
+            lp.setMargins(0,dp(3),0,dp(3));
+            channelItems.addView(tile,lp);
+            tile.setOnClickListener(v -> play(index));
+            star.setOnClickListener(v -> {
+                String key = normalizeChannelName(channel.name);
+                if (favorites.contains(key)) favorites.remove(key); else favorites.add(key);
+                prefs.edit().putStringSet("favorite_channels",new HashSet<>(favorites)).apply();
+                renderChannels();
+            });
+            shown++;
+        }
+        if (showingFavorites && shown == 0) {
+            TextView empty = new TextView(this);
+            empty.setText("Henüz favori kanal eklenmedi. ☆ işaretine dokunarak kanal ekleyin.");
+            empty.setTextColor(0xFFB7C7D5);
+            empty.setTextSize(11);
+            empty.setPadding(dp(8),dp(14),dp(8),dp(14));
+            channelItems.addView(empty);
         }
     }
-
 
     private void showQualityDialog() {
         ArrayList<VideoChoice> choices = new ArrayList<>();
