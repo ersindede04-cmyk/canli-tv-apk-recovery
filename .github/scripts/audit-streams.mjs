@@ -41,8 +41,9 @@ if (fs.existsSync(candidateFile)) {
     const [type, ...parts] = line.split("|");
     if (type === "DIRECT" && parts.length >= 2) {
       const channel = parts[0].trim();
-      const url = parts.slice(1).join("|").trim();
-      if (/^https?:\/\//i.test(url)) entries.push({ channel, label: "", kind: "Gönderilen doğrudan aday", url });
+      const url = parts[1].trim();
+      const userAgent = parts[2]?.trim() || "";
+      if (/^https?:\/\//i.test(url)) entries.push({ channel, label: "", kind: "Gönderilen doğrudan aday", url, user_agent: userAgent });
     } else if (type === "SOURCE" && parts.length >= 2) {
       const sourceName = parts[0].trim();
       const sourceUrl = parts.slice(1).join("|").trim();
@@ -121,7 +122,7 @@ const results = new Array(unique.length);
 
 function probe(item) {
   return new Promise(resolve => {
-    const args = ["-v","error","-user_agent","CanliTVStreamAudit/1.0","-rw_timeout","9000000",
+    const args = ["-v","error","-user_agent",item.user_agent || "CanliTVStreamAudit/1.0","-rw_timeout","9000000",
       "-analyzeduration","1000000","-probesize","1000000","-read_intervals","%+4",
       "-show_entries","stream=codec_type,codec_name,width,height,bit_rate","-of","json",item.url];
     let stdout = "", stderr = "", timedOut = false, settled = false;
