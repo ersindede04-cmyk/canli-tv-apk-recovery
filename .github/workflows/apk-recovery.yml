@@ -135,6 +135,37 @@ jobs:
           apksigner verify --verbose recovery/build/CANLI_TV_3_2-rebuilt-debug.apk
           echo "APKTool base APK yeniden oluşturuldu ve debug anahtarıyla imzalandı."
 
+
+      - name: Split APK paketlerini tek APK halinde birleştir ve imzala
+        id: universal
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p recovery/merge-input recovery/build "$RUNNER_TEMP/apkeditor-bin"
+          cp recovery/package/base.apk recovery/merge-input/base.apk
+          find recovery/package -maxdepth 1 -type f -name 'split_*.apk' -exec cp {} recovery/merge-input/ \;
+          APKEDITOR_URL="$(curl -fsSL https://api.github.com/repos/REAndroid/APKEditor/releases/latest | jq -r '[.assets[] | select(.name | endswith(".jar"))][0].browser_download_url // empty')"
+          test -n "$APKEDITOR_URL"
+          curl -fL "$APKEDITOR_URL" -o "$RUNNER_TEMP/APKEditor.jar"
+          java -jar "$RUNNER_TEMP/APKEditor.jar" m -i recovery/merge-input -o recovery/build/CANLI_TV_3_2-universal-merged.apk
+          test -s recovery/build/CANLI_TV_3_2-universal-merged.apk
+          zipalign -f 4 recovery/build/CANLI_TV_3_2-universal-merged.apk recovery/build/CANLI_TV_3_2-universal-aligned.apk
+          if [ ! -s "$RUNNER_TEMP/canli-tv-debug.jks" ]; then
+            keytool -genkeypair -v \
+              -keystore "$RUNNER_TEMP/canli-tv-debug.jks" \
+              -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          apksigner sign \
+            --ks "$RUNNER_TEMP/canli-tv-debug.jks" \
+            --ks-pass pass:android --key-pass pass:android \
+            --out recovery/build/CANLI_TV_3_2-universal-debug.apk \
+            recovery/build/CANLI_TV_3_2-universal-aligned.apk
+          apksigner verify --verbose recovery/build/CANLI_TV_3_2-universal-debug.apk
+          echo "Split paketler tek APK halinde birleştirildi ve debug imzası doğrulandı."
+
       - name: Kurtarma ve derleme raporunu oluştur
         if: always()
         shell: bash
