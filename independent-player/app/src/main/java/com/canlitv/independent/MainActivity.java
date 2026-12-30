@@ -1610,13 +1610,18 @@ public class MainActivity extends Activity {
         if (repairingPlayback || selectedChannel < 0 || selectedChannel >= channels.size()) return;
         final int index = selectedChannel;
         final Channel current = channels.get(index);
+        final StreamVariant[] youtubeFallback = new StreamVariant[1];
         repairingPlayback = true;
         runOnUiThread(() -> status.setText(current.name + " yayını açılamadı. Kayıtlı alternatifler deneniyor..."));
         io.execute(() -> {
             String replacement = null;
-            // Önce aynı kanala ait denetlenmiş HLS alternatiflerini sırayla dene.
+            // Önce aynı kanala ait HLS/CDN alternatiflerini sırayla dene.
             for (StreamVariant variant : current.variants) {
-                if (variant == null || variant.youtube || variant.url == null || variant.url.isEmpty()) continue;
+                if (variant == null || variant.url == null || variant.url.isEmpty()) continue;
+                if (variant.youtube) {
+                    if (youtubeFallback[0] == null) youtubeFallback[0] = variant;
+                    continue;
+                }
                 if (attemptedPlaybackUrls.add(variant.url)) {
                     replacement = variant.url;
                     break;
@@ -1646,6 +1651,23 @@ public class MainActivity extends Activity {
                     player.setMediaItem(MediaItem.fromUri(newUrl));
                     player.prepare();
                     player.play();
+                } else if (youtubeFallback[0] != null) {
+                    StreamVariant fallback = youtubeFallback[0];
+                    status.setText(current.name + " için HLS alternatifi bulunamadı; resmî YouTube yayını hazır.");
+                    new AlertDialog.Builder(this)
+                        .setTitle(current.name + " · alternatif yayın")
+                        .setMessage("Doğrudan oynatılabilir başka bir M3U/HLS adresi bulunamadı. Resmî YouTube canlı yayınına geçmek ister misiniz?")
+                        .setPositiveButton("YouTube'da aç", (dialog, which) -> {
+                            try {
+                                if (player != null) player.pause();
+                                startActivity(new android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW, android.net.Uri.parse(fallback.url)));
+                            } catch (Exception ex) {
+                                status.setText("YouTube açılamadı. Cihazda YouTube uygulamasını veya uyumlu tarayıcıyı kontrol edin.");
+                            }
+                        })
+                        .setNegativeButton("Kapat", null)
+                        .show();
                 } else {
                     status.setText(current.name + " için denenmemiş başka yayın adresi bulunamadı.");
                 }
