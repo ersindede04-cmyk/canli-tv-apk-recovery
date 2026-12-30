@@ -113,9 +113,13 @@ public class MainActivity extends Activity {
 
         channelScroll = new ScrollView(this);
         channelScroll.setFillViewport(false);
+        channelScroll.setSmoothScrollingEnabled(true);
+        channelScroll.setVerticalScrollBarEnabled(true);
+        channelScroll.setScrollbarFadingEnabled(false);
+        channelScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         channelItems = new LinearLayout(this);
         channelItems.setOrientation(LinearLayout.VERTICAL);
-        channelScroll.addView(channelItems);
+        channelScroll.addView(channelItems, new ScrollView.LayoutParams(-1, -2));
         overlayPanel.addView(channelScroll,new LinearLayout.LayoutParams(-1,0,1));
 
         FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(dp(174),dp(300),Gravity.TOP | Gravity.LEFT);
