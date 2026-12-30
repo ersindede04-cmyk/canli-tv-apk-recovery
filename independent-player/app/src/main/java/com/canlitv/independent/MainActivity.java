@@ -797,7 +797,7 @@ public class MainActivity extends Activity {
     }
 
 
-    // YouTube benzeri görüntü oranı seçenekleri: sığdır, kırp, esnet ve sinema.
+    // 1.6.8: YouTube benzeri görüntü oranı seçenekleri: sığdır, kırp, esnet ve sinema.
     private void showScreenModeDialog() {
         final String[] modes = {"Orijinal oran · Sığdır", "Ekranı kapla · Kırp", "Tam kapla · Esnet", "Sinema modu · Yakınlaştır"};
         new AlertDialog.Builder(this)
