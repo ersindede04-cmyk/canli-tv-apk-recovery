@@ -73,10 +73,10 @@ if (fs.existsSync(candidateFile)) {
 }
 // CNN Türk, Sözcü TV ve Ekotürk için HLS master içindeki gerçek kalite varyantlarını
 // ayrı ayrı çözümleyip FFprobe ile denetle. Ana playlist adresi de ayrıca test edilir.
-const qualityMasterTargets = /cnn\\s*türk|cnn\\s*turk|sözcü|sozcu|ekotürk|ekoturk/i;
+const qualityMasterTargets = /cnn\s*türk|cnn\s*turk|sözcü|sozcu|ekotürk|ekoturk/i;
 const masterCandidates = [...new Map(entries
-  .filter(item => qualityMasterTargets.test(item.channel) && /\\.m3u8(?:[?#]|$)/i.test(item.url))
-  .map(item => [item.channel + "\\n" + item.url, item])).values()];
+  .filter(item => qualityMasterTargets.test(item.channel) && /\.m3u8(?:[?#]|$)/i.test(item.url))
+  .map(item => [item.channel + "\n" + item.url, item])).values()];
 const masterExpansionNotes = [];
 for (const item of masterCandidates) {
   try {
@@ -87,7 +87,7 @@ for (const item of masterCandidates) {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const body = (await response.text()).slice(0, 1000000);
     if (!body.includes("#EXTM3U")) throw new Error("HLS manifest değil");
-    const rows = body.split(/\\r?\\n/);
+    const rows = body.split(/\r?\n/);
     for (let i = 0; i < rows.length; i++) {
       const line = rows[i].trim();
       if (!line.startsWith("#EXT-X-STREAM-INF:")) continue;
@@ -97,7 +97,7 @@ for (const item of masterCandidates) {
         if (candidate && !candidate.startsWith("#")) { uri = candidate; break; }
       }
       if (!uri) continue;
-      const height = Number((line.match(/RESOLUTION=\\d+x(\\d+)/i) || [])[1] || 0);
+      const height = Number((line.match(/RESOLUTION=\d+x(\d+)/i) || [])[1] || 0);
       const quality = height ? height + "p" : "HLS varyantı";
       const variantUrl = new URL(uri, item.url).toString();
       entries.push({
@@ -113,7 +113,7 @@ for (const item of masterCandidates) {
   }
 }
 console.log("HLS kalite taraması: " + masterExpansionNotes.join(" | "));
-const unique = [...new Map(entries.map(item => [item.channel + "\\n" + item.url, item])).values()];
+const unique = [...new Map(entries.map(item => [item.channel + "\n" + item.url, item])).values()];
 const timeoutMs = Math.max(5000, Number(process.env.PROBE_TIMEOUT_SECONDS || 14) * 1000);
 const concurrency = Math.max(1, Math.min(8, Number(process.env.PROBE_CONCURRENCY || 4)));
 let cursor = 0;
