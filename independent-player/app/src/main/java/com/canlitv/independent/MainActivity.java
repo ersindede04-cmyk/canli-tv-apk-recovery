@@ -332,6 +332,11 @@ public class MainActivity extends Activity {
         if (index < 0 || index >= channels.size()) return;
         Channel channel = channels.get(index);
         selectedChannel = index;
+        player.setTrackSelectionParameters(
+            player.getTrackSelectionParameters().buildUpon()
+                .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                .build());
+        qualityButton.setText("⚙  KALİTE");
         nowPlaying.setText("Şu anda oynatılan: " + channel.name);
         status.setText("Yayın açılıyor...");
         player.setMediaItem(MediaItem.fromUri(channel.url));
