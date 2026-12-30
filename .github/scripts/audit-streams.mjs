@@ -25,7 +25,7 @@ for (const match of activity.matchAll(variantPattern)) {
   entries.push({ channel: match[1], label: match[2], kind: "Alternatif kalite kaynağı", url: match[3] });
 }
 const unique = [...new Map(entries.map(item => [item.channel + "\n" + item.url, item])).values()];
-const timeoutMs = Math.max(5000, Number(process.env.PROBE_TIMEOUT_MS || 14000));
+const timeoutMs = Math.max(5000, Number(process.env.PROBE_TIMEOUT_SECONDS || 14) * 1000);
 const concurrency = Math.max(1, Math.min(8, Number(process.env.PROBE_CONCURRENCY || 4)));
 let cursor = 0;
 const results = new Array(unique.length);
