@@ -1,9 +1,9 @@
-// Build target: 1.6.6, adds branded launch splash and landscape channel drawer toggle.
+// Build target: 1.6.6, adds screen fit, crop, stretch and cinema display modes.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 15; versionName '1.6.7' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 16; versionName '1.6.8' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
