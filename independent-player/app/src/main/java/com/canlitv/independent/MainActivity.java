@@ -1128,7 +1128,7 @@ public class MainActivity extends Activity {
                 || name.equals("tgrthaber") || name.equals("24tv") || name.equals("360")
                 || name.equals("apara") || name.equals("bloomberght") || name.equals("ekoturk")
                 || name.equals("finansturktv") || name.equals("flashhabertv") || name.equals("turkhabertv")
-                || name.equals("tvnet") || name.equals("tele1") || name.equals("ekoltv")
+                || name.equals("tvnet") || name.equals("ekoltv")
                 || name.equals("haberglobal") || name.equals("ilketv") || name.equals("cnbce")
                 || name.equals("tv100") || name.equals("benguturk") || name.equals("gzt") || name.equals("akittv")
                 || name.equals("haber61tv") || name.equals("olayturktv") || name.equals("dhahaber")
@@ -1240,7 +1240,6 @@ public class MainActivity extends Activity {
         addYouTubeVariant(list, "Haber Global", "https://www.youtube.com/@haberglobal/live");
         addYouTubeVariant(list, "Bloomberg HT", "https://www.youtube.com/@bloomberght/live");
         addYouTubeVariant(list, "TV100", "https://www.youtube.com/@tv100/live");
-        addYouTubeVariant(list, "Tele1", "https://www.youtube.com/@Tele1comtr/live");
         addYouTubeVariant(list, "TV Net", "https://www.youtube.com/@TVNET/live");
     }
 
