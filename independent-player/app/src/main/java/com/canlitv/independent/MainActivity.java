@@ -475,6 +475,18 @@ public class MainActivity extends Activity {
         edgeLp.setMargins(0,0,0,0);
         videoFrame.addView(channelEdgeToggle,edgeLp);
         channelEdgeToggle.setOnClickListener(v -> {
+            if (fullscreen) {
+                if (overlayVisible) {
+                    quickChannelHoldTriggered = false;
+                    hideQuickChannelOverlay();
+                } else {
+                    quickChannelHoldTriggered = true;
+                    showQuickChannelOverlay();
+                }
+                channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
+                channelEdgeToggle.bringToFront();
+                return;
+            }
             overlayVisible = !overlayVisible;
             overlayPanel.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
             channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
@@ -542,57 +554,10 @@ public class MainActivity extends Activity {
         });
 
         qualityButton.setOnClickListener(v -> { showPlayerOverlays(); showQualityDialog(); });
+        // Kanal menüsü artık video yüzeyindeki uzun basma hareketini ele geçirmez.
+        // Liste kendi ScrollView hareketini yönetir; satıra ayrı dokunuş kanal seçer.
         playerView.setOnTouchListener((view, event) -> {
-            if (!fullscreen || tvLayoutActive) {
-                if (event.getAction() == MotionEvent.ACTION_DOWN) showPlayerOverlays();
-                return false;
-            }
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    float leftGestureRatio = getResources().getConfiguration().smallestScreenWidthDp >= 600 ? 0.30f : 0.42f;
-                    quickChannelGesture = event.getX() <= view.getWidth() * leftGestureRatio;
-                    quickChannelHoldTriggered = false;
-                    quickChannelDownX = event.getX();
-                    quickChannelDownY = event.getY();
-                    quickChannelLastY = event.getY();
-                    if (quickChannelGesture) {
-                        quickChannelHoldRunnable = () -> {
-                            quickChannelHoldTriggered = true;
-                            showQuickChannelOverlay();
-                        };
-                        quickChannelHandler.postDelayed(quickChannelHoldRunnable, 360);
-                    } else {
-                        showPlayerOverlays();
-                    }
-                    return quickChannelGesture;
-                case MotionEvent.ACTION_MOVE:
-                    if (quickChannelGesture && quickChannelHoldTriggered) {
-                        float y = event.getY();
-                        channelScroll.scrollBy(0, Math.round(quickChannelLastY - y));
-                        quickChannelLastY = y;
-                        updateQuickChannelSelectionFromViewport();
-                        return true;
-                    }
-                    if (quickChannelGesture && Math.abs(event.getY() - quickChannelDownY) > dp(12)) {
-                        quickChannelHandler.removeCallbacks(quickChannelHoldRunnable);
-                    }
-                    return quickChannelGesture;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    quickChannelHandler.removeCallbacks(quickChannelHoldRunnable);
-                    if (quickChannelGesture && quickChannelHoldTriggered) {
-                        if (event.getAction() == MotionEvent.ACTION_UP) {
-                            int chosen = getQuickChannelSelectionFromViewport();
-                            hideQuickChannelOverlay();
-                            if (chosen >= 0) play(chosen);
-                        } else hideQuickChannelOverlay();
-                        quickChannelGesture = false;
-                        quickChannelHoldTriggered = false;
-                        return true;
-                    }
-                    quickChannelGesture = false;
-                    return false;
-            }
+            if (event.getAction() == MotionEvent.ACTION_DOWN) showPlayerOverlays();
             return false;
         });
         videoFrame.setOnClickListener(v -> showPlayerOverlays());
@@ -704,7 +669,12 @@ public class MainActivity extends Activity {
             View target = findChannelRow(selectedChannel);
             if (target != null) channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,target.getTop()-dp(110))));
         }
-        status.setText("KANAL SEÇ  ·  Kaydır ve bırak");
+        quickChannelHoldTriggered = true;
+        if (channelEdgeToggle != null) {
+            channelEdgeToggle.setText("‹");
+            channelEdgeToggle.bringToFront();
+        }
+        status.setText("KANAL SEÇ  ·  Kaydır, istediğin kanala dokun");
     }
 
     private View findChannelRow(int channelIndex) {
@@ -756,13 +726,12 @@ public class MainActivity extends Activity {
 
     private void hideQuickChannelOverlay() {
         if (overlayPanel!=null) {
-            overlayPanel.animate().alpha(0f).setDuration(100).withEndAction(() -> {
-                if (!fullscreen) return;
-                overlayPanel.setVisibility(View.GONE);
-                overlayPanel.setAlpha(1f);
-            }).start();
+            overlayPanel.animate().cancel();
+            overlayPanel.setAlpha(1f);
+            overlayPanel.setVisibility(View.GONE);
         }
         overlayVisible=false;
+        if (channelEdgeToggle != null) channelEdgeToggle.setText("☰");
     }
 
     private void toggleFullscreen() {
@@ -816,15 +785,25 @@ public class MainActivity extends Activity {
         if (fullscreen) {
             contentLayout.setOrientation(LinearLayout.HORIZONTAL);
             contentLayout.addView(videoFrame, new LinearLayout.LayoutParams(-1, -1));
-            // Tam ekranda kanal paneli gizli bekler; telefonda sol kenara basılı tutunca açılır.
+            // Tam ekranda kanal çekmecesi gizli başlar; sol kenardaki tek dokunuş tutamacı açar.
             overlayPanel.setPadding(dp(10),dp(10),dp(10),dp(10));
             overlayPanel.setBackground(rounded(0xD9101928,dp(16)));
             FrameLayout.LayoutParams quickLp = new FrameLayout.LayoutParams(dp(tabletLike ? 320 : 236),-1,Gravity.LEFT | Gravity.CENTER_VERTICAL);
             quickLp.setMargins(dp(8),dp(10),0,dp(10));
             videoFrame.addView(overlayPanel,quickLp);
             overlayPanel.setVisibility(View.GONE);
+            overlayPanel.setAlpha(1f);
             overlayVisible = false;
-            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
+            quickChannelHoldTriggered = false;
+            if (channelEdgeToggle != null) {
+                channelEdgeToggle.setVisibility(View.VISIBLE);
+                channelEdgeToggle.setText("☰");
+                FrameLayout.LayoutParams edge = (FrameLayout.LayoutParams) channelEdgeToggle.getLayoutParams();
+                edge.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
+                edge.setMargins(0,0,0,0);
+                channelEdgeToggle.setLayoutParams(edge);
+                channelEdgeToggle.bringToFront();
+            }
             if (screenModeButton != null) screenModeButton.setVisibility(View.VISIBLE);
             if (orientationButton != null) orientationButton.setVisibility(View.VISIBLE);
             return;
@@ -1722,7 +1701,13 @@ public class MainActivity extends Activity {
                 view.setBackground(focusedBg);
                 if (hasFocus) channelScroll.smoothScrollTo(0, Math.max(0, tile.getTop() - dp(70)));
             });
-            tile.setOnClickListener(v -> play(index));
+            tile.setOnClickListener(v -> {
+                if (fullscreen) {
+                    quickChannelHoldTriggered = false;
+                    hideQuickChannelOverlay();
+                }
+                play(index);
+            });
             star.setFocusable(true);
             star.setFocusableInTouchMode(false);
             star.setContentDescription(channel.name + " favorilere ekle veya çıkar");
