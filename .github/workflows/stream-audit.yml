@@ -31,6 +31,7 @@ jobs:
         env:
           PROBE_TIMEOUT_SECONDS: ${{ github.event.inputs.timeout_seconds || '14' }}
           PROBE_CONCURRENCY: "4"
+          PROBE_CHANNELS: "CNN Türk,Sözcü TV,Ekotürk,TRT Haber,NTV,A Haber,Habertürk,Haber Global,Halk TV,24 TV,TGRT Haber,Bloomberg HT,Bengü Türk,Tele1,TV100"
         run: node .github/scripts/audit-streams.mjs
       - name: Add summary to workflow
         if: always()
