@@ -6,6 +6,10 @@ on:
     paths:
       - 'independent-player/**'
       - '.github/workflows/independent-apk.yml'
+  pull_request:
+    paths:
+      - 'independent-player/**'
+      - '.github/workflows/independent-apk.yml'
 jobs:
   build:
     runs-on: ubuntu-latest
