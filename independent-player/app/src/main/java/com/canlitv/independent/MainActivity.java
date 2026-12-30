@@ -767,25 +767,36 @@ public class MainActivity extends Activity {
         addVariant(list, "TRT 1", "720p", "https://tv-trt1.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT 2", "720p", "https://tv-trt2.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT Spor", "720p", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8");
-        addVariant(list, "TRT Spor Yıldız", "720p", "https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Spor Yıldız", "Alternatif", "https://tv-trtspor2.live.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Spor", "Alternatif", "https://tv-trtspor1.live.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Belgesel", "Alternatif", "https://tv-trtbelgesel.live.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Çocuk", "Alternatif", "https://tv-trtcocuk.live.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT EBA İlkokul", "Alternatif", "https://tv-e-okul00.live.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT EBA Lise", "Alternatif", "https://tv-e-okul02.live.trt.com.tr/master.m3u8");
+        addVariant(list, "TJK TV", "Alternatif", "https://tjktv.ercdn.net/tjktv.m3u8");
+        addVariant(list, "TV100", "Alternatif", "https://tv100.daioncdn.net/tv100/tv100_1080p.m3u8?app=web");
+        addVariant(list, "Tele1", "Alternatif 720p", "https://tele1dvr.blutv.com/blutv_tele1_dvr2/live_720p2000000kbps/index.m3u8");
+        addVariant(list, "TV Net", "Alternatif", "https://mn-nl.mncdn.com/tvnet/tvnet/playlist.m3u8");
+        addVariant(list, "Habertürk", "Alternatif", "https://tv.ensonhaber.com/haberturk/haberturk.m3u8");
+        addVariant(list, "TV2", "Alternatif", "https://mn-nl.mncdn.com/blutv_teve2/smil:teve2_sd.smil/playlist.m3u8");
         addVariant(list, "TRT Müzik", "360p", "https://tv-trtmuzik.medya.trt.com.tr/master_360.m3u8");
         addVariant(list, "TRT Müzik", "720p", "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT Türk", "360p", "https://tv-trtturk.medya.trt.com.tr/master_360.m3u8");
-        addVariant(list, "NTV", "720p", "https://dogus.daioncdn.net/ntv/ntv_720p.m3u8");
+
         addVariant(list, "Halk TV SD", "720p", "https://halktv-live.daioncdn.net/halktv/halktv_720p.m3u8");
         addVariant(list, "A Haber", "720p", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_720p.m3u8");
         addVariant(list, "Kanal D", "720p", "https://demiroren.daioncdn.net/kanald/kanald_720p.m3u8?app=kanald_web&ce=3");
-        addVariant(list, "Star TV", "720p", "https://dogus.daioncdn.net/startv/startv_720p.m3u8?app=a20ac41c-bdc3-4aa1-934d-26b484480ac9&ce=3");
-        addVariant(list, "TV8", "720p", "https://tv8.daioncdn.net/tv8/tv8_720p.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3");
-        addVariant(list, "Kanal 7", "720p", "https://kanal7-live.daioncdn.net/kanal7/kanal7_720p.m3u8");
-        addVariant(list, "Show TV", "720p", "https://ciner-live.daioncdn.net/showtv/showtv_720p.m3u8");
-        addVariant(list, "TGRT Haber", "720p", "https://tgrthaber-live.daioncdn.net/tgrthaber/tgrthaber_720p.m3u8");
+
+
+
+
+
         addVariant(list, "Bloomberg HT", "720p", "https://ciner.daioncdn.net/bloomberght/bloomberght_720p.m3u8");
-        addVariant(list, "Habertürk", "720p", "https://ciner.daioncdn.net/haberturktv/haberturktv_720p.m3u8");
+
         addVariant(list, "Bengü Türk", "720p", "https://tv.ensonhaber.com/benguturk/benguturk_720p.m3u8");
-        addVariant(list, "24 TV", "360p", "https://turkmedya-live.ercdn.net/tv24/tv24_360p.m3u8");
+
         addVariant(list, "24 TV", "480p", "https://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live_480p1250000kbps/index.m3u8");
-        addVariant(list, "24 TV", "720p", "https://turkmedya-live.ercdn.net/tv24/tv24_720p.m3u8");
+
         addVariant(list, "360", "480p", "https://360tv-live.lg.mncdn.com/tv360_turkmedya/live_480p1250000kbps/index.m3u8");
     }
 
@@ -797,6 +808,12 @@ public class MainActivity extends Activity {
         addYouTubeVariant(list, "NTV", "https://www.youtube.com/channel/UC9TDTjbOjFB9jADmPhSAPsw/live");
         addYouTubeVariant(list, "A Haber", "https://www.youtube.com/channel/UCKQhfw-lzz0uKnE1fY1PsAA/live");
         addYouTubeVariant(list, "Habertürk", "https://www.youtube.com/channel/UCn6dNfiRE_Xunu7iMyvD7AA/live");
+        addYouTubeVariant(list, "Halk TV", "https://www.youtube.com/@Halktvkanali/live");
+        addYouTubeVariant(list, "Haber Global", "https://www.youtube.com/@haberglobal/live");
+        addYouTubeVariant(list, "Bloomberg HT", "https://www.youtube.com/@bloomberght/live");
+        addYouTubeVariant(list, "TV100", "https://www.youtube.com/@tv100/live");
+        addYouTubeVariant(list, "Tele1", "https://www.youtube.com/@Tele1comtr/live");
+        addYouTubeVariant(list, "TV Net", "https://www.youtube.com/@TVNET/live");
     }
 
     private void addYouTubeVariant(ArrayList<Channel> list, String channelName, String url) {
