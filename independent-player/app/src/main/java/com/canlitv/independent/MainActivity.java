@@ -32,7 +32,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    private static final String DEFAULT_PLAYLIST_URL = "https://raw.githubusercontent.com/ersindede04-cmyk/canli-tv-apk-recovery/independent-android-player/independent-player/channels-tr.m3u";
+    private static final String DEFAULT_PLAYLIST_URL = "builtin://channels-tr.m3u";
 
     static class VideoChoice {
         Tracks.Group group;
@@ -187,7 +187,8 @@ public class MainActivity extends Activity {
     }
 
     private void loadPlaylist(String address) {
-        if (!(address.startsWith("https://") || address.startsWith("http://"))) {
+        boolean bundled = DEFAULT_PLAYLIST_URL.equals(address);
+        if (!bundled && !(address.startsWith("https://") || address.startsWith("http://"))) {
             status.setText("Geçerli bir HTTP veya HTTPS M3U adresi girin.");
             return;
         }
@@ -197,15 +198,20 @@ public class MainActivity extends Activity {
             ArrayList<Channel> found = new ArrayList<>();
             HttpURLConnection connection = null;
             try {
-                URL listUrl = new URL(address);
-                connection = (HttpURLConnection) listUrl.openConnection();
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(25000);
-                connection.setRequestProperty("User-Agent","CanliTVIndependent/1.1");
-                int response = connection.getResponseCode();
-                if (response < 200 || response >= 300) throw new Exception("HTTP " + response);
+                BufferedReader reader;
+                if (bundled) {
+                    reader = new BufferedReader(new InputStreamReader(getAssets().open("channels-tr.m3u"), "UTF-8"));
+                } else {
+                    URL listUrl = new URL(address);
+                    connection = (HttpURLConnection) listUrl.openConnection();
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(25000);
+                    connection.setRequestProperty("User-Agent","CanliTVIndependent/1.1");
+                    int response = connection.getResponseCode();
+                    if (response < 200 || response >= 300) throw new Exception("HTTP " + response);
+                    reader = new BufferedReader(new InputStreamReader(connection.getInputStream(),"UTF-8"));
+                }
                 String line, name = "Kanal", group = "", logo = "";
-                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(),"UTF-8"));
                 while ((line = reader.readLine()) != null) {
                     line = line.trim();
                     if (line.startsWith("#EXTINF")) {
