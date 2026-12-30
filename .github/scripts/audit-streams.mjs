@@ -42,7 +42,7 @@ if (fs.existsSync(candidateFile)) {
     if (type === "DIRECT" && parts.length >= 2) {
       const channel = parts[0].trim();
       const url = parts[1].trim();
-      const userAgent = parts[2]?.trim() || "";
+      const userAgent = parts[2]?.trim() || ""; // Optional per-source User-Agent from the candidate file.
       if (/^https?:\/\//i.test(url)) entries.push({ channel, label: "", kind: "Gönderilen doğrudan aday", url, user_agent: userAgent });
     } else if (type === "SOURCE" && parts.length >= 2) {
       const sourceName = parts[0].trim();
