@@ -82,7 +82,7 @@ const masterExpansionNotes = [];
 for (const item of masterCandidates) {
   try {
     const response = await fetch(item.url, {
-      headers: { "user-agent": "CanliTVStreamAudit/1.0", "accept": "application/vnd.apple.mpegurl,application/x-mpegURL,*/*" },
+      headers: { "user-agent": item.user_agent || "CanliTVStreamAudit/1.0", "accept": "application/vnd.apple.mpegurl,application/x-mpegURL,*/*" },
       signal: AbortSignal.timeout(12000)
     });
     if (!response.ok) throw new Error("HTTP " + response.status);
