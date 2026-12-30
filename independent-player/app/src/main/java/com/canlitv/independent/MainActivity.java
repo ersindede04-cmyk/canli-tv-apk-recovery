@@ -1710,7 +1710,7 @@ public class MainActivity extends Activity {
         if (channel == null) return;
         if (epgGuide == null) {
             nowPlaying.setText("●  ŞİMDİ YAYINDA   " + channel.name +
-                    (epgLoading ? "\\nPROGRAM REHBERİ   Yükleniyor..." : "\\nPROGRAM REHBERİ   Bilgi bulunamadı"));
+                    (epgLoading ? "\nPROGRAM REHBERİ   Yükleniyor..." : "\nPROGRAM REHBERİ   Bilgi bulunamadı"));
             return;
         }
         EpgGuide.Programme[] items = epgGuide.forChannel(channel.name);
@@ -1718,12 +1718,12 @@ public class MainActivity extends Activity {
         EpgGuide.Programme next = items.length > 1 ? items[1] : null;
         StringBuilder text = new StringBuilder("●  ŞİMDİ YAYINDA   ").append(channel.name);
         if (current != null) {
-            text.append("\\nŞİMDİ  ").append(EpgGuide.formatTime(current.startMillis)).append("–")
+            text.append("\nŞİMDİ  ").append(EpgGuide.formatTime(current.startMillis)).append("–")
                     .append(EpgGuide.formatTime(current.endMillis)).append("  ").append(current.title);
         } else {
-            text.append("\\nŞİMDİ  Program bilgisi bulunamadı");
+            text.append("\nŞİMDİ  Program bilgisi bulunamadı");
         }
-        if (next != null) text.append("\\nSONRA  ").append(EpgGuide.formatTime(next.startMillis)).append("  ").append(next.title);
+        if (next != null) text.append("\nSONRA  ").append(EpgGuide.formatTime(next.startMillis)).append("  ").append(next.title);
         nowPlaying.setText(text.toString());
     }
 
@@ -1740,14 +1740,14 @@ public class MainActivity extends Activity {
         if (items.length > 0 && items[0] != null) {
             EpgGuide.Programme p = items[0];
             message.append("ŞİMDİ  ").append(EpgGuide.formatTime(p.startMillis)).append("–")
-                    .append(EpgGuide.formatTime(p.endMillis)).append("\\n").append(p.title);
-            if (!p.description.isEmpty()) message.append("\\n").append(p.description);
+                    .append(EpgGuide.formatTime(p.endMillis)).append("\n").append(p.title);
+            if (!p.description.isEmpty()) message.append("\n").append(p.description);
         } else message.append("Şu anki program bilgisi bulunamadı.");
         if (items.length > 1 && items[1] != null) {
             EpgGuide.Programme p = items[1];
-            message.append("\\n\\nSONRA  ").append(EpgGuide.formatTime(p.startMillis)).append("–")
-                    .append(EpgGuide.formatTime(p.endMillis)).append("\\n").append(p.title);
-            if (!p.description.isEmpty()) message.append("\\n").append(p.description);
+            message.append("\n\nSONRA  ").append(EpgGuide.formatTime(p.startMillis)).append("–")
+                    .append(EpgGuide.formatTime(p.endMillis)).append("\n").append(p.title);
+            if (!p.description.isEmpty()) message.append("\n").append(p.description);
         }
         new AlertDialog.Builder(this).setTitle(channel.name + " · Program rehberi")
                 .setMessage(message.toString()).setPositiveButton("Kapat", null).show();
