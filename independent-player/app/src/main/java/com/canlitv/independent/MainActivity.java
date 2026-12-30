@@ -643,7 +643,7 @@ public class MainActivity extends Activity {
                 while ((line = reader.readLine()) != null) {
                     line = line.trim();
                     if (line.startsWith("#EXTINF")) {
-                        int comma = line.lastIndexOf(',');
+                        int comma = line.indexOf(',');
                         name = comma >= 0 ? line.substring(comma+1).trim() : "Kanal";
                         group = attribute(line,"group-title");
                         logo = attribute(line,"tvg-logo");
@@ -757,7 +757,7 @@ public class MainActivity extends Activity {
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
                 if (line.startsWith("#EXTINF")) {
-                    int comma = line.lastIndexOf(',');
+                    int comma = line.indexOf(',');
                     name = comma >= 0 ? line.substring(comma + 1).trim() : "Kanal";
                     group = attribute(line, "group-title");
                     logo = attribute(line, "tvg-logo");
