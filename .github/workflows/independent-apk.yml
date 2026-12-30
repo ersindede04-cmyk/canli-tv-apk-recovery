@@ -1,5 +1,5 @@
 name: Build independent APK
-# Version 1.8.5: thematic playlist expansion and M3U display-name parsing fix
+# Version 1.8.7: merged channel categories, alternate sources and responsive playback controls
 on:
   workflow_dispatch:
   push:
