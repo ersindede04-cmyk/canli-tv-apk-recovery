@@ -492,6 +492,20 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams edgeLp = new FrameLayout.LayoutParams(dp(42),dp(76),Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         edgeLp.setMargins(0,0,0,0);
         videoFrame.addView(channelEdgeToggle,edgeLp);
+        channelEdgeToggle.setOnTouchListener((v, event) -> {
+            if (!fullscreen) return false;
+            if (event.getAction() == MotionEvent.ACTION_DOWN && !overlayVisible) {
+                // Sol kenar tutamacına ilk temas menüyü anında açar.
+                // Açılış dokunuşu kanal seçimi sayılmaz; kullanıcı parmağını
+                // kaldırdıktan sonra listeyi serbestçe kaydırıp ayrı dokunur.
+                quickChannelHoldTriggered = true;
+                showQuickChannelOverlay();
+                return true;
+            }
+            if ((event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL)
+                    && quickChannelHoldTriggered && overlayVisible) return true;
+            return false;
+        });
         channelEdgeToggle.setOnClickListener(v -> {
             if (fullscreen) {
                 if (overlayVisible) {
@@ -575,7 +589,15 @@ public class MainActivity extends Activity {
         // Kanal menüsü artık video yüzeyindeki uzun basma hareketini ele geçirmez.
         // Liste kendi ScrollView hareketini yönetir; satıra ayrı dokunuş kanal seçer.
         playerView.setOnTouchListener((view, event) -> {
-            if (event.getAction() == MotionEvent.ACTION_DOWN) showPlayerOverlays();
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                showPlayerOverlays();
+                // Tam ekranda çekmece dışındaki görüntü alanına dokunmak listeyi kapatır.
+                // Çekmecenin içindeki dokunuşlar ScrollView/satır tıklamasına bırakılır.
+                if (fullscreen && overlayVisible) {
+                    quickChannelHoldTriggered = false;
+                    hideQuickChannelOverlay();
+                }
+            }
             return false;
         });
         videoFrame.setOnClickListener(v -> showPlayerOverlays());
@@ -1816,6 +1838,17 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        // Geri sırası: açık tam ekran kanal çekmecesi, tam ekran oynatıcı,
+        // ardından kategori/oynatıcı ekranından ana panele dönüş.
+        if (fullscreen && overlayVisible) {
+            quickChannelHoldTriggered = false;
+            hideQuickChannelOverlay();
+            return;
+        }
+        if (fullscreen) {
+            toggleFullscreen();
+            return;
+        }
         if (!homeScreenActive) {
             showHomeDashboard();
             return;
