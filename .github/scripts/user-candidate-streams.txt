@@ -3,8 +3,6 @@
 SOURCE|Free-Codecs Türkiye M3U|https://www.free-codecs.com/tv/tr.m3u
 SOURCE|TinyURL TV2M3|https://tinyurl.com/TV2M3
 SOURCE|Legal-IPTV current Türkiye list|https://streams.uzunmuhalefet.com/lists/tr.m3u
-SOURCE|Realist33 PremiumIptv gist|https://gist.githubusercontent.com/Realist33/ac2c70241965e8655bea15c1d6748b3b/raw/dcfb4d2e88ed5e8287b0486a6e013281c3df3739/PremiumIptv.m3u
-SOURCE|Realist33 Vavo TV gist|https://gist.githubusercontent.com/Realist33/7a2bfb5452cd155bf1b9c8132708c0eb/raw/6054ef9bd6f93d7db303c186053f2b4041be5dbc/VavoTvKategorilLogoLu.m3u
 DIRECT|176.65.153.23:6001 playlist|http://176.65.153.23:6001/playlist.m3u8
 DIRECT|176.65.153.44:8037 playlist|http://176.65.153.44:8037/playlist.m3u8
 DIRECT|176.65.153.87:7051 playlist|http://176.65.153.87:7051/playlist.m3u8
