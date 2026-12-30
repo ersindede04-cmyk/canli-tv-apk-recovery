@@ -76,7 +76,7 @@ public class MainActivity extends Activity {
     private LinearLayout channelItems, overlayPanel, rootLayout, contentLayout;
     private FrameLayout videoFrame;
     private View titleView, playlistEntry, statusView, nowPlayingView;
-    private TextView fullscreenButton, orientationButton, channelEdgeToggle, screenModeButton;
+    private TextView fullscreenButton, orientationButton, channelEdgeToggle, screenModeButton, epgButton;
     private boolean manualOrientationSet = false;
     private boolean manualLandscape = false;
     private boolean fullscreen = false;
@@ -437,6 +437,25 @@ public class MainActivity extends Activity {
         screenModeButton.setFocusableInTouchMode(false);
         videoFrame.addView(screenModeButton,screenModeLp);
         screenModeButton.setOnClickListener(v -> { showPlayerOverlays(); showScreenModeDialog(); });
+
+        epgButton = new TextView(this);
+        epgButton.setText("▦  REHBER");
+        epgButton.setTextColor(Color.WHITE);
+        epgButton.setTextSize(11);
+        epgButton.setTypeface(Typeface.DEFAULT_BOLD);
+        epgButton.setGravity(Gravity.CENTER);
+        epgButton.setPadding(dp(10),dp(7),dp(10),dp(7));
+        epgButton.setBackground(rounded(0xD8122638,dp(10)));
+        epgButton.setFocusable(true);
+        epgButton.setFocusableInTouchMode(false);
+        FrameLayout.LayoutParams epgLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.LEFT);
+        epgLp.setMargins(dp(112),dp(8),0,0);
+        videoFrame.addView(epgButton,epgLp);
+        epgButton.setOnClickListener(v -> {
+            showPlayerOverlays();
+            if (selectedChannel >= 0 && selectedChannel < channels.size()) showEpgDialog(channels.get(selectedChannel));
+            else Toast.makeText(this, "Önce bir kanal seçin.", Toast.LENGTH_SHORT).show();
+        });
 
         qualityButton.setOnClickListener(v -> { showPlayerOverlays(); showQualityDialog(); });
         playerView.setOnTouchListener((view, event) -> {
@@ -1659,11 +1678,13 @@ public class MainActivity extends Activity {
         fullscreenButton.setVisibility(View.VISIBLE);
         if (orientationButton != null) orientationButton.setVisibility(View.VISIBLE);
         if (screenModeButton != null) screenModeButton.setVisibility(View.VISIBLE);
+        if (epgButton != null) epgButton.setVisibility(View.VISIBLE);
         if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
         qualityButton.setAlpha(1f);
         fullscreenButton.setAlpha(1f);
         if (orientationButton != null) orientationButton.setAlpha(1f);
         if (screenModeButton != null) screenModeButton.setAlpha(1f);
+        if (epgButton != null) epgButton.setAlpha(1f);
         if (channelEdgeToggle != null) channelEdgeToggle.setAlpha(1f);
         if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
         hidePlayerOverlays = () -> {
@@ -1671,6 +1692,7 @@ public class MainActivity extends Activity {
             if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
             if (orientationButton != null) orientationButton.setVisibility(View.GONE);
             if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
+            if (epgButton != null) epgButton.setVisibility(View.GONE);
             if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
         };
         controlsHandler.postDelayed(hidePlayerOverlays, 4500);
