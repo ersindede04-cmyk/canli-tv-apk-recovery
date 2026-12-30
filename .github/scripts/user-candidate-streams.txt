@@ -53,3 +53,12 @@ DIRECT|Sözcü TV BluTV CDN adayı (özel UA)|https://szctvdvr.blutv.com/blutv_s
 DIRECT|Ekotürk BluTV sabit 720p adayı|https://ekoturk.blutv.com/blutv_ekoturk2/live_720p2000000kbps/index.m3u8|Lavf53.32.100
 DIRECT|Ekotürk YouTube HLS proxy adayı (denetim amaçlı)|https://ythls.kekikakademi.org/youtube/channel/UCAGVKxpAKwXMWdmcHbrvcwQ.m3u8
 DIRECT|Sözcü TV BluTV master adayı|https://szctvdvr.blutv.com/blutv_szctv_dvr/live.m3u8|Lavf53.32.100
+# Newly supplied public playlist sources: audit only; do not auto-import.
+SOURCE|merihfiliz 2026 Turkey playlist|https://raw.githubusercontent.com/merihfiliz/m3u-tv-list/main/tr-tv.m3u
+SOURCE|iptv-org Turkey playlist|https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tr.m3u
+SOURCE|Free-TV IPTV Turkey playlist|https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_turkey.m3u8
+SOURCE|rideordie16 Turkey national playlist|https://raw.githubusercontent.com/rideordie16/tv/main/tv2.m3u
+SOURCE|onureroz Turkey index playlist|https://onureroz.com/indirmeler/turk/index.m3u
+SOURCE|onureroz Turkey all playlist|https://onureroz.com/indirmeler/turk/all.m3u
+SOURCE|onureroz Turkey mixed playlist|https://onureroz.com/indirmeler/turk/karma-index.m3u
+SOURCE|onureroz world playlist|https://onureroz.com/indirmeler/dunya/index.m3u
