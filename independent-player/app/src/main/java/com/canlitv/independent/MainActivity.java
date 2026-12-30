@@ -784,6 +784,7 @@ public class MainActivity extends Activity {
                 }
                 addPublishedQualityVariants(found);
                 addOfficialYouTubeAlternatives(found);
+                normalizeAndGroupChannels(found);
                 final int updatedCount = refreshedLinks;
                 runOnUiThread(() -> {
                     channels.clear();
@@ -800,6 +801,101 @@ public class MainActivity extends Activity {
             }
         });
     }
+
+    // Merge duplicate channel records and canonicalize categories before rendering.
+    // This keeps a category in one contiguous section even when an M3U interleaves groups.
+    private void normalizeAndGroupChannels(ArrayList<Channel> list) {
+        ArrayList<Channel> merged = new ArrayList<>();
+        for (Channel incoming : list) {
+            if (incoming == null || incoming.name == null || incoming.name.trim().isEmpty()
+                    || incoming.url == null || incoming.url.trim().isEmpty()) continue;
+            incoming.group = canonicalChannelGroup(incoming.name, incoming.group);
+            String key = normalizeChannelName(incoming.name);
+            Channel existing = null;
+            for (Channel item : merged) {
+                if (key.equals(normalizeChannelName(item.name))) { existing = item; break; }
+            }
+            if (existing == null) { merged.add(incoming); continue; }
+            if ((existing.logo == null || existing.logo.isEmpty()) && incoming.logo != null) existing.logo = incoming.logo;
+            if (!existing.url.equals(incoming.url)) {
+                boolean duplicate = false;
+                for (StreamVariant v : existing.variants) if (v.url.equals(incoming.url)) { duplicate = true; break; }
+                if (!duplicate && isTrustedStreamHost(incoming.url)) existing.variants.add(new StreamVariant("Diğer kaynak", incoming.url));
+            }
+            for (StreamVariant v : incoming.variants) {
+                boolean duplicate = existing.url.equals(v.url);
+                for (StreamVariant old : existing.variants) if (old.url.equals(v.url)) { duplicate = true; break; }
+                if (!duplicate) existing.variants.add(v);
+            }
+            if (channelGroupRank(incoming.group) < channelGroupRank(existing.group)) existing.group = incoming.group;
+        }
+        merged.sort((a, b) -> {
+            int rank = Integer.compare(channelGroupRank(a.group), channelGroupRank(b.group));
+            return rank != 0 ? rank : safeText(a.group).compareToIgnoreCase(safeText(b.group));
+        });
+        list.clear();
+        list.addAll(merged);
+    }
+
+    private String canonicalChannelGroup(String channelName, String sourceGroup) {
+        String group = normalizeChannelName(sourceGroup);
+        String name = normalizeChannelName(channelName);
+        if (group.contains("haber") || group.contains("dunya") || isNewsChannel(name)) return "Haber";
+        if (group.contains("cocuk") || group.contains("cartoon") || group.contains("animation")
+                || name.contains("minikacocuk") || name.contains("minikago") || name.contains("trtcocuk")
+                || name.contains("spacetoon") || name.contains("zaroktv")) return "Çizgi Film";
+        if (group.contains("belgesel") || group.contains("documentary")) return "Belgesel";
+        if (group.contains("muzik") || group.contains("music")) return "Müzik";
+        if (group.contains("spor") || group.contains("sport")) return "Spor";
+        if (group.contains("ulusal") || group.contains("national")) return "Ulusal";
+        if (group.contains("sinema") || group.contains("movie") || group.contains("film")) return "Sinema";
+        if (group.contains("yerel") || group.contains("local")) return "Yerel";
+        if (group.contains("egitim") || group.contains("kamu")) return "Eğitim ve Kamu";
+        if (group.contains("kultur") || group.contains("sanat")) return "Kültür ve Sanat";
+        if (group.contains("yasam") || group.contains("tarim")) return "Yaşam";
+        if (group.contains("genel")) return "Genel";
+        if (group.isEmpty()) {
+            if (name.contains("trtbelgesel") || name.contains("cgtn")) return "Belgesel";
+            if (name.contains("trtmuzik") || name.contains("dreamturk") || name.contains("powerturk")
+                    || name.contains("number1") || name.contains("kralpop")) return "Müzik";
+            if (name.contains("trtspor") || name.contains("aspor") || name.contains("htspor")
+                    || name.contains("tjk") || name.contains("fbtv")) return "Spor";
+            if (name.contains("trt1") || name.contains("kanald") || name.contains("showtv")
+                    || name.equals("atv") || name.contains("startv") || name.contains("nowtv")
+                    || name.contains("tv8") || name.contains("teve2")) return "Ulusal";
+        }
+        return sourceGroup == null || sourceGroup.trim().isEmpty() ? "Diğer" : sourceGroup.trim();
+    }
+
+    private boolean isNewsChannel(String name) {
+        return name.equals("trthaber") || name.equals("cnnturk") || name.equals("ntv")
+                || name.equals("ahaber") || name.equals("haberturk") || name.equals("halktv")
+                || name.equals("tgrthaber") || name.equals("24tv") || name.equals("360")
+                || name.equals("apara") || name.equals("bloomberght") || name.equals("ekoturk")
+                || name.equals("finansturktv") || name.equals("flashhabertv") || name.equals("turkhabertv")
+                || name.equals("tvnet") || name.equals("tele1") || name.equals("ekoltv")
+                || name.equals("haberglobal") || name.equals("ilketv") || name.equals("cnbce")
+                || name.equals("tv100") || name.equals("benguturk") || name.equals("gzt");
+    }
+
+    private int channelGroupRank(String group) {
+        String value = normalizeChannelName(group);
+        if (value.equals("haber")) return 0;
+        if (value.equals("ulusal")) return 1;
+        if (value.equals("spor")) return 2;
+        if (value.equals("cizgifilm")) return 3;
+        if (value.equals("muzik")) return 4;
+        if (value.equals("belgesel")) return 5;
+        if (value.equals("sinema")) return 6;
+        if (value.equals("yerel")) return 7;
+        if (value.equals("egitimvekamu")) return 8;
+        if (value.equals("kulturvesanat")) return 9;
+        if (value.equals("yasam")) return 10;
+        if (value.equals("genel")) return 11;
+        return 12;
+    }
+
+    private String safeText(String value) { return value == null ? "" : value; }
 
     // 1.7.0: Public GitHub M3U listelerinde bulunan, yayıncı/CDN alan adlarındaki sabit kalite akışları.
     // Ana master.m3u8 adresi otomatik kalite için korunur; bunlar isteğe bağlı alternatiflerdir.
