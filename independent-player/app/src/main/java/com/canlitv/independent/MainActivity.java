@@ -155,7 +155,10 @@ public class MainActivity extends Activity {
         player = new ExoPlayer.Builder(this).setTrackSelector(trackSelector).build();
         player.addListener(new Player.Listener() {
             @Override public void onTracksChanged(Tracks tracks) {
-                runOnUiThread(() -> updateQualityButton());
+                runOnUiThread(() -> {
+                    applyPreferredQuality();
+                    updateQualityButton();
+                });
             }
             @Override public void onVideoSizeChanged(androidx.media3.common.VideoSize videoSize) {
                 runOnUiThread(() -> updateQualityButton());
@@ -1961,176 +1964,153 @@ public class MainActivity extends Activity {
             .show();
     }
 
-    private void updateQualityButton() {
-        if (qualityButton == null || player == null) return;
-        int count = 0;
-        java.util.HashSet<Integer> heights = new java.util.HashSet<>();
-        for (Tracks.Group group : player.getCurrentTracks().getGroups()) {
+    // Kullanıcının kalite tercihi kanal değişse ve uygulama yeniden açılsa da korunur.
+    // 0 = otomatik; diğer değerler hedef dikey çözünürlüktür.
+    private int preferredVideoHeight() {
+        return prefs == null ? 0 : prefs.getInt("preferred_video_height", 0);
+    }
+
+    private String qualityName(int height) {
+        if (height <= 0) return "OTOMATİK";
+        return height + "p";
+    }
+
+    private void applyPreferredQuality() {
+        if (player == null || prefs == null) return;
+        int target = preferredVideoHeight();
+        androidx.media3.common.TrackSelectionParameters.Builder builder =
+            player.getTrackSelectionParameters().buildUpon()
+                .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE);
+        if (target <= 0) {
+            player.setTrackSelectionParameters(builder.build());
+            return;
+        }
+
+        Tracks tracks = player.getCurrentTracks();
+        Tracks.Group bestGroup = null;
+        int bestIndex = -1;
+        int bestHeight = Integer.MAX_VALUE;
+        int highestBelow = -1;
+        Tracks.Group lowerGroup = null;
+        int lowerIndex = -1;
+
+        // Önce hedefe eşit veya daha yüksek en küçük çözünürlüğü bul.
+        // Örn. 360p yoksa 480p; o da yoksa 720p/1080p.
+        for (Tracks.Group group : tracks.getGroups()) {
             if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
             for (int i = 0; i < group.length; i++) {
                 if (!group.isTrackSupported(i)) continue;
-                int h = group.getTrackFormat(i).height;
-                if (h > 0 && heights.add(h)) count++;
+                int height = group.getTrackFormat(i).height;
+                if (height <= 0) continue;
+                if (height >= target && height < bestHeight) {
+                    bestHeight = height;
+                    bestGroup = group;
+                    bestIndex = i;
+                } else if (height < target && height > highestBelow) {
+                    highestBelow = height;
+                    lowerGroup = group;
+                    lowerIndex = i;
+                }
             }
         }
+
+        // Hedefin üzerinde hiçbir seçenek yoksa mevcut en yüksek kaliteyi kullan.
+        if (bestGroup == null && lowerGroup != null) {
+            bestGroup = lowerGroup;
+            bestIndex = lowerIndex;
+            bestHeight = highestBelow;
+        }
+        if (bestGroup == null || bestIndex < 0) return;
+
+        // Zaten seçiliyse tekrar seçim yapıp oynatımı döngüye sokma.
+        if (bestGroup.isTrackSelected(bestIndex)) return;
+        builder.setOverrideForType(new TrackSelectionOverride(
+            bestGroup.getMediaTrackGroup(), bestIndex));
+        player.setTrackSelectionParameters(builder.build());
+    }
+
+    private void updateQualityButton() {
+        if (qualityButton == null || player == null) return;
+        int preferred = preferredVideoHeight();
+        if (preferred > 0) {
+            int actual = player.getVideoSize().height;
+            qualityButton.setText("⚙  " + preferred + "p"
+                + (actual > 0 && actual != preferred ? " · " + actual + "p" : ""));
+            return;
+        }
         androidx.media3.common.VideoSize size = player.getVideoSize();
-        if (count > 1) qualityButton.setText("⚙  KALİTE");
-        else if (size.height > 0) qualityButton.setText("⚙  " + size.height + "p");
-        else qualityButton.setText("⚙  OTOMATİK");
+        qualityButton.setText(size.height > 0 ? "⚙  " + size.height + "p" : "⚙  OTOMATİK");
     }
 
     private void showQualityDialog() {
-        ArrayList<VideoChoice> choices = new ArrayList<>();
+        final int[] heights = {0, 240, 360, 480, 576, 720, 1080, 1440, 2160};
         ArrayList<String> labels = new ArrayList<>();
-        ArrayList<StreamVariant> sourceChoices = new ArrayList<>();
-        labels.add("Otomatik · ana yayın");
-        Tracks tracks = player.getCurrentTracks();
-        java.util.HashSet<String> seen = new java.util.HashSet<>();
-        boolean has360 = false;
-        boolean has480 = false;
-        for (Tracks.Group group : tracks.getGroups()) {
-            if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
-            for (int i = 0; i < group.length; i++) {
-                if (!group.isTrackSupported(i)) continue;
-                androidx.media3.common.Format format = group.getTrackFormat(i);
-                if (format.height <= 0) continue;
-                has360 |= format.height == 360;
-                has480 |= format.height == 480;
-                String label = format.height + "p";
-                if (format.width > 0) label += " (" + format.width + "×" + format.height + ")";
-                if (format.bitrate > 0) label += " · " + Math.round(format.bitrate / 1000f) + " kbps";
-                if (seen.add(label)) choices.add(new VideoChoice(group, i, label));
-            }
-        }
+        labels.add("Otomatik · yayın kendi kalitesini seçsin");
+        labels.add("240p");
+        labels.add("360p · Veri tasarrufu");
+        labels.add("480p");
+        labels.add("576p");
+        labels.add("720p · HD");
+        labels.add("1080p · Full HD");
+        labels.add("1440p · QHD");
+        labels.add("2160p · 4K");
 
-        // HLS master playlist gerçekten bu seviyeleri sunuyorsa hızlı kalite sınırları gösterilir.
-        int cap360Index = -1;
-        int cap480Index = -1;
-        int cap576Index = -1;
-        int cap720Index = -1;
-        int cap1080Index = -1;
-        int cap1440Index = -1;
-        int cap2160Index = -1;
-        boolean has720 = false;
-        boolean has1080 = false;
-        boolean has576 = false;
-        boolean has1440 = false;
-        boolean has2160 = false;
-        for (Tracks.Group group : tracks.getGroups()) {
-            if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
-            for (int i = 0; i < group.length; i++) {
-                if (!group.isTrackSupported(i)) continue;
-                int h = group.getTrackFormat(i).height;
-                has576 |= h == 576;
-                has720 |= h == 720;
-                has1080 |= h == 1080;
-                has1440 |= h == 1440;
-                has2160 |= h == 2160;
-            }
-        }
-        if (has360) { cap360Index = labels.size(); labels.add("Veri tasarrufu · en fazla 360p"); }
-        if (has480) { cap480Index = labels.size(); labels.add("Dengeli · en fazla 480p"); }
-        if (has576) { cap576Index = labels.size(); labels.add("SD+ · en fazla 576p"); }
-        if (has720) { cap720Index = labels.size(); labels.add("HD · en fazla 720p"); }
-        if (has1080) { cap1080Index = labels.size(); labels.add("Full HD · en fazla 1080p"); }
-        if (has1440) { cap1440Index = labels.size(); labels.add("QHD · en fazla 1440p"); }
-        if (has2160) { cap2160Index = labels.size(); labels.add("4K · en fazla 2160p"); }
-
-        int trackChoiceStart = labels.size();
-        for (VideoChoice choice : choices) labels.add(choice.label);
-        int variantChoiceStart = labels.size();
-
-        Channel current = selectedChannel >= 0 && selectedChannel < channels.size() ? channels.get(selectedChannel) : null;
-        if (current != null) {
+        Channel current = selectedChannel >= 0 && selectedChannel < channels.size()
+            ? channels.get(selectedChannel) : null;
+        int variantStart = labels.size();
+        if (current != null && !current.variants.isEmpty()) {
+            labels.add("────────  ALTERNATİF YAYINLAR  ────────");
             for (StreamVariant variant : current.variants) {
                 labels.add(variant.youtube ? "YouTube · ikinci kaynak" : variant.label + " · alternatif yayın");
-                sourceChoices.add(variant);
             }
         }
-        if (labels.size() == 1) {
-            androidx.media3.common.VideoSize size = player.getVideoSize();
-            String currentSize = size.width > 0 && size.height > 0 ? size.width + "×" + size.height + " (" + size.height + "p)" : "bilgi bekleniyor";
-            new AlertDialog.Builder(this).setTitle("Görüntü kalitesi")
-                .setMessage("Bu kanalın yayın kaynağı yalnızca tek kalite sunuyor. 360p/480p seçeneği kaynakta bulunmadığı için üretilemez. Otomatik yayın kalitesi kullanılmaya devam ediyor. Aktif görüntü: " + currentSize + ".")
-                .setPositiveButton("Tamam", null).show();
-            return;
-        }
-        final int lowIndex = cap360Index;
-        final int balancedIndex = cap480Index;
-        final int sdPlusIndex = cap576Index;
-        final int hdIndex = cap720Index;
-        final int fullHdIndex = cap1080Index;
-        final int qhdIndex = cap1440Index;
-        final int uhdIndex = cap2160Index;
-        new AlertDialog.Builder(this).setTitle("Görüntü kalitesi")
-            .setItems(labels.toArray(new String[0]), (dialog, which) -> {
-                if (which == 0) {
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-                        .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE).build());
-                    if (current != null) {
-                        player.setMediaItem(MediaItem.fromUri(current.url));
-                        player.prepare(); player.play();
-                    }
-                    qualityButton.setText("⚙  OTOMATİK");
-                } else if (which == lowIndex && lowIndex >= 0) {
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-                        .setMaxVideoSize(640, 360).build());
-                    qualityButton.setText("⚙  360p'ye kadar");
-                } else if (which == balancedIndex && balancedIndex >= 0) {
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-                        .setMaxVideoSize(854, 480).build());
-                    qualityButton.setText("⚙  480p'ye kadar");
-                } else if (which == sdPlusIndex && sdPlusIndex >= 0) {
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(1024, 576).build());
-                    qualityButton.setText("⚙  576p'ye kadar");
-                } else if (which == hdIndex && hdIndex >= 0) {
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(1280, 720).build());
-                    qualityButton.setText("⚙  720p'ye kadar");
-                } else if (which == fullHdIndex && fullHdIndex >= 0) {
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(1920, 1080).build());
-                    qualityButton.setText("⚙  1080p'ye kadar");
-                } else if (which == qhdIndex && qhdIndex >= 0) {
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(2560, 1440).build());
-                    qualityButton.setText("⚙  1440p'ye kadar");
-                } else if (which == uhdIndex && uhdIndex >= 0) {
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(3840, 2160).build());
-                    qualityButton.setText("⚙  2160p'ye kadar");
-                } else if (which >= trackChoiceStart && which < variantChoiceStart) {
-                    VideoChoice choice = choices.get(which - trackChoiceStart);
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-                        .setOverrideForType(new TrackSelectionOverride(choice.group.getMediaTrackGroup(), choice.trackIndex)).build());
-                    qualityButton.setText("⚙  " + choice.label);
-                } else if (which >= variantChoiceStart) {
-                    StreamVariant variant = sourceChoices.get(which - variantChoiceStart);
-                    if (variant.youtube) {
-                        try {
-                            if (player != null) player.pause();
-                            android.content.Intent intent = new android.content.Intent(
-                                android.content.Intent.ACTION_VIEW, android.net.Uri.parse(variant.url));
-                            startActivity(intent);
-                            status.setText("YouTube alternatifi açılıyor: " + current.name);
-                        } catch (Exception ex) {
-                            status.setText("YouTube açılamadı. Cihazda YouTube uygulamasını veya uyumlu tarayıcıyı kontrol edin.");
-                        }
-                    } else {
+
+        int selected = 0;
+        int savedHeight = preferredVideoHeight();
+        for (int i = 0; i < heights.length; i++) if (heights[i] == savedHeight) selected = i;
+        new AlertDialog.Builder(this).setTitle("Genel görüntü kalitesi")
+            .setSingleChoiceItems(labels.toArray(new String[0]), selected, (dialog, which) -> {
+                if (which < heights.length) {
+                    int chosenHeight = heights[which];
+                    prefs.edit().putInt("preferred_video_height", chosenHeight).apply();
+                    if (player != null) {
                         player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                            .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
-                            .clearOverridesOfType(C.TRACK_TYPE_VIDEO).build());
-                        player.setMediaItem(MediaItem.fromUri(variant.url));
-                        player.prepare(); player.play();
-                        qualityButton.setText("⚙  " + variant.label);
+                            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                            .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE).build());
+                        applyPreferredQuality();
                     }
+                    qualityButton.setText("⚙  " + qualityName(chosenHeight));
+                    Toast.makeText(this, chosenHeight == 0
+                        ? "Otomatik kalite seçildi."
+                        : chosenHeight + "p tercihi tüm kanallar için kaydedildi.",
+                        Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                    return;
                 }
+                if (current == null || which <= variantStart) return;
+                StreamVariant variant = current.variants.get(which - variantStart - 1);
+                if (variant.youtube) {
+                    try {
+                        if (player != null) player.pause();
+                        startActivity(new android.content.Intent(
+                            android.content.Intent.ACTION_VIEW, android.net.Uri.parse(variant.url)));
+                        status.setText("YouTube alternatifi açılıyor: " + current.name);
+                    } catch (Exception ex) {
+                        status.setText("YouTube açılamadı. Cihazda YouTube uygulamasını veya uyumlu tarayıcıyı kontrol edin.");
+                    }
+                } else {
+                    if (player != null) {
+                        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                            .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE).build());
+                        player.setMediaItem(MediaItem.fromUri(variant.url));
+                        player.prepare();
+                        player.play();
+                    }
+                    status.setText(current.name + " alternatif kaynağı açılıyor. Kayıtlı kalite tercihi korunacak.");
+                }
+                dialog.dismiss();
             }).setNegativeButton("Kapat", null).show();
     }
 
@@ -2267,8 +2247,9 @@ public class MainActivity extends Activity {
             player.setTrackSelectionParameters(
                 player.getTrackSelectionParameters().buildUpon()
                     .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                    .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
                     .build());
-            qualityButton.setText("⚙  KALİTE");
+            qualityButton.setText("⚙  " + qualityName(preferredVideoHeight()));
             player.setMediaItem(MediaItem.fromUri(channel.url));
             player.prepare();
             player.play();
