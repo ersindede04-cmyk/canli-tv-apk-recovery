@@ -81,3 +81,10 @@ DIRECT|Ülke TV|https://livetv.radyotvonline.net/kanal7live/ulketv/playlist.m3u8
 DIRECT|DMAX 720p|https://dogus-live.daioncdn.net/dmax/dmax_720p.m3u8
 DIRECT|TLC 720p|https://dogus-live.daioncdn.net/tlc/tlc_720p.m3u8
 DIRECT|TV100 Ensonhaber HLS|https://tv.ensonhaber.com/tv100/tv100.m3u8
+# 2026-12-31: TV100 / CNN Türk / Sözcü TV doğrudan HLS adayları — denetim amaçlı.
+DIRECT|TV100 resmi dağıtım CDN 1080p adayı|https://tv100-live.daioncdn.net/tv100/tv100_1080p.m3u8
+DIRECT|TV100 Daion CDN master adayı|https://tv100.daioncdn.net/tv100/master.m3u8
+DIRECT|CNN Türk Duhnet yayıncı CDN adayı|https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8
+DIRECT|CNN Türk bilinen IP akışı yeniden kontrol|http://85.117.61.84/cnnturk/index.m3u8
+DIRECT|Sözcü TV Daion CDN master adayı|https://szctv.daioncdn.net/szctv/master.m3u8
+DIRECT|Sözcü TV BluTV DVR (yetki kontrolü; entegrasyon adayı değil)|https://szctvdvr.blutv.com/blutv_szctv_dvr/live_720p4350000kbps/index.m3u8|Lavf53.32.100
