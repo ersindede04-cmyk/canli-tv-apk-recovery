@@ -284,7 +284,7 @@ public class MainActivity extends Activity {
         statusView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         nowPlayingView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         fullscreenButton.setText(fullscreen ? "⤢ TAM EKRANDAN ÇIK" : "⛶ TAM EKRAN");
-        setRequestedOrientation(fullscreen ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        setRequestedOrientation(fullscreen ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
             : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
     }
 
@@ -293,33 +293,38 @@ public class MainActivity extends Activity {
         android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
         boolean tabletLike = Math.min(metrics.widthPixels, metrics.heightPixels) / metrics.density >= 600f;
         boolean landscape = metrics.widthPixels > metrics.heightPixels;
-        if (tabletLike) {
-            if (overlayPanel.getParent() instanceof android.view.ViewGroup) {
-                ((android.view.ViewGroup) overlayPanel.getParent()).removeView(overlayPanel);
-            }
-            if (videoFrame.getParent() instanceof android.view.ViewGroup) {
-                ((android.view.ViewGroup) videoFrame.getParent()).removeView(videoFrame);
-            }
+
+        // Önce mevcut ebeveynlerden ayır; yeniden yönlendirmede çift ebeveyn oluşmasını önle.
+        if (overlayPanel.getParent() instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) overlayPanel.getParent()).removeView(overlayPanel);
+        }
+        if (videoFrame.getParent() instanceof android.view.ViewGroup) {
+            ((android.view.ViewGroup) videoFrame.getParent()).removeView(videoFrame);
+        }
+        contentLayout.removeAllViews();
+
+        if (tabletLike && landscape) {
+            // Tablet yatay: solda bağımsız kanal sütunu, sağda geniş yayın.
             contentLayout.setOrientation(LinearLayout.HORIZONTAL);
-            LinearLayout.LayoutParams side = new LinearLayout.LayoutParams(dp(landscape ? 270 : 250),-1);
-            side.setMargins(dp(8),dp(8),dp(6),dp(8));
-            contentLayout.addView(overlayPanel,side);
-            contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(0,-1,1));
             overlayPanel.setPadding(dp(10),dp(10),dp(10),dp(10));
+            contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(dp(270),-1));
+            contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(0,-1,1));
+            overlayToggle.setText("▤  KANALLAR  ·  " + channels.size());
+        } else if (tabletLike) {
+            // Tablet dikey: üstte geniş video, altta yatay ekranı kullanan kanal alanı.
+            contentLayout.setOrientation(LinearLayout.VERTICAL);
+            overlayPanel.setPadding(dp(10),dp(8),dp(10),dp(8));
+            contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,0,1));
+            contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(-1,dp(220)));
             overlayToggle.setText("▤  KANALLAR  ·  " + channels.size());
         } else {
-            if (overlayPanel.getParent() instanceof android.view.ViewGroup) {
-                ((android.view.ViewGroup) overlayPanel.getParent()).removeView(overlayPanel);
-            }
-            if (videoFrame.getParent() instanceof android.view.ViewGroup) {
-                ((android.view.ViewGroup) videoFrame.getParent()).removeView(videoFrame);
-            }
+            // Telefon: video tam alanı kullanır, kanal listesi video üzerinde açılır.
             contentLayout.setOrientation(LinearLayout.HORIZONTAL);
             contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,-1));
+            overlayPanel.setPadding(dp(7),dp(7),dp(7),dp(7));
             FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(dp(174),dp(300),Gravity.TOP | Gravity.LEFT);
             overlayLp.setMargins(dp(8),dp(8),0,0);
             videoFrame.addView(overlayPanel,overlayLp);
-            overlayPanel.setPadding(dp(7),dp(7),dp(7),dp(7));
             updateChannelPanelSize();
         }
         overlayPanel.setVisibility(View.VISIBLE);
