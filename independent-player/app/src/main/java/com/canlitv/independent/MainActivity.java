@@ -166,7 +166,10 @@ public class MainActivity extends Activity {
         root.addView(nowPlaying);
 
         setContentView(root);
-        load.setOnClickListener(v -> loadPlaylist(playlistUrl.getText().toString().trim()));
+        load.setOnClickListener(v -> {
+            String value = playlistUrl.getText().toString().trim();
+            loadPlaylist("Yerleşik Türkiye kanal listesi".equals(value) ? DEFAULT_PLAYLIST_URL : value);
+        });
         qualityButton.setOnClickListener(v -> showQualityDialog());
         overlayToggle.setOnClickListener(v -> {
             overlayVisible = !overlayVisible;
@@ -175,10 +178,10 @@ public class MainActivity extends Activity {
         });
 
         String saved = prefs.getString("playlist_url","");
-        if (saved.isEmpty()) {
+        if (saved.isEmpty() || saved.startsWith("https://raw.githubusercontent.com/ersindede04-cmyk/canli-tv-apk-recovery/")) {
             saved = DEFAULT_PLAYLIST_URL;
-            playlistUrl.setText(saved);
         }
+        playlistUrl.setText(DEFAULT_PLAYLIST_URL.equals(saved) ? "Yerleşik Türkiye kanal listesi" : saved);
         if (!saved.isEmpty()) loadPlaylist(saved);
     }
 
