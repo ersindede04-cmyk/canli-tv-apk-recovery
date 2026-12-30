@@ -1,9 +1,9 @@
-// Build target: 1.7.5, adds a circular exit button with confirmation and clean player shutdown.
+// Build target: 1.8.0, modern translucent auto-hiding player controls and custom TV launcher icon.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 23; versionName '1.7.5' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 24; versionName '1.8.0' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
