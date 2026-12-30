@@ -12,6 +12,8 @@ on:
     paths:
       - ".github/scripts/audit-streams.mjs"
       - ".github/workflows/stream-audit.yml"
+      - "independent-player/app/src/main/assets/channels-tr.m3u"
+      - "independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java"
 permissions:
   contents: read
 jobs:
