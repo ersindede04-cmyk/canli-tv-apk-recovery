@@ -1,5 +1,5 @@
 name: Build independent APK
-# Version 1.8.7: merged channel categories, alternate sources and responsive playback controls
+# Version 1.8.8: unified channel groups, Umay and Güneş public streams, and backup sources
 on:
   workflow_dispatch:
   push:
