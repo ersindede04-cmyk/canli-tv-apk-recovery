@@ -1,0 +1,102 @@
+import fs from "node:fs";
+import { spawn } from "node:child_process";
+
+const playlistPath = "independent-player/app/src/main/assets/channels-tr.m3u";
+const activityPath = "independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java";
+const outputDir = "stream-audit-results";
+fs.mkdirSync(outputDir, { recursive: true });
+const playlist = fs.readFileSync(playlistPath, "utf8");
+const activity = fs.readFileSync(activityPath, "utf8");
+const entries = [];
+let current = null;
+
+for (const raw of playlist.split(/\r?\n/)) {
+  const line = raw.trim();
+  if (line.startsWith("#EXTINF")) {
+    const comma = line.lastIndexOf(",");
+    current = { channel: comma >= 0 ? line.slice(comma + 1).trim() : "Kanal", kind: "Ana kaynak", label: "" };
+  } else if (line && !line.startsWith("#") && current) {
+    if (/^https?:\/\//i.test(line)) entries.push({ ...current, url: line });
+    current = null;
+  }
+}
+const variantPattern = /addVariant\(list,\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\s*\);/g;
+for (const match of activity.matchAll(variantPattern)) {
+  entries.push({ channel: match[1], label: match[2], kind: "Alternatif kalite kaynağı", url: match[3] });
+}
+const unique = [...new Map(entries.map(item => [item.channel + "\n" + item.url, item])).values()];
+const timeoutMs = Math.max(5000, Number(process.env.PROBE_TIMEOUT_MS || 14000));
+const concurrency = Math.max(1, Math.min(8, Number(process.env.PROBE_CONCURRENCY || 4)));
+let cursor = 0;
+const results = new Array(unique.length);
+
+function probe(item) {
+  return new Promise(resolve => {
+    const args = ["-v","error","-user_agent","CanliTVStreamAudit/1.0","-rw_timeout","9000000",
+      "-analyzeduration","1000000","-probesize","1000000","-read_intervals","%+4",
+      "-show_entries","stream=codec_type,codec_name,width,height,bit_rate","-of","json",item.url];
+    let stdout = "", stderr = "", timedOut = false, settled = false;
+    const child = spawn("ffprobe", args, { stdio: ["ignore","pipe","pipe"] });
+    const timer = setTimeout(() => { timedOut = true; child.kill("SIGKILL"); }, timeoutMs);
+    child.stdout.on("data", chunk => { if (stdout.length < 200000) stdout += chunk.toString(); });
+    child.stderr.on("data", chunk => { if (stderr.length < 8000) stderr += chunk.toString(); });
+    child.on("error", error => finish(null, error.message));
+    child.on("close", code => finish(code, null));
+    function finish(code, spawnError) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      let parsed = {};
+      try { parsed = JSON.parse(stdout || "{}"); } catch {}
+      const streams = Array.isArray(parsed.streams) ? parsed.streams : [];
+      const video = streams.find(stream => stream.codec_type === "video");
+      const audio = streams.find(stream => stream.codec_type === "audio");
+      let status = "BAŞARISIZ";
+      if (!timedOut && !spawnError && code === 0 && video) status = "ÇALIŞIYOR";
+      else if (!timedOut && !spawnError && code === 0 && audio) status = "YALNIZCA SES";
+      else if (timedOut) status = "ZAMAN AŞIMI";
+      const height = video?.height || null;
+      const labelHeight = Number((item.label || "").match(/(\d{3,4})p/i)?.[1] || 0);
+      resolve({
+        channel:item.channel, kind:item.kind, expected_quality:item.label || "", status,
+        video_codec:video?.codec_name || "", audio_codec:audio?.codec_name || "",
+        width:video?.width || null, height, actual_quality:height ? height + "p" : "",
+        label_mismatch:Boolean(labelHeight && height && Math.abs(labelHeight-height)>80),
+        url:item.url,
+        error:(spawnError || (timedOut ? new Error("Zaman aşımı") : code !== 0 ? new Error(stderr.trim() || "ffprobe exit " + code) : null))?.message || ""
+      });
+    }
+  });
+}
+async function worker() {
+  while (true) {
+    const index = cursor++;
+    if (index >= unique.length) return;
+    results[index] = await probe(unique[index]);
+    const done = results.filter(Boolean).length;
+    if (done % 10 === 0 || done === unique.length) console.log("Kontrol: " + done + "/" + unique.length);
+  }
+}
+await Promise.all(Array.from({ length:concurrency }, () => worker()));
+const summary = {
+  generated_at:new Date().toISOString(), total:results.length,
+  working:results.filter(x=>x.status==="ÇALIŞIYOR").length,
+  audio_only:results.filter(x=>x.status==="YALNIZCA SES").length,
+  timed_out:results.filter(x=>x.status==="ZAMAN AŞIMI").length,
+  failed:results.filter(x=>x.status==="BAŞARISIZ").length,
+  quality_label_mismatches:results.filter(x=>x.label_mismatch).length,
+  note:"Kısa FFprobe kontrolü erişilebilir medya akışını ve bildirilen çözünürlüğü sınar; uzun süreli kararlılığı veya Android cihazında oynatılabilirliği tek başına kanıtlamaz."
+};
+fs.writeFileSync(outputDir + "/report.json", JSON.stringify({summary,results}, null, 2));
+const columns=["channel","kind","expected_quality","status","video_codec","audio_codec","width","height","actual_quality","label_mismatch","url","error"];
+const csvCell=value=>'"'+String(value??"").replaceAll('"','""')+'"';
+fs.writeFileSync(outputDir + "/report.csv", [columns.join(","),...results.map(row=>columns.map(col=>csvCell(row[col])).join(","))].join("\n"));
+const md=["# Canlı TV yayın denetimi","",
+  "- Tarih: "+summary.generated_at,"- Denetlenen kaynak: "+summary.total,
+  "- Çalışıyor: "+summary.working,"- Yalnızca ses: "+summary.audio_only,
+  "- Zaman aşımı: "+summary.timed_out,"- Başarısız: "+summary.failed,
+  "- Etiket/gerçek çözünürlük uyuşmazlığı: "+summary.quality_label_mismatches,"",
+  summary.note,"","| Kanal | Kaynak | Sonuç | Çözünürlük |","|---|---|---|---|",
+  ...results.map(row=>"| "+row.channel.replaceAll("|","/")+" | "+row.kind+(row.expected_quality?" ("+row.expected_quality+")":"")+" | "+row.status+" | "+(row.actual_quality||"Belirlenemedi")+" |")];
+fs.writeFileSync(outputDir + "/report.md", md.join("\n"));
+console.log(JSON.stringify(summary,null,2));
