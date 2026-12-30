@@ -41,3 +41,13 @@ Yerleşik kanal listesi kategoriye göre sıralanır ve `group-title` alanları 
 - Koza TV yayıncı CDN adresi korunmuştur.
 - Kaynak depo da yayınların anlık test edilmediğini belirtiyor. APK derleme başarısı, her kanalın canlı oynatıldığını kanıtlamaz.
 - Kategoriler: Haber 17, Ulusal 22, Belgesel ve Yaşam 3, Spor 6, Müzik 12, Çocuk 5, Yerel 24, Eğitim ve Kamu 5, Genel 7.
+
+
+## Sürüm 1.5.0: Tam ekran ve ekran yönü
+
+- Oynatıcıya tam ekran düğmesi eklendi; tam ekrana geçerken yatay ekran ve sistem çubuklarını gizleme kullanılır.
+- Tam ekrandan çıkınca uygulama normal görünümüne ve cihazın varsayılan ekran yönü davranışına döner.
+- Normal kullanımda cihazın dikey/yatay ekran yönü değişiklikleri desteklenir.
+- Kalite menüsü, yayın tarafından bildirilen gerçek video çözünürlüklerini gösterir. 240p/360p/480p/720p/1080p seçenekleri yalnızca kaynakta varsa seçilebilir; olmayan çözünürlükler üretilmez.
+- Öncelik temel canlı yayın, kanal değiştirme ve kararlı oynatıcıdır. PiP/bölünmüş ekran sonraki sürüm için ertelenmiştir.
+- Gerçek cihazda tam ekran, yatay/dikey dönüş ve her kanalın oynatılması ayrıca test edilmelidir.
