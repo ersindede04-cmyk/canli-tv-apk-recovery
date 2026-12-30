@@ -58,7 +58,9 @@ public class MainActivity extends Activity {
 
     static class StreamVariant {
         String label, url;
-        StreamVariant(String l, String u) { label=l; url=u; }
+        boolean youtube;
+        StreamVariant(String l, String u) { label=l; url=u; youtube=false; }
+        StreamVariant(String l, String u, boolean y) { label=l; url=u; youtube=y; }
     }
 
     static class Channel {
@@ -737,6 +739,7 @@ public class MainActivity extends Activity {
                     } catch (Exception ignored) { }
                 }
                 addPublishedQualityVariants(found);
+                addOfficialYouTubeAlternatives(found);
                 final int updatedCount = refreshedLinks;
                 runOnUiThread(() -> {
                     channels.clear();
@@ -783,6 +786,30 @@ public class MainActivity extends Activity {
         addVariant(list, "24 TV", "480p", "https://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live_480p1250000kbps/index.m3u8");
         addVariant(list, "24 TV", "720p", "https://turkmedya-live.ercdn.net/tv24/tv24_720p.m3u8");
         addVariant(list, "360", "480p", "https://360tv-live.lg.mncdn.com/tv360_turkmedya/live_480p1250000kbps/index.m3u8");
+    }
+
+    // Resmî kanalların herkese açık YouTube canlı sekmeleri ikinci kaynak olarak sunulur.
+    // Bunlar HLS değildir; seçildiğinde YouTube uygulaması veya uyumlu tarayıcı açılır.
+    private void addOfficialYouTubeAlternatives(ArrayList<Channel> list) {
+        addYouTubeVariant(list, "TRT Haber", "https://www.youtube.com/channel/UCBgTP2LOFVPmq15W-RH-WXA/live");
+        addYouTubeVariant(list, "CNN Türk", "https://www.youtube.com/channel/UCV6zcRug6Hqp1UX_FdyUeBg/live");
+        addYouTubeVariant(list, "NTV", "https://www.youtube.com/channel/UC9TDTjbOjFB9jADmPhSAPsw/live");
+        addYouTubeVariant(list, "A Haber", "https://www.youtube.com/channel/UCKQhfw-lzz0uKnE1fY1PsAA/live");
+        addYouTubeVariant(list, "Habertürk", "https://www.youtube.com/channel/UCn6dNfiRE_Xunu7iMyvD7AA/live");
+    }
+
+    private void addYouTubeVariant(ArrayList<Channel> list, String channelName, String url) {
+        String key = normalizeChannelName(channelName);
+        for (Channel channel : list) {
+            if (normalizeChannelName(channel.name).equals(key)) {
+                boolean duplicate = false;
+                for (StreamVariant variant : channel.variants) {
+                    if (variant.url.equals(url)) { duplicate = true; break; }
+                }
+                if (!duplicate) channel.variants.add(new StreamVariant("YouTube", url, true));
+                return;
+            }
+        }
     }
 
     private void addVariant(ArrayList<Channel> list, String channelName, String label, String url) {
@@ -1084,7 +1111,7 @@ public class MainActivity extends Activity {
         Channel current = selectedChannel >= 0 && selectedChannel < channels.size() ? channels.get(selectedChannel) : null;
         if (current != null) {
             for (StreamVariant variant : current.variants) {
-                labels.add(variant.label + " · alternatif yayın");
+                labels.add(variant.youtube ? "YouTube · ikinci kaynak" : variant.label + " · alternatif yayın");
                 sourceChoices.add(variant);
             }
         }
@@ -1128,12 +1155,24 @@ public class MainActivity extends Activity {
                     qualityButton.setText("⚙  " + choice.label);
                 } else if (which >= variantChoiceStart) {
                     StreamVariant variant = sourceChoices.get(which - variantChoiceStart);
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).build());
-                    player.setMediaItem(MediaItem.fromUri(variant.url));
-                    player.prepare(); player.play();
-                    qualityButton.setText("⚙  " + variant.label);
+                    if (variant.youtube) {
+                        try {
+                            if (player != null) player.pause();
+                            android.content.Intent intent = new android.content.Intent(
+                                android.content.Intent.ACTION_VIEW, android.net.Uri.parse(variant.url));
+                            startActivity(intent);
+                            status.setText("YouTube alternatifi açılıyor: " + current.name);
+                        } catch (Exception ex) {
+                            status.setText("YouTube açılamadı. Cihazda YouTube uygulamasını veya uyumlu tarayıcıyı kontrol edin.");
+                        }
+                    } else {
+                        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                            .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
+                            .clearOverridesOfType(C.TRACK_TYPE_VIDEO).build());
+                        player.setMediaItem(MediaItem.fromUri(variant.url));
+                        player.prepare(); player.play();
+                        qualityButton.setText("⚙  " + variant.label);
+                    }
                 }
             }).setNegativeButton("Kapat", null).show();
     }
