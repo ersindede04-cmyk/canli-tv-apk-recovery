@@ -1,3 +1,4 @@
+# 1.8.7 audit: include supplemental channels and alternate URLs from MainActivity.
 name: Canli TV stream health audit
 on:
   workflow_dispatch:
