@@ -31,3 +31,13 @@ Bu proje eski uygulamanın lisans korumasını değiştirmez veya atlatmaz; bağ
 ## Sürüm 1.3.0: Tematik kanal grupları
 
 Yerleşik kanal listesi kategoriye göre sıralanır ve `group-title` alanları Türkçe tematik gruplara normalize edilir: Haber, Ulusal, Belgesel ve Kültür, Spor, Müzik, Çocuk, Yerel, Eğitim, Yaşam ve Genel. Toplam kanal sayısı: 95. Kanal sayısı ve yayın erişilebilirliği aynı şey değildir; her URL'nin çalışması ayrıca cihazda doğrulanmalıdır.
+
+
+## Sürüm 1.4.0: Güncel kanal listesi
+
+- Yerleşik listede 101 benzersiz kanal bulunur.
+- Kaynak: alpayaydemir-ui/tv-kanal-listesi; kaynak M3U'da 162 kayıt vardı. Yinelenenler, HTTP adresleri, yayıncı/CDN dışı proxyler, geo-blocked, 7/24 olmayan ve ücretli kanallar elendi.
+- Sözcü TV kaydı, upstream listede ATV adresine yönlendiği için çıkarıldı. Sözcü'nün resmi canlı sayfasında M3U/HLS adresi yerine YouTube oynatıcısı bulunduğundan ExoPlayer listesine eklenmedi.
+- Koza TV yayıncı CDN adresi korunmuştur.
+- Kaynak depo da yayınların anlık test edilmediğini belirtiyor. APK derleme başarısı, her kanalın canlı oynatıldığını kanıtlamaz.
+- Kategoriler: Haber 17, Ulusal 22, Belgesel ve Yaşam 3, Spor 6, Müzik 12, Çocuk 5, Yerel 24, Eğitim ve Kamu 5, Genel 7.
