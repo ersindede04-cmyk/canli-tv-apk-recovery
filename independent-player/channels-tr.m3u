@@ -1,11 +1,20 @@
 #EXTM3U
-# Başlangıç listesi: TRT'nin kamuya açık yayın CDN uç noktaları.
-# Yayınların kullanılabilirliği ve yayıncı koşulları zaman içinde değişebilir.
+# Türkiye'de kamuya açık TRT canlı yayın uç noktaları.
+# Kaynak URL'ler yayıncı CDN alan adlarını kullanır; erişim ve çözünürlük yayıncı tarafından değiştirilebilir.
+# Her kanalın her ağda sürekli çalışacağı garanti edilmez.
 #EXTINF:-1 tvg-id="TRT1.tr" group-title="TRT",TRT 1
 https://tv-trt1.medya.trt.com.tr/master.m3u8
-#EXTINF:-1 tvg-id="TRTHaber.tr" group-title="TRT",TRT Haber
+#EXTINF:-1 tvg-id="TRT2.tr" group-title="TRT",TRT 2
+https://tv-trt2.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-id="TRTHaber.tr" group-title="TRT Haber",TRT Haber
 https://tv-trthaber.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="TRTSpor.tr" group-title="TRT Spor",TRT Spor
-https://tv-trtspor1.medya.trt.com.tr/master.m3u8
+https://tv-trtspor.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="TRTSporYildiz.tr" group-title="TRT Spor",TRT Spor Yıldız
-https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor
+https://tv-trtspor2.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-id="TRTBelgesel.tr" group-title="TRT",TRT Belgesel
+https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-id="TRTTurk.tr" group-title="TRT",TRT Türk
+https://tv-trtturk.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-id="TRTCocuk.tr" group-title="TRT",TRT Çocuk
+https://tv-trtcocuk.medya.trt.com.tr/master.m3u8
