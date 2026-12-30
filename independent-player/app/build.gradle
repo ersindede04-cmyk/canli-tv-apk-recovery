@@ -1,9 +1,9 @@
-// Build target: 1.7.4, adds public 360p, 480p and 720p quality variants for selected news channels.
+// Build target: 1.7.5, adds a circular exit button with confirmation and clean player shutdown.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 22; versionName '1.7.4' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 23; versionName '1.7.5' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
