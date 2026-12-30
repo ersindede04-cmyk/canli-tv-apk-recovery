@@ -1,8 +1,8 @@
 # User-supplied candidate sources for one-off FFprobe audit.
 # Playlist sources are fetched and parsed by audit-streams.mjs; they are NOT loaded by the Android app.
-SOURCE|Free-Codecs Türkiye M3U|https://www.free-codecs.com/tv/tr.m3u
-SOURCE|TinyURL TV2M3|https://tinyurl.com/TV2M3
-SOURCE|Legal-IPTV current Türkiye list|https://streams.uzunmuhalefet.com/lists/tr.m3u
+#SOURCE|Free-Codecs Türkiye M3U|https://www.free-codecs.com/tv/tr.m3u
+#SOURCE|TinyURL TV2M3|https://tinyurl.com/TV2M3
+#SOURCE|Legal-IPTV current Türkiye list|https://streams.uzunmuhalefet.com/lists/tr.m3u
 DIRECT|176.65.153.23:6001 playlist|http://176.65.153.23:6001/playlist.m3u8
 DIRECT|176.65.153.44:8037 playlist|http://176.65.153.44:8037/playlist.m3u8
 DIRECT|176.65.153.87:7051 playlist|http://176.65.153.87:7051/playlist.m3u8
@@ -54,16 +54,29 @@ DIRECT|Ekotürk BluTV sabit 720p adayı|https://ekoturk.blutv.com/blutv_ekoturk2
 DIRECT|Ekotürk YouTube HLS proxy adayı (denetim amaçlı)|https://ythls.kekikakademi.org/youtube/channel/UCAGVKxpAKwXMWdmcHbrvcwQ.m3u8
 DIRECT|Sözcü TV BluTV master adayı|https://szctvdvr.blutv.com/blutv_szctv_dvr/live.m3u8|Lavf53.32.100
 # Newly supplied public playlist sources: audit only; do not auto-import.
-SOURCE|merihfiliz 2026 Turkey playlist|https://raw.githubusercontent.com/merihfiliz/m3u-tv-list/main/tr-tv.m3u
-SOURCE|iptv-org Turkey playlist|https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tr.m3u
-SOURCE|Free-TV IPTV Turkey playlist|https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_turkey.m3u8
-SOURCE|rideordie16 Turkey national playlist|https://raw.githubusercontent.com/rideordie16/tv/main/tv2.m3u
-SOURCE|onureroz Turkey index playlist|https://onureroz.com/indirmeler/turk/index.m3u
-SOURCE|onureroz Turkey all playlist|https://onureroz.com/indirmeler/turk/all.m3u
-SOURCE|onureroz Turkey mixed playlist|https://onureroz.com/indirmeler/turk/karma-index.m3u
-SOURCE|onureroz world playlist|https://onureroz.com/indirmeler/dunya/index.m3uDIRECT|TRT 2|https://tv-trt2.medya.trt.com.tr/master.m3u8
+#SOURCE|merihfiliz 2026 Turkey playlist|https://raw.githubusercontent.com/merihfiliz/m3u-tv-list/main/tr-tv.m3u
+#SOURCE|iptv-org Turkey playlist|https://raw.githubusercontent.com/iptv-org/iptv/master/streams/tr.m3u
+#SOURCE|Free-TV IPTV Turkey playlist|https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_turkey.m3u8
+#SOURCE|rideordie16 Turkey national playlist|https://raw.githubusercontent.com/rideordie16/tv/main/tv2.m3u
+#SOURCE|onureroz Turkey index playlist|https://onureroz.com/indirmeler/turk/index.m3u
+#SOURCE|onureroz Turkey all playlist|https://onureroz.com/indirmeler/turk/all.m3u
+#SOURCE|onureroz Turkey mixed playlist|https://onureroz.com/indirmeler/turk/karma-index.m3u
+#SOURCE|onureroz world playlist|https://onureroz.com/indirmeler/dunya/index.m3uDIRECT|TRT 2|https://tv-trt2.medya.trt.com.tr/master.m3u8
 DIRECT|TRT 2 720p|https://tv-trt2.medya.trt.com.tr/master_720.m3u8
 DIRECT|TRT Belgesel|https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8
 DIRECT|TRT Belgesel 720p|https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8
 DIRECT|TV100|https://tv100.daioncdn.net/tv100/tv100_1080p.m3u8?app=web
 DIRECT|TV4 alternatif|https://turkmedya-live.ercdn.net/tv4/tv4_720p.m3u8
+DIRECT|TRT 2|https://tv-trt2.medya.trt.com.tr/master.m3u8
+DIRECT|TRT 2 720p|https://tv-trt2.medya.trt.com.tr/master_720.m3u8
+DIRECT|TRT Belgesel|https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8
+DIRECT|TRT Belgesel 720p|https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8
+DIRECT|TV100|https://tv100.daioncdn.net/tv100/tv100_1080p.m3u8?app=web
+DIRECT|TV4 alternatif|https://turkmedya-live.ercdn.net/tv4/tv4_720p.m3u8
+DIRECT|TV4 mevcut|https://tv4-live.lg.mncdn.com/tv4_turkmedya/live.m3u8
+DIRECT|Beyaz TV|https://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8
+DIRECT|CNBC-e|https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8
+DIRECT|A Para|https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/apara/apara.m3u8
+DIRECT|Ülke TV|https://livetv.radyotvonline.net/kanal7live/ulketv/playlist.m3u8
+DIRECT|DMAX 720p|https://dogus-live.daioncdn.net/dmax/dmax_720p.m3u8
+DIRECT|TLC 720p|https://dogus-live.daioncdn.net/tlc/tlc_720p.m3u8
