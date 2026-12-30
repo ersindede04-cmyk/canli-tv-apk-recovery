@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
     private ExoPlayer player;
     private DefaultTrackSelector trackSelector;
     private PlayerView playerView;
-    private LinearLayout channelItems, overlayPanel, rootLayout;
+    private LinearLayout channelItems, overlayPanel, rootLayout, contentLayout;
     private FrameLayout videoFrame;
     private View titleView, playlistEntry, statusView, nowPlayingView;
     private TextView fullscreenButton;
@@ -234,7 +234,11 @@ public class MainActivity extends Activity {
         overlayLp.setMargins(dp(8),dp(8),0,0);
         videoFrame.addView(overlayPanel,overlayLp);
         updateChannelPanelSize();
-        rootLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,0,1));
+        contentLayout = new LinearLayout(this);
+        contentLayout.setOrientation(LinearLayout.HORIZONTAL);
+        contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,-1));
+        rootLayout.addView(contentLayout,new LinearLayout.LayoutParams(-1,0,1));
+        adaptResponsiveLayout();
 
         nowPlaying = new TextView(this);
         nowPlaying.setTextColor(0xFFEAF6FF);
@@ -284,13 +288,50 @@ public class MainActivity extends Activity {
             : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
     }
 
-    private void updateChannelPanelSize() {
-        if (overlayPanel == null || videoFrame == null) return;
+    private void adaptResponsiveLayout() {
+        if (overlayPanel == null || videoFrame == null || contentLayout == null) return;
         android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
         boolean tabletLike = Math.min(metrics.widthPixels, metrics.heightPixels) / metrics.density >= 600f;
         boolean landscape = metrics.widthPixels > metrics.heightPixels;
-        int panelWidth = dp(tabletLike ? (landscape ? 238 : 220) : 174);
-        int panelHeight = dp(tabletLike ? (landscape ? 390 : 440) : (landscape ? 260 : 300));
+        if (tabletLike) {
+            if (overlayPanel.getParent() instanceof android.view.ViewGroup) {
+                ((android.view.ViewGroup) overlayPanel.getParent()).removeView(overlayPanel);
+            }
+            if (videoFrame.getParent() instanceof android.view.ViewGroup) {
+                ((android.view.ViewGroup) videoFrame.getParent()).removeView(videoFrame);
+            }
+            contentLayout.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams side = new LinearLayout.LayoutParams(dp(landscape ? 270 : 250),-1);
+            side.setMargins(dp(8),dp(8),dp(6),dp(8));
+            contentLayout.addView(overlayPanel,side);
+            contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(0,-1,1));
+            overlayPanel.setPadding(dp(10),dp(10),dp(10),dp(10));
+            overlayToggle.setText("▤  KANALLAR  ·  " + channels.size());
+        } else {
+            if (overlayPanel.getParent() instanceof android.view.ViewGroup) {
+                ((android.view.ViewGroup) overlayPanel.getParent()).removeView(overlayPanel);
+            }
+            if (videoFrame.getParent() instanceof android.view.ViewGroup) {
+                ((android.view.ViewGroup) videoFrame.getParent()).removeView(videoFrame);
+            }
+            contentLayout.setOrientation(LinearLayout.HORIZONTAL);
+            contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,-1));
+            FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(dp(174),dp(300),Gravity.TOP | Gravity.LEFT);
+            overlayLp.setMargins(dp(8),dp(8),0,0);
+            videoFrame.addView(overlayPanel,overlayLp);
+            overlayPanel.setPadding(dp(7),dp(7),dp(7),dp(7));
+            updateChannelPanelSize();
+        }
+        overlayPanel.setVisibility(View.VISIBLE);
+        channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
+    }
+
+    private void updateChannelPanelSize() {
+        if (overlayPanel == null || videoFrame == null || overlayPanel.getParent() != videoFrame) return;
+        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        boolean landscape = metrics.widthPixels > metrics.heightPixels;
+        int panelWidth = dp(174);
+        int panelHeight = dp(landscape ? 260 : 300);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) overlayPanel.getLayoutParams();
         lp.width = Math.min(panelWidth, Math.max(dp(140), metrics.widthPixels - dp(24)));
         lp.height = Math.min(panelHeight, Math.max(dp(180), metrics.heightPixels - dp(180)));
@@ -299,7 +340,7 @@ public class MainActivity extends Activity {
 
     @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        videoFrame.post(this::updateChannelPanelSize);
+        contentLayout.post(this::adaptResponsiveLayout);
     }
 
     private GradientDrawable rounded(int color, int radiusDp) {
