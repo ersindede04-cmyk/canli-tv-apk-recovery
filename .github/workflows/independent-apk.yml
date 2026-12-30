@@ -1,5 +1,5 @@
 name: Build independent APK
-# Version 1.8.11: Umut TV, fullscreen quick channel switching, and verified Ekoturk low-bandwidth quality variants
+# Version 1.8.12: Umut TV, verified Ekoturk 240p/320p, and TRT Haber 360p/480p/720p/1080p variants
 on:
   workflow_dispatch:
   push:
