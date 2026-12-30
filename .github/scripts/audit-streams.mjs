@@ -32,6 +32,45 @@ const variantPattern = /addVariant\(list,\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\
 for (const match of activity.matchAll(variantPattern)) {
   entries.push({ channel: match[1], label: match[2], kind: "Alternatif kalite kaynağı", url: match[3] });
 }
+// One-off user-supplied candidates: audit only; never import these into the app automatically.
+const candidateFile = ".github/scripts/user-candidate-streams.txt";
+if (fs.existsSync(candidateFile)) {
+  for (const raw of fs.readFileSync(candidateFile, "utf8").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const [type, ...parts] = line.split("|");
+    if (type === "DIRECT" && parts.length >= 2) {
+      const channel = parts[0].trim();
+      const url = parts.slice(1).join("|").trim();
+      if (/^https?:\/\//i.test(url)) entries.push({ channel, label: "", kind: "Gönderilen doğrudan aday", url });
+    } else if (type === "SOURCE" && parts.length >= 2) {
+      const sourceName = parts[0].trim();
+      const sourceUrl = parts.slice(1).join("|").trim();
+      try {
+        const response = await fetch(sourceUrl, {
+          headers: { "user-agent": "CanliTVStreamAudit/1.0" },
+          signal: AbortSignal.timeout(18000)
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const body = (await response.text()).slice(0, 12000000);
+        let sourceChannel = sourceName;
+        for (const rawLine of body.split(/\r?\n/)) {
+          const candidateLine = rawLine.trim();
+          if (candidateLine.startsWith("#EXTINF")) {
+            const comma = candidateLine.indexOf(",");
+            sourceChannel = comma >= 0 ? candidateLine.slice(comma + 1).trim() : sourceName;
+          } else if (candidateLine && !candidateLine.startsWith("#") && /^https?:\/\//i.test(candidateLine)) {
+            entries.push({ channel: sourceChannel || sourceName, label: "", kind: "Gönderilen liste: " + sourceName, url: candidateLine });
+            sourceChannel = sourceName;
+          }
+        }
+        console.log("Aday liste alındı: " + sourceName);
+      } catch (error) {
+        console.log("Aday liste alınamadı: " + sourceName + " — " + error.message);
+      }
+    }
+  }
+}
 const unique = [...new Map(entries.map(item => [item.channel + "\n" + item.url, item])).values()];
 const timeoutMs = Math.max(5000, Number(process.env.PROBE_TIMEOUT_SECONDS || 14) * 1000);
 const concurrency = Math.max(1, Math.min(8, Number(process.env.PROBE_CONCURRENCY || 4)));
