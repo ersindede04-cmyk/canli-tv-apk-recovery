@@ -1,9 +1,9 @@
-// Build target: 1.8.10, verified public stream audit and adaptive quality selection.
+// Build target: 1.8.14, verified public TV100 stream update and category dashboard.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 37; versionName '1.8.13' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 38; versionName '1.8.14' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
