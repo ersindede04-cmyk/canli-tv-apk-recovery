@@ -1429,6 +1429,31 @@ public class MainActivity extends Activity {
         addVariant(list, "TRT Türk", "Yedek yayın", "https://tv-trtturk.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT Türk", "Yedek yayın", "https://tv-trtturk.medya.trt.com.tr/master_480.m3u8");
         addVariant(list, "TRT Türk", "Yedek yayın", "https://tv-trtturk.medya.trt.com.tr/master_360.m3u8");
+
+        // FFprobe zaman aşımına uğrayan 22 adres: silinmez, ana kaynakların arkasında
+        // aynı kanalın son sıra deneme alternatifi olarak tutulur.
+        addVariant(list, "A Para", "Son sıra test alternatifi", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/apara/apara.m3u8");
+        addVariant(list, "TV8", "Son sıra test alternatifi", "https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3");
+        addVariant(list, "Kanal 7", "Son sıra test alternatifi", "https://kanal7-live.daioncdn.net/kanal7/kanal7.m3u8");
+        addVariant(list, "NOW", "Son sıra test alternatifi", "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8");
+        addVariant(list, "TJK TV", "Son sıra test alternatifi", "https://tjktv-live.tjk.org/tjktv.m3u8");
+        addVariant(list, "A2TV", "Son sıra test alternatifi", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8");
+        addVariant(list, "Show Turk", "Son sıra test alternatifi", "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showturk/showturk.m3u8");
+        addVariant(list, "Teve2", "Son sıra test alternatifi", "https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/teve2/teve2.m3u8");
+        addVariant(list, "TRT EBA Lise", "Son sıra test alternatifi", "https://tv-e-okul02.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TV8,5", "Son sıra test alternatifi", "https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?app=tv8bucuk_web&ce=3");
+        addVariant(list, "TV8", "Son sıra test alternatifi", "https://tv8.daioncdn.net/tv8/tv8_1080p.m3u8?&sid=79924vxc2fp5&app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3");
+        addVariant(list, "TV8.5", "Son sıra test alternatifi", "https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?&sid=79928ef2mqp9&app=bf58ab52-4865-4c81-b223-26b41009801e&ce=3");
+        addVariant(list, "TRT 1", "Son sıra test alternatifi", "https://trt.daioncdn.net/trt-1/master.m3u8?app=web");
+        addVariant(list, "TRT SPOR", "Son sıra test alternatifi", "https://trt.daioncdn.net/trtspor/master_1080p.m3u8?&sid=7990pkt0m3yd&app=71ff325a-50b6-48f4-8a67-3daa89386c24&ce=2");
+        addVariant(list, "TRT SPOR YILDIZ", "Son sıra test alternatifi", "https://trt.daioncdn.net/trtspor-yildiz/master_1080p.m3u8?platform=trtspor&sid=7i9gjvz1c1wm&app=6d14425d-4281-477b-8b74-49c40e4aa8b8&ce=2");
+        addVariant(list, "A SPOR", "Son sıra test alternatifi", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8");
+        addVariant(list, "KANAL 7", "Son sıra test alternatifi", "https://kanal7.daioncdn.net/kanal7/kanal7_1080p.m3u8?&sid=798fsk97cfv5&app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3");
+        addVariant(list, "NOW TV", "Son sıra test alternatifi", "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8");
+        addVariant(list, "Kanal D", "Son sıra test alternatifi", "https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/kanald/kanald.m3u8");
+        addVariant(list, "Show TV", "Son sıra test alternatifi", "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv.m3u8");
+        addVariant(list, "TRT Spor Yıldız", "Son sıra test alternatifi", "https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor");
+        addVariant(list, "TRT EBA Lise", "Son sıra test alternatifi", "https://tv-e-okul02.medya.trt.com.tr/master_720.m3u8");
     }
 
     private void addGunesChannel(ArrayList<Channel> list, String name, String url, String group) {
@@ -1514,7 +1539,7 @@ public class MainActivity extends Activity {
 
     private boolean isTrustedStreamHost(String address) {
         // Playlist taramasında erişilebilirliği doğrulanan iki belirli akışa dar kapsamlı izin.
-        if ("http://85.117.61.84/cnnturk/index.m3u8".equalsIgnoreCase(address)
+        if ("http://85.117.61.84/cnnturk/index.m3u8".equalsIgnoreCase(address)) return true;
         try {
             String host = new URL(address).getHost().toLowerCase(Locale.US);
             String[] allowed = {
