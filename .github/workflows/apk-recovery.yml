@@ -1,4 +1,4 @@
-name: CANLI TV APK - Kaynak Kurtarma
+name: CANLI TV APK - Kaynak Kurtarma ve Yeniden Derleme
 
 on:
   workflow_dispatch:
@@ -12,9 +12,9 @@ permissions:
 
 jobs:
   decompile:
-    name: APK analiz ve kaynak kurtarma
+    name: Split APK çözümleme, kaynak kurtarma ve APK denemesi
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Depoyu indir
@@ -26,12 +26,12 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: APKTool ve bağımlılıkları kur
+      - name: APKTool ve Android imzalama araçlarını kur
         shell: bash
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y apktool unzip jq curl
+          sudo apt-get install -y apktool unzip jq curl apksigner zipalign
 
       - name: JADX kur
         shell: bash
@@ -46,13 +46,14 @@ jobs:
           echo "$RUNNER_TEMP/jadx/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/jadx/bin/jadx" --version
           apktool --version
+          apksigner version
 
       - name: APK parçalarını birleştir ve doğrula
-        id: apk
+        id: archive
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p recovery/package
+          mkdir -p recovery/package recovery/package/splits
           PART0="input/CANLI_TV_3_2.part-00"
           PART1="input/CANLI_TV_3_2.part-01"
           PART2="input/CANLI_TV_3_2.part-02"
@@ -62,63 +63,102 @@ jobs:
               exit 1
             fi
           done
-          cat "$PART0" "$PART1" "$PART2" > recovery/CANLI_TV_3_2.apk
-          ACTUAL_SIZE="$(stat -c%s recovery/CANLI_TV_3_2.apk)"
+          cat "$PART0" "$PART1" "$PART2" > recovery/CANLI_TV_3_2_PACKAGE.zip
+          ACTUAL_SIZE="$(stat -c%s recovery/CANLI_TV_3_2_PACKAGE.zip)"
           EXPECTED_SIZE="45659445"
           if [ "$ACTUAL_SIZE" != "$EXPECTED_SIZE" ]; then
-            echo "::error::Birleştirilen APK boyutu hatalı: $ACTUAL_SIZE (beklenen $EXPECTED_SIZE)"
+            echo "::error::Birleştirilen arşiv boyutu hatalı: $ACTUAL_SIZE (beklenen $EXPECTED_SIZE)"
             exit 1
           fi
-          ACTUAL_SHA="$(sha256sum recovery/CANLI_TV_3_2.apk | awk '{print $1}')"
+          ACTUAL_SHA="$(sha256sum recovery/CANLI_TV_3_2_PACKAGE.zip | awk '{print $1}')"
           EXPECTED_SHA="eee97a187ca90bf41e8ac0c3e158a454efe359ccae6afea239c3dd0278da703f"
           if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
-            echo "::error::APK SHA-256 eşleşmedi: $ACTUAL_SHA"
+            echo "::error::Arşiv SHA-256 eşleşmedi: $ACTUAL_SHA"
             exit 1
           fi
-          unzip -t recovery/CANLI_TV_3_2.apk
-          echo "path=recovery/CANLI_TV_3_2.apk" >> "$GITHUB_OUTPUT"
-          echo "$ACTUAL_SHA  recovery/CANLI_TV_3_2.apk" | tee recovery/base-apk-sha256.txt
-          ls -lh "$PART0" "$PART1" "$PART2" recovery/CANLI_TV_3_2.apk
+          unzip -t recovery/CANLI_TV_3_2_PACKAGE.zip
+          unzip -oq recovery/CANLI_TV_3_2_PACKAGE.zip -d recovery/package
+          if [ -s recovery/package/base.apk ]; then
+            cp recovery/package/base.apk recovery/CANLI_TV_3_2_BASE.apk
+          else
+            echo "::error::Arşiv içinde base.apk bulunamadı"
+            exit 1
+          fi
+          find recovery/package -maxdepth 1 -type f -name 'split_*.apk' -exec cp {} recovery/package/splits/ \;
+          echo "base=recovery/CANLI_TV_3_2_BASE.apk" >> "$GITHUB_OUTPUT"
+          echo "$ACTUAL_SHA  recovery/CANLI_TV_3_2_PACKAGE.zip" | tee recovery/package-sha256.txt
+          echo "Paket içeriği:"
+          find recovery/package -maxdepth 2 -type f -printf '%p (%s bytes)\n' | sort
 
-      - name: APKTool ile kaynakları çıkar
+      - name: APKTool ile base APK kaynaklarını çıkar
         shell: bash
         run: |
           set -euo pipefail
-          apktool d -f "${{ steps.apk.outputs.path }}" -o recovery/apktool
+          apktool d -f recovery/CANLI_TV_3_2_BASE.apk -o recovery/apktool
 
-      - name: JADX ile Java kaynaklarını çıkar
+      - name: JADX ile base APK Java kaynaklarını çıkar
         shell: bash
         run: |
           set -euo pipefail
-          jadx --show-bad-code -d recovery/jadx "${{ steps.apk.outputs.path }}"
+          jadx --show-bad-code -d recovery/jadx recovery/CANLI_TV_3_2_BASE.apk
 
-      - name: Kurtarma raporunu oluştur
+      - name: APKTool çıktısından yeniden APK oluşturmayı dene
+        id: rebuild
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
-          APK_SHA="$(sha256sum "${{ steps.apk.outputs.path }}" | awk '{print $1}')"
+          mkdir -p recovery/build
+          apktool b recovery/apktool -o recovery/build/CANLI_TV_3_2-unsigned.apk
+          zipalign -f 4 recovery/build/CANLI_TV_3_2-unsigned.apk recovery/build/CANLI_TV_3_2-aligned.apk
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/canli-tv-debug.jks" \
+            -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          apksigner sign \
+            --ks "$RUNNER_TEMP/canli-tv-debug.jks" \
+            --ks-pass pass:android --key-pass pass:android \
+            --out recovery/build/CANLI_TV_3_2-rebuilt-debug.apk \
+            recovery/build/CANLI_TV_3_2-aligned.apk
+          apksigner verify --verbose recovery/build/CANLI_TV_3_2-rebuilt-debug.apk
+          echo "APKTool base APK yeniden oluşturuldu ve debug anahtarıyla imzalandı."
+
+      - name: Kurtarma ve derleme raporunu oluştur
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
           {
-            printf '# CANLI TV 3.2 APK kurtarma raporu\n\n'
-            printf -- '- APK: CANLI_TV_3_2.apk\n'
-            printf -- '- Boyut: %s bayt\n' "$(stat -c%s "${{ steps.apk.outputs.path }}")"
-            printf -- '- SHA-256: %s\n\n' "$APK_SHA"
-            printf '## Çıktılar\n'
-            printf -- '- `apktool/`: Manifest, kaynaklar ve smali dosyaları\n'
-            printf -- '- `jadx/`: JADX tarafından çözümlenen Java kaynakları\n\n'
-            printf 'Bu işlem statik kaynak kurtarma yapar. Sunucu tarafındaki hesap, lisans veya abonelik kontrollerini değiştirmez.\n'
+            printf '# CANLI TV 3.2 kaynak kurtarma ve APK denemesi\n\n'
+            printf -- '- Kaynak paket SHA-256: %s\n' "$(sha256sum recovery/CANLI_TV_3_2_PACKAGE.zip 2>/dev/null | awk '{print $1}' || echo unavailable)"
+            printf -- '- Base APK mevcut: %s\n' "$([ -s recovery/CANLI_TV_3_2_BASE.apk ] && echo yes || echo no)"
+            printf -- '- APKTool kaynak dizini: %s\n' "$([ -d recovery/apktool ] && echo created || echo missing)"
+            printf -- '- JADX kaynak dizini: %s\n' "$([ -d recovery/jadx ] && echo created || echo missing)"
+            printf -- '- APK yeniden oluşturma adımı: %s\n' "${{ steps.rebuild.outcome }}"
+            if [ -s recovery/build/CANLI_TV_3_2-rebuilt-debug.apk ]; then
+              printf -- '- Üretilen APK: recovery/build/CANLI_TV_3_2-rebuilt-debug.apk\n'
+              printf -- '- APK boyutu: %s bayt\n' "$(stat -c%s recovery/build/CANLI_TV_3_2-rebuilt-debug.apk)"
+            else
+              printf -- '- Üretilen APK: yok; derleme hatası günlüklerde incelenmeli.\n'
+            fi
+            printf '\n## Önemli not\n'
+            printf 'Bu işlem split paketin base APK bölümünü çözümler. Yeniden oluşturulan debug APK, orijinal imza anahtarını kullanmaz ve dil/yoğunluk/ABI split paketlerini tek başına içermez. Cihaz uyumluluğu ayrıca doğrulanmalıdır.\n'
           } > recovery/RECOVERY_REPORT.md
 
-      - name: Kaynakları ZIP yap
+      - name: Kurtarma çıktısını ZIP yap
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
           cd recovery
-          zip -qr ../CANLI_TV_3_2_RECOVERY.zip .
+          zip -qr ../CANLI_TV_3_2_RECOVERY_AND_BUILD.zip .
 
-      - name: Kurtarma çıktısını yükle
+      - name: Kurtarma ve APK çıktısını yükle
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: CANLI-TV-3.2-kaynak-kurtarma
-          path: CANLI_TV_3_2_RECOVERY.zip
+          name: CANLI-TV-3.2-kaynak-ve-apk
+          path: CANLI_TV_3_2_RECOVERY_AND_BUILD.zip
           if-no-files-found: error
           retention-days: 14
