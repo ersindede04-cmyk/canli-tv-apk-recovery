@@ -88,3 +88,18 @@ DIRECT|CNN Türk Duhnet yayıncı CDN adayı|https://live.duhnet.tv/S2/HLS_LIVE/
 DIRECT|CNN Türk bilinen IP akışı yeniden kontrol|http://85.117.61.84/cnnturk/index.m3u8
 DIRECT|Sözcü TV Daion CDN master adayı|https://szctv.daioncdn.net/szctv/master.m3u8
 DIRECT|Sözcü TV BluTV DVR (yetki kontrolü; entegrasyon adayı değil)|https://szctvdvr.blutv.com/blutv_szctv_dvr/live_720p4350000kbps/index.m3u8|Lavf53.32.100
+# 2026-12-31: TRT Belgesel, DMAX ve TLC için ek doğrudan yayın adayları — yalnızca denetim.
+DIRECT|TRT Belgesel resmi TRT master|https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8
+DIRECT|TRT Belgesel resmi TRT 720p master|https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8
+DIRECT|TRT Belgesel TRT DAI master|https://tv-trtbelgesel-dai.medya.trt.com.tr/master.m3u8
+DIRECT|TRT Belgesel TRT DAI 720p master|https://tv-trtbelgesel-dai.medya.trt.com.tr/master_720.m3u8
+DIRECT|DMAX Dogus CDN master|https://dogus-live.daioncdn.net/dmax/dmax.m3u8
+DIRECT|DMAX Dogus CDN 720p|https://dogus-live.daioncdn.net/dmax/dmax_720p.m3u8
+DIRECT|DMAX Daion CDN master|https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7
+DIRECT|DMAX Daion CDN 720p|https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7
+DIRECT|DMAX Tulix third-party candidate|https://trn03.tulix.tv/gt-dmax-tv/index.m3u8
+DIRECT|TLC Dogus CDN master|https://dogus-live.daioncdn.net/tlc/tlc.m3u8
+DIRECT|TLC Dogus CDN 720p|https://dogus-live.daioncdn.net/tlc/tlc_720p.m3u8
+DIRECT|TLC Daion CDN master|https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469
+DIRECT|TLC Daion CDN 720p|https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469
+DIRECT|TLC Dygdigital legacy candidate|http://dygvideo.dygdigital.com/live/hls/tlctvdai?m3u8
