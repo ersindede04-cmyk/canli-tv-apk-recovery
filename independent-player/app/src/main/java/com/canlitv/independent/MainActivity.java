@@ -88,6 +88,8 @@ public class MainActivity extends Activity {
     private final Set<String> attemptedPlaybackUrls = Collections.synchronizedSet(new HashSet<>());
     private boolean showingFavorites = false;
     private String channelSearchQuery = "";
+    private String selectedHomeCategory = "";
+    private boolean homeScreenActive = false;
     private ScrollView channelScroll;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private int selectedChannel = -1;
@@ -194,6 +196,17 @@ public class MainActivity extends Activity {
         brand.addView(title);
         brand.addView(tagline);
         topBar.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        TextView homeButton = new TextView(this);
+        homeButton.setText("⌂");
+        homeButton.setTextColor(Color.WHITE);
+        homeButton.setTextSize(23);
+        homeButton.setGravity(Gravity.CENTER);
+        homeButton.setContentDescription("Kategori ana menüsüne dön");
+        homeButton.setBackground(rounded(0xFF26384D,dp(10)));
+        LinearLayout.LayoutParams homeLp = new LinearLayout.LayoutParams(dp(42),dp(38));
+        homeLp.setMargins(0,0,dp(9),0);
+        topBar.addView(homeButton,homeLp);
+        homeButton.setOnClickListener(v -> showHomeDashboard());
         TextView liveBadge = new TextView(this);
         liveBadge.setText("●  CANLI");
         liveBadge.setTextColor(Color.WHITE);
@@ -595,8 +608,7 @@ public class MainActivity extends Activity {
         new Handler().postDelayed(() -> {
             if (isFinishing() || isDestroyed()) return;
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-            setContentView(rootLayout);
-            adaptResponsiveLayout();
+            showHomeDashboard();
         }, 1700L);
     }
 
@@ -1019,6 +1031,7 @@ public class MainActivity extends Activity {
                     channels.addAll(found);
                     selectedChannel = -1;
                     renderChannels();
+                    if (homeScreenActive) showHomeDashboard();
                     status.setText(channels.size() + " kanal yüklendi. " +
                         (updatedCount > 0 ? updatedCount + " yayın adresi yenilendi." : "Adres güncellemesi kontrol edildi."));
                     loadEpg();
@@ -1634,6 +1647,176 @@ public class MainActivity extends Activity {
         return matcher.find() ? matcher.group(1) : "";
     }
 
+
+    private String groupForChannel(Channel channel) {
+        return channel == null || channel.group == null ? "" : channel.group.trim();
+    }
+
+    private void showHomeDashboard() {
+        homeScreenActive = true;
+        setContentView(buildHomeDashboard());
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+    }
+
+    private View buildHomeDashboard() {
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setBackgroundColor(0xFF0A0F17);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dp(22),dp(24),dp(22),dp(20));
+        header.setBackground(rounded(0xFF111F31,dp(18)));
+        TextView brand = new TextView(this);
+        brand.setText("UMUT TV");
+        brand.setTextColor(Color.WHITE);
+        brand.setTextSize(25);
+        brand.setTypeface(Typeface.DEFAULT_BOLD);
+        brand.setLetterSpacing(0.08f);
+        header.addView(brand);
+        TextView welcome = new TextView(this);
+        welcome.setText("Ne izlemek istersin?");
+        welcome.setTextColor(0xFFEAF6FF);
+        welcome.setTextSize(20);
+        welcome.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams welcomeLp = new LinearLayout.LayoutParams(-1,-2);
+        welcomeLp.topMargin = dp(14);
+        header.addView(welcome,welcomeLp);
+        TextView sub = new TextView(this);
+        sub.setText("Bir kategori seç, o bölümün kanalları açılsın.");
+        sub.setTextColor(0xFF9DB2C8);
+        sub.setTextSize(12);
+        header.addView(sub);
+        LinearLayout.LayoutParams headerLp = new LinearLayout.LayoutParams(-1,-2);
+        headerLp.setMargins(dp(14),dp(14),dp(14),dp(12));
+        page.addView(header,headerLp);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(14),dp(2),dp(14),dp(22));
+
+        String[][] categories = {
+            {"Tüm Kanallar","▦","Bütün yayınlar"},
+            {"Favoriler","★","Kaydettiğin kanallar"},
+            {"Haber","📰","Haber ve gündem"},
+            {"Müzik","♫","Müzik kanalları"},
+            {"Çizgi Film","▶","Çocuk ve çizgi film"},
+            {"Ulusal","▣","Ulusal televizyon kanalları"},
+            {"Spor","⚽","Spor yayınları"},
+            {"Sinema","🎬","Film kanalları"},
+            {"Belgesel","◉","Belgesel ve keşif"},
+            {"Yerel","⌖","Şehir ve bölge kanalları"},
+            {"Kültür ve Sanat","✦","Kültür, sanat ve yaşam"},
+            {"Ekonomi","₺","Ekonomi ve finans"},
+            {"Eğlence","★","Eğlence kanalları"},
+            {"Eğitim ve Kamu","▤","Eğitim ve kamu yayınları"},
+            {"Yaşam","⌂","Yaşam ve hobi"},
+            {"Dini","☾","Dini yayınlar"}
+        };
+        for (int i=0;i<categories.length;i+=2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            for (int j=i;j<Math.min(i+2,categories.length);j++) {
+                final String category = categories[j][0];
+                int count = 0;
+                if ("Tüm Kanallar".equals(category)) count = channels.size();
+                else if ("Favoriler".equals(category)) {
+                    for (Channel c : channels) if (favorites.contains(normalizeChannelName(c.name))) count++;
+                } else {
+                    for (Channel c : channels) if (category.equals(groupForChannel(c))) count++;
+                }
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setGravity(Gravity.CENTER_VERTICAL);
+                card.setPadding(dp(14),dp(13),dp(10),dp(13));
+                card.setBackground(rounded(0xFF172638,dp(15)));
+                card.setFocusable(true);
+                card.setFocusableInTouchMode(false);
+                TextView icon = new TextView(this);
+                icon.setText(categories[j][1]);
+                icon.setTextColor(0xFF72E2D5);
+                icon.setTextSize(25);
+                icon.setGravity(Gravity.CENTER);
+                card.addView(icon,new LinearLayout.LayoutParams(dp(38),dp(36)));
+                TextView label = new TextView(this);
+                label.setText(category);
+                label.setTextColor(Color.WHITE);
+                label.setTextSize(14);
+                label.setTypeface(Typeface.DEFAULT_BOLD);
+                LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(-1,-2);
+                labelLp.topMargin = dp(7);
+                card.addView(label,labelLp);
+                TextView description = new TextView(this);
+                description.setText(categories[j][2] + " · " + count + " kanal");
+                description.setTextColor(0xFF9FB3C7);
+                description.setTextSize(10);
+                LinearLayout.LayoutParams descLp = new LinearLayout.LayoutParams(-1,-2);
+                descLp.topMargin = dp(3);
+                card.addView(description,descLp);
+                card.setOnFocusChangeListener((v,focused) -> {
+                    v.setBackground(rounded(focused ? 0xFF205064 : 0xFF172638,dp(15)));
+                });
+                card.setOnClickListener(v -> {
+                    selectedHomeCategory = ("Tüm Kanallar".equals(category) || "Favoriler".equals(category)) ? "" : category;
+                    showingFavorites = "Favoriler".equals(category);
+                    channelSearchQuery = "";
+                    if (favoriteToggle != null) {
+                        favoriteToggle.setText(showingFavorites ? "★" : "☆");
+                        favoriteToggle.setTextColor(showingFavorites ? 0xFFFFD36A : Color.WHITE);
+                    }
+                    homeScreenActive = false;
+                    renderChannels();
+                    setContentView(rootLayout);
+                    adaptResponsiveLayout();
+                    if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
+                    if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
+                    overlayVisible = true;
+                    if (status != null) status.setText(category + " · " + count + " kanal");
+                });
+                LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(0,dp(116),1);
+                if (j == i) cardLp.setMargins(0,0,dp(7),dp(9));
+                else cardLp.setMargins(dp(7),0,0,dp(9));
+                row.addView(card,cardLp);
+            }
+            content.addView(row,new LinearLayout.LayoutParams(-1,-2));
+        }
+        TextView refresh = new TextView(this);
+        refresh.setText("↻  Kanal listesini yenile");
+        refresh.setTextColor(0xFF75DED4);
+        refresh.setTextSize(12);
+        refresh.setGravity(Gravity.CENTER);
+        refresh.setPadding(dp(12),dp(13),dp(12),dp(13));
+        refresh.setBackground(rounded(0xFF172638,dp(12)));
+        refresh.setFocusable(true);
+        refresh.setOnClickListener(v -> {
+            homeScreenActive = false;
+            setContentView(rootLayout);
+            if (playlistUrl != null) loadPlaylist("Yerleşik Türkiye kanal listesi".equals(playlistUrl.getText().toString().trim()) ? DEFAULT_PLAYLIST_URL : playlistUrl.getText().toString().trim());
+        });
+        content.addView(refresh,new LinearLayout.LayoutParams(-1,-2));
+        scroll.addView(content,new ScrollView.LayoutParams(-1,-2));
+        page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        TextView footer = new TextView(this);
+        footer.setText(channels.size() + " kanal · Ücretsiz yayınlar");
+        footer.setTextColor(0xFF71869B);
+        footer.setTextSize(10);
+        footer.setGravity(Gravity.CENTER);
+        footer.setPadding(dp(8),dp(10),dp(8),dp(12));
+        page.addView(footer);
+        return page;
+    }
+
+    @Override public void onBackPressed() {
+        if (!homeScreenActive) {
+            showHomeDashboard();
+            return;
+        }
+        super.onBackPressed();
+    }
+
     private void renderChannels() {
         channelItems.removeAllViews();
         String lastGroup = null;
@@ -1644,6 +1827,7 @@ public class MainActivity extends Activity {
             String favoriteKey = normalizeChannelName(channel.name);
             boolean isFavorite = favorites.contains(favoriteKey);
             if (showingFavorites && !isFavorite) continue;
+            if (!selectedHomeCategory.isEmpty() && !selectedHomeCategory.equals(groupForChannel(channel))) continue;
             if (!channelSearchQuery.isEmpty() && !channel.name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(channelSearchQuery.toLowerCase(Locale.forLanguageTag("tr-TR")))) continue;
             String group = channel.group == null ? "" : channel.group.trim();
             if (!showingFavorites && !group.isEmpty() && !group.equals(lastGroup)) {
