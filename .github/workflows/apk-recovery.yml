@@ -6,6 +6,12 @@ on:
     paths:
       - "input/**/*.apk"
       - "input/*.apk"
+      - "input/**/*.apks"
+      - "input/*.apks"
+      - "input/**/*.apk+"
+      - "input/*.apk+"
+      - "input/**/*.zip"
+      - "input/*.zip"
       - ".github/workflows/apk-recovery.yml"
 
 permissions:
