@@ -121,6 +121,7 @@ for (const item of masterCandidates) {
   }
 }
 console.log("HLS kalite taraması: " + masterExpansionNotes.join(" | "));
+// Includes the adaptive Sözcü TV BluTV master endpoint in the channel-specific candidate set.
 const unique = [...new Map(auditEntries.map(item => [item.channel + "\n" + item.url, item])).values()];
 const timeoutMs = Math.max(5000, Number(process.env.PROBE_TIMEOUT_SECONDS || 14) * 1000);
 const concurrency = Math.max(1, Math.min(8, Number(process.env.PROBE_CONCURRENCY || 4)));
