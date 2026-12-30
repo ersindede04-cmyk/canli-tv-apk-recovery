@@ -13,7 +13,7 @@ let current = null;
 for (const raw of playlist.split(/\r?\n/)) {
   const line = raw.trim();
   if (line.startsWith("#EXTINF")) {
-    const comma = line.lastIndexOf(",");
+    const comma = line.indexOf(",");
     current = { channel: comma >= 0 ? line.slice(comma + 1).trim() : "Kanal", kind: "Ana kaynak", label: "" };
   } else if (line && !line.startsWith("#") && current) {
     if (/^https?:\/\//i.test(line)) entries.push({ ...current, url: line });
