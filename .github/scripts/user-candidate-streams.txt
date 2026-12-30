@@ -119,3 +119,9 @@ DIRECT|CNN Türk tecostream candidate|https://yt.tecostream.xyz/live/cnnturk
 DIRECT|CNN Türk kekik HLS relay|https://ythls.kekikakademi.org/youtube/channel/UCV6zcRug6Hqp1UX_FdyUeBg.m3u8
 DIRECT|Sözcü TV yaskar mirror|https://raw.githubusercontent.com/yaskar661-lgtm/stream/refs/heads/main/filbox/szchd.m3u8
 SOURCE|Ugur Demirci legal Turkish playlist|https://raw.githubusercontent.com/ugur-demirci/tele/master/tr_legal_channels.m3u
+
+# Public playlist research: audit only, no automatic import.
+SOURCE|Ertoun public Turkish channels|https://raw.githubusercontent.com/Ertoun/iptv/main/TRDECesitlikanallar.m3u
+SOURCE|eren121tt public Turkish channels|https://raw.githubusercontent.com/eren121tt-hue/turk-iptv/main/turk-iptv.m3u
+DIRECT|TRT Belgesel community candidate|https://canlitvulusal.xyz/live/trtbelgesel/index.m3u8
+DIRECT|CNN Türk community candidate|https://tgn.bozztv.com/dvrfl05/gin-cnnturk/tracks-v1a1/mono.m3u8
