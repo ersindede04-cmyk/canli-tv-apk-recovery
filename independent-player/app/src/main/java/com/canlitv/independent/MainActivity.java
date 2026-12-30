@@ -846,26 +846,29 @@ public class MainActivity extends Activity {
         String name = normalizeChannelName(channelName);
         if (name.equals("trtebaortaokul") || name.equals("trtebailkokul") || name.equals("trtebalise")
                 || name.equals("trtgenc") || name.equals("tbmmtv")) return "Eğitim ve Kamu";
-        if (group.contains("haber") || isNewsChannel(name)) return "Haber";
+        // Kaynakların Türkçe/İngilizce kategori adlarını tek, sabit uygulama başlıklarına indir.
+        if (group.contains("haber") || group.equals("news") || group.contains("newschannel") || isNewsChannel(name)) return "Haber";
         if (group.contains("cocuk") || group.contains("cartoon") || group.contains("animation")
+                || group.contains("kids") || group.contains("children")
                 || name.contains("minikacocuk") || name.contains("minikago") || name.contains("trtcocuk")
                 || name.contains("trtdiyanetcocuk") || name.contains("spacetoon") || name.equals("zaroktv")) return "Çizgi Film";
-        if (group.contains("belgesel") || group.contains("documentary") || name.equals("dmax") || name.equals("tlc")) return "Belgesel";
-        if (group.contains("muzik") || group.contains("music") || name.contains("trtmuzik")
-                || name.contains("dreamturk") || name.contains("powerturk") || name.equals("powertv")
-                || name.contains("number1") || name.contains("kralpop") || name.contains("knmusictv")) return "Müzik";
+        if (group.contains("belgesel") || group.contains("documentary") || group.contains("docu")
+                || name.equals("dmax") || name.equals("tlc") || name.contains("trtbelgesel") || name.equals("cgtn")) return "Belgesel";
+        if (group.contains("muzik") || group.contains("music") || group.contains("musical")
+                || name.contains("trtmuzik") || name.contains("dreamturk") || name.contains("powerturk")
+                || name.equals("powertv") || name.contains("number1") || name.contains("kralpop") || name.contains("knmusictv")) return "Müzik";
         if (group.contains("spor") || group.contains("sport") || isSportsChannel(name)) return "Spor";
-        if (group.contains("sinema") || group.contains("movie") || group.contains("film") || group.contains("yesilcam")) return "Sinema";
-        if (group.contains("yerel") || group.contains("local") || isLocalChannel(name)) return "Yerel";
-        if (group.contains("ulusal") || group.contains("national")) return "Ulusal";
-        if (group.contains("egitim") || group.contains("kamu")) return "Eğitim ve Kamu";
-        if (group.contains("kultur") || group.contains("sanat") || name.equals("trtarabi") || name.equals("trtkurdi")) return "Kültür ve Sanat";
-        if (group.contains("yasam") || group.contains("tarim")) return "Yaşam";
-        if (group.contains("eglence")) return "Eğlence";
-        if (group.contains("dini")) return "Dini";
-        if (group.contains("ekonomi")) return "Ekonomi";
-        if (group.contains("bilim")) return "Bilim";
-        if (group.contains("genel")) return "Genel";
+        if (group.contains("sinema") || group.contains("movie") || group.contains("film") || group.contains("cinema") || group.contains("yesilcam")) return "Sinema";
+        if (group.contains("yerel") || group.contains("local") || group.contains("regional") || isLocalChannel(name)) return "Yerel";
+        if (group.contains("ulusal") || group.contains("national") || group.contains("general") || group.equals("turkey")) return "Ulusal";
+        if (group.contains("egitim") || group.contains("education") || group.contains("kamu")) return "Eğitim ve Kamu";
+        if (group.contains("kultur") || group.contains("culture") || group.contains("sanat") || name.equals("trtarabi") || name.equals("trtkurdi")) return "Kültür ve Sanat";
+        if (group.contains("yasam") || group.contains("lifestyle") || group.contains("tarim")) return "Yaşam";
+        if (group.contains("eglence") || group.contains("entertainment")) return "Eğlence";
+        if (group.contains("dini") || group.contains("religion") || group.contains("religious")) return "Dini";
+        if (group.contains("ekonomi") || group.contains("business") || group.contains("finance")) return "Ekonomi";
+        if (group.contains("bilim") || group.contains("science")) return "Bilim";
+        if (group.contains("genel")) return "Ulusal";
         if (group.isEmpty()) {
             if (name.contains("trtbelgesel") || name.contains("cgtn")) return "Belgesel";
             if (name.contains("trtmuzik") || name.contains("dreamturk") || name.contains("powerturk")
@@ -876,7 +879,8 @@ public class MainActivity extends Activity {
                     || name.equals("atv") || name.contains("startv") || name.contains("nowtv")
                     || name.contains("tv8") || name.contains("teve2")) return "Ulusal";
         }
-        return sourceGroup == null || sourceGroup.trim().isEmpty() ? "Diğer" : sourceGroup.trim();
+        // Kaynaktan gelen her serbest grup adını yeni başlık yapma; sınıflanamayanlar tek "Diğer" altında toplanır.
+        return "Diğer";
     }
 
     private boolean isNewsChannel(String name) {
@@ -928,8 +932,9 @@ public class MainActivity extends Activity {
         if (value.equals("dini")) return 12;
         if (value.equals("ekonomi")) return 13;
         if (value.equals("bilim")) return 14;
-        if (value.equals("genel")) return 15;
-        return 12;
+        if (value.equals("genel")) return 1;
+        if (value.equals("diger")) return 16;
+        return 16;
     }
 
     private String safeText(String value) { return value == null ? "" : value; }
