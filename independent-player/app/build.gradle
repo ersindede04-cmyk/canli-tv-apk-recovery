@@ -1,9 +1,9 @@
-// Build target: 1.8.15, persistent global video-quality preference across channels.
+// Build target: 1.8.16, fullscreen edge drawer interaction and back handling.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 39; versionName '1.8.15' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 40; versionName '1.8.16' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
