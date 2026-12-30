@@ -33,6 +33,8 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
     private static final String DEFAULT_PLAYLIST_URL = "builtin://channels-tr.m3u";
+    private static final String REMOTE_SOURCE_URL = "https://raw.githubusercontent.com/alpayaydemir-ui/tv-kanal-listesi/main/turkiye-ucretsiz.m3u";
+    private boolean repairingPlayback = false;
 
     static class VideoChoice {
         Tracks.Group group;
@@ -66,6 +68,11 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("canlitv_settings", MODE_PRIVATE);
         trackSelector = new DefaultTrackSelector(this);
         player = new ExoPlayer.Builder(this).setTrackSelector(trackSelector).build();
+        player.addListener(new Player.Listener() {
+            @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
+                repairCurrentChannel();
+            }
+        });
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -92,7 +99,7 @@ public class MainActivity extends Activity {
         playlistUrl.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         entry.addView(playlistUrl,new LinearLayout.LayoutParams(0,dp(48),1));
         Button load = new Button(this);
-        load.setText("YÜKLE");
+        load.setText("YENİLE");
         entry.addView(load,new LinearLayout.LayoutParams(dp(88),dp(48)));
         root.addView(entry);
 
@@ -233,18 +240,139 @@ public class MainActivity extends Activity {
                     }
                 }
                 reader.close();
+                int refreshedLinks = 0;
+                if (bundled) {
+                    // Önce daha önce başarıyla alınmış adresleri uygula; internet yoksa bunlar çevrimdışı önbellek görevi görür.
+                    for (Channel c : found) {
+                        String cached = prefs.getString("link_" + normalizeChannelName(c.name), "");
+                        if (cached.startsWith("https://") && isTrustedStreamHost(cached)) c.url = cached;
+                    }
+                    try {
+                        ArrayList<Channel> remote = fetchRemoteCandidates();
+                        for (Channel candidate : remote) {
+                            String key = normalizeChannelName(candidate.name);
+                            if (key.isEmpty() || key.contains("sozcutv")) continue; // upstream Sözcü TV kaydı ATV yayınına eşleşiyor.
+                            for (Channel current : found) {
+                                if (key.equals(normalizeChannelName(current.name)) && !candidate.url.equals(current.url)) {
+                                    current.url = candidate.url;
+                                    prefs.edit().putString("link_" + key, candidate.url).apply();
+                                    refreshedLinks++;
+                                    break;
+                                }
+                            }
+                        }
+                    } catch (Exception ignored) { }
+                }
+                final int updatedCount = refreshedLinks;
                 runOnUiThread(() -> {
                     channels.clear();
                     channels.addAll(found);
                     selectedChannel = -1;
                     renderChannels();
-                    status.setText(channels.size() + " kanal yüklendi.");
+                    status.setText(channels.size() + " kanal yüklendi. " +
+                        (updatedCount > 0 ? updatedCount + " yayın adresi yenilendi." : "Adres güncellemesi kontrol edildi."));
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> status.setText("Liste yüklenemedi: " + e.getMessage()));
             } finally {
                 if (connection != null) connection.disconnect();
             }
+        });
+    }
+
+    private ArrayList<Channel> fetchRemoteCandidates() throws Exception {
+        ArrayList<Channel> result = new ArrayList<>();
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(REMOTE_SOURCE_URL).openConnection();
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(15000);
+            connection.setRequestProperty("User-Agent", "CanliTVIndependent/1.4");
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) throw new Exception("Kaynak HTTP " + code);
+            BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(), "UTF-8"));
+            String line, name = "Kanal", group = "", logo = "";
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                if (line.startsWith("#EXTINF")) {
+                    int comma = line.lastIndexOf(',');
+                    name = comma >= 0 ? line.substring(comma + 1).trim() : "Kanal";
+                    group = attribute(line, "group-title");
+                    logo = attribute(line, "tvg-logo");
+                } else if (!line.isEmpty() && !line.startsWith("#")) {
+                    try {
+                        String stream = URI.create(REMOTE_SOURCE_URL).resolve(line).toString();
+                        if (stream.startsWith("https://") && isTrustedStreamHost(stream)
+                                && !name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains("sözcü")) {
+                            result.add(new Channel(name, stream, group, logo));
+                        }
+                    } catch (Exception ignored) { }
+                    name = "Kanal"; group = ""; logo = "";
+                }
+            }
+            reader.close();
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+        return result;
+    }
+
+    private boolean isTrustedStreamHost(String address) {
+        try {
+            String host = new URL(address).getHost().toLowerCase(Locale.US);
+            String[] allowed = {
+                "medya.trt.com.tr", "daioncdn.net", "ercdn.net", "mncdn.com",
+                "yayin.com.tr", "tgrthaber.com", "duhnet.tv", "powerapp.com.tr",
+                "cine1.com.tr", "tjk.org", "taksimbilisim.com", "artidijitalmedya.com",
+                "ensonhaber.com", "tv42.com.tr", "yoltv.com", "ekoturk.net",
+                "bikanal.com", "edessatv.com", "castpin.com", "rocketcdn.com",
+                "radyotelekomtv.com", "radyotelekom.com"
+            };
+            for (String suffix : allowed) if (host.equals(suffix) || host.endsWith("." + suffix)) return true;
+        } catch (Exception ignored) { }
+        return false;
+    }
+
+    private String normalizeChannelName(String name) {
+        if (name == null) return "";
+        String value = name.toLowerCase(Locale.forLanguageTag("tr-TR"))
+            .replaceAll("\\s*\\([^)]*\\)", "")
+            .replaceAll("\\s+(sd|hd|uhd|1080p|720p|576p|480p|360p)$", "")
+            .replaceAll("[^\\p{L}\\p{N}]", "");
+        return value;
+    }
+
+    private void repairCurrentChannel() {
+        if (repairingPlayback || selectedChannel < 0 || selectedChannel >= channels.size()) return;
+        final int index = selectedChannel;
+        final Channel current = channels.get(index);
+        repairingPlayback = true;
+        runOnUiThread(() -> status.setText(current.name + " yayını açılamadı. Yeni adres aranıyor..."));
+        io.execute(() -> {
+            String replacement = null;
+            try {
+                String key = normalizeChannelName(current.name);
+                for (Channel candidate : fetchRemoteCandidates()) {
+                    if (key.equals(normalizeChannelName(candidate.name)) && !candidate.url.equals(current.url)) {
+                        replacement = candidate.url;
+                        break;
+                    }
+                }
+            } catch (Exception ignored) { }
+            final String newUrl = replacement;
+            runOnUiThread(() -> {
+                repairingPlayback = false;
+                if (newUrl != null && index < channels.size() && channels.get(index) == current) {
+                    current.url = newUrl;
+                    prefs.edit().putString("link_" + normalizeChannelName(current.name), newUrl).apply();
+                    status.setText(current.name + " için yeni adres bulundu, tekrar deneniyor...");
+                    player.setMediaItem(MediaItem.fromUri(newUrl));
+                    player.prepare();
+                    player.play();
+                } else {
+                    status.setText(current.name + " için kaynakta yeni adres bulunamadı. Daha sonra yeniden deneyin.");
+                }
+            });
         });
     }
 
@@ -342,6 +470,7 @@ public class MainActivity extends Activity {
         if (index < 0 || index >= channels.size()) return;
         Channel channel = channels.get(index);
         selectedChannel = index;
+        repairingPlayback = false;
         player.setTrackSelectionParameters(
             player.getTrackSelectionParameters().buildUpon()
                 .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
