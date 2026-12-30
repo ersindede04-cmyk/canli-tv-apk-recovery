@@ -1,9 +1,9 @@
-// Build target: 1.6.6, adds screen fit, crop, stretch and cinema display modes.
+// Build target: 1.6.9, reports actual playback resolution when a channel has a single rendition.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 16; versionName '1.6.8' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 17; versionName '1.6.9' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
