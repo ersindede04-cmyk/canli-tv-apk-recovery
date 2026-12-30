@@ -34,7 +34,7 @@ final class EpgGuide {
     static EpgGuide download() throws Exception {
         HttpURLConnection connection = (HttpURLConnection) new URL(FEED_URL).openConnection();
         connection.setConnectTimeout(12000);
-        connection.setReadTimeout(25000);
+        connection.setReadTimeout(60000);
         connection.setRequestProperty("User-Agent", "CanliTV/1.8.8 (Android XMLTV)");
         connection.setRequestProperty("Accept-Encoding", "gzip");
         try {
@@ -74,8 +74,9 @@ final class EpgGuide {
                     if ("display-name".equals(tag) && id != null && !value.isEmpty()) {
                         String key = normalize(value);
                         if (!key.isEmpty()) {
-                            if (guide.channelIdByName.containsKey(key)) guide.channelIdByName.put(key, "");
-                            else guide.channelIdByName.put(key, id);
+                            String previousId = guide.channelIdByName.get(key);
+                            if (previousId == null) guide.channelIdByName.put(key, id);
+                            else if (!previousId.equals(id)) guide.channelIdByName.put(key, "");
                         }
                     } else if ("title".equals(tag)) title = value;
                     else if ("desc".equals(tag)) description = value;
