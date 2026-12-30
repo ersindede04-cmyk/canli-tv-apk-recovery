@@ -1,5 +1,5 @@
 name: Build independent APK
-# Version 1.8.9: Umut TV branding, fullscreen quick channel switching, official news fallbacks, and 4K quality selection
+# Version 1.8.11: Umut TV, fullscreen quick channel switching, and verified Ekoturk low-bandwidth quality variants
 on:
   workflow_dispatch:
   push:
