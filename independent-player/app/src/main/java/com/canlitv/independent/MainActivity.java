@@ -1084,6 +1084,7 @@ public class MainActivity extends Activity {
         String name = normalizeChannelName(channelName);
         if (name.equals("trtebaortaokul") || name.equals("trtebailkokul") || name.equals("trtebalise")
                 || name.equals("trtgenc") || name.equals("tbmmtv")) return "Eğitim ve Kamu";
+        if (name.equals("ulusalkanal") || name.equals("ulusal")) return "Ulusal";
         // Kaynakların Türkçe/İngilizce kategori adlarını tek, sabit uygulama başlıklarına indir.
         if (group.contains("haber") || group.equals("news") || group.contains("newschannel") || isNewsChannel(name)) return "Haber";
         if (group.contains("cocuk") || group.contains("cartoon") || group.contains("animation")
@@ -1728,6 +1729,7 @@ public class MainActivity extends Activity {
                 } else {
                     for (Channel c : channels) if (category.equals(groupForChannel(c))) count++;
                 }
+                final int categoryCount = count;
                 LinearLayout card = new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setGravity(Gravity.CENTER_VERTICAL);
@@ -1750,7 +1752,7 @@ public class MainActivity extends Activity {
                 labelLp.topMargin = dp(7);
                 card.addView(label,labelLp);
                 TextView description = new TextView(this);
-                description.setText(categories[j][2] + " · " + count + " kanal");
+                description.setText(categories[j][2] + " · " + categoryCount + " kanal");
                 description.setTextColor(0xFF9FB3C7);
                 description.setTextSize(10);
                 LinearLayout.LayoutParams descLp = new LinearLayout.LayoutParams(-1,-2);
@@ -1774,7 +1776,7 @@ public class MainActivity extends Activity {
                     if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
                     if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
                     overlayVisible = true;
-                    if (status != null) status.setText(category + " · " + count + " kanal");
+                    if (status != null) status.setText(category + " · " + categoryCount + " kanal");
                 });
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(0,dp(116),1);
                 if (j == i) cardLp.setMargins(0,0,dp(7),dp(9));
