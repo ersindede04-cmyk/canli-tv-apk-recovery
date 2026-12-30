@@ -34,6 +34,7 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.Locale;
@@ -84,6 +85,7 @@ public class MainActivity extends Activity {
     private EditText playlistUrl;
     private TextView status, nowPlaying, overlayToggle, qualityButton, favoriteToggle;
     private final Set<String> favorites = new HashSet<>();
+    private final Set<String> attemptedPlaybackUrls = Collections.synchronizedSet(new HashSet<>());
     private boolean showingFavorites = false;
     private String channelSearchQuery = "";
     private ScrollView channelScroll;
@@ -1359,30 +1361,43 @@ public class MainActivity extends Activity {
         final int index = selectedChannel;
         final Channel current = channels.get(index);
         repairingPlayback = true;
-        runOnUiThread(() -> status.setText(current.name + " yayını açılamadı. Yeni adres aranıyor..."));
+        runOnUiThread(() -> status.setText(current.name + " yayını açılamadı. Kayıtlı alternatifler deneniyor..."));
         io.execute(() -> {
             String replacement = null;
-            try {
-                String key = normalizeChannelName(current.name);
-                for (Channel candidate : fetchRemoteCandidates()) {
-                    if (key.equals(normalizeChannelName(candidate.name)) && !candidate.url.equals(current.url)) {
-                        replacement = candidate.url;
-                        break;
-                    }
+            // Önce aynı kanala ait denetlenmiş HLS alternatiflerini sırayla dene.
+            for (StreamVariant variant : current.variants) {
+                if (variant == null || variant.youtube || variant.url == null || variant.url.isEmpty()) continue;
+                if (attemptedPlaybackUrls.add(variant.url)) {
+                    replacement = variant.url;
+                    break;
                 }
-            } catch (Exception ignored) { }
+            }
+            // Yerel alternatif kalmadıysa uzaktaki açık kaynak listesini kontrol et.
+            if (replacement == null) {
+                try {
+                    String key = normalizeChannelName(current.name);
+                    for (Channel candidate : fetchRemoteCandidates()) {
+                        if (key.equals(normalizeChannelName(candidate.name))
+                                && candidate.url != null && !candidate.url.isEmpty()
+                                && attemptedPlaybackUrls.add(candidate.url)) {
+                            replacement = candidate.url;
+                            break;
+                        }
+                    }
+                } catch (Exception ignored) { }
+            }
             final String newUrl = replacement;
             runOnUiThread(() -> {
                 repairingPlayback = false;
                 if (newUrl != null && index < channels.size() && channels.get(index) == current) {
                     current.url = newUrl;
                     prefs.edit().putString("link_" + normalizeChannelName(current.name), newUrl).apply();
-                    status.setText(current.name + " için yeni adres bulundu, tekrar deneniyor...");
+                    status.setText(current.name + " için alternatif bulundu, tekrar deneniyor...");
                     player.setMediaItem(MediaItem.fromUri(newUrl));
                     player.prepare();
                     player.play();
                 } else {
-                    status.setText(current.name + " için kaynakta yeni adres bulunamadı. Daha sonra yeniden deneyin.");
+                    status.setText(current.name + " için denenmemiş başka yayın adresi bulunamadı.");
                 }
             });
         });
@@ -1780,6 +1795,8 @@ public class MainActivity extends Activity {
         Channel channel = channels.get(index);
         selectedChannel = index;
         repairingPlayback = false;
+        attemptedPlaybackUrls.clear();
+        if (channel.url != null) attemptedPlaybackUrls.add(channel.url);
         renderChannels();
         updateNowPlayingForChannel(channel);
         status.setText("Yayın açılıyor...");
