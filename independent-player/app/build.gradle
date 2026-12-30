@@ -1,4 +1,4 @@
-// Build target: 1.8.8, unified channel groups and expanded public sources.
+// Build target: 1.8.8, final unified categories and public source import.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
