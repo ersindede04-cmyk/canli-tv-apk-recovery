@@ -1846,7 +1846,6 @@ public class MainActivity extends Activity {
         content.setPadding(dp(14),dp(2),dp(14),dp(22));
 
         String[][] categories = {
-            {"Tüm Kanallar","▦","Bütün yayınlar"},
             {"Favoriler","★","Kaydettiğin kanallar"},
             {"Haber","📰","Haber ve gündem"},
             {"Müzik","♫","Müzik kanalları"},
@@ -1861,13 +1860,15 @@ public class MainActivity extends Activity {
             {"Eğlence","★","Eğlence kanalları"},
             {"Eğitim ve Kamu","▤","Eğitim ve kamu yayınları"},
             {"Yaşam","⌂","Yaşam ve hobi"},
-            {"Dini","☾","Dini yayınlar"}
+            {"Dini","☾","Dini yayınlar"},
+            {"Tüm Kanallar","▦","Bütün yayınlar"}
         };
-        for (int i=0;i<categories.length;i+=2) {
+        int columns = getResources().getConfiguration().screenWidthDp >= 900 ? 4 : getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
+        for (int i=0;i<categories.length;i+=columns) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            for (int j=i;j<Math.min(i+2,categories.length);j++) {
+            for (int j=i;j<Math.min(i+columns,categories.length);j++) {
                 final String category = categories[j][0];
                 int count = 0;
                 if ("Tüm Kanallar".equals(category)) count = channels.size();
@@ -1919,9 +1920,14 @@ public class MainActivity extends Activity {
                     if (status != null) status.setText(category + " · " + categoryCount + " kanal");
                 });
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(0,dp(116),1);
-                if (j == i) cardLp.setMargins(0,0,dp(7),dp(9));
-                else cardLp.setMargins(dp(7),0,0,dp(9));
+                cardLp.setMargins(dp(4),0,dp(4),dp(9));
                 row.addView(card,cardLp);
+            }
+            for (int k=Math.min(columns,categories.length-i);k<columns;k++) {
+                View spacer = new View(this);
+                LinearLayout.LayoutParams blank = new LinearLayout.LayoutParams(0,dp(116),1);
+                blank.setMargins(dp(4),0,dp(4),dp(9));
+                row.addView(spacer,blank);
             }
             content.addView(row,new LinearLayout.LayoutParams(-1,-2));
         }
@@ -2142,15 +2148,15 @@ public class MainActivity extends Activity {
         Tracks.Group lowerGroup = null;
         int lowerIndex = -1;
 
-        // Önce hedefe eşit veya daha yüksek en küçük çözünürlüğü bul.
-        // Örn. 360p yoksa 480p; o da yoksa 720p/1080p.
+        // Önce seçilen çözünürlüğü bul; yoksa veri tasarrufu için alt kaliteyi seç.
+        // Örn. 360p yoksa mevcut en yüksek alt çözünürlüğü kullan.
         for (Tracks.Group group : tracks.getGroups()) {
             if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
             for (int i = 0; i < group.length; i++) {
                 if (!group.isTrackSupported(i)) continue;
                 int height = group.getTrackFormat(i).height;
                 if (height <= 0) continue;
-                if (height >= target && height < bestHeight) {
+                if (height == target && height < bestHeight) {
                     bestHeight = height;
                     bestGroup = group;
                     bestIndex = i;
@@ -2162,7 +2168,7 @@ public class MainActivity extends Activity {
             }
         }
 
-        // Hedefin üzerinde hiçbir seçenek yoksa mevcut en yüksek kaliteyi kullan.
+        // Hedef bulunamazsa mevcut en yüksek alt çözünürlüğü kullan.
         if (bestGroup == null && lowerGroup != null) {
             bestGroup = lowerGroup;
             bestIndex = lowerIndex;
