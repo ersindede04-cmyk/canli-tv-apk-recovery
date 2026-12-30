@@ -222,7 +222,7 @@ public class MainActivity extends Activity {
         liveBadge.setBackground(rounded(0xFFE94F64,dp(18)));
         topBar.addView(liveBadge);
         TextView exitButton = new TextView(this);
-        exitButton.setText("×");
+        exitButton.setText("⏻");
         exitButton.setTextColor(Color.WHITE);
         exitButton.setTextSize(25);
         exitButton.setTypeface(Typeface.DEFAULT_BOLD);
@@ -1011,6 +1011,8 @@ public class MainActivity extends Activity {
                         try {
                             String stream = URI.create(address).resolve(line).toString();
                             String channelKey = normalizeChannelName(name);
+                            // Kullanıcının kaldırılmasını istediği kanallar hiçbir M3U kaynağından içeri alınmaz.
+                            if (channelKey.equals("lifetv") || channelKey.equals("meltemtv")) continue;
                             // M3U kaynağında DMAX adıyla yanlışlıkla TLC akışı eşleştirilmişti.
                             if (channelKey.equals("dmax") && stream.toLowerCase(Locale.US).contains("/tlc/")) continue;
                             if (channelKey.equals("tlc") && stream.toLowerCase(Locale.US).contains("/dmax/")) continue;
@@ -1401,8 +1403,6 @@ public class MainActivity extends Activity {
         addVariant(list, "Kanal D", "Umay alternatif", "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3");
         addVariant(list, "Kocaeli TV", "Umay alternatif", "https://edge.taksimbilisim.com/kocaelitv/bant1/playlist.m3u8");
         addVariant(list, "Konya Olay TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_konyaolaytv/konyaolaytv/playlist.m3u8");
-        addVariant(list, "Life TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_lifetv/lifetv/playlist.m3u8");
-        addVariant(list, "Meltem TV", "Umay alternatif", "https://vhxyrsly.rocketcdn.com/meltemtv/playlist.m3u8");
         addVariant(list, "Minika Çocuk", "Umay alternatif", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8");
         addVariant(list, "NTV", "Umay alternatif", "https://dogus.daioncdn.net/ntv/ntv.m3u8?app=ntv_web");
         addVariant(list, "NTV", "Umay alternatif", "https://dogus.daioncdn.net/ntv/ntv.m3u8");
@@ -1559,7 +1559,9 @@ public class MainActivity extends Activity {
                 } else if (!line.isEmpty() && !line.startsWith("#")) {
                     try {
                         String stream = URI.create(REMOTE_SOURCE_URL).resolve(line).toString();
-                        if (stream.startsWith("https://") && isTrustedStreamHost(stream)
+                        String channelKey = normalizeChannelName(name);
+                        if (!channelKey.equals("lifetv") && !channelKey.equals("meltemtv")
+                                && stream.startsWith("https://") && isTrustedStreamHost(stream)
                                 && !name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains("sözcü")) {
                             result.add(new Channel(name, stream, group, logo));
                         }
