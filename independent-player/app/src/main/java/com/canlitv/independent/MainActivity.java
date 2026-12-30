@@ -145,6 +145,8 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        // IPTV oynatımı sırasında ekranın zaman aşımıyla kararmasını/uykuya geçmesini engelle.
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setStatusBarColor(Color.rgb(10,15,23));
         getWindow().setNavigationBarColor(Color.BLACK);
         prefs = getSharedPreferences("canlitv_settings", MODE_PRIVATE);
