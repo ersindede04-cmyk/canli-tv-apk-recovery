@@ -1193,6 +1193,10 @@ public class MainActivity extends Activity {
         addVariant(list, "24 TV", "480p", "https://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live_480p1250000kbps/index.m3u8");
 
         addVariant(list, "360", "480p", "https://360tv-live.lg.mncdn.com/tv360_turkmedya/live_480p1250000kbps/index.m3u8");
+        
+        // EKOTÜRK resmi master akışından 30.12.2026 tarihinde FFprobe ile doğrulanan düşük bant genişliği varyantları.
+        addVariant(list, "Ekotürk", "320p · düşük veri", "https://cdn.ekoturk.net/hls/320p.m3u8");
+        addVariant(list, "Ekotürk", "240p · çok düşük veri", "https://cdn.ekoturk.net/hls/240p.m3u8");
     }
 
     // Resmî kanalların herkese açık YouTube canlı sekmeleri ikinci kaynak olarak sunulur.
