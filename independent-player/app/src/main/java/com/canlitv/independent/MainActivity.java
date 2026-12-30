@@ -1226,6 +1226,9 @@ public class MainActivity extends Activity {
             if (key.equals("cnnturk")) {
                 primary = "http://85.117.61.84/cnnturk/index.m3u8";
                 backup = "http://85.117.61.84/cnnturk/tracks-v1a1/mono.m3u8";
+            } else if (key.equals("sozcutv")) {
+                primary = "https://szctvdvr.blutv.com/blutv_szctv_dvr/live.m3u8";
+                backup = "https://szctvdvr.blutv.com/blutv_szctv_dvr/live_720p4350000kbps/index.m3u8";
             } else if (key.equals("tv100")) {
                 primary = "https://tv100-live.daioncdn.net/tv100/tv100_1080p.m3u8";
                 backup = "https://tv100.blutv.com/blutv_tv100_live/live.m3u8";
@@ -1744,6 +1747,7 @@ public class MainActivity extends Activity {
             .replaceAll("\\s*\\([^)]*\\)", "")
             .replaceAll("\\s+(sd|hd|uhd|1080p|720p|576p|480p|360p)$", "")
             .replaceAll("[^a-z0-9]", "");
+        if (value.equals("sozcutelevizyonu") || value.equals("sozcu") || value.equals("szctv")) return "sozcutv";
         if (value.equals("tv2")) return "teve2";
         if (value.equals("360tv")) return "360";
         if (value.equals("mavikaradeniz")) return "mavikaradeniztv";
