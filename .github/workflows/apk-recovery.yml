@@ -56,7 +56,68 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p input recovery/package
-          PACKAGE="$(find input -maxdepth 2 -type f \\( -iname '*.apk' -o -iname '*.apks' -o -iname '*.apk+' -o -iname '*.zip' \\) -print -quit)"
+          PACKAGE="$(find input -maxdepth 2 -type f -print | grep -Ei '.*\.(apk|apks|apk\+|zip)
+          if [ -z "$PACKAGE" ]; then
+            echo "::error::input/ klasörüne CANLI TV APK veya .apks paketini yükleyin."
+            exit 1
+          fi
+          if unzip -t "$PACKAGE" >/dev/null 2>&1; then
+            unzip -q "$PACKAGE" -d recovery/package
+            APK="$(find recovery/package -type f -name 'base.apk' -print -quit)"
+            if [ -z "$APK" ]; then
+              APK="$(find recovery/package -type f -iname '*.apk' -print -quit)"
+            fi
+          else
+            APK="$PACKAGE"
+          fi
+          if [ -z "$APK" ] || [ ! -f "$APK" ]; then
+            echo "::error::Paket içinde analiz edilebilir APK bulunamadı."
+            exit 1
+          fi
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          sha256sum "$PACKAGE" | tee recovery/upload-sha256.txt
+          sha256sum "$APK" | tee recovery/base-apk-sha256.txt
+          ls -lh "$PACKAGE" "$APK"
+
+      - name: APKTool ile kaynak ve kaynakçıkları çıkar
+        run: |
+          set -euo pipefail
+          apktool d -f "${{ steps.apk.outputs.path }}" -o recovery/apktool
+
+      - name: JADX ile Java kaynaklarını çıkar
+        run: |
+          set -euo pipefail
+          jadx --show-bad-code -d recovery/jadx "${{ steps.apk.outputs.path }}"
+
+      - name: Paket bilgilerini ve analiz notlarını oluştur
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_NAME="$(basename "${{ steps.apk.outputs.path }}")"
+          APK_SHA="$(sha256sum "${{ steps.apk.outputs.path }}" | awk '{print $1}')"
+          {
+            printf '# CANLI TV 3.2 APK kurtarma raporu\n\n'
+            printf -- '- APK: %s\n' "$APK_NAME"
+            printf -- '- SHA-256: %s\n\n' "$APK_SHA"
+            printf '## Çıktılar\n'
+            printf -- '- `apktool/`: Manifest, kaynaklar ve smali dosyaları\n'
+            printf -- '- `jadx/`: JADX tarafından çözümlenen Java kaynakları\n\n'
+            printf 'Bu işlem statik kaynak kurtarma yapar. Sunucu tarafındaki hesap, lisans veya abonelik kontrollerini değiştirmez.\n'
+          } > recovery/RECOVERY_REPORT.md
+
+      - name: Kurtarma çıktısını ZIP yap
+        run: |
+          cd recovery
+          zip -qr ../CANLI_TV_3_2_RECOVERY.zip .
+
+      - name: Çıktıları Actions Artifact olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: CANLI-TV-3.2-kaynak-kurtarma
+          path: CANLI_TV_3_2_RECOVERY.zip
+          if-no-files-found: error
+          retention-days: 14
+ | head -n 1 || true)"
           if [ -z "$PACKAGE" ]; then
             echo "::error::input/ klasörüne CANLI TV APK veya .apks paketini yükleyin."
             exit 1
