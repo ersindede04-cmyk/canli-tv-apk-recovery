@@ -370,6 +370,44 @@ public class MainActivity extends Activity {
                 })
                 .setNegativeButton("Kapat", null).show();
         });
+        TextView guideHead = new TextView(this);
+        guideHead.setText("▦");
+        guideHead.setTextColor(Color.WHITE);
+        guideHead.setTextSize(18);
+        guideHead.setGravity(Gravity.CENTER);
+        guideHead.setContentDescription("Program rehberi");
+        guideHead.setBackground(rounded(0xFF26364A,dp(10)));
+        LinearLayout.LayoutParams guideLp = new LinearLayout.LayoutParams(dp(36),dp(40));
+        guideLp.setMargins(dp(4),0,0,0);
+        guideHead.setFocusable(true);
+        guideHead.setFocusableInTouchMode(false);
+        channelHeader.addView(guideHead,guideLp);
+        guideHead.setOnClickListener(v -> {
+            if (selectedChannel >= 0 && selectedChannel < channels.size()) showEpgDialog(channels.get(selectedChannel));
+            else Toast.makeText(this, "Önce bir kanal seçin.", Toast.LENGTH_SHORT).show();
+        });
+
+        TextView settingsHead = new TextView(this);
+        settingsHead.setText("⚙");
+        settingsHead.setTextColor(Color.WHITE);
+        settingsHead.setTextSize(18);
+        settingsHead.setGravity(Gravity.CENTER);
+        settingsHead.setContentDescription("Oynatıcı ayarları");
+        settingsHead.setBackground(rounded(0xFF26364A,dp(10)));
+        LinearLayout.LayoutParams settingsLp = new LinearLayout.LayoutParams(dp(36),dp(40));
+        settingsLp.setMargins(dp(4),0,0,0);
+        settingsHead.setFocusable(true);
+        settingsHead.setFocusableInTouchMode(false);
+        channelHeader.addView(settingsHead,settingsLp);
+        settingsHead.setOnClickListener(v -> new AlertDialog.Builder(this)
+            .setTitle("Hızlı oynatıcı ayarları")
+            .setItems(new String[]{"Görüntü kalitesi", "Ekran oranı", "Tam ekran", "Program rehberi"}, (dialog, which) -> {
+                if (which == 0) showQualityDialog();
+                else if (which == 1) showScreenModeDialog();
+                else if (which == 2) toggleFullscreen();
+                else if (selectedChannel >= 0 && selectedChannel < channels.size()) showEpgDialog(channels.get(selectedChannel));
+            }).show());
+
         overlayPanel.addView(channelHeader,new LinearLayout.LayoutParams(-1,dp(44)));
 
         channelScroll = new ScrollView(this);
