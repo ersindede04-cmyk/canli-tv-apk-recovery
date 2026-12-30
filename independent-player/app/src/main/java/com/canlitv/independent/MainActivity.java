@@ -1,10 +1,15 @@
 package com.canlitv.independent;
+
 import android.app.Activity;
-import android.os.Bundle;
+import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.view.Gravity;
-import android.widget.*;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
 import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.*;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
@@ -12,49 +17,245 @@ import androidx.media3.ui.PlayerView;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
-    static class Channel { String name,url; Channel(String n,String u){name=n;url=u;} }
-    private final ArrayList<Channel> channels=new ArrayList<>();
-    private ExoPlayer player; private PlayerView playerView; private LinearLayout channelList;
-    private EditText playlistUrl; private TextView status;
-    private final ExecutorService io=Executors.newSingleThreadExecutor();
-    @Override public void onCreate(Bundle state){
-        super.onCreate(state); getWindow().setStatusBarColor(Color.rgb(12,18,28)); getWindow().setNavigationBarColor(Color.BLACK);
-        player=new ExoPlayer.Builder(this).build();
-        LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Color.rgb(12,18,28));
-        TextView title=new TextView(this); title.setText("CANLI TV"); title.setTextColor(Color.WHITE); title.setTextSize(22); title.setGravity(Gravity.CENTER_VERTICAL); title.setPadding(16,10,16,10); root.addView(title);
-        LinearLayout entry=new LinearLayout(this); entry.setPadding(10,4,10,8);
-        playlistUrl=new EditText(this); playlistUrl.setSingleLine(true); playlistUrl.setTextColor(Color.WHITE); playlistUrl.setHintTextColor(Color.LTGRAY); playlistUrl.setHint("M3U kanal listesi URL'si"); playlistUrl.setInputType(InputType.TYPE_TEXT_VARIATION_URI); entry.addView(playlistUrl,new LinearLayout.LayoutParams(0,dp(52),1));
-        Button load=new Button(this); load.setText("Yükle"); entry.addView(load); root.addView(entry);
-        status=new TextView(this); status.setTextColor(Color.LTGRAY); status.setPadding(14,2,14,8); status.setText("Kullanma izniniz olan M3U kanal listesinin adresini girin."); root.addView(status);
-        playerView=new PlayerView(this); playerView.setPlayer(player); playerView.setUseController(true); root.addView(playerView,new LinearLayout.LayoutParams(-1,dp(220)));
-        ScrollView scroll=new ScrollView(this); channelList=new LinearLayout(this); channelList.setOrientation(LinearLayout.VERTICAL); scroll.addView(channelList); root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(root); load.setOnClickListener(v->loadPlaylist(playlistUrl.getText().toString().trim()));
+    static class Channel {
+        String name, url, group, logo;
+        Channel(String n, String u, String g, String l) { name=n; url=u; group=g; logo=l; }
     }
-    private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
-    private void loadPlaylist(String address){
-        if(!(address.startsWith("https://")||address.startsWith("http://"))){status.setText("Geçerli bir http/https M3U adresi girin.");return;}
-        status.setText("Kanal listesi yükleniyor…");
-        io.execute(()->{ArrayList<Channel> found=new ArrayList<>(); HttpURLConnection c=null;
-            try{
-                c=(HttpURLConnection)new URL(address).openConnection(); c.setConnectTimeout(15000); c.setReadTimeout(20000); c.setRequestProperty("User-Agent","CanliTVIndependent/1.0");
-                if(c.getResponseCode()<200||c.getResponseCode()>=300)throw new Exception("HTTP "+c.getResponseCode());
-                BufferedReader r=new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8")); String line,name="Kanal";
-                while((line=r.readLine())!=null){line=line.trim(); if(line.startsWith("#EXTINF")){int comma=line.lastIndexOf(',');name=comma>=0?line.substring(comma+1).trim():"Kanal";}
-                    else if(!line.isEmpty()&&!line.startsWith("#")&&(line.startsWith("http://")||line.startsWith("https://"))){found.add(new Channel(name,line));name="Kanal";}}
-                r.close();
-                runOnUiThread(()->{channels.clear();channels.addAll(found);channelList.removeAllViews();for(int i=0;i<channels.size();i++){final int ix=i;Button item=new Button(this);item.setText(channels.get(i).name);item.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);item.setOnClickListener(v->play(ix));channelList.addView(item,new LinearLayout.LayoutParams(-1,dp(50)));}status.setText(channels.size()+" kanal yüklendi.");});
-            }catch(Exception e){runOnUiThread(()->status.setText("Liste yüklenemedi: "+e.getMessage()));}finally{if(c!=null)c.disconnect();}
+
+    private final ArrayList<Channel> channels = new ArrayList<>();
+    private ExoPlayer player;
+    private PlayerView playerView;
+    private LinearLayout channelItems, overlayPanel;
+    private EditText playlistUrl;
+    private TextView status, nowPlaying, overlayToggle;
+    private ScrollView channelScroll;
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private int selectedChannel = -1;
+    private boolean overlayVisible = true;
+    private SharedPreferences prefs;
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(Color.rgb(10,15,23));
+        getWindow().setNavigationBarColor(Color.BLACK);
+        prefs = getSharedPreferences("canlitv_settings", MODE_PRIVATE);
+        player = new ExoPlayer.Builder(this).build();
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.rgb(10,15,23));
+
+        TextView title = new TextView(this);
+        title.setText("CANLI TV");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(21);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setGravity(Gravity.CENTER_VERTICAL);
+        title.setPadding(dp(16),dp(8),dp(16),dp(8));
+        root.addView(title, new LinearLayout.LayoutParams(-1,dp(48)));
+
+        LinearLayout entry = new LinearLayout(this);
+        entry.setGravity(Gravity.CENTER_VERTICAL);
+        entry.setPadding(dp(8),dp(2),dp(8),dp(2));
+        playlistUrl = new EditText(this);
+        playlistUrl.setSingleLine(true);
+        playlistUrl.setTextColor(Color.WHITE);
+        playlistUrl.setHintTextColor(Color.LTGRAY);
+        playlistUrl.setHint("M3U / M3U8 liste adresi");
+        playlistUrl.setText(prefs.getString("playlist_url",""));
+        playlistUrl.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        entry.addView(playlistUrl,new LinearLayout.LayoutParams(0,dp(48),1));
+        Button load = new Button(this);
+        load.setText("YÜKLE");
+        entry.addView(load,new LinearLayout.LayoutParams(dp(88),dp(48)));
+        root.addView(entry);
+
+        status = new TextView(this);
+        status.setTextColor(Color.LTGRAY);
+        status.setTextSize(12);
+        status.setPadding(dp(12),dp(3),dp(12),dp(5));
+        status.setText("Kanal listesi adresini girip Yükle'ye dokunun.");
+        root.addView(status);
+
+        FrameLayout videoFrame = new FrameLayout(this);
+        playerView = new PlayerView(this);
+        playerView.setPlayer(player);
+        playerView.setUseController(true);
+        videoFrame.addView(playerView,new FrameLayout.LayoutParams(-1,-1));
+
+        overlayPanel = new LinearLayout(this);
+        overlayPanel.setOrientation(LinearLayout.VERTICAL);
+        overlayPanel.setPadding(dp(5),dp(5),dp(5),dp(5));
+        GradientDrawable panelBg = new GradientDrawable();
+        panelBg.setColor(0xB8101722);
+        panelBg.setCornerRadius(dp(10));
+        overlayPanel.setBackground(panelBg);
+
+        overlayToggle = new TextView(this);
+        overlayToggle.setText("☰  KANALLAR");
+        overlayToggle.setTextColor(Color.WHITE);
+        overlayToggle.setTextSize(13);
+        overlayToggle.setTypeface(Typeface.DEFAULT_BOLD);
+        overlayToggle.setGravity(Gravity.CENTER_VERTICAL);
+        overlayToggle.setPadding(dp(10),0,dp(8),0);
+        overlayToggle.setBackgroundColor(0x553A4655);
+        overlayPanel.addView(overlayToggle,new LinearLayout.LayoutParams(-1,dp(38)));
+
+        channelScroll = new ScrollView(this);
+        channelScroll.setFillViewport(false);
+        channelItems = new LinearLayout(this);
+        channelItems.setOrientation(LinearLayout.VERTICAL);
+        channelScroll.addView(channelItems);
+        overlayPanel.addView(channelScroll,new LinearLayout.LayoutParams(-1,0,1));
+
+        FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(dp(174),dp(300),Gravity.TOP | Gravity.LEFT);
+        overlayLp.setMargins(dp(8),dp(8),0,0);
+        videoFrame.addView(overlayPanel,overlayLp);
+        root.addView(videoFrame,new LinearLayout.LayoutParams(-1,0,1));
+
+        nowPlaying = new TextView(this);
+        nowPlaying.setTextColor(Color.WHITE);
+        nowPlaying.setTextSize(13);
+        nowPlaying.setPadding(dp(12),dp(7),dp(12),dp(7));
+        nowPlaying.setText("Şu anda oynatılan: -");
+        root.addView(nowPlaying);
+
+        setContentView(root);
+        load.setOnClickListener(v -> loadPlaylist(playlistUrl.getText().toString().trim()));
+        overlayToggle.setOnClickListener(v -> {
+            overlayVisible = !overlayVisible;
+            channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
+            overlayToggle.setText(overlayVisible ? "☰  KANALLAR" : "☰  LİSTEYİ AÇ");
+        });
+
+        String saved = prefs.getString("playlist_url","");
+        if (!saved.isEmpty()) loadPlaylist(saved);
+    }
+
+    private int dp(int value) {
+        return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private void loadPlaylist(String address) {
+        if (!(address.startsWith("https://") || address.startsWith("http://"))) {
+            status.setText("Geçerli bir HTTP veya HTTPS M3U adresi girin.");
+            return;
+        }
+        prefs.edit().putString("playlist_url",address).apply();
+        status.setText("Kanal listesi yükleniyor...");
+        io.execute(() -> {
+            ArrayList<Channel> found = new ArrayList<>();
+            HttpURLConnection connection = null;
+            try {
+                URL listUrl = new URL(address);
+                connection = (HttpURLConnection) listUrl.openConnection();
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(25000);
+                connection.setRequestProperty("User-Agent","CanliTVIndependent/1.1");
+                int response = connection.getResponseCode();
+                if (response < 200 || response >= 300) throw new Exception("HTTP " + response);
+                String line, name = "Kanal", group = "", logo = "";
+                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream(),"UTF-8"));
+                while ((line = reader.readLine()) != null) {
+                    line = line.trim();
+                    if (line.startsWith("#EXTINF")) {
+                        int comma = line.lastIndexOf(',');
+                        name = comma >= 0 ? line.substring(comma+1).trim() : "Kanal";
+                        group = attribute(line,"group-title");
+                        logo = attribute(line,"tvg-logo");
+                    } else if (!line.isEmpty() && !line.startsWith("#")) {
+                        try {
+                            String stream = URI.create(address).resolve(line).toString();
+                            if (stream.startsWith("http://") || stream.startsWith("https://")) {
+                                found.add(new Channel(name,stream,group,logo));
+                            }
+                        } catch (Exception ignored) { }
+                        name = "Kanal"; group = ""; logo = "";
+                    }
+                }
+                reader.close();
+                runOnUiThread(() -> {
+                    channels.clear();
+                    channels.addAll(found);
+                    selectedChannel = -1;
+                    renderChannels();
+                    status.setText(channels.size() + " kanal yüklendi.");
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> status.setText("Liste yüklenemedi: " + e.getMessage()));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
         });
     }
-    private void play(int index){
-        Channel ch=channels.get(index);status.setText("Açılıyor: "+ch.name);player.setMediaItem(MediaItem.fromUri(ch.url));player.prepare();player.play();
+
+    private String attribute(String line, String key) {
+        Matcher matcher = Pattern.compile(key + "=\"([^\"]*)\"",Pattern.CASE_INSENSITIVE).matcher(line);
+        return matcher.find() ? matcher.group(1) : "";
     }
-    @Override protected void onStop(){super.onStop();if(player!=null)player.pause();}
-    @Override protected void onDestroy(){super.onDestroy();if(player!=null)player.release();io.shutdownNow();}
+
+    private void renderChannels() {
+        channelItems.removeAllViews();
+        String lastGroup = null;
+        for (int i=0; i<channels.size(); i++) {
+            final int index = i;
+            Channel channel = channels.get(i);
+            String group = channel.group == null ? "" : channel.group.trim();
+            if (!group.isEmpty() && !group.equals(lastGroup)) {
+                TextView heading = new TextView(this);
+                heading.setText(group.toUpperCase(Locale.forLanguageTag("tr-TR")));
+                heading.setTextColor(0xFFFFD36A);
+                heading.setTextSize(10);
+                heading.setTypeface(Typeface.DEFAULT_BOLD);
+                heading.setPadding(dp(8),dp(8),dp(4),dp(3));
+                channelItems.addView(heading);
+                lastGroup = group;
+            }
+            TextView item = new TextView(this);
+            item.setText(channel.name);
+            item.setTextColor(Color.WHITE);
+            item.setTextSize(12);
+            item.setGravity(Gravity.CENTER_VERTICAL);
+            item.setMaxLines(2);
+            item.setPadding(dp(9),dp(7),dp(5),dp(7));
+            item.setBackgroundColor(index == selectedChannel ? 0xAA315B80 : 0x33202B39);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(39));
+            lp.setMargins(0,dp(2),0,dp(2));
+            channelItems.addView(item,lp);
+            item.setOnClickListener(v -> play(index));
+        }
+    }
+
+    private void play(int index) {
+        if (index < 0 || index >= channels.size()) return;
+        Channel channel = channels.get(index);
+        selectedChannel = index;
+        nowPlaying.setText("Şu anda oynatılan: " + channel.name);
+        status.setText("Yayın açılıyor...");
+        player.setMediaItem(MediaItem.fromUri(channel.url));
+        player.prepare();
+        player.play();
+        renderChannels();
+    }
+
+    @Override protected void onStop() {
+        super.onStop();
+        if (player != null) player.pause();
+    }
+
+    @Override protected void onDestroy() {
+        super.onDestroy();
+        if (player != null) player.release();
+        io.shutdownNow();
+    }
 }
