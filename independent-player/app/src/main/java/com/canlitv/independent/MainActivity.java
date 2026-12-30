@@ -6,6 +6,13 @@ import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
+import android.os.Handler;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.InputType;
@@ -293,7 +300,7 @@ public class MainActivity extends Activity {
         nowPlayingView = nowPlaying;
         rootLayout.addView(nowPlaying);
 
-        setContentView(rootLayout);
+        showSplashThenOpenPlayer();
         load.setOnClickListener(v -> {
             String value = playlistUrl.getText().toString().trim();
             loadPlaylist("Yerleşik Türkiye kanal listesi".equals(value) ? DEFAULT_PLAYLIST_URL : value);
@@ -317,6 +324,78 @@ public class MainActivity extends Activity {
         }
         playlistUrl.setText(DEFAULT_PLAYLIST_URL.equals(saved) ? "Yerleşik Türkiye kanal listesi" : saved);
         if (!saved.isEmpty()) loadPlaylist(saved);
+    }
+
+
+    // Tam ekran açılış: CANLI TV marka işareti, yayın açılırken kısa süre gösterilir.
+    private void showSplashThenOpenPlayer() {
+        final int immersive = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+        getWindow().getDecorView().setSystemUiVisibility(immersive);
+        setContentView(new SplashView());
+        new Handler().postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            setContentView(rootLayout);
+            adaptResponsiveLayout();
+        }, 1700L);
+    }
+
+    private final class SplashView extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        SplashView() { super(MainActivity.this); setLayerType(View.LAYER_TYPE_SOFTWARE, null); }
+        @Override protected void onDraw(Canvas c) {
+            super.onDraw(c);
+            float w=getWidth(), h=getHeight(), cx=w*.5f, cy=h*.435f;
+            c.drawColor(Color.rgb(3,8,28));
+            p.setStyle(Paint.Style.FILL);
+            p.setShader(new LinearGradient(0,0,w,h,0xFF06163B,0xFF020617,Shader.TileMode.CLAMP));
+            c.drawRect(0,0,w,h,p); p.setShader(null);
+            Path ribbon=new Path(); ribbon.moveTo(0,h*.06f); ribbon.cubicTo(w*.28f,h*.02f,w*.48f,h*.20f,w*.78f,h*.10f); ribbon.cubicTo(w*.91f,h*.06f,w*.96f,h*.02f,w,h*.01f); ribbon.lineTo(w,0); ribbon.lineTo(0,0); ribbon.close();
+            p.setShader(new LinearGradient(0,0,w*.8f,h*.2f,0xFF003B9A,0xFF00D9F0,Shader.TileMode.CLAMP)); c.drawPath(ribbon,p); p.setShader(null);
+            // Dijital küre
+            float globeR=w*.43f;
+            p.setColor(0x553B9CFF); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f);
+            c.drawCircle(cx,cy,globeR,p);
+            for(int row=-6;row<=6;row++){
+                float yy=cy+row*globeR*.105f, span=(float)Math.sqrt(Math.max(0,1-(row/7f)*(row/7f)))*globeR*.92f;
+                for(int col=-10;col<=10;col++){
+                    float xx=cx+col*globeR*.085f;
+                    if(Math.abs(xx-cx)<=span){p.setStyle(Paint.Style.FILL);p.setColor(0x663D9EFF);c.drawCircle(xx,yy,Math.max(1f,w*.0022f),p);}
+                }
+            }
+            // Retro TV simgesi ve anten
+            float tvW=w*.53f, tvH=tvW*.48f, top=cy-tvH*.12f, left=cx-tvW*.5f;
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(5,w*.012f)); p.setStrokeCap(Paint.Cap.ROUND);
+            p.setColor(0xFFEAF7FF); c.drawLine(cx-w*.10f,top+2,cx-w*.20f,top-tvH*.34f,p); c.drawLine(cx+w*.10f,top+2,cx+w*.20f,top-tvH*.34f,p);
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFFEAF7FF); c.drawCircle(cx-w*.20f,top-tvH*.34f,w*.018f,p); c.drawCircle(cx+w*.20f,top-tvH*.34f,w*.018f,p);
+            RectF tv=new RectF(left,top,left+tvW,top+tvH);
+            p.setStyle(Paint.Style.FILL); p.setColor(0xFF0A2A62); c.drawRoundRect(tv,tvH*.20f,tvH*.20f,p);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(5,w*.014f)); p.setColor(0xFFEAF8FF); c.drawRoundRect(tv,tvH*.20f,tvH*.20f,p);
+            RectF screen=new RectF(left+tvW*.075f,top+tvH*.12f,left+tvW*.925f,top+tvH*.88f);
+            p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(screen.left,screen.top,screen.right,screen.bottom,0xFF0065D8,0xFF061B4B,Shader.TileMode.CLAMP)); c.drawRoundRect(screen,tvH*.13f,tvH*.13f,p); p.setShader(null);
+            Path play=new Path(); play.moveTo(cx-w*.045f,top+tvH*.25f); play.lineTo(cx+w*.12f,top+tvH*.50f); play.lineTo(cx-w*.045f,top+tvH*.75f); play.close();
+            p.setColor(Color.WHITE); c.drawPath(play,p);
+            // Yayın sinyali
+            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(w*.025f); p.setColor(0xFF00E6D5);
+            for(int i=0;i<3;i++){float rr=w*(.34f+i*.075f); RectF arc=new RectF(cx+tvW*.32f,top-tvH*.20f,cx+tvW*.32f+rr,top-tvH*.20f+rr); c.drawArc(arc,215,95,false,p);}
+            // Turkuaz yörünge
+            Path orbit=new Path(); orbit.moveTo(cx-w*.38f,cy+tvH*.28f); orbit.cubicTo(cx-w*.20f,cy+tvH*.92f,cx+w*.23f,cy+tvH*.73f,cx+w*.37f,cy+tvH*.05f);
+            p.setStrokeWidth(w*.035f); p.setColor(0xFF00DDEB); c.drawPath(orbit,p);
+            // Marka yazısı
+            float textY=cy+tvH*.98f;
+            p.setStyle(Paint.Style.FILL); p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC)); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(w*.112f);
+            p.setColor(0xFFF4F8FF); c.drawText("CANLI",cx-w*.095f,textY,p);
+            p.setColor(0xFF00E4E5); c.drawText("TV",cx+w*.31f,textY,p);
+            p.setTextSize(w*.025f); p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD)); p.setLetterSpacing(0.1f);
+            p.setColor(0xFF9FC5E8); c.drawText("TELEVİZYON KEYFİ, TEK DOKUNUŞTA",cx,textY+h*.035f,p);
+            p.setStrokeWidth(w*.004f); p.setColor(0xFF00D9F0); c.drawLine(w*.20f,textY+h*.055f,w*.80f,textY+h*.055f,p);
+            // Alt kenar ışık şeridi
+            Path lower=new Path(); lower.moveTo(0,h*.94f); lower.cubicTo(w*.32f,h*.88f,w*.65f,h*.98f,w,h*.90f); lower.lineTo(w,h); lower.lineTo(0,h); lower.close();
+            p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0,h*.9f,w,h,0x00005BFF,0xFF06347D,Shader.TileMode.CLAMP)); c.drawPath(lower,p); p.setShader(null);
+        }
     }
 
     private void toggleFullscreen() {
