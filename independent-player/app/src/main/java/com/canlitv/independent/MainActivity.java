@@ -91,6 +91,9 @@ public class MainActivity extends Activity {
     private String selectedHomeCategory = "";
     private boolean homeScreenActive = false;
     private ScrollView channelScroll;
+    private LinearLayout categoryStrip;
+    private TextView categoryAccordionArrow;
+    private boolean categoryAccordionExpanded = false;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private int selectedChannel = -1;
     private boolean overlayVisible = true;
@@ -370,6 +373,73 @@ public class MainActivity extends Activity {
         panelBg.setCornerRadius(dp(14));
         panelBg.setStroke(dp(1),0x8844D8D0);
         overlayPanel.setBackground(panelBg);
+
+        // Tam ekran kanal çekmecesi için açılır/kapanır kategori akordiyonu.
+        LinearLayout categoryAccordionHeader = new LinearLayout(this);
+        categoryAccordionHeader.setOrientation(LinearLayout.HORIZONTAL);
+        categoryAccordionHeader.setGravity(Gravity.CENTER_VERTICAL);
+        categoryAccordionHeader.setPadding(dp(8),dp(2),dp(8),dp(2));
+        categoryAccordionHeader.setBackground(rounded(0xFF20364A,dp(9)));
+        TextView categoryAccordionTitle = new TextView(this);
+        categoryAccordionTitle.setText("KANAL KATEGORİLERİ");
+        categoryAccordionTitle.setTextColor(0xFFEAF6FF);
+        categoryAccordionTitle.setTextSize(10);
+        categoryAccordionTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        categoryAccordionHeader.addView(categoryAccordionTitle,new LinearLayout.LayoutParams(0,dp(34),1));
+        categoryAccordionArrow = new TextView(this);
+        categoryAccordionArrow.setText("▸");
+        categoryAccordionArrow.setTextColor(0xFF72E2D5);
+        categoryAccordionArrow.setTextSize(23);
+        categoryAccordionArrow.setGravity(Gravity.CENTER);
+        categoryAccordionArrow.setContentDescription("Kanal kategorilerini aç");
+        categoryAccordionHeader.addView(categoryAccordionArrow,new LinearLayout.LayoutParams(dp(38),dp(34)));
+        overlayPanel.addView(categoryAccordionHeader,new LinearLayout.LayoutParams(-1,dp(38)));
+        categoryAccordionHeader.setOnClickListener(v -> toggleCategoryAccordion());
+
+        HorizontalScrollView categoryHorizontalScroll = new HorizontalScrollView(this);
+        categoryHorizontalScroll.setHorizontalScrollBarEnabled(false);
+        categoryHorizontalScroll.setFillViewport(false);
+        categoryStrip = new LinearLayout(this);
+        categoryStrip.setOrientation(LinearLayout.HORIZONTAL);
+        categoryStrip.setGravity(Gravity.CENTER_VERTICAL);
+        categoryStrip.setPadding(0,dp(5),0,dp(6));
+        String[][] quickCategories = {
+            {"Ana Menü","⌂"},{"Tüm Kanallar","▦"},{"Favoriler","★"},{"Haber","▤"},
+            {"Çizgi Film","▶"},{"Ulusal","▣"},{"Müzik","♫"},{"Belgesel","◉"},
+            {"Spor","⚽"},{"Sinema","🎬"},{"Yerel","⌖"},{"Ekonomi","₺"},
+            {"Kültür ve Sanat","✦"},{"Eğlence","★"},{"Eğitim ve Kamu","▧"},
+            {"Yaşam","⌂"},{"Dini","☾"}
+        };
+        for (String[] item : quickCategories) {
+            final String categoryName = item[0];
+            TextView chip = new TextView(this);
+            chip.setText(item[1] + "  " + categoryName);
+            chip.setTextColor(Color.WHITE);
+            chip.setTextSize(10);
+            chip.setGravity(Gravity.CENTER);
+            chip.setSingleLine(true);
+            chip.setPadding(dp(10),dp(7),dp(10),dp(7));
+            chip.setBackground(rounded(0xFF26384D,dp(10)));
+            LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(-2,dp(34));
+            chipLp.setMargins(0,0,dp(6),0);
+            categoryStrip.addView(chip,chipLp);
+            chip.setOnClickListener(v -> {
+                if ("Ana Menü".equals(categoryName)) {
+                    categoryAccordionExpanded = false;
+                    updateCategoryAccordionVisibility();
+                    showHomeDashboard();
+                } else {
+                    applyOverlayCategory(categoryName);
+                }
+            });
+        }
+        categoryHorizontalScroll.addView(categoryStrip,new HorizontalScrollView.LayoutParams(-2,-2));
+        categoryHorizontalScroll.setVisibility(View.GONE);
+        overlayPanel.addView(categoryHorizontalScroll,new LinearLayout.LayoutParams(-1,dp(0)));
+        categoryAccordionHeader.setOnClickListener(v -> {
+            categoryAccordionExpanded = !categoryAccordionExpanded;
+            updateCategoryAccordionVisibility();
+        });
 
         LinearLayout channelHeader = new LinearLayout(this);
         channelHeader.setGravity(Gravity.CENTER_VERTICAL);
@@ -695,6 +765,42 @@ public class MainActivity extends Activity {
             Path lower=new Path(); lower.moveTo(0,h*.94f); lower.cubicTo(w*.32f,h*.88f,w*.65f,h*.98f,w,h*.90f); lower.lineTo(w,h); lower.lineTo(0,h); lower.close();
             p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0,h*.9f,w,h,0x00005BFF,0xFF06347D,Shader.TileMode.CLAMP)); c.drawPath(lower,p); p.setShader(null);
         }
+    }
+
+    private void toggleCategoryAccordion() {
+        categoryAccordionExpanded = !categoryAccordionExpanded;
+        updateCategoryAccordionVisibility();
+    }
+
+    private void updateCategoryAccordionVisibility() {
+        if (categoryAccordionArrow != null) {
+            categoryAccordionArrow.setText(categoryAccordionExpanded ? "▾" : "▸");
+            categoryAccordionArrow.setContentDescription(categoryAccordionExpanded
+                ? "Kanal kategorilerini daralt" : "Kanal kategorilerini aç");
+        }
+        if (categoryStrip != null && categoryStrip.getParent() instanceof android.view.ViewGroup) {
+            android.view.ViewGroup parent = (android.view.ViewGroup) categoryStrip.getParent();
+            parent.setVisibility(categoryAccordionExpanded ? View.VISIBLE : View.GONE);
+            android.view.ViewGroup.LayoutParams lp = parent.getLayoutParams();
+            lp.height = categoryAccordionExpanded ? dp(45) : dp(0);
+            parent.setLayoutParams(lp);
+        }
+        if (overlayPanel != null) overlayPanel.requestLayout();
+    }
+
+    private void applyOverlayCategory(String category) {
+        selectedHomeCategory = ("Tüm Kanallar".equals(category) || "Favoriler".equals(category)) ? "" : category;
+        showingFavorites = "Favoriler".equals(category);
+        channelSearchQuery = "";
+        if (favoriteToggle != null) {
+            favoriteToggle.setText(showingFavorites ? "★" : "☆");
+            favoriteToggle.setTextColor(showingFavorites ? 0xFFFFD36A : Color.WHITE);
+        }
+        renderChannels();
+        overlayVisible = true;
+        if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
+        if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
+        if (status != null) status.setText(category + " · kategori kanalları");
     }
 
     private void showQuickChannelOverlay() {
@@ -1802,15 +1908,8 @@ public class MainActivity extends Activity {
                     v.setBackground(rounded(focused ? 0xFF205064 : 0xFF172638,dp(15)));
                 });
                 card.setOnClickListener(v -> {
-                    selectedHomeCategory = ("Tüm Kanallar".equals(category) || "Favoriler".equals(category)) ? "" : category;
-                    showingFavorites = "Favoriler".equals(category);
-                    channelSearchQuery = "";
-                    if (favoriteToggle != null) {
-                        favoriteToggle.setText(showingFavorites ? "★" : "☆");
-                        favoriteToggle.setTextColor(showingFavorites ? 0xFFFFD36A : Color.WHITE);
-                    }
+                    applyOverlayCategory(category);
                     homeScreenActive = false;
-                    renderChannels();
                     setContentView(rootLayout);
                     adaptResponsiveLayout();
                     if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
