@@ -92,6 +92,8 @@ public class MainActivity extends Activity {
     private boolean overlayVisible = true;
     private boolean tvLayoutActive = false;
     private SharedPreferences prefs;
+    private volatile EpgGuide epgGuide;
+    private volatile boolean epgLoading = false;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -410,6 +412,11 @@ public class MainActivity extends Activity {
         nowPlaying.setText("●  ŞİMDİ YAYINDA   Kanal seçin");
         nowPlayingView = nowPlaying;
         rootLayout.addView(nowPlaying);
+        nowPlaying.setFocusable(true);
+        nowPlaying.setOnClickListener(v -> {
+            if (selectedChannel >= 0 && selectedChannel < channels.size()) showEpgDialog(channels.get(selectedChannel));
+            else Toast.makeText(this, "Önce bir kanal seçin.", Toast.LENGTH_SHORT).show();
+        });
 
         showSplashThenOpenPlayer();
         load.setOnClickListener(v -> {
@@ -797,6 +804,7 @@ public class MainActivity extends Activity {
                     renderChannels();
                     status.setText(channels.size() + " kanal yüklendi. " +
                         (updatedCount > 0 ? updatedCount + " yayın adresi yenilendi." : "Adres güncellemesi kontrol edildi."));
+                    loadEpg();
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> status.setText("Liste yüklenemedi: " + e.getMessage()));
@@ -1668,13 +1676,90 @@ public class MainActivity extends Activity {
         controlsHandler.postDelayed(hidePlayerOverlays, 4500);
     }
 
+    private void loadEpg() {
+        if (epgLoading) return;
+        epgLoading = true;
+        nowPlaying.setText("●  PROGRAM REHBERİ   Türkiye EPG verisi yükleniyor...");
+        io.execute(() -> {
+            try {
+                EpgGuide loaded = EpgGuide.download();
+                runOnUiThread(() -> {
+                    epgGuide = loaded;
+                    epgLoading = false;
+                    if (selectedChannel >= 0 && selectedChannel < channels.size()) {
+                        updateNowPlayingForChannel(channels.get(selectedChannel));
+                    } else {
+                        nowPlaying.setText("●  PROGRAM REHBERİ   EPG hazır · Kanal seçin");
+                    }
+                });
+            } catch (Exception error) {
+                android.util.Log.w("CanliTV", "EPG load failed", error);
+                runOnUiThread(() -> {
+                    epgLoading = false;
+                    if (selectedChannel >= 0 && selectedChannel < channels.size()) {
+                        updateNowPlayingForChannel(channels.get(selectedChannel));
+                    } else {
+                        nowPlaying.setText("●  PROGRAM REHBERİ   Rehber şu anda alınamadı");
+                    }
+                });
+            }
+        });
+    }
+
+    private void updateNowPlayingForChannel(Channel channel) {
+        if (channel == null) return;
+        if (epgGuide == null) {
+            nowPlaying.setText("●  ŞİMDİ YAYINDA   " + channel.name +
+                    (epgLoading ? "\\nPROGRAM REHBERİ   Yükleniyor..." : "\\nPROGRAM REHBERİ   Bilgi bulunamadı"));
+            return;
+        }
+        EpgGuide.Programme[] items = epgGuide.forChannel(channel.name);
+        EpgGuide.Programme current = items.length > 0 ? items[0] : null;
+        EpgGuide.Programme next = items.length > 1 ? items[1] : null;
+        StringBuilder text = new StringBuilder("●  ŞİMDİ YAYINDA   ").append(channel.name);
+        if (current != null) {
+            text.append("\\nŞİMDİ  ").append(EpgGuide.formatTime(current.startMillis)).append("–")
+                    .append(EpgGuide.formatTime(current.endMillis)).append("  ").append(current.title);
+        } else {
+            text.append("\\nŞİMDİ  Program bilgisi bulunamadı");
+        }
+        if (next != null) text.append("\\nSONRA  ").append(EpgGuide.formatTime(next.startMillis)).append("  ").append(next.title);
+        nowPlaying.setText(text.toString());
+    }
+
+    private void showEpgDialog(Channel channel) {
+        if (epgGuide == null) {
+            new AlertDialog.Builder(this).setTitle(channel.name + " · Program rehberi")
+                    .setMessage(epgLoading ? "Türkiye program rehberi yükleniyor. Biraz sonra tekrar deneyin."
+                            : "Bu kanal için şu anda eşleşen EPG kaydı bulunamadı.")
+                    .setPositiveButton("Tamam", null).show();
+            return;
+        }
+        EpgGuide.Programme[] items = epgGuide.forChannel(channel.name);
+        StringBuilder message = new StringBuilder();
+        if (items.length > 0 && items[0] != null) {
+            EpgGuide.Programme p = items[0];
+            message.append("ŞİMDİ  ").append(EpgGuide.formatTime(p.startMillis)).append("–")
+                    .append(EpgGuide.formatTime(p.endMillis)).append("\\n").append(p.title);
+            if (!p.description.isEmpty()) message.append("\\n").append(p.description);
+        } else message.append("Şu anki program bilgisi bulunamadı.");
+        if (items.length > 1 && items[1] != null) {
+            EpgGuide.Programme p = items[1];
+            message.append("\\n\\nSONRA  ").append(EpgGuide.formatTime(p.startMillis)).append("–")
+                    .append(EpgGuide.formatTime(p.endMillis)).append("\\n").append(p.title);
+            if (!p.description.isEmpty()) message.append("\\n").append(p.description);
+        }
+        new AlertDialog.Builder(this).setTitle(channel.name + " · Program rehberi")
+                .setMessage(message.toString()).setPositiveButton("Kapat", null).show();
+    }
+
     private void play(int index) {
         if (index < 0 || index >= channels.size()) return;
         Channel channel = channels.get(index);
         selectedChannel = index;
         repairingPlayback = false;
         renderChannels();
-        nowPlaying.setText("●  ŞİMDİ YAYINDA    " + channel.name);
+        updateNowPlayingForChannel(channel);
         status.setText("Yayın açılıyor...");
         try {
             if (player == null) throw new IllegalStateException("Oynatıcı hazır değil.");
