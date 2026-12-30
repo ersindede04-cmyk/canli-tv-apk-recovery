@@ -1,1 +1,1 @@
-Trigger APKTool rebuild after JADX partial-source recovery is allowed.
+Trigger rebuild with current APKTool release for modern resource names.
