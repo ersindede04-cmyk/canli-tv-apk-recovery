@@ -1,9 +1,9 @@
-// Build target: 1.8.0, modern translucent auto-hiding player controls and custom TV launcher icon.
+// Build target: 1.8.1, restored 101 curated free Turkish channels and CNN Türk.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 24; versionName '1.8.0' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 25; versionName '1.8.1' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
