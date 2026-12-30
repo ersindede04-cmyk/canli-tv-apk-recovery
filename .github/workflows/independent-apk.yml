@@ -1,5 +1,5 @@
 name: Build independent APK
-# Version 1.8.12: Umut TV, verified Ekoturk 240p/320p, and TRT Haber 360p/480p/720p/1080p variants
+# Version 1.8.13: Category home dashboard with dedicated Haber, Müzik, Çizgi Film, Ulusal and other channel groups
 on:
   workflow_dispatch:
   push:
