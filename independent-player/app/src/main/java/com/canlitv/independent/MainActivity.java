@@ -792,6 +792,7 @@ public class MainActivity extends Activity {
         selectedHomeCategory = ("Tüm Kanallar".equals(category) || "Favoriler".equals(category)) ? "" : category;
         showingFavorites = "Favoriler".equals(category);
         channelSearchQuery = "";
+        homeScreenActive = false;
         if (favoriteToggle != null) {
             favoriteToggle.setText(showingFavorites ? "★" : "☆");
             favoriteToggle.setTextColor(showingFavorites ? 0xFFFFD36A : Color.WHITE);
