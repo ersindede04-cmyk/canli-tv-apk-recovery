@@ -903,7 +903,22 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(48));
             lp.setMargins(0,dp(3),0,dp(3));
             channelItems.addView(tile,lp);
+            // Android TV / TV Box: channel rows must be reachable with a D-pad remote.
+            tile.setFocusable(true);
+            tile.setFocusableInTouchMode(false);
+            tile.setContentDescription(channel.name + " kanalını oynat");
+            tile.setOnFocusChangeListener((view, hasFocus) -> {
+                GradientDrawable focusedBg = new GradientDrawable();
+                focusedBg.setColor(hasFocus ? 0xFF176B78 : (index == selectedChannel ? 0xEE087F8C : 0xCC26384D));
+                focusedBg.setCornerRadius(dp(13));
+                focusedBg.setStroke(dp(hasFocus ? 3 : 1), hasFocus ? 0xFFFFD36A : (index == selectedChannel ? 0xFF65E8DC : 0x334DD8D0));
+                view.setBackground(focusedBg);
+                if (hasFocus) channelScroll.smoothScrollTo(0, Math.max(0, tile.getTop() - dp(70)));
+            });
             tile.setOnClickListener(v -> play(index));
+            star.setFocusable(true);
+            star.setFocusableInTouchMode(false);
+            star.setContentDescription(channel.name + " favorilere ekle veya çıkar");
             star.setOnClickListener(v -> {
                 String key = normalizeChannelName(channel.name);
                 if (favorites.contains(key)) favorites.remove(key); else favorites.add(key);
