@@ -1002,8 +1002,11 @@ public class MainActivity extends Activity {
     // Resmî kanalların herkese açık YouTube canlı sekmeleri ikinci kaynak olarak sunulur.
     // Bunlar HLS değildir; seçildiğinde YouTube uygulaması veya uyumlu tarayıcı açılır.
     private void addOfficialYouTubeAlternatives(ArrayList<Channel> list) {
+        // CNN Türk, Sözcü TV ve Koza TV için doğrulanmış yayıncı YouTube canlı sayfaları ana kaynak.
+        setYouTubePrimary(list, "CNN Türk", "https://www.youtube.com/@cnnturk/live");
+        setYouTubePrimary(list, "Sözcü TV", "https://www.youtube.com/@Sozcutelevizyonu/live");
+        setYouTubePrimary(list, "Koza TV SD", "https://www.youtube.com/@KozaTv/live");
         addYouTubeVariant(list, "TRT Haber", "https://www.youtube.com/channel/UCBgTP2LOFVPmq15W-RH-WXA/live");
-        addYouTubeVariant(list, "CNN Türk", "https://www.youtube.com/channel/UCV6zcRug6Hqp1UX_FdyUeBg/live");
         addYouTubeVariant(list, "NTV", "https://www.youtube.com/channel/UC9TDTjbOjFB9jADmPhSAPsw/live");
         addYouTubeVariant(list, "A Haber", "https://www.youtube.com/channel/UCKQhfw-lzz0uKnE1fY1PsAA/live");
         addYouTubeVariant(list, "Habertürk", "https://www.youtube.com/channel/UCn6dNfiRE_Xunu7iMyvD7AA/live");
@@ -1013,6 +1016,25 @@ public class MainActivity extends Activity {
         addYouTubeVariant(list, "TV100", "https://www.youtube.com/@tv100/live");
         addYouTubeVariant(list, "Tele1", "https://www.youtube.com/@Tele1comtr/live");
         addYouTubeVariant(list, "TV Net", "https://www.youtube.com/@TVNET/live");
+    }
+
+    private void setYouTubePrimary(ArrayList<Channel> list, String displayName, String youtubeUrl) {
+        String key = normalizeChannelName(displayName);
+        for (Channel channel : list) {
+            if (!key.equals(normalizeChannelName(channel.name))) continue;
+            // Mevcut yayıncı/CDN bağlantısını kaybetme; YouTube ana kaynak, HLS ise yedek kalsın.
+            if (channel.url != null && !channel.url.equals(youtubeUrl)
+                    && isTrustedStreamHost(channel.url)) {
+                boolean duplicate = false;
+                for (StreamVariant v : channel.variants) if (channel.url.equals(v.url)) duplicate = true;
+                if (!duplicate) channel.variants.add(new StreamVariant("HLS yedek", channel.url));
+            }
+            channel.name = displayName;
+            channel.url = youtubeUrl;
+            channel.group = "Haber";
+            return;
+        }
+        list.add(new Channel(displayName, youtubeUrl, "Haber", ""));
     }
 
     private void addYouTubeVariant(ArrayList<Channel> list, String channelName, String url) {
@@ -1800,6 +1822,19 @@ public class MainActivity extends Activity {
         renderChannels();
         updateNowPlayingForChannel(channel);
         status.setText("Yayın açılıyor...");
+        if (channel.url != null && (channel.url.contains("youtube.com/") || channel.url.contains("youtu.be/"))) {
+            try {
+                if (player != null) player.pause();
+                android.content.Intent intent = new android.content.Intent(
+                    android.content.Intent.ACTION_VIEW, android.net.Uri.parse(channel.url));
+                startActivity(intent);
+                status.setText("Resmî YouTube canlı yayını açılıyor: " + channel.name);
+            } catch (Exception ex) {
+                status.setText("YouTube açılamadı: " + channel.name + ". Cihazda YouTube uygulamasını kontrol edin.");
+                Toast.makeText(this, "YouTube uygulaması veya uyumlu tarayıcı bulunamadı.", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         try {
             if (player == null) throw new IllegalStateException("Oynatıcı hazır değil.");
             player.stop();
