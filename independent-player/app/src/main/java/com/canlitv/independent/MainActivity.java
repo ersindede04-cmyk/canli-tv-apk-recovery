@@ -82,6 +82,7 @@ public class MainActivity extends Activity {
     private TextView status, nowPlaying, overlayToggle, qualityButton, favoriteToggle;
     private final Set<String> favorites = new HashSet<>();
     private boolean showingFavorites = false;
+    private String channelSearchQuery = "";
     private ScrollView channelScroll;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private int selectedChannel = -1;
@@ -312,6 +313,34 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams favHeadLp = new LinearLayout.LayoutParams(dp(42),dp(40));
         favHeadLp.setMargins(dp(5),0,0,0);
         channelHeader.addView(favoriteToggle,favHeadLp);
+        TextView searchHead = new TextView(this);
+        searchHead.setText("⌕");
+        searchHead.setTextColor(Color.WHITE);
+        searchHead.setTextSize(21);
+        searchHead.setGravity(Gravity.CENTER);
+        searchHead.setBackground(rounded(0xFF26364A,dp(10)));
+        LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(dp(40),dp(40));
+        searchLp.setMargins(dp(5),0,0,0);
+        channelHeader.addView(searchHead,searchLp);
+        searchHead.setOnClickListener(v -> {
+            EditText query = new EditText(this);
+            query.setSingleLine(true);
+            query.setText(channelSearchQuery);
+            query.setHint("Kanal ara...");
+            new AlertDialog.Builder(this).setTitle("Kanal ara")
+                .setView(query)
+                .setPositiveButton("Ara", (dialog, which) -> {
+                    channelSearchQuery = query.getText().toString().trim();
+                    showingFavorites = false;
+                    favoriteToggle.setText("☆");
+                    renderChannels();
+                })
+                .setNeutralButton("Temizle", (dialog, which) -> {
+                    channelSearchQuery = "";
+                    renderChannels();
+                })
+                .setNegativeButton("Kapat", null).show();
+        });
         overlayPanel.addView(channelHeader,new LinearLayout.LayoutParams(-1,dp(44)));
 
         channelScroll = new ScrollView(this);
@@ -396,6 +425,7 @@ public class MainActivity extends Activity {
         });
         favoriteToggle.setOnClickListener(v -> {
             showingFavorites = !showingFavorites;
+            if (showingFavorites) channelSearchQuery = "";
             favoriteToggle.setText(showingFavorites ? "★" : "☆");
             favoriteToggle.setTextColor(showingFavorites ? 0xFFFFD36A : Color.WHITE);
             renderChannels();
@@ -823,6 +853,7 @@ public class MainActivity extends Activity {
             String favoriteKey = normalizeChannelName(channel.name);
             boolean isFavorite = favorites.contains(favoriteKey);
             if (showingFavorites && !isFavorite) continue;
+            if (!channelSearchQuery.isEmpty() && !channel.name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(channelSearchQuery.toLowerCase(Locale.forLanguageTag("tr-TR")))) continue;
             String group = channel.group == null ? "" : channel.group.trim();
             if (!showingFavorites && !group.isEmpty() && !group.equals(lastGroup)) {
                 TextView heading = new TextView(this);
@@ -881,9 +912,9 @@ public class MainActivity extends Activity {
             });
             shown++;
         }
-        if (showingFavorites && shown == 0) {
+        if (shown == 0) {
             TextView empty = new TextView(this);
-            empty.setText("Henüz favori kanal eklenmedi. ☆ işaretine dokunarak kanal ekleyin.");
+            empty.setText(!channelSearchQuery.isEmpty() ? "Aramanızla eşleşen kanal bulunamadı." : "Henüz favori kanal eklenmedi. ☆ işaretine dokunarak kanal ekleyin.");
             empty.setTextColor(0xFFB7C7D5);
             empty.setTextSize(11);
             empty.setPadding(dp(8),dp(14),dp(8),dp(14));
