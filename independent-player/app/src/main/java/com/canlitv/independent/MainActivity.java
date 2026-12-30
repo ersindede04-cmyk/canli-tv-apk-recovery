@@ -75,7 +75,14 @@ public class MainActivity extends Activity {
         player = new ExoPlayer.Builder(this).setTrackSelector(trackSelector).build();
         player.addListener(new Player.Listener() {
             @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
-                repairCurrentChannel();
+                android.util.Log.e("CanliTV", "Playback error: " + error.getErrorCodeName(), error);
+                runOnUiThread(() -> status.setText("Yayın hatası: " + error.getErrorCodeName() + ". Alternatif adres kontrol ediliyor..."));
+                try {
+                    repairCurrentChannel();
+                } catch (Exception ex) {
+                    android.util.Log.e("CanliTV", "Repair start failed", ex);
+                    runOnUiThread(() -> status.setText("Yayın açılamadı: " + ex.getMessage()));
+                }
             }
         });
 
@@ -534,17 +541,27 @@ public class MainActivity extends Activity {
         Channel channel = channels.get(index);
         selectedChannel = index;
         repairingPlayback = false;
-        player.setTrackSelectionParameters(
-            player.getTrackSelectionParameters().buildUpon()
-                .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-                .build());
-        qualityButton.setText("⚙  KALİTE");
+        renderChannels();
         nowPlaying.setText("Şu anda oynatılan: " + channel.name);
         status.setText("Yayın açılıyor...");
-        player.setMediaItem(MediaItem.fromUri(channel.url));
-        player.prepare();
-        player.play();
-        renderChannels();
+        try {
+            if (player == null) throw new IllegalStateException("Oynatıcı hazır değil.");
+            player.stop();
+            player.clearMediaItems();
+            player.setTrackSelectionParameters(
+                player.getTrackSelectionParameters().buildUpon()
+                    .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                    .build());
+            qualityButton.setText("⚙  KALİTE");
+            player.setMediaItem(MediaItem.fromUri(channel.url));
+            player.prepare();
+            player.play();
+        } catch (Exception ex) {
+            android.util.Log.e("CanliTV", "Channel start failed: " + channel.name, ex);
+            status.setText("Kanal başlatılamadı: " + ex.getClass().getSimpleName()
+                + (ex.getMessage() == null ? "" : " · " + ex.getMessage()));
+            Toast.makeText(this, "Yayın başlatılamadı. Başka bir kanal deneyin.", Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override protected void onStop() {
