@@ -1,9 +1,9 @@
-// Build target: 1.7.3, removes channels without current community verification and updates playlist URLs to latest verified sources.
+// Build target: 1.7.4, adds public 360p, 480p and 720p quality variants for selected news channels.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 21; versionName '1.7.3' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 22; versionName '1.7.4' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
