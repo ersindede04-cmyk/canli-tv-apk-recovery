@@ -18,3 +18,11 @@ Google Play Billing veya PairIP SDK kullanmayan, Android telefon ve tabletlerde 
 channels-tr.m3u şu an TRT 1, TRT Haber, TRT Spor ve TRT Spor Yıldız için kamuya açık TRT yayın CDN adreslerini içerir. Bu adresler yayıncı tarafından değiştirilebilir veya bölgesel/teknik kısıtlamalara tabi olabilir. Her kanalın cihaz ve ağ üzerinde ayrıca test edilmesi gerekir.
 
 Bu proje eski uygulamanın lisans korumasını değiştirmez veya atlatmaz; bağımsız bir uygulamadır. Yalnızca kullanma hakkınız olan yayınları/listeleri kullanın. Topluluk listelerindeki her URL'nin yayın hakkı veya sürekli çalışması garanti değildir.
+
+
+## Kanal listesi 1.2.0
+
+- Yerleşik listede 95 farklı kanal bulunur.
+- Liste, alpayaydemir-ui/tv-kanal-listesi projesindeki günlük güncellenen ücretsiz Türkiye M3U çalışması incelenerek genişletildi.
+- Yalnızca HTTPS ve yayıncı/dağıtım CDN alan adları seçildi; geo-blocked, 7/24 olmayan, abonelikli olduğu bilinen veya kaynağı belirsiz kanallar dışarıda bırakıldı.
+- Kaynak listeler topluluk çalışmasıdır; URL'ler yayıncı tarafından değiştirilebilir. Her kanalın bu derlemede fiziksel cihazda oynatıldığı garanti edilmez.
