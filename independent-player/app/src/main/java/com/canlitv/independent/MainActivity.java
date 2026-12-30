@@ -293,7 +293,7 @@ public class MainActivity extends Activity {
         channelEdgeToggle.setGravity(Gravity.CENTER);
         channelEdgeToggle.setBackground(rounded(0xCC087F8C,dp(12)));
         channelEdgeToggle.setElevation(dp(8));
-        FrameLayout.LayoutParams edgeLp = new FrameLayout.LayoutParams(dp(42),dp(76),Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        FrameLayout.LayoutParams edgeLp = new FrameLayout.LayoutParams(dp(42),dp(76),Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         edgeLp.setMargins(0,0,0,0);
         videoFrame.addView(channelEdgeToggle,edgeLp);
         channelEdgeToggle.setOnClickListener(v -> {
@@ -486,7 +486,8 @@ public class MainActivity extends Activity {
             channelEdgeToggle.setVisibility(View.VISIBLE);
             channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
             FrameLayout.LayoutParams edge = (FrameLayout.LayoutParams) channelEdgeToggle.getLayoutParams();
-            edge.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
+            edge.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
+            edge.setMargins(0,0,dp(8),0);
             channelEdgeToggle.setLayoutParams(edge);
         }
     }
