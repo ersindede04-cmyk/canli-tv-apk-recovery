@@ -1,0 +1,11 @@
+#EXTM3U
+# Başlangıç listesi: TRT'nin kamuya açık yayın CDN uç noktaları.
+# Yayınların kullanılabilirliği ve yayıncı koşulları zaman içinde değişebilir.
+#EXTINF:-1 tvg-id="TRT1.tr" group-title="TRT",TRT 1
+https://tv-trt1.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-id="TRTHaber.tr" group-title="TRT",TRT Haber
+https://tv-trthaber.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-id="TRTSpor.tr" group-title="TRT Spor",TRT Spor
+https://tv-trtspor1.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-id="TRTSporYildiz.tr" group-title="TRT Spor",TRT Spor Yıldız
+https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor
