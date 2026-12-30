@@ -40,3 +40,14 @@ DIRECT|176.65.153.7:6005|http://176.65.153.7:6005/playlist.m3u8
 DIRECT|176.65.153.35:6005|http://176.65.153.35:6005/playlist.m3u8
 DIRECT|176.65.153.91:6005|http://176.65.153.91:6005/playlist.m3u8
 DIRECT|176.65.153.3:8042|http://176.65.153.3:8042/playlist.m3u8
+# Kanal bazında ek denetim: resmi/operatör CDN adayları ile toplulukta görülen adresler ayrı raporlanır.
+DIRECT|CNN Türk Duhnet CDN adayı|https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8
+DIRECT|CNN Türk DSmartGo CDN adayı (erişim kontrolü)|https://dsmartgo-live.ercdn.net/dsmartgo/cnnturk/cnnturk.isml/cnnturk.m3u8
+DIRECT|CNN Türk TVCDN topluluk adayı|http://stream.tvcdn.net/haber/cnn-turk.m3u8
+DIRECT|CNN Türk topluluk IP adayı|http://85.117.61.84/cnnturk/tracks-v1a1/mono.m3u8
+DIRECT|Sözcü TV BluTV CDN adayı|https://szctvdvr.blutv.com/blutv_szctv_dvr/live_720p4350000kbps/index.m3u8
+DIRECT|Sözcü TV IP adayı|http://5.178.103.239:55/yt1/szctv.m3u8
+DIRECT|Sözcü TV GitHub mirror adayı|https://raw.githubusercontent.com/yaskar661-lgtm/stream/refs/heads/main/filbox/szchd.m3u8
+DIRECT|Ekotürk BluTV CDN adayı|https://ekoturk.blutv.com/blutv_ekoturk2/live.m3u8
+DIRECT|Ekotürk MNCDN adayı|https://mn-nl.mncdn.com/blutv_ekoturk2/live.m3u8
+DIRECT|Ekotürk topluluk 1080p adayı|http://185.234.111.229:8000/play/a00w
