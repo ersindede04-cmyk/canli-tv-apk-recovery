@@ -841,7 +841,7 @@ public class MainActivity extends Activity {
     private String canonicalChannelGroup(String channelName, String sourceGroup) {
         String group = normalizeChannelName(sourceGroup);
         String name = normalizeChannelName(channelName);
-        if (group.contains("haber") || group.contains("dunya") || isNewsChannel(name)) return "Haber";
+        if (group.contains("haber") || isNewsChannel(name)) return "Haber";
         if (group.contains("cocuk") || group.contains("cartoon") || group.contains("animation")
                 || name.contains("minikacocuk") || name.contains("minikago") || name.contains("trtcocuk")
                 || name.contains("trtdiyanetcocuk") || name.contains("spacetoon") || name.equals("zaroktv")) return "Çizgi Film";
