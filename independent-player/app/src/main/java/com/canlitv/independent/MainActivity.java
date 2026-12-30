@@ -408,8 +408,7 @@ public class MainActivity extends Activity {
             {"Çizgi Film","▶"},{"Ulusal","▣"},{"Müzik","♫"},{"Belgesel","◉"},
             {"Spor","⚽"},{"Sinema","🎬"},{"Yerel","⌖"},{"Ekonomi","₺"},
             {"Kültür ve Sanat","✦"},{"Eğlence","★"},{"Eğitim ve Kamu","▧"},
-            {"Yaşam","⌂"},{"Dini","☾"}
-            {"Tüm Kanallar","▦"}
+            {"Yaşam","⌂"},{"Dini","☾"},{"Tüm Kanallar","▦"}
         };
         for (String[] item : quickCategories) {
             final String categoryName = item[0];
