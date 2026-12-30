@@ -546,6 +546,7 @@ public class MainActivity extends Activity {
             ? (manualLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
             : (fullscreen ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         setRequestedOrientation(orientation);
+        adaptResponsiveLayout();
     }
 
     private boolean isTelevisionDevice() {
@@ -573,6 +574,17 @@ public class MainActivity extends Activity {
             ((android.view.ViewGroup) videoFrame.getParent()).removeView(videoFrame);
         }
         contentLayout.removeAllViews();
+
+        // Fullscreen must bypass the TV/tablet sidebar and use the entire window.
+        if (fullscreen) {
+            contentLayout.setOrientation(LinearLayout.HORIZONTAL);
+            contentLayout.addView(videoFrame, new LinearLayout.LayoutParams(-1, -1));
+            overlayVisible = false;
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
+            if (screenModeButton != null) screenModeButton.setVisibility(View.VISIBLE);
+            if (orientationButton != null) orientationButton.setVisibility(View.VISIBLE);
+            return;
+        }
 
         if (tvLayoutActive) {
             // Android TV / TV Box: solda sabit kanal rehberi, sağda geniş yayın alanı.
