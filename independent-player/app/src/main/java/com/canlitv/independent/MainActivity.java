@@ -90,37 +90,73 @@ public class MainActivity extends Activity {
         rootLayout.setOrientation(LinearLayout.VERTICAL);
         rootLayout.setBackgroundColor(Color.rgb(10,15,23));
 
+        LinearLayout topBar = new LinearLayout(this);
+        topBar.setOrientation(LinearLayout.HORIZONTAL);
+        topBar.setGravity(Gravity.CENTER_VERTICAL);
+        topBar.setPadding(dp(16),dp(5),dp(16),dp(5));
+        topBar.setBackgroundColor(0xFF111C2B);
+        LinearLayout brand = new LinearLayout(this);
+        brand.setOrientation(LinearLayout.VERTICAL);
+        brand.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(this);
         title.setText("CANLI TV");
         title.setTextColor(Color.WHITE);
-        title.setTextSize(21);
+        title.setTextSize(20);
+        title.setLetterSpacing(0.08f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setPadding(dp(16),dp(8),dp(16),dp(8));
-        titleView = title;
-        rootLayout.addView(title, new LinearLayout.LayoutParams(-1,dp(48)));
+        TextView tagline = new TextView(this);
+        tagline.setText("TELEVİZYON KEYFİ, TEK DOKUNUŞTA");
+        tagline.setTextColor(0xFF8FA7BE);
+        tagline.setTextSize(8);
+        tagline.setLetterSpacing(0.12f);
+        brand.addView(title);
+        brand.addView(tagline);
+        topBar.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        TextView liveBadge = new TextView(this);
+        liveBadge.setText("●  CANLI");
+        liveBadge.setTextColor(Color.WHITE);
+        liveBadge.setTextSize(10);
+        liveBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        liveBadge.setGravity(Gravity.CENTER);
+        liveBadge.setPadding(dp(12),dp(7),dp(12),dp(7));
+        liveBadge.setBackground(rounded(0xFFE94F64,dp(18)));
+        topBar.addView(liveBadge);
+        titleView = topBar;
+        rootLayout.addView(topBar,new LinearLayout.LayoutParams(-1,dp(58)));
 
         LinearLayout entry = new LinearLayout(this);
         entry.setGravity(Gravity.CENTER_VERTICAL);
-        entry.setPadding(dp(8),dp(2),dp(8),dp(2));
+        entry.setPadding(dp(10),dp(5),dp(10),dp(5));
+        entry.setBackgroundColor(0xFF111C2B);
         playlistUrl = new EditText(this);
         playlistUrl.setSingleLine(true);
         playlistUrl.setTextColor(Color.WHITE);
-        playlistUrl.setHintTextColor(Color.LTGRAY);
+        playlistUrl.setTextSize(12);
+        playlistUrl.setPadding(dp(13),0,dp(10),0);
+        playlistUrl.setBackground(rounded(0xFF202E40,dp(10)));
+        playlistUrl.setHintTextColor(0xFF91A4B8);
         playlistUrl.setHint("M3U / M3U8 liste adresi");
         playlistUrl.setText(prefs.getString("playlist_url",""));
         playlistUrl.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         entry.addView(playlistUrl,new LinearLayout.LayoutParams(0,dp(48),1));
-        Button load = new Button(this);
-        load.setText("YENİLE");
-        entry.addView(load,new LinearLayout.LayoutParams(dp(88),dp(48)));
+        TextView load = new TextView(this);
+        load.setText("↻  YENİLE");
+        load.setTextColor(Color.WHITE);
+        load.setTextSize(11);
+        load.setTypeface(Typeface.DEFAULT_BOLD);
+        load.setGravity(Gravity.CENTER);
+        load.setBackground(rounded(0xFF0C9F9A,dp(10)));
+        LinearLayout.LayoutParams loadLp = new LinearLayout.LayoutParams(dp(92),dp(44));
+        loadLp.setMargins(dp(7),0,0,0);
+        entry.addView(load,loadLp);
         playlistEntry = entry;
         rootLayout.addView(entry);
 
         status = new TextView(this);
-        status.setTextColor(Color.LTGRAY);
-        status.setTextSize(12);
-        status.setPadding(dp(12),dp(3),dp(12),dp(5));
+        status.setTextColor(0xFF91A4B8);
+        status.setTextSize(10);
+        status.setPadding(dp(14),dp(5),dp(12),dp(6));
+        status.setBackgroundColor(0xFF111C2B);
         status.setText("Kanal listesi adresini girip Yükle'ye dokunun.");
         statusView = status;
         rootLayout.addView(status);
@@ -132,30 +168,32 @@ public class MainActivity extends Activity {
         videoFrame.addView(playerView,new FrameLayout.LayoutParams(-1,-1));
 
         qualityButton = new TextView(this);
-        qualityButton.setText("⚙  KALİTE");
+        qualityButton.setText("◉  ÇÖZÜNÜRLÜK");
         qualityButton.setTextColor(Color.WHITE);
         qualityButton.setTextSize(12);
         qualityButton.setTypeface(Typeface.DEFAULT_BOLD);
         qualityButton.setGravity(Gravity.CENTER);
         qualityButton.setPadding(dp(12),dp(7),dp(12),dp(7));
         GradientDrawable qualityBg = new GradientDrawable();
-        qualityBg.setColor(0xCC101722);
-        qualityBg.setCornerRadius(dp(8));
+        qualityBg.setColor(0xEE087F8C);
+        qualityBg.setCornerRadius(dp(10));
+        qualityBg.setStroke(dp(1),0xFF45D6D0);
         qualityButton.setBackground(qualityBg);
         FrameLayout.LayoutParams qualityLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.RIGHT);
         qualityLp.setMargins(0,dp(8),dp(8),0);
         videoFrame.addView(qualityButton,qualityLp);
 
         fullscreenButton = new TextView(this);
-        fullscreenButton.setText("⛶ TAM EKRAN");
+        fullscreenButton.setText("⛶  TAM EKRAN");
         fullscreenButton.setTextColor(Color.WHITE);
         fullscreenButton.setTextSize(12);
         fullscreenButton.setTypeface(Typeface.DEFAULT_BOLD);
         fullscreenButton.setGravity(Gravity.CENTER);
         fullscreenButton.setPadding(dp(12),dp(7),dp(12),dp(7));
         GradientDrawable fullscreenBg = new GradientDrawable();
-        fullscreenBg.setColor(0xCC101722);
-        fullscreenBg.setCornerRadius(dp(8));
+        fullscreenBg.setColor(0xEEF05B45);
+        fullscreenBg.setCornerRadius(dp(10));
+        fullscreenBg.setStroke(dp(1),0xFFFFB18C);
         fullscreenButton.setBackground(fullscreenBg);
         FrameLayout.LayoutParams fullscreenLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.BOTTOM | Gravity.RIGHT);
         fullscreenLp.setMargins(0,0,dp(8),dp(8));
@@ -164,20 +202,21 @@ public class MainActivity extends Activity {
 
         overlayPanel = new LinearLayout(this);
         overlayPanel.setOrientation(LinearLayout.VERTICAL);
-        overlayPanel.setPadding(dp(5),dp(5),dp(5),dp(5));
+        overlayPanel.setPadding(dp(7),dp(7),dp(7),dp(7));
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xB8101722);
-        panelBg.setCornerRadius(dp(10));
+        panelBg.setColor(0xE8111C2B);
+        panelBg.setCornerRadius(dp(14));
+        panelBg.setStroke(dp(1),0x8844D8D0);
         overlayPanel.setBackground(panelBg);
 
         overlayToggle = new TextView(this);
-        overlayToggle.setText("☰  KANALLAR");
+        overlayToggle.setText("▤  KANALLAR  ·  " + channels.size());
         overlayToggle.setTextColor(Color.WHITE);
         overlayToggle.setTextSize(13);
         overlayToggle.setTypeface(Typeface.DEFAULT_BOLD);
         overlayToggle.setGravity(Gravity.CENTER_VERTICAL);
         overlayToggle.setPadding(dp(10),0,dp(8),0);
-        overlayToggle.setBackgroundColor(0x553A4655);
+        overlayToggle.setBackground(rounded(0xFF20364A,dp(9)));
         overlayPanel.addView(overlayToggle,new LinearLayout.LayoutParams(-1,dp(38)));
 
         channelScroll = new ScrollView(this);
@@ -198,10 +237,12 @@ public class MainActivity extends Activity {
         rootLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,0,1));
 
         nowPlaying = new TextView(this);
-        nowPlaying.setTextColor(Color.WHITE);
-        nowPlaying.setTextSize(13);
-        nowPlaying.setPadding(dp(12),dp(7),dp(12),dp(7));
-        nowPlaying.setText("Şu anda oynatılan: -");
+        nowPlaying.setTextColor(0xFFEAF6FF);
+        nowPlaying.setTextSize(12);
+        nowPlaying.setTypeface(Typeface.DEFAULT_BOLD);
+        nowPlaying.setPadding(dp(15),dp(10),dp(12),dp(10));
+        nowPlaying.setBackgroundColor(0xFF111C2B);
+        nowPlaying.setText("●  ŞİMDİ YAYINDA   Kanal seçin");
         nowPlayingView = nowPlaying;
         rootLayout.addView(nowPlaying);
 
@@ -214,7 +255,7 @@ public class MainActivity extends Activity {
         overlayToggle.setOnClickListener(v -> {
             overlayVisible = !overlayVisible;
             channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
-            overlayToggle.setText(overlayVisible ? "☰  KANALLAR" : "☰  LİSTEYİ AÇ");
+            overlayToggle.setText(overlayVisible ? "▤  KANALLAR  ·  " + channels.size() : "▤  LİSTEYİ AÇ");
         });
 
         String saved = prefs.getString("playlist_url","");
@@ -259,6 +300,13 @@ public class MainActivity extends Activity {
     @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         videoFrame.post(this::updateChannelPanelSize);
+    }
+
+    private GradientDrawable rounded(int color, int radiusDp) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dp(radiusDp));
+        return shape;
     }
 
     private int dp(int value) {
@@ -467,14 +515,38 @@ public class MainActivity extends Activity {
                 channelItems.addView(heading);
                 lastGroup = group;
             }
-            TextView item = new TextView(this);
-            item.setText(channel.name);
-            item.setTextColor(Color.WHITE);
-            item.setTextSize(12);
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.HORIZONTAL);
             item.setGravity(Gravity.CENTER_VERTICAL);
-            item.setMaxLines(2);
-            item.setPadding(dp(9),dp(7),dp(5),dp(7));
-            item.setBackgroundColor(index == selectedChannel ? 0xAA315B80 : 0x33202B39);
+            item.setPadding(dp(7),dp(3),dp(5),dp(3));
+            item.setBackground(rounded(index == selectedChannel ? 0xFF126B76 : 0xCC26364A,dp(8)));
+            TextView mark = new TextView(this);
+            String shortName = channel.name == null ? "TV" : channel.name.trim();
+            String[] words = shortName.split("\\s+");
+            String initials = words.length > 1 ? (words[0].substring(0,1) + words[1].substring(0,1)) : shortName.substring(0,Math.min(2,shortName.length()));
+            mark.setText(initials.toUpperCase(Locale.forLanguageTag("tr-TR")));
+            mark.setTextColor(index == selectedChannel ? 0xFF062D36 : 0xFFB8F4EE);
+            mark.setTextSize(9);
+            mark.setTypeface(Typeface.DEFAULT_BOLD);
+            mark.setGravity(Gravity.CENTER);
+            mark.setBackground(rounded(index == selectedChannel ? 0xFF8DF1E5 : 0xFF36566A,dp(7)));
+            item.addView(mark,new LinearLayout.LayoutParams(dp(28),dp(28)));
+            TextView name = new TextView(this);
+            name.setText(channel.name);
+            name.setTextColor(Color.WHITE);
+            name.setTextSize(11);
+            name.setTypeface(index == selectedChannel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            name.setGravity(Gravity.CENTER_VERTICAL);
+            name.setMaxLines(2);
+            name.setPadding(dp(8),0,dp(2),0);
+            item.addView(name,new LinearLayout.LayoutParams(0,-1,1));
+            if (index == selectedChannel) {
+                TextView playing = new TextView(this);
+                playing.setText("▶");
+                playing.setTextColor(0xFF8DF1E5);
+                playing.setTextSize(10);
+                item.addView(playing);
+            }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(39));
             lp.setMargins(0,dp(2),0,dp(2));
             channelItems.addView(item,lp);
@@ -542,7 +614,7 @@ public class MainActivity extends Activity {
         selectedChannel = index;
         repairingPlayback = false;
         renderChannels();
-        nowPlaying.setText("Şu anda oynatılan: " + channel.name);
+        nowPlaying.setText("●  ŞİMDİ YAYINDA    " + channel.name);
         status.setText("Yayın açılıyor...");
         try {
             if (player == null) throw new IllegalStateException("Oynatıcı hazır değil.");
