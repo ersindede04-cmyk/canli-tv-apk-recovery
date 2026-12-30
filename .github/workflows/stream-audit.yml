@@ -8,6 +8,10 @@ on:
         default: "14"
   schedule:
     - cron: "20 4 * * *"
+  push:
+    paths:
+      - ".github/scripts/audit-streams.mjs"
+      - ".github/workflows/stream-audit.yml"
 permissions:
   contents: read
 jobs:
