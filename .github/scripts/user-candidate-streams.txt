@@ -1,0 +1,42 @@
+# User-supplied candidate sources for one-off FFprobe audit.
+# Playlist sources are fetched and parsed by audit-streams.mjs; they are NOT loaded by the Android app.
+SOURCE|Free-Codecs Türkiye M3U|https://www.free-codecs.com/tv/tr.m3u
+SOURCE|TinyURL TV2M3|https://tinyurl.com/TV2M3
+SOURCE|Legal-IPTV current Türkiye list|https://streams.uzunmuhalefet.com/lists/tr.m3u
+SOURCE|Realist33 PremiumIptv gist|https://gist.githubusercontent.com/Realist33/ac2c70241965e8655bea15c1d6748b3b/raw/dcfb4d2e88ed5e8287b0486a6e013281c3df3739/PremiumIptv.m3u
+SOURCE|Realist33 Vavo TV gist|https://gist.githubusercontent.com/Realist33/7a2bfb5452cd155bf1b9c8132708c0eb/raw/6054ef9bd6f93d7db303c186053f2b4041be5dbc/VavoTvKategorilLogoLu.m3u
+DIRECT|176.65.153.23:6001 playlist|http://176.65.153.23:6001/playlist.m3u8
+DIRECT|176.65.153.44:8037 playlist|http://176.65.153.44:8037/playlist.m3u8
+DIRECT|176.65.153.87:7051 playlist|http://176.65.153.87:7051/playlist.m3u8
+DIRECT|176.65.153.23:6001 a01f|http://176.65.153.23:6001/play/a01f/index.m3u8
+DIRECT|176.65.153.23:6001 a01n|http://176.65.153.23:6001/play/a01n/index.m3u8
+DIRECT|176.65.153.12:6001|http://176.65.153.12:6001/playlist.m3u8
+DIRECT|176.65.153.35:6001|http://176.65.153.35:6001/playlist.m3u8
+DIRECT|176.65.153.91:6001|http://176.65.153.91:6001/playlist.m3u8
+DIRECT|176.65.153.7:6002|http://176.65.153.7:6002/playlist.m3u8
+DIRECT|176.65.153.66:6001|http://176.65.153.66:6001/playlist.m3u8
+DIRECT|176.65.153.35:6002|http://176.65.153.35:6002/playlist.m3u8
+DIRECT|176.65.153.12:6002|http://176.65.153.12:6002/playlist.m3u8
+DIRECT|176.65.153.49:6002|http://176.65.153.49:6002/playlist.m3u8
+DIRECT|176.65.153.40:6002|http://176.65.153.40:6002/playlist.m3u8
+DIRECT|176.65.153.91:6002|http://176.65.153.91:6002/playlist.m3u8
+DIRECT|176.65.153.66:6002|http://176.65.153.66:6002/playlist.m3u8
+DIRECT|176.65.153.7:6003|http://176.65.153.7:6003/playlist.m3u8
+DIRECT|176.65.153.12:6003|http://176.65.153.12:6003/playlist.m3u8
+DIRECT|176.65.153.33:6003|http://176.65.153.33:6003/playlist.m3u8
+DIRECT|176.65.153.35:6003|http://176.65.153.35:6003/playlist.m3u8
+DIRECT|176.65.153.40:6003|http://176.65.153.40:6003/playlist.m3u8
+DIRECT|176.65.153.66:6003|http://176.65.153.66:6003/playlist.m3u8
+DIRECT|176.65.153.91:6003|http://176.65.153.91:6003/playlist.m3u8
+DIRECT|176.65.153.7:6004|http://176.65.153.7:6004/playlist.m3u8
+DIRECT|176.65.153.12:6004|http://176.65.153.12:6004/playlist.m3u8
+DIRECT|176.65.153.35:6004|http://176.65.153.35:6004/playlist.m3u8
+DIRECT|176.65.153.40:6004|http://176.65.153.40:6004/playlist.m3u8
+DIRECT|176.65.153.49:6004|http://176.65.153.49:6004/playlist.m3u8
+DIRECT|176.65.153.91:6004|http://176.65.153.91:6004/playlist.m3u8
+DIRECT|176.65.153.49:6005|http://176.65.153.49:6005/playlist.m3u8
+DIRECT|176.65.153.12:6005|http://176.65.153.12:6005/playlist.m3u8
+DIRECT|176.65.153.7:6005|http://176.65.153.7:6005/playlist.m3u8
+DIRECT|176.65.153.35:6005|http://176.65.153.35:6005/playlist.m3u8
+DIRECT|176.65.153.91:6005|http://176.65.153.91:6005/playlist.m3u8
+DIRECT|176.65.153.3:8042|http://176.65.153.3:8042/playlist.m3u8
