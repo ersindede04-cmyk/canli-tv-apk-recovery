@@ -1,1 +1,1 @@
-Trigger rebuild with current APKTool release for modern resource names.
+Trigger full split merge and universal signed APK generation.
