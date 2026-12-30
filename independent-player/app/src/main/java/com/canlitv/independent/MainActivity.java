@@ -1226,6 +1226,9 @@ public class MainActivity extends Activity {
             if (key.equals("cnnturk")) {
                 primary = "http://85.117.61.84/cnnturk/index.m3u8";
                 backup = "http://85.117.61.84/cnnturk/tracks-v1a1/mono.m3u8";
+            } else if (key.equals("tv100")) {
+                primary = "https://tv100-live.daioncdn.net/tv100/tv100_1080p.m3u8";
+                backup = "https://tv100.blutv.com/blutv_tv100_live/live.m3u8";
             } else if (key.equals("tlc")) {
                 primary = "http://dygvideo.dygdigital.com/live/hls/tlctvdai?m3u8";
                 backup = "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469";
