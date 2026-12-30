@@ -942,24 +942,13 @@ public class MainActivity extends Activity {
     // 1.7.0: Public GitHub M3U listelerinde bulunan, yayıncı/CDN alan adlarındaki sabit kalite akışları.
     // Ana master.m3u8 adresi otomatik kalite için korunur; bunlar isteğe bağlı alternatiflerdir.
     private void addPublishedQualityVariants(ArrayList<Channel> list) {
+        // 30.12.2026 FFprobe denetiminde 403/401/404 dönen sabit alternatifler kaldırıldı.
+        // Zaman aşımı olan kaynaklar geçici olabileceği için otomatik silinmedi.
         // Sabit kalite adresleri yalnızca topluluk M3U listelerinde yayımlanan varyantlar bulunduğunda eklenir.
         addVariant(list, "TRT Haber", "360p", "https://tv-trthaber.medya.trt.com.tr/master_360.m3u8");
         addVariant(list, "TRT Haber", "720p", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT 1", "720p", "https://tv-trt1.medya.trt.com.tr/master_720.m3u8");
-        addVariant(list, "TRT 2", "720p", "https://tv-trt2.medya.trt.com.tr/master_720.m3u8");
-        addVariant(list, "TRT Spor", "720p", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8");
-        addVariant(list, "TRT Spor Yıldız", "Alternatif", "https://tv-trtspor2.live.trt.com.tr/master.m3u8");
-        addVariant(list, "TRT Spor", "Alternatif", "https://tv-trtspor1.live.trt.com.tr/master.m3u8");
-        addVariant(list, "TRT Belgesel", "Alternatif", "https://tv-trtbelgesel.live.trt.com.tr/master.m3u8");
-        addVariant(list, "TRT Çocuk", "Alternatif", "https://tv-trtcocuk.live.trt.com.tr/master.m3u8");
-        addVariant(list, "TRT EBA İlkokul", "Alternatif", "https://tv-e-okul00.live.trt.com.tr/master.m3u8");
-        addVariant(list, "TRT EBA Lise", "Alternatif", "https://tv-e-okul02.live.trt.com.tr/master.m3u8");
-        addVariant(list, "TJK TV", "Alternatif", "https://tjktv.ercdn.net/tjktv.m3u8");
-        addVariant(list, "TV100", "Alternatif", "https://tv100.daioncdn.net/tv100/tv100_1080p.m3u8?app=web");
-        addVariant(list, "Tele1", "Alternatif 720p", "https://tele1dvr.blutv.com/blutv_tele1_dvr2/live_720p2000000kbps/index.m3u8");
-        addVariant(list, "TV Net", "Alternatif", "https://mn-nl.mncdn.com/tvnet/tvnet/playlist.m3u8");
         addVariant(list, "Habertürk", "Alternatif", "https://tv.ensonhaber.com/haberturk/haberturk.m3u8");
-        addVariant(list, "TV2", "Alternatif", "https://mn-nl.mncdn.com/blutv_teve2/smil:teve2_sd.smil/playlist.m3u8");
         addVariant(list, "TRT Müzik", "360p", "https://tv-trtmuzik.medya.trt.com.tr/master_360.m3u8");
         addVariant(list, "TRT Müzik", "720p", "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT Türk", "360p", "https://tv-trtturk.medya.trt.com.tr/master_360.m3u8");
@@ -1070,8 +1059,6 @@ public class MainActivity extends Activity {
         addChannelIfMissing(list, "TRT Kurdî", "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8", "Kültür ve Sanat");
         addChannelIfMissing(list, "TV 41", "https://live.artidijitalmedya.com/artidijital_tv41/tv41/playlist.m3u8", "Yerel");
 
-        addVariant(list, "24 TV", "Umay alternatif", "https://turkmedya-live.ercdn.net/tv24/tv24.m3u8");
-        addVariant(list, "360", "Umay alternatif", "https://turkmedya-live.ercdn.net/tv360/tv360.m3u8");
         addVariant(list, "4U TV", "Umay alternatif", "https://hls.4utv.live/hls/stream.m3u8");
         addVariant(list, "A2TV", "Umay alternatif", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8");
         addVariant(list, "A Haber", "Umay alternatif", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8");
@@ -1083,9 +1070,7 @@ public class MainActivity extends Activity {
         addVariant(list, "ATV Alanya", "Umay alternatif", "https://cdn-alanyatv.yayin.com.tr/alanyatv/alanyatv/playlist.m3u8");
         addVariant(list, "Bengü Türk", "Umay alternatif", "https://tv.ensonhaber.com/benguturk/benguturk.m3u8");
         addVariant(list, "Bi Kanal", "Umay alternatif", "https://bikanal-live.ercdn.net/bikanal/bikanal.m3u8");
-        addVariant(list, "Bir TV", "Umay alternatif", "https://edge.taksimbilisim.com/birtv/bant1/playlist.m3u8");
         addVariant(list, "Çiftçi TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_ciftcitv/ciftcitv/playlist.m3u8");
-        addVariant(list, "Cine 1", "Umay alternatif", "https://canliyayin.cine1.com.tr/memfs/cbaef080-a742-4644-9e9e-2b9f6a51d7f4/index.m3u8");
         addVariant(list, "CNBC-E", "Umay alternatif", "https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8");
         addVariant(list, "Diyar TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_diyartv/diyartv/playlist.m3u8");
         addVariant(list, "Dost TV", "Umay alternatif", "https://dost.stream.emsal.im/tv/live.m3u8");
@@ -1105,7 +1090,6 @@ public class MainActivity extends Activity {
         addVariant(list, "Kanal 23", "Umay alternatif", "https://cdn-kanal23.yayin.com.tr/kanal23/index.m3u8");
         addVariant(list, "Kanal D", "Umay alternatif", "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3");
         addVariant(list, "Kanal D", "Umay alternatif", "https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/kanald/kanald.m3u8");
-        addVariant(list, "KN Music TV", "Umay alternatif", "https://cdn4.yayin.com.tr/kntv/tracks-v1a1/mono.m3u8");
         addVariant(list, "Kocaeli TV", "Umay alternatif", "https://edge.taksimbilisim.com/kocaelitv/bant1/playlist.m3u8");
         addVariant(list, "Konya Olay TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_konyaolaytv/konyaolaytv/playlist.m3u8");
         addVariant(list, "Life TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_lifetv/lifetv/playlist.m3u8");
@@ -1134,7 +1118,6 @@ public class MainActivity extends Activity {
         addVariant(list, "Teve2", "Umay alternatif", "https://live.duhnet.tv/S2/HLS_LIVE/teve2np/track_4_1000/playlist.m3u8");
         addVariant(list, "TGRT Haber", "Umay alternatif", "https://canli.tgrthaber.com/tgrt.m3u8");
         addVariant(list, "Tivi 6", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_tivi6/tivi6/playlist.m3u8");
-        addVariant(list, "TJK TV", "Umay alternatif", "https://tjktv-live.tjk.org/tjktv.m3u8");
         addVariant(list, "TRT 1", "Umay alternatif", "https://tv-trt1.medya.trt.com.tr/master.m3u8");
         addVariant(list, "TRT 2", "Umay alternatif", "https://tv-trt2.medya.trt.com.tr/master.m3u8");
         addVariant(list, "TRT Avaz", "Umay alternatif", "https://tv-trtavaz.medya.trt.com.tr/master.m3u8");
@@ -1240,7 +1223,6 @@ public class MainActivity extends Activity {
         addGunesChannel(list, "HALK TV", "https://halktv.daioncdn.net/halktv/halktv_1080p.m3u8?sid=798fhlczp48c&app=c86957d3-74a7-44da-9ad2-dc358c769609&ce=3", "Haber");
         addGunesChannel(list, "TRT 2", "https://tv-trt2.medya.trt.com.tr/master.m3u8", "Ulusal");
         addGunesChannel(list, "TRT 1", "https://trt.daioncdn.net/trt-1/master.m3u8?app=web", "Ulusal");
-        addGunesChannel(list, "TRT BELGESEL", "https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8", "Belgesel");
         addGunesChannel(list, "TRT EBA", "https://tv-e-okul01.medya.trt.com.tr/master_720.m3u8", "Ulusal");
         addGunesChannel(list, "TRT HABER", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8", "Haber");
         addGunesChannel(list, "TRT SPOR", "https://trt.daioncdn.net/trtspor/master_1080p.m3u8?&sid=7990pkt0m3yd&app=71ff325a-50b6-48f4-8a67-3daa89386c24&ce=2", "Spor");
@@ -1249,7 +1231,6 @@ public class MainActivity extends Activity {
         addGunesChannel(list, "TRT TÜRK", "https://tv-trtturk.medya.trt.com.tr/master_720.m3u8", "Ulusal");
         addGunesChannel(list, "TRT ÇOCUK", "https://tv-trtcocuk.medya.trt.com.tr/master_720.m3u8", "Çocuk");
         addGunesChannel(list, "A SPOR", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8", "Spor");
-        addGunesChannel(list, "360 TV", "https://turkmedya-live.ercdn.net/tv360/tv360_1080p.m3u8", "Ulusal");
         addGunesChannel(list, "DMAX", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?token=djBLVDVJSVNjRjNmaGgxMUpCNjVaU1VwSk9IZ3ZuVUU1eENNTHYyTWVmTT0=&sid=798epwgsdsxe&app=5a02c599-d17e-4982-9b04-090934d51af7&ce=3", "Ulusal");
         addGunesChannel(list, "EKOL TV", "https://ekoltv-live.ercdn.net/ekoltv/ekoltv_1080p.m3u8", "Ulusal");
         addGunesChannel(list, "HABERTÜRK", "https://ciner.daioncdn.net/haberturktv/haberturktv_1080p.m3u8?sid=798fdlc3d64d&app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3", "Haber");
@@ -1266,8 +1247,6 @@ public class MainActivity extends Activity {
         addGunesChannel(list, "TLC", "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?token=Sk5QZ1Y0VG1YMmJBa082all3VkdBcCtDUDI5T2VOT29MZitvUHhQbVRxZz0=&sid=7991xi7llbrw&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469&ce=3", "Ulusal");
         addGunesChannel(list, "A2 TV", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8", "Ulusal");
         addGunesChannel(list, "TEVE 2", "https://demiroren.daioncdn.net/teve2/teve2_1080p.m3u8?&sid=79g13gdxxsc7&app=6aab838a-437e-4a1b-bbd0-e30f79cdbbbd&ce=3", "Ulusal");
-        addGunesChannel(list, "TJK TV", "https://tjktv-live.tjk.org/tjktv/tjktv_1080p.m3u8", "Spor");
-        addGunesChannel(list, "TJK 2 TV", "https://tjktv-live.tjk.org/tjktv2/tjktv2_1080p.m3u8", "Spor");
         addGunesChannel(list, "HT SPOR", "https://ciner-live.ercdn.net/htspor/htspor.m3u8", "Spor");
         addGunesChannel(list, "NOW TV", "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8", "Ulusal");
         addGunesChannel(list, "TRT GENÇ", "https://tv-trtgenc.medya.trt.com.tr/master.m3u8", "Ulusal");
