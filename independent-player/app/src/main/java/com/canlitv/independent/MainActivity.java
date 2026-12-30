@@ -17,6 +17,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.*;
 import androidx.media3.common.C;
@@ -45,6 +46,8 @@ public class MainActivity extends Activity {
     private static final String DEFAULT_PLAYLIST_URL = "builtin://channels-tr.m3u";
     private static final String REMOTE_SOURCE_URL = "https://raw.githubusercontent.com/alpayaydemir-ui/tv-kanal-listesi/main/turkiye-ucretsiz.m3u";
     private boolean repairingPlayback = false;
+    private final Handler controlsHandler = new Handler();
+    private Runnable hidePlayerOverlays;
 
     static class VideoChoice {
         Tracks.Group group;
@@ -218,6 +221,8 @@ public class MainActivity extends Activity {
         playerView = new PlayerView(this);
         playerView.setPlayer(player);
         playerView.setUseController(true);
+        playerView.setControllerShowTimeoutMs(3800);
+        playerView.setControllerHideOnTouch(true);
         videoFrame.addView(playerView,new FrameLayout.LayoutParams(-1,-1));
 
         qualityButton = new TextView(this);
@@ -228,7 +233,7 @@ public class MainActivity extends Activity {
         qualityButton.setGravity(Gravity.CENTER);
         qualityButton.setPadding(dp(12),dp(7),dp(12),dp(7));
         GradientDrawable qualityBg = new GradientDrawable();
-        qualityBg.setColor(0xEE087F8C);
+        qualityBg.setColor(0xB8087F8C);
         qualityBg.setCornerRadius(dp(10));
         qualityBg.setStroke(dp(1),0xFF45D6D0);
         qualityButton.setBackground(qualityBg);
@@ -244,14 +249,14 @@ public class MainActivity extends Activity {
         fullscreenButton.setGravity(Gravity.CENTER);
         fullscreenButton.setPadding(dp(12),dp(7),dp(12),dp(7));
         GradientDrawable fullscreenBg = new GradientDrawable();
-        fullscreenBg.setColor(0xEEF05B45);
+        fullscreenBg.setColor(0xB8E94F64);
         fullscreenBg.setCornerRadius(dp(10));
         fullscreenBg.setStroke(dp(1),0xFFFFB18C);
         fullscreenButton.setBackground(fullscreenBg);
         FrameLayout.LayoutParams fullscreenLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.BOTTOM | Gravity.RIGHT);
         fullscreenLp.setMargins(0,0,dp(8),dp(8));
         videoFrame.addView(fullscreenButton,fullscreenLp);
-        fullscreenButton.setOnClickListener(v -> toggleFullscreen());
+        fullscreenButton.setOnClickListener(v -> { showPlayerOverlays(); toggleFullscreen(); });
 
         orientationButton = new TextView(this);
         orientationButton.setText("▯  DÖNDÜR");
@@ -261,7 +266,7 @@ public class MainActivity extends Activity {
         orientationButton.setGravity(Gravity.CENTER);
         orientationButton.setPadding(dp(8),dp(6),dp(8),dp(6));
         GradientDrawable orientationBg = new GradientDrawable();
-        orientationBg.setColor(0xDD26384D);
+        orientationBg.setColor(0xB826384D);
         orientationBg.setCornerRadius(dp(10));
         orientationBg.setStroke(dp(1),0xAA65DAD2);
         orientationButton.setBackground(orientationBg);
@@ -269,6 +274,7 @@ public class MainActivity extends Activity {
         orientationLp.setMargins(0,0,dp(8),0);
         videoFrame.addView(orientationButton,orientationLp);
         orientationButton.setOnClickListener(v -> {
+            showPlayerOverlays();
             manualOrientationSet = true;
             manualLandscape = !manualLandscape;
             int requested = manualLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
@@ -370,13 +376,19 @@ public class MainActivity extends Activity {
         screenModeButton.setTypeface(Typeface.DEFAULT_BOLD);
         screenModeButton.setGravity(Gravity.CENTER);
         screenModeButton.setPadding(dp(10),dp(7),dp(10),dp(7));
-        screenModeButton.setBackground(rounded(0xDD26384D,dp(10)));
+        screenModeButton.setBackground(rounded(0xB826384D,dp(10)));
         FrameLayout.LayoutParams screenModeLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.LEFT);
         screenModeLp.setMargins(dp(8),dp(8),0,0);
         videoFrame.addView(screenModeButton,screenModeLp);
-        screenModeButton.setOnClickListener(v -> showScreenModeDialog());
+        screenModeButton.setOnClickListener(v -> { showPlayerOverlays(); showScreenModeDialog(); });
 
-        qualityButton.setOnClickListener(v -> showQualityDialog());
+        qualityButton.setOnClickListener(v -> { showPlayerOverlays(); showQualityDialog(); });
+        playerView.setOnTouchListener((view, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_DOWN) showPlayerOverlays();
+            return false;
+        });
+        videoFrame.setOnClickListener(v -> showPlayerOverlays());
+        showPlayerOverlays();
         overlayToggle.setOnClickListener(v -> {
             overlayVisible = !overlayVisible;
             channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
@@ -987,6 +999,29 @@ public class MainActivity extends Activity {
             }).setNegativeButton("Kapat", null).show();
     }
 
+    private void showPlayerOverlays() {
+        if (qualityButton == null || fullscreenButton == null) return;
+        qualityButton.setVisibility(View.VISIBLE);
+        fullscreenButton.setVisibility(View.VISIBLE);
+        if (orientationButton != null) orientationButton.setVisibility(View.VISIBLE);
+        if (screenModeButton != null) screenModeButton.setVisibility(View.VISIBLE);
+        if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
+        qualityButton.setAlpha(1f);
+        fullscreenButton.setAlpha(1f);
+        if (orientationButton != null) orientationButton.setAlpha(1f);
+        if (screenModeButton != null) screenModeButton.setAlpha(1f);
+        if (channelEdgeToggle != null) channelEdgeToggle.setAlpha(1f);
+        if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
+        hidePlayerOverlays = () -> {
+            if (qualityButton != null) qualityButton.setVisibility(View.GONE);
+            if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
+            if (orientationButton != null) orientationButton.setVisibility(View.GONE);
+            if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
+        };
+        controlsHandler.postDelayed(hidePlayerOverlays, 4500);
+    }
+
     private void play(int index) {
         if (index < 0 || index >= channels.size()) return;
         Channel channel = channels.get(index);
@@ -1007,6 +1042,7 @@ public class MainActivity extends Activity {
             player.setMediaItem(MediaItem.fromUri(channel.url));
             player.prepare();
             player.play();
+            showPlayerOverlays();
             // Kanal listesinden ilk seçimde otomatik tam ekrana geç; sonraki kanal seçimlerinde
             // zaten tam ekrandaysa görünümü ve kanal panelini koru.
             if (!fullscreen) toggleFullscreen();
