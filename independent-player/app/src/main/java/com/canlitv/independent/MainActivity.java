@@ -633,18 +633,29 @@ public class MainActivity extends Activity {
     // 1.7.0: Public GitHub M3U listelerinde bulunan, yayıncı/CDN alan adlarındaki sabit kalite akışları.
     // Ana master.m3u8 adresi otomatik kalite için korunur; bunlar isteğe bağlı alternatiflerdir.
     private void addPublishedQualityVariants(ArrayList<Channel> list) {
-        addVariant(list, "TRT Haber", "720p", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8");
+        // 360p / 480p düşük bant genişliği seçenekleri: halka açık M3U/GitHub kaynaklarında listelenmiş.
+        addVariant(list, "TRT Haber", "360p", "https://tv-trthaber.medya.trt.com.tr/master_360.m3u8");
         addVariant(list, "TRT 1", "720p", "https://tv-trt1.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT 2", "720p", "https://tv-trt2.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT Spor", "720p", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT Spor Yıldız", "720p", "https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8");
-        addVariant(list, "NTV", "720p", "https://dogus.daioncdn.net/ntv/ntv_720p.m3u8");
+        addVariant(list, "TRT Müzik", "360p", "https://tv-trtmuzik.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "TRT Türk", "360p", "https://tv-trtturk.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "NTV", "720p", "https://dogus.daioncdn.net/ntv/ntv_720p.m3u8?&sid=91meh556dt54&app=c68bddbe-3dbf-49f7-892a-93de5ae37f1f&ce=2");
         addVariant(list, "Halk TV SD", "720p", "https://halktv-live.daioncdn.net/halktv/halktv_720p.m3u8");
+        addVariant(list, "A Haber", "720p", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_720p.m3u8");
         addVariant(list, "A Spor SD", "720p", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_720p.m3u8");
-        addVariant(list, "Kanal D", "1080p", "https://demiroren-live.daioncdn.net/kanald/kanald_1080p.m3u8");
+        addVariant(list, "Kanal D", "720p", "https://demiroren.daioncdn.net/kanald/kanald_720p.m3u8?&sid=91megucn4hob&app=da2109ea-5dfe-4107-89ab-23593336ed61&ce=3");
+        addVariant(list, "Star TV", "720p", "https://dogus.daioncdn.net/startv/startv_720p.m3u8?app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3&sid=8l4w3lst4co5");
+        addVariant(list, "TV8", "720p", "https://tv8.daioncdn.net/tv8/tv8_720p.m3u8?&sid=91megxf7d9ng&app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3");
+        addVariant(list, "Kanal 7", "720p", "https://kanal7-live.daioncdn.net/kanal7/kanal7_720p.m3u8");
+        addVariant(list, "Beyaz TV", "720p", "https://beyaztv-live.daioncdn.net/beyaztv/beyaztv_720p.m3u8");
         addVariant(list, "Show TV", "720p", "https://ciner-live.daioncdn.net/showtv/showtv_720p.m3u8");
-        addVariant(list, "Star TV", "720p", "https://dogus-live.daioncdn.net/startv/startv_720p.m3u8");
-        addVariant(list, "TGRT Haber", "720p", "https://tgrthaber-live.daioncdn.net/tgrthaber/tgrthaber_720p.m3u8");
+        addVariant(list, "TGRT Haber", "720p", "https://tv.ensonhaber.com/benguturk/benguturk_720p.m3u8");
+        addVariant(list, "Bloomberg HT", "720p", "https://ciner.daioncdn.net/bloomberght/bloomberght_720p.m3u8");
+        addVariant(list, "360", "480p", "https://360tv-live.lg.mncdn.com/tv360_turkmedya/live_480p1250000kbps/index.m3u8");
+        addVariant(list, "24 TV", "360p", "https://turkmedya-live.ercdn.net/tv24/tv24_360p.m3u8");
+        addVariant(list, "24 TV", "480p", "https://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live_480p1250000kbps/index.m3u8");
     }
 
     private void addVariant(ArrayList<Channel> list, String channelName, String label, String url) {
