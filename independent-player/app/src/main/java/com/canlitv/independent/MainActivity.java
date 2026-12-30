@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
     private LinearLayout channelItems, overlayPanel, rootLayout, contentLayout;
     private FrameLayout videoFrame;
     private View titleView, playlistEntry, statusView, nowPlayingView;
-    private TextView fullscreenButton, orientationButton, channelEdgeToggle;
+    private TextView fullscreenButton, orientationButton, channelEdgeToggle, screenModeButton;
     private boolean manualOrientationSet = false;
     private boolean manualLandscape = false;
     private boolean fullscreen = false;
@@ -324,6 +324,19 @@ public class MainActivity extends Activity {
             String value = playlistUrl.getText().toString().trim();
             loadPlaylist("Yerleşik Türkiye kanal listesi".equals(value) ? DEFAULT_PLAYLIST_URL : value);
         });
+        screenModeButton = new TextView(this);
+        screenModeButton.setText("▣  EKRAN");
+        screenModeButton.setTextColor(Color.WHITE);
+        screenModeButton.setTextSize(11);
+        screenModeButton.setTypeface(Typeface.DEFAULT_BOLD);
+        screenModeButton.setGravity(Gravity.CENTER);
+        screenModeButton.setPadding(dp(10),dp(7),dp(10),dp(7));
+        screenModeButton.setBackground(rounded(0xDD26384D,dp(10)));
+        FrameLayout.LayoutParams screenModeLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.LEFT);
+        screenModeLp.setMargins(dp(8),dp(8),0,0);
+        videoFrame.addView(screenModeButton,screenModeLp);
+        screenModeButton.setOnClickListener(v -> showScreenModeDialog());
+
         qualityButton.setOnClickListener(v -> showQualityDialog());
         overlayToggle.setOnClickListener(v -> {
             overlayVisible = !overlayVisible;
@@ -781,6 +794,37 @@ public class MainActivity extends Activity {
             empty.setPadding(dp(8),dp(14),dp(8),dp(14));
             channelItems.addView(empty);
         }
+    }
+
+
+    // YouTube benzeri görüntü oranı seçenekleri: sığdır, kırp, esnet ve sinema.
+    private void showScreenModeDialog() {
+        final String[] modes = {"Orijinal oran · Sığdır", "Ekranı kapla · Kırp", "Tam kapla · Esnet", "Sinema modu · Yakınlaştır"};
+        new AlertDialog.Builder(this)
+            .setTitle("Ekran biçimlendirme")
+            .setItems(modes, (dialog, which) -> {
+                switch (which) {
+                    case 0:
+                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
+                        screenModeButton.setText("▣  SIĞDIR");
+                        break;
+                    case 1:
+                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
+                        screenModeButton.setText("▣  KIRP");
+                        break;
+                    case 2:
+                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL);
+                        screenModeButton.setText("▣  ESNET");
+                        break;
+                    case 3:
+                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
+                        if (!fullscreen) toggleFullscreen();
+                        screenModeButton.setText("▣  SİNEMA");
+                        break;
+                }
+            })
+            .setNegativeButton("Kapat", null)
+            .show();
     }
 
     private void showQualityDialog() {
