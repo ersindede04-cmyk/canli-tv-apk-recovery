@@ -40,7 +40,7 @@ function probe(item) {
     const timer = setTimeout(() => { timedOut = true; child.kill("SIGKILL"); }, timeoutMs);
     child.stdout.on("data", chunk => { if (stdout.length < 200000) stdout += chunk.toString(); });
     child.stderr.on("data", chunk => { if (stderr.length < 8000) stderr += chunk.toString(); });
-    child.on("error", error => finish(null, error.message));
+    child.on("error", error => finish(null, error));
     child.on("close", code => finish(code, null));
     function finish(code, spawnError) {
       if (settled) return;
