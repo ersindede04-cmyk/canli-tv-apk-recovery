@@ -1,5 +1,5 @@
 #EXTM3U
-# CANLI TV yerleşik liste | 127 seçilmiş ücretsiz Türkiye kanalı | 30.12.2026
+# CANLI TV yerleşik liste | 124 seçilmiş ücretsiz Türkiye kanalı | 30.12.2026
 # Kaynak: günlük güncellenen alpayaydemir-ui/tv-kanal-listesi + iptv-org Türkiye akışları + TRT yayıncı CDN'leri.
 # Filtre: geo-blocked, 7/24 olmayan, kapalı/yanlış eşleşen, mükerrer, ücretli ve üçüncü taraf proxy yayınları hariç.
 # Not: CNN Türk HLS adresi eklendi; yayıncı erişim politikası değişirse bağlantı değişebilir.
@@ -209,12 +209,6 @@ https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8
 https://ekoltv-live.ercdn.net/ekoltv/ekoltv.m3u8
 #EXTINF:-1 group-title="Haber",Tele1
 https://tele1-live.ercdn.net/tele1/tele1.m3u8
-#EXTINF:-1 group-title="Genel",Atlas TV
-https://edge.taksimbilisim.com/altastv/bant1/playlist.m3u8
-#EXTINF:-1 group-title="Eğitim ve Kamu",TRT EBA
-https://tv-e-okul01.medya.trt.com.tr/master.m3u8
-#EXTINF:-1 group-title="Ulusal",TV8,5
-https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?app=tv8bucuk_web&ce=3
 #EXTINF:-1 group-title="Ulusal",TV2
 https://demiroren-live.daioncdn.net/teve2/teve2_1080p.m3u8
 #EXTINF:-1 group-title="Haber ve Dünya",TRT World
