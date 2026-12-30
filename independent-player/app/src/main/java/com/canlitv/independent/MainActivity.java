@@ -535,8 +535,8 @@ public class MainActivity extends Activity {
     }
 
     private boolean isTelevisionDevice() {
-        android.content.res.UiModeManager uiMode =
-            (android.content.res.UiModeManager) getSystemService(UI_MODE_SERVICE);
+        android.app.UiModeManager uiMode =
+            (android.app.UiModeManager) getSystemService(UI_MODE_SERVICE);
         boolean televisionMode = uiMode != null
             && uiMode.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
         boolean noTouchscreen = !getPackageManager().hasSystemFeature(
