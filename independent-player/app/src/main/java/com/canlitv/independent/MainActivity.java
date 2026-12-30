@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
     private boolean manualOrientationSet = false;
     private boolean manualLandscape = false;
     private boolean fullscreen = false;
+    private int screenMode = 0; // 0=fit, 1=crop, 2=stretch
     private EditText playlistUrl;
     private TextView status, nowPlaying, overlayToggle, qualityButton, favoriteToggle;
     private final Set<String> favorites = new HashSet<>();
@@ -224,6 +225,8 @@ public class MainActivity extends Activity {
         videoFrame = new FrameLayout(this);
         playerView = new PlayerView(this);
         playerView.setPlayer(player);
+        screenMode = prefs.getInt("screen_mode", 0);
+        applyScreenMode(screenMode);
         playerView.setUseController(true);
         playerView.setControllerShowTimeoutMs(3800);
         playerView.setControllerHideOnTouch(true);
@@ -684,11 +687,15 @@ public class MainActivity extends Activity {
         if (overlayPanel == null || videoFrame == null || overlayPanel.getParent() != videoFrame) return;
         android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
         boolean landscape = metrics.widthPixels > metrics.heightPixels;
-        int panelWidth = dp(174);
-        int panelHeight = dp(landscape ? 260 : 300);
+        float density = metrics.density;
+        int widthDp = Math.round(metrics.widthPixels / density);
+        int heightDp = Math.round(metrics.heightPixels / density);
+        // Keep the channel drawer readable on phones without covering the entire picture.
+        int panelWidth = Math.max(190, Math.min(300, Math.round(widthDp * (landscape ? 0.46f : 0.70f))));
+        int panelHeight = Math.max(180, Math.min(420, Math.round(heightDp * (landscape ? 0.72f : 0.55f))));
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) overlayPanel.getLayoutParams();
-        lp.width = Math.min(panelWidth, Math.max(dp(140), metrics.widthPixels - dp(24)));
-        lp.height = Math.min(panelHeight, Math.max(dp(180), metrics.heightPixels - dp(180)));
+        lp.width = dp(Math.min(panelWidth, Math.max(170, widthDp - 24)));
+        lp.height = dp(Math.min(panelHeight, Math.max(180, heightDp - 100)));
         overlayPanel.setLayoutParams(lp);
     }
 
@@ -1083,31 +1090,30 @@ public class MainActivity extends Activity {
     }
 
 
-    // 1.6.8: YouTube benzeri görüntü oranı seçenekleri: sığdır, kırp, esnet ve sinema.
+    // Display modes are persisted and applied consistently after orientation/layout changes.
+    private void applyScreenMode(int mode) {
+        screenMode = Math.max(0, Math.min(2, mode));
+        if (playerView != null) {
+            int resizeMode = screenMode == 1
+                ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                : screenMode == 2
+                    ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
+                    : androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT;
+            playerView.setResizeMode(resizeMode);
+        }
+        if (screenModeButton != null) {
+            screenModeButton.setText(screenMode == 1 ? "▣  KIRP" : screenMode == 2 ? "▣  ESNET" : "▣  SIĞDIR");
+        }
+        if (prefs != null) prefs.edit().putInt("screen_mode", screenMode).apply();
+    }
+
     private void showScreenModeDialog() {
-        final String[] modes = {"Orijinal oran · Sığdır", "Ekranı kapla · Kırp", "Tam kapla · Esnet", "Sinema modu · Yakınlaştır"};
+        final String[] modes = {"Sığdır · görüntünün tamamı", "Kırp · ekranı doldur", "Esnet · tüm alana yay"};
         new AlertDialog.Builder(this)
-            .setTitle("Ekran biçimlendirme")
-            .setItems(modes, (dialog, which) -> {
-                switch (which) {
-                    case 0:
-                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
-                        screenModeButton.setText("▣  SIĞDIR");
-                        break;
-                    case 1:
-                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-                        screenModeButton.setText("▣  KIRP");
-                        break;
-                    case 2:
-                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL);
-                        screenModeButton.setText("▣  ESNET");
-                        break;
-                    case 3:
-                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-                        if (!fullscreen) toggleFullscreen();
-                        screenModeButton.setText("▣  SİNEMA");
-                        break;
-                }
+            .setTitle("Görüntü boyutlandırma")
+            .setSingleChoiceItems(modes, screenMode, (dialog, which) -> {
+                applyScreenMode(which);
+                dialog.dismiss();
             })
             .setNegativeButton("Kapat", null)
             .show();
@@ -1158,14 +1164,23 @@ public class MainActivity extends Activity {
         // HLS master playlist gerçekten bu seviyeleri sunuyorsa hızlı kalite sınırları gösterilir.
         int cap360Index = -1;
         int cap480Index = -1;
-        if (has360) {
-            cap360Index = labels.size();
-            labels.add("Düşük veri · en fazla 360p");
+        int cap720Index = -1;
+        int cap1080Index = -1;
+        boolean has720 = false;
+        boolean has1080 = false;
+        for (Tracks.Group group : tracks.getGroups()) {
+            if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
+            for (int i = 0; i < group.length; i++) {
+                if (!group.isTrackSupported(i)) continue;
+                int h = group.getTrackFormat(i).height;
+                has720 |= h >= 720;
+                has1080 |= h >= 1080;
+            }
         }
-        if (has480) {
-            cap480Index = labels.size();
-            labels.add("Dengeli · en fazla 480p");
-        }
+        if (has360) { cap360Index = labels.size(); labels.add("Veri tasarrufu · en fazla 360p"); }
+        if (has480) { cap480Index = labels.size(); labels.add("Dengeli · en fazla 480p"); }
+        if (has720) { cap720Index = labels.size(); labels.add("HD · en fazla 720p"); }
+        if (has1080) { cap1080Index = labels.size(); labels.add("Full HD · en fazla 1080p"); }
 
         int trackChoiceStart = labels.size();
         for (VideoChoice choice : choices) labels.add(choice.label);
@@ -1188,6 +1203,8 @@ public class MainActivity extends Activity {
         }
         final int lowIndex = cap360Index;
         final int balancedIndex = cap480Index;
+        final int hdIndex = cap720Index;
+        final int fullHdIndex = cap1080Index;
         new AlertDialog.Builder(this).setTitle("Görüntü kalitesi")
             .setItems(labels.toArray(new String[0]), (dialog, which) -> {
                 if (which == 0) {
@@ -1209,6 +1226,14 @@ public class MainActivity extends Activity {
                         .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
                         .setMaxVideoSize(854, 480).build());
                     qualityButton.setText("⚙  480p'ye kadar");
+                } else if (which == hdIndex && hdIndex >= 0) {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(1280, 720).build());
+                    qualityButton.setText("⚙  720p'ye kadar");
+                } else if (which == fullHdIndex && fullHdIndex >= 0) {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(1920, 1080).build());
+                    qualityButton.setText("⚙  1080p'ye kadar");
                 } else if (which >= trackChoiceStart && which < variantChoiceStart) {
                     VideoChoice choice = choices.get(which - trackChoiceStart);
                     player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
