@@ -54,3 +54,4 @@ DIRECT|Ekotürk topluluk 1080p adayı|http://185.234.111.229:8000/play/a00w
 DIRECT|Sözcü TV BluTV CDN adayı (özel UA)|https://szctvdvr.blutv.com/blutv_szctv_dvr/live_720p4350000kbps/index.m3u8|Lavf53.32.100
 DIRECT|Ekotürk BluTV sabit 720p adayı|https://ekoturk.blutv.com/blutv_ekoturk2/live_720p2000000kbps/index.m3u8|Lavf53.32.100
 DIRECT|Ekotürk YouTube HLS proxy adayı (denetim amaçlı)|https://ythls.kekikakademi.org/youtube/channel/UCAGVKxpAKwXMWdmcHbrvcwQ.m3u8
+DIRECT|Sözcü TV BluTV master adayı|https://szctvdvr.blutv.com/blutv_szctv_dvr/live.m3u8|Lavf53.32.100
