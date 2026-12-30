@@ -104,6 +104,40 @@ public class MainActivity extends Activity {
     private volatile EpgGuide epgGuide;
     private volatile boolean epgLoading = false;
 
+    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (fullscreen && tvLayoutActive && event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+            int key = event.getKeyCode();
+            if (key == android.view.KeyEvent.KEYCODE_DPAD_UP || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (channels.isEmpty()) return true;
+                if (!quickChannelHoldTriggered) {
+                    quickChannelHoldTriggered = true;
+                    showQuickChannelOverlay();
+                }
+                int current = selectedChannel < 0 ? 0 : selectedChannel;
+                selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP
+                    ? Math.max(0, current - 1) : Math.min(channels.size() - 1, current + 1);
+                View row = findChannelRow(selectedChannel);
+                if (row != null) channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,row.getTop()-dp(100))));
+                renderQuickSelectionOnly(selectedChannel);
+                return true;
+            }
+            if (key == android.view.KeyEvent.KEYCODE_DPAD_CENTER || key == android.view.KeyEvent.KEYCODE_ENTER) {
+                if (quickChannelHoldTriggered && selectedChannel >= 0 && selectedChannel < channels.size()) {
+                    quickChannelHoldTriggered = false;
+                    hideQuickChannelOverlay();
+                    play(selectedChannel);
+                    return true;
+                }
+            }
+            if (key == android.view.KeyEvent.KEYCODE_BACK && quickChannelHoldTriggered) {
+                quickChannelHoldTriggered = false;
+                hideQuickChannelOverlay();
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.rgb(10,15,23));
