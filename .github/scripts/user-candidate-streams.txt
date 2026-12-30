@@ -61,7 +61,15 @@ DIRECT|Sözcü TV BluTV master adayı|https://szctvdvr.blutv.com/blutv_szctv_dvr
 #SOURCE|onureroz Turkey index playlist|https://onureroz.com/indirmeler/turk/index.m3u
 #SOURCE|onureroz Turkey all playlist|https://onureroz.com/indirmeler/turk/all.m3u
 #SOURCE|onureroz Turkey mixed playlist|https://onureroz.com/indirmeler/turk/karma-index.m3u
-#SOURCE|onureroz world playlist|https://onureroz.com/indirmeler/dunya/index.m3uDIRECT|TRT 2|https://tv-trt2.medya.trt.com.tr/master.m3u8
+#SOURCE|onureroz world playlist|https://onureroz.com/indirmeler/dunya/index.m3u
+#SOURCE|Onur Eroz eski Türk listesi|https://onureroz.com/indirmeler/turk/old_index.m3u
+#SOURCE|Onur Eroz TV2 listesi|https://onureroz.com/indirmeler/turk/tv2.m3u
+#SOURCE|Zek Türkiye origin listesi|https://raw.githubusercontent.com/zek/turkiye-origin-iptv/main/turkiye-origin-iptv.m3u
+#SOURCE|OfficialMMT public list|https://raw.githubusercontent.com/officialmmt/lists/main/bos.m3u
+#SOURCE|Falsisdev public canli list|https://raw.githubusercontent.com/falsisdev/anthology/main/providers/M3U/Liste/canli.m3u
+#SOURCE|Maotuon public IPTV list|https://raw.githubusercontent.com/maotuon/iptv-listesi/main/iptv.m3u
+#SOURCE|Samadzada public M3U list|https://raw.githubusercontent.com/samadzada811-cpu/playlist.m3u/main/M3u
+DIRECT|TRT 2|https://tv-trt2.medya.trt.com.tr/master.m3u8
 DIRECT|TRT 2 720p|https://tv-trt2.medya.trt.com.tr/master_720.m3u8
 DIRECT|TRT Belgesel|https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8
 DIRECT|TRT Belgesel 720p|https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8
