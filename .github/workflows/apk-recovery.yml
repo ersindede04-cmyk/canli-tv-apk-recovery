@@ -44,20 +44,34 @@ jobs:
           echo "$RUNNER_TEMP/jadx/bin" >> "$GITHUB_PATH"
           chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
 
-      - name: APK dosyasını bul ve doğrula
+      - name: APK paketini bul, aç ve base APK'yı seç
         id: apk
         shell: bash
         run: |
           set -euo pipefail
-          APK="$(find input -maxdepth 2 -type f -iname '*.apk' -print -quit 2>/dev/null || true)"
-          if [ -z "$APK" ]; then
-            echo "::error::input/ klasöründe APK bulunamadı. CANLI TV 3.2 APK dosyasını bu klasöre yükleyip commit edin."
+          mkdir -p input recovery/package
+          PACKAGE="$(find input -maxdepth 2 -type f \\( -iname '*.apk' -o -iname '*.apks' -o -iname '*.apk+' -o -iname '*.zip' \\) -print -quit)"
+          if [ -z "$PACKAGE" ]; then
+            echo "::error::input/ klasörüne CANLI TV APK veya .apks paketini yükleyin."
             exit 1
           fi
-          mkdir -p recovery
+          if unzip -t "$PACKAGE" >/dev/null 2>&1; then
+            unzip -q "$PACKAGE" -d recovery/package
+            APK="$(find recovery/package -type f -name 'base.apk' -print -quit)"
+            if [ -z "$APK" ]; then
+              APK="$(find recovery/package -type f -iname '*.apk' -print -quit)"
+            fi
+          else
+            APK="$PACKAGE"
+          fi
+          if [ -z "$APK" ] || [ ! -f "$APK" ]; then
+            echo "::error::Paket içinde analiz edilebilir APK bulunamadı."
+            exit 1
+          fi
           echo "path=$APK" >> "$GITHUB_OUTPUT"
-          sha256sum "$APK" | tee recovery/apk-sha256.txt
-          ls -lh "$APK"
+          sha256sum "$PACKAGE" | tee recovery/upload-sha256.txt
+          sha256sum "$APK" | tee recovery/base-apk-sha256.txt
+          ls -lh "$PACKAGE" "$APK"
 
       - name: APKTool ile kaynak ve kaynakçıkları çıkar
         run: |
