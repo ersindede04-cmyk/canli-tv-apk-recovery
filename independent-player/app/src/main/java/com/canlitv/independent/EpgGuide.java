@@ -9,7 +9,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
@@ -130,21 +129,21 @@ final class EpgGuide {
 
     private static String normalize(String value) {
         if (value == null) return "";
-        return value.toLowerCase(Locale.forLanguageTag("tr-TR"))
+        String normalized = value.toLowerCase(Locale.forLanguageTag("tr-TR"))
                 .replace('ı','i').replace('ğ','g').replace('ü','u')
                 .replace('ş','s').replace('ö','o').replace('ç','c')
                 .replaceAll("\\s*\\([^)]*\\)", "")
                 .replaceAll("\\s+(sd|hd|uhd|fhd|1080p|720p|576p|480p|360p)$", "")
                 .replaceAll("[^a-z0-9]", "");
-        if (value.equals("tv2")) return "teve2";
-        if (value.equals("360tv")) return "360";
-        if (value.equals("mavikaradeniz")) return "mavikaradeniztv";
-        if (value.equals("htspor")) return "htsportv";
-        if (value.equals("nowtv")) return "now";
-        if (value.equals("powerturk")) return "powerturktv";
-        if (value.equals("benguturktv")) return "benguturk";
-        if (value.equals("haberturktv")) return "haberturk";
-        if (value.equals("trteba")) return "trtebaortaokul";
-        return value;
+        if (normalized.equals("tv2")) return "teve2";
+        if (normalized.equals("360tv")) return "360";
+        if (normalized.equals("mavikaradeniz")) return "mavikaradeniztv";
+        if (normalized.equals("htspor")) return "htsportv";
+        if (normalized.equals("nowtv")) return "now";
+        if (normalized.equals("powerturk")) return "powerturktv";
+        if (normalized.equals("benguturktv")) return "benguturk";
+        if (normalized.equals("haberturktv")) return "haberturk";
+        if (normalized.equals("trteba")) return "trtebaortaokul";
+        return normalized;
     }
 }
