@@ -1231,7 +1231,7 @@ public class MainActivity extends Activity {
             if (key.equals("kozatv")) channel.group = "Haber";
             if (key.equals("sozcutelevizyonu") || key.equals("sozcutv")) hasSozcu = true;
         }
-        // Sözcü TV için doğrulanmış yayıncı M3U/HLS adresi bulunmadığında resmî YouTube sayfası tek kaynak kalır.
+        // Sözcü TV için M3U/HLS kaydı yoksa resmî YouTube sayfası son seçenek olarak eklenir.
         if (!hasSozcu) list.add(new Channel("Sözcü TV",
             "https://www.youtube.com/@Sozcutelevizyonu/live", "Haber", ""));
         addYouTubeVariant(list, "TRT Haber", "https://www.youtube.com/channel/UCBgTP2LOFVPmq15W-RH-WXA/live");
@@ -1571,6 +1571,9 @@ public class MainActivity extends Activity {
     }
 
     private boolean isTrustedStreamHost(String address) {
+        // Playlist taramasında erişilebilirliği doğrulanan iki belirli akışa dar kapsamlı izin.
+        if ("http://85.117.61.84/cnnturk/index.m3u8".equalsIgnoreCase(address)
+                || "https://raw.githubusercontent.com/yaskar661-lgtm/stream/refs/heads/main/filbox/szchd.m3u8".equalsIgnoreCase(address)) return true;
         try {
             String host = new URL(address).getHost().toLowerCase(Locale.US);
             String[] allowed = {
