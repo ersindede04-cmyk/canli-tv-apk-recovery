@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
     private LinearLayout channelItems, overlayPanel, rootLayout, contentLayout;
     private FrameLayout videoFrame;
     private View titleView, playlistEntry, statusView, nowPlayingView;
-    private TextView fullscreenButton, orientationButton;
+    private TextView fullscreenButton, orientationButton, channelEdgeToggle;
     private boolean manualOrientationSet = false;
     private boolean manualLandscape = false;
     private boolean fullscreen = false;
@@ -284,6 +284,25 @@ public class MainActivity extends Activity {
         overlayLp.setMargins(dp(8),dp(8),0,0);
         videoFrame.addView(overlayPanel,overlayLp);
         updateChannelPanelSize();
+
+        // Yatay player görünümünde kanal panelini gizleyen, kenardan tekrar açan tutamak.
+        channelEdgeToggle = new TextView(this);
+        channelEdgeToggle.setText("☰");
+        channelEdgeToggle.setTextColor(Color.WHITE);
+        channelEdgeToggle.setTextSize(19);
+        channelEdgeToggle.setGravity(Gravity.CENTER);
+        channelEdgeToggle.setBackground(rounded(0xCC087F8C,dp(12)));
+        channelEdgeToggle.setElevation(dp(8));
+        FrameLayout.LayoutParams edgeLp = new FrameLayout.LayoutParams(dp(42),dp(76),Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        edgeLp.setMargins(0,0,0,0);
+        videoFrame.addView(channelEdgeToggle,edgeLp);
+        channelEdgeToggle.setOnClickListener(v -> {
+            overlayVisible = !overlayVisible;
+            overlayPanel.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
+            channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
+            channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
+        });
+
         contentLayout = new LinearLayout(this);
         contentLayout.setOrientation(LinearLayout.HORIZONTAL);
         contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,-1));
@@ -457,8 +476,19 @@ public class MainActivity extends Activity {
             videoFrame.addView(overlayPanel,overlayLp);
             updateChannelPanelSize();
         }
-        overlayPanel.setVisibility(View.VISIBLE);
+        boolean phoneLandscape = !tabletLike && landscape;
+        // Telefonda yatay player açıldığında kanal listesi otomatik gizlenir.
+        // Kenardaki tutamak listiyi tekrar açıp kapatır; dikeyde panel varsayılan görünür.
+        overlayVisible = !phoneLandscape;
+        overlayPanel.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
         channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
+        if (channelEdgeToggle != null) {
+            channelEdgeToggle.setVisibility(View.VISIBLE);
+            channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
+            FrameLayout.LayoutParams edge = (FrameLayout.LayoutParams) channelEdgeToggle.getLayoutParams();
+            edge.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
+            channelEdgeToggle.setLayoutParams(edge);
+        }
     }
 
     private void updateChannelPanelSize() {
