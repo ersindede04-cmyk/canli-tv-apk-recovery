@@ -1161,6 +1161,7 @@ public class MainActivity extends Activity {
                     addGunesPublicChannels(found);
                 }
                 normalizeAndGroupChannels(found);
+                applyPreferredDirectSources(found);
                 final int updatedCount = refreshedLinks;
                 runOnUiThread(() -> {
                     channels.clear();
@@ -1213,6 +1214,37 @@ public class MainActivity extends Activity {
         });
         list.clear();
         list.addAll(merged);
+    }
+
+    // Kullanıcı cihazında çalışmayan veya YouTube'a yönlenen ana kaynakları düzelt.
+    // Kısa sunucu testi cihazda oynatmayı garanti etmez; alternatifler korunur.
+    private void applyPreferredDirectSources(ArrayList<Channel> list) {
+        for (Channel c : list) {
+            String key = normalizeChannelName(c.name);
+            String primary = null;
+            String backup = null;
+            if (key.equals("cnnturk")) {
+                primary = "http://85.117.61.84/cnnturk/index.m3u8";
+                backup = "http://85.117.61.84/cnnturk/tracks-v1a1/mono.m3u8";
+            } else if (key.equals("tlc")) {
+                primary = "http://dygvideo.dygdigital.com/live/hls/tlctvdai?m3u8";
+                backup = "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469";
+            } else if (key.equals("dmax")) {
+                primary = "http://dygvideo.dygdigital.com/live/hls/dmaxdai?m3u8";
+                backup = "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7";
+            }
+            if (primary == null) continue;
+            String previous = c.url;
+            c.url = primary;
+            if (previous != null && !previous.equals(primary)) addDirectBackup(c, "Önceki kaynak", previous);
+            if (backup != null) addDirectBackup(c, "Alternatif yayın", backup);
+        }
+    }
+
+    private void addDirectBackup(Channel c, String label, String url) {
+        if (url.equals(c.url)) return;
+        for (StreamVariant v : c.variants) if (url.equals(v.url)) return;
+        c.variants.add(new StreamVariant(label, url, url.contains("youtube.com/") || url.contains("youtu.be/")));
     }
 
     private String canonicalChannelGroup(String channelName, String sourceGroup) {
