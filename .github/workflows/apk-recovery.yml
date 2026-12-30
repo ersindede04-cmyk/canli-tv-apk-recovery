@@ -97,6 +97,7 @@ jobs:
           apktool d -f recovery/CANLI_TV_3_2_BASE.apk -o recovery/apktool
 
       - name: JADX ile base APK Java kaynaklarını çıkar
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
