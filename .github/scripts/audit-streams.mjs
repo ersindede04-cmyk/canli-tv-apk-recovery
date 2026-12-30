@@ -73,9 +73,10 @@ if (fs.existsSync(candidateFile)) {
   }
 }
 // Optional focused pass: PROBE_CHANNELS is a comma-separated channel-name filter.
-const filterTokens = (process.env.PROBE_CHANNELS || "").split(",").map(value => value.trim().toLocaleLowerCase("tr-TR")).filter(Boolean);
+const normalizeFilter = value => value.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+const filterTokens = (process.env.PROBE_CHANNELS || "").split(",").map(value => normalizeFilter(value.trim())).filter(Boolean);
 const auditEntries = filterTokens.length
-  ? entries.filter(item => filterTokens.some(token => item.channel.toLocaleLowerCase("tr-TR").includes(token)))
+  ? entries.filter(item => filterTokens.some(token => normalizeFilter(item.channel).includes(token)))
   : entries;
 // Focused news-channel runs keep the CNN Türk, Sözcü TV and EKOTÜRK variant matrix quick to inspect.
 // CNN Türk, Sözcü TV ve Ekotürk için HLS master içindeki gerçek kalite varyantlarını
