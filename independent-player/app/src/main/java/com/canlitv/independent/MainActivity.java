@@ -1,6 +1,7 @@
 package com.canlitv.independent;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -10,9 +11,13 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
+import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
+import androidx.media3.common.TrackSelectionOverride;
+import androidx.media3.common.Tracks;
 import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector;
 import androidx.media3.ui.PlayerView;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -27,6 +32,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
+    private static final String DEFAULT_PLAYLIST_URL = "https://raw.githubusercontent.com/ersindede04-cmyk/canli-tv-apk-recovery/independent-android-player/independent-player/channels-tr.m3u";
+
+    static class VideoChoice {
+        Tracks.Group group;
+        int trackIndex;
+        String label;
+        VideoChoice(Tracks.Group g, int i, String l) { group=g; trackIndex=i; label=l; }
+    }
+
     static class Channel {
         String name, url, group, logo;
         Channel(String n, String u, String g, String l) { name=n; url=u; group=g; logo=l; }
@@ -34,10 +48,11 @@ public class MainActivity extends Activity {
 
     private final ArrayList<Channel> channels = new ArrayList<>();
     private ExoPlayer player;
+    private DefaultTrackSelector trackSelector;
     private PlayerView playerView;
     private LinearLayout channelItems, overlayPanel;
     private EditText playlistUrl;
-    private TextView status, nowPlaying, overlayToggle;
+    private TextView status, nowPlaying, overlayToggle, qualityButton;
     private ScrollView channelScroll;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private int selectedChannel = -1;
@@ -49,7 +64,8 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(10,15,23));
         getWindow().setNavigationBarColor(Color.BLACK);
         prefs = getSharedPreferences("canlitv_settings", MODE_PRIVATE);
-        player = new ExoPlayer.Builder(this).build();
+        trackSelector = new DefaultTrackSelector(this);
+        player = new ExoPlayer.Builder(this).setTrackSelector(trackSelector).build();
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -92,6 +108,21 @@ public class MainActivity extends Activity {
         playerView.setPlayer(player);
         playerView.setUseController(true);
         videoFrame.addView(playerView,new FrameLayout.LayoutParams(-1,-1));
+
+        qualityButton = new TextView(this);
+        qualityButton.setText("⚙  KALİTE");
+        qualityButton.setTextColor(Color.WHITE);
+        qualityButton.setTextSize(12);
+        qualityButton.setTypeface(Typeface.DEFAULT_BOLD);
+        qualityButton.setGravity(Gravity.CENTER);
+        qualityButton.setPadding(dp(12),dp(7),dp(12),dp(7));
+        GradientDrawable qualityBg = new GradientDrawable();
+        qualityBg.setColor(0xCC101722);
+        qualityBg.setCornerRadius(dp(8));
+        qualityButton.setBackground(qualityBg);
+        FrameLayout.LayoutParams qualityLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.RIGHT);
+        qualityLp.setMargins(0,dp(8),dp(8),0);
+        videoFrame.addView(qualityButton,qualityLp);
 
         overlayPanel = new LinearLayout(this);
         overlayPanel.setOrientation(LinearLayout.VERTICAL);
@@ -136,6 +167,7 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         load.setOnClickListener(v -> loadPlaylist(playlistUrl.getText().toString().trim()));
+        qualityButton.setOnClickListener(v -> showQualityDialog());
         overlayToggle.setOnClickListener(v -> {
             overlayVisible = !overlayVisible;
             channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
@@ -143,6 +175,10 @@ public class MainActivity extends Activity {
         });
 
         String saved = prefs.getString("playlist_url","");
+        if (saved.isEmpty()) {
+            saved = DEFAULT_PLAYLIST_URL;
+            playlistUrl.setText(saved);
+        }
         if (!saved.isEmpty()) loadPlaylist(saved);
     }
 
@@ -238,6 +274,58 @@ public class MainActivity extends Activity {
             channelItems.addView(item,lp);
             item.setOnClickListener(v -> play(index));
         }
+    }
+
+
+    private void showQualityDialog() {
+        ArrayList<VideoChoice> choices = new ArrayList<>();
+        ArrayList<String> labels = new ArrayList<>();
+        labels.add("Otomatik (önerilen)");
+        Tracks tracks = player.getCurrentTracks();
+        for (Tracks.Group group : tracks.getGroups()) {
+            if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
+            for (int i = 0; i < group.length; i++) {
+                if (!group.isTrackSupported(i)) continue;
+                androidx.media3.common.Format format = group.getTrackFormat(i);
+                if (format.height <= 0) continue;
+                String label = format.height + "p";
+                if (format.width > 0) label += " (" + format.width + "×" + format.height + ")";
+                if (format.bitrate > 0) label += " · " + Math.round(format.bitrate / 1000f) + " kbps";
+                choices.add(new VideoChoice(group, i, label));
+                labels.add(label);
+            }
+        }
+        if (choices.isEmpty()) {
+            new AlertDialog.Builder(this)
+                .setTitle("Görüntü kalitesi")
+                .setMessage("Bu yayın çözünürlük seçeneklerini henüz bildirmedi. Yayın otomatik kalitede oynatılıyor olabilir.")
+                .setPositiveButton("Tamam", null)
+                .show();
+            return;
+        }
+        String[] options = labels.toArray(new String[0]);
+        new AlertDialog.Builder(this)
+            .setTitle("Görüntü kalitesi")
+            .setItems(options, (dialog, which) -> {
+                if (which == 0) {
+                    player.setTrackSelectionParameters(
+                        player.getTrackSelectionParameters().buildUpon()
+                            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                            .build());
+                    qualityButton.setText("⚙  OTOMATİK");
+                } else {
+                    VideoChoice choice = choices.get(which - 1);
+                    player.setTrackSelectionParameters(
+                        player.getTrackSelectionParameters().buildUpon()
+                            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                            .setOverrideForType(new TrackSelectionOverride(
+                                choice.group.getMediaTrackGroup(), choice.trackIndex))
+                            .build());
+                    qualityButton.setText("⚙  " + choice.label);
+                }
+            })
+            .setNegativeButton("Kapat", null)
+            .show();
     }
 
     private void play(int index) {
