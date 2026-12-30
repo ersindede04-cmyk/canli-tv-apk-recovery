@@ -217,7 +217,7 @@ public class MainActivity extends Activity {
         exitButton.setContentDescription("Uygulamadan çıkış");
         exitButton.setOnClickListener(v -> new AlertDialog.Builder(this)
             .setTitle("Uygulamadan çık")
-            .setMessage("Canlı TV uygulamasını kapatmak istiyor musunuz?")
+            .setMessage("Umut TV uygulamasını kapatmak istiyor musunuz?")
             .setNegativeButton("Vazgeç", null)
             .setPositiveButton("Çıkış", (dialog, which) -> {
                 if (player != null) {
@@ -678,9 +678,12 @@ public class MainActivity extends Activity {
             p.setStrokeWidth(w*.035f); p.setColor(0xFF00DDEB); c.drawPath(orbit,p);
             // Marka yazısı
             float textY=cy+tvH*.98f;
-            p.setStyle(Paint.Style.FILL); p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC)); p.setTextAlign(Paint.Align.CENTER); p.setTextSize(w*.112f);
-            p.setColor(0xFFF4F8FF); c.drawText("CANLI",cx-w*.095f,textY,p);
-            p.setColor(0xFF00E4E5); c.drawText("TV",cx+w*.31f,textY,p);
+            p.setStyle(Paint.Style.FILL); p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC)); p.setTextAlign(Paint.Align.LEFT); p.setTextSize(w*.105f);
+            String brandText = "UMUT TV";
+            float brandLeft = cx - p.measureText(brandText) / 2f;
+            p.setColor(0xFFF4F8FF); c.drawText("UMUT",brandLeft,textY,p);
+            p.setColor(0xFF00E4E5); c.drawText("TV",brandLeft+p.measureText("UMUT "),textY,p);
+            p.setTextAlign(Paint.Align.CENTER);
             p.setTextSize(w*.025f); p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD)); p.setLetterSpacing(0.1f);
             p.setColor(0xFF9FC5E8); c.drawText("TELEVİZYON KEYFİ, TEK DOKUNUŞTA",cx,textY+h*.035f,p);
             p.setStrokeWidth(w*.004f); p.setColor(0xFF00D9F0); c.drawLine(w*.20f,textY+h*.055f,w*.80f,textY+h*.055f,p);
