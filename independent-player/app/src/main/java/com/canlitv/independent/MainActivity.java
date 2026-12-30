@@ -846,7 +846,9 @@ public class MainActivity extends Activity {
                 || name.contains("minikacocuk") || name.contains("minikago") || name.contains("trtcocuk")
                 || name.contains("trtdiyanetcocuk") || name.contains("spacetoon") || name.equals("zaroktv")) return "Çizgi Film";
         if (group.contains("belgesel") || group.contains("documentary") || name.equals("dmax") || name.equals("tlc")) return "Belgesel";
-        if (group.contains("muzik") || group.contains("music")) return "Müzik";
+        if (group.contains("muzik") || group.contains("music") || name.contains("trtmuzik")
+                || name.contains("dreamturk") || name.contains("powerturk") || name.equals("powertv")
+                || name.contains("number1") || name.contains("kralpop") || name.contains("knmusictv")) return "Müzik";
         if (group.contains("spor") || group.contains("sport") || isSportsChannel(name)) return "Spor";
         if (group.contains("ulusal") || group.contains("national")) return "Ulusal";
         if (group.contains("sinema") || group.contains("movie") || group.contains("film")) return "Sinema";
