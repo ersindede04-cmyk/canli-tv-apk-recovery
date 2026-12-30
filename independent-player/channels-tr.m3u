@@ -155,7 +155,7 @@ https://tv4-live.lg.mncdn.com/tv4_turkmedya/live.m3u8
 https://canliyayin.tv42.com.tr/memfs/0c8c4bc7-550a-4239-8e3d-6f4d768391bb.m3u8
 #EXTINF:-1 tvg-id="TV85.tr" group-title="Ulusal",TV8,5
 https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?app=tv8bucuk_web&ce=3
-#EXTINF:-1 group-title="Ulusal",TV100
+#EXTINF:-1 group-title="Haber",TV100
 https://tv.ensonhaber.com/tv100/tv100.m3u8
 #EXTINF:-1 group-title="Genel",TYT Türk
 https://tytturk-live.ercdn.net/tytturk/tytturk_1080p.m3u8
