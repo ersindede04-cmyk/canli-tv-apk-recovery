@@ -177,15 +177,22 @@ jobs:
             printf -- '- Base APK mevcut: %s\n' "$([ -s recovery/CANLI_TV_3_2_BASE.apk ] && echo yes || echo no)"
             printf -- '- APKTool kaynak dizini: %s\n' "$([ -d recovery/apktool ] && echo created || echo missing)"
             printf -- '- JADX kaynak dizini: %s\n' "$([ -d recovery/jadx ] && echo created || echo missing)"
-            printf -- '- APK yeniden oluşturma adımı: %s\n' "${{ steps.rebuild.outcome }}"
+            printf -- '- APKTool base yeniden oluşturma adımı: %s\n' "${{ steps.rebuild.outcome }}"
+            printf -- '- Universal split birleştirme adımı: %s\n' "${{ steps.universal.outcome }}"
             if [ -s recovery/build/CANLI_TV_3_2-rebuilt-debug.apk ]; then
-              printf -- '- Üretilen APK: recovery/build/CANLI_TV_3_2-rebuilt-debug.apk\n'
-              printf -- '- APK boyutu: %s bayt\n' "$(stat -c%s recovery/build/CANLI_TV_3_2-rebuilt-debug.apk)"
+              printf -- '- APKTool base çıktısı: recovery/build/CANLI_TV_3_2-rebuilt-debug.apk (%s bayt)\n' "$(stat -c%s recovery/build/CANLI_TV_3_2-rebuilt-debug.apk)"
             else
-              printf -- '- Üretilen APK: yok; derleme hatası günlüklerde incelenmeli.\n'
+              printf -- '- APKTool base çıktısı: yok\n'
             fi
-            printf '\n## Önemli not\n'
-            printf 'Bu işlem split paketin base APK bölümünü çözümler. Yeniden oluşturulan debug APK, orijinal imza anahtarını kullanmaz ve dil/yoğunluk/ABI split paketlerini tek başına içermez. Cihaz uyumluluğu ayrıca doğrulanmalıdır.\n'
+            if [ -s recovery/build/CANLI_TV_3_2-universal-debug.apk ]; then
+              printf -- '- Önerilen universal APK: recovery/build/CANLI_TV_3_2-universal-debug.apk (%s bayt)\n' "$(stat -c%s recovery/build/CANLI_TV_3_2-universal-debug.apk)"
+              apksigner verify --verbose recovery/build/CANLI_TV_3_2-universal-debug.apk
+            else
+              printf -- '- Önerilen universal APK: yok\n'
+            fi
+            printf '\n## Kaynak kurtarma sınırları\n'
+            printf 'JADX Java ve APKTool Smali/resource çıktıları tersine mühendislikle elde edilmiştir; özgün Android Studio/Gradle proje dosyaları değildir. Bu arşivde özgün Gradle proje yapısı bulunmadığından temiz bir Gradle projesi henüz yeniden oluşturulmuş sayılmaz.\n'
+            printf 'Universal APK, base ve mevcut ABI/dil/yoğunluk split paketlerinin APKEditor ile birleştirilmiş ve debug anahtarıyla imzalanmış çıktısıdır. Orijinal geliştirici imzasını taşımaz; mevcut uygulamanın üzerine güncelleme olarak kurulamayabilir. Gerçek cihaz kurulumu ve canlı yayın testi henüz yapılmamıştır.\n'
           } > recovery/RECOVERY_REPORT.md
 
       - name: Kurtarma çıktısını ZIP yap
