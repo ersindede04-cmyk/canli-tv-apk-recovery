@@ -327,7 +327,7 @@ public class MainActivity extends Activity {
     }
 
 
-    // Tam ekran açılış: CANLI TV marka işareti, yayın açılırken kısa süre gösterilir.
+    // 1.6.6: Tam ekran açılış: CANLI TV marka işareti, yayın açılırken kısa süre gösterilir.
     private void showSplashThenOpenPlayer() {
         final int immersive = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
