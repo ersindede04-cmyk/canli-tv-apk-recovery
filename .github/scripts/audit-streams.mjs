@@ -77,6 +77,7 @@ const filterTokens = (process.env.PROBE_CHANNELS || "").split(",").map(value => 
 const auditEntries = filterTokens.length
   ? entries.filter(item => filterTokens.some(token => item.channel.toLocaleLowerCase("tr-TR").includes(token)))
   : entries;
+// Focused news-channel runs keep the CNN Türk, Sözcü TV and EKOTÜRK variant matrix quick to inspect.
 // CNN Türk, Sözcü TV ve Ekotürk için HLS master içindeki gerçek kalite varyantlarını
 // ayrı ayrı çözümleyip FFprobe ile denetle. Ana playlist adresi de ayrıca test edilir.
 const qualityMasterTargets = /cnn\s*türk|cnn\s*turk|sözcü|sozcu|ekotürk|ekoturk/i;
