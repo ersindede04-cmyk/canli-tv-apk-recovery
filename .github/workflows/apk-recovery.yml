@@ -1,0 +1,100 @@
+name: CANLI TV APK - Kaynak Kurtarma
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "input/**/*.apk"
+      - "input/*.apk"
+      - ".github/workflows/apk-recovery.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  decompile:
+    name: APK analiz ve kaynak kurtarma
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Java ve araç bağımlılıklarını kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: APKTool kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool unzip jq
+
+      - name: JADX kur
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="$(curl -fsSL https://api.github.com/repos/skylot/jadx/releases/latest | jq -r '.assets[] | select(.name | test("^jadx-.*\.zip$")) | .browser_download_url' | head -n 1)"
+          test -n "$URL"
+          curl -fL "$URL" -o "$RUNNER_TEMP/jadx.zip"
+          mkdir -p "$RUNNER_TEMP/jadx"
+          unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
+          echo "$RUNNER_TEMP/jadx/bin" >> "$GITHUB_PATH"
+          chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
+
+      - name: APK dosyasını bul ve doğrula
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find input -maxdepth 2 -type f -iname '*.apk' -print -quit 2>/dev/null || true)"
+          if [ -z "$APK" ]; then
+            echo "::error::input/ klasöründe APK bulunamadı. CANLI TV 3.2 APK dosyasını bu klasöre yükleyip commit edin."
+            exit 1
+          fi
+          mkdir -p recovery
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          sha256sum "$APK" | tee recovery/apk-sha256.txt
+          ls -lh "$APK"
+
+      - name: APKTool ile kaynak ve kaynakçıkları çıkar
+        run: |
+          set -euo pipefail
+          apktool d -f "${{ steps.apk.outputs.path }}" -o recovery/apktool
+
+      - name: JADX ile Java kaynaklarını çıkar
+        run: |
+          set -euo pipefail
+          jadx --show-bad-code -d recovery/jadx "${{ steps.apk.outputs.path }}"
+
+      - name: Paket bilgilerini ve analiz notlarını oluştur
+        shell: bash
+        run: |
+          {
+            echo "# CANLI TV 3.2 APK kurtarma raporu"
+            echo
+            echo "- APK: `$(basename "${{ steps.apk.outputs.path }}")`"
+            echo "- SHA-256:"
+            echo '  `'"`sha256sum "${{ steps.apk.outputs.path }}" | cut -d ' ' -f 1`"'"`'
+            echo
+            echo "## Çıktılar"
+            echo "- `apktool/`: Manifest, kaynaklar ve smali dosyaları"
+            echo "- `jadx/`: JADX tarafından çözümlenen Java kaynakları"
+            echo
+            echo "Bu işlem statik kaynak kurtarma yapar. Sunucu tarafındaki hesap, lisans veya abonelik kontrollerini değiştirmez."
+          } > recovery/RECOVERY_REPORT.md
+
+      - name: Kurtarma çıktısını ZIP yap
+        run: |
+          cd recovery
+          zip -qr ../CANLI_TV_3_2_RECOVERY.zip .
+
+      - name: Çıktıları Actions Artifact olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: CANLI-TV-3.2-kaynak-kurtarma
+          path: CANLI_TV_3_2_RECOVERY.zip
+          if-no-files-found: error
+          retention-days: 14
