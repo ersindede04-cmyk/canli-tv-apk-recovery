@@ -113,9 +113,12 @@ public class MainActivity extends Activity {
                     quickChannelHoldTriggered = true;
                     showQuickChannelOverlay();
                 }
-                int current = selectedChannel < 0 ? 0 : selectedChannel;
-                selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP
-                    ? Math.max(0, current - 1) : Math.min(channels.size() - 1, current + 1);
+                if (selectedChannel < 0) {
+                    selectedChannel = 0;
+                } else {
+                    selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP
+                        ? Math.max(0, selectedChannel - 1) : Math.min(channels.size() - 1, selectedChannel + 1);
+                }
                 View row = findChannelRow(selectedChannel);
                 if (row != null) channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,row.getTop()-dp(100))));
                 renderQuickSelectionOnly(selectedChannel);
@@ -540,13 +543,14 @@ public class MainActivity extends Activity {
 
         qualityButton.setOnClickListener(v -> { showPlayerOverlays(); showQualityDialog(); });
         playerView.setOnTouchListener((view, event) -> {
-            if (!fullscreen || tvLayoutActive || getResources().getConfiguration().smallestScreenWidthDp >= 600) {
+            if (!fullscreen || tvLayoutActive) {
                 if (event.getAction() == MotionEvent.ACTION_DOWN) showPlayerOverlays();
                 return false;
             }
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
-                    quickChannelGesture = event.getX() <= view.getWidth() * 0.42f;
+                    float leftGestureRatio = getResources().getConfiguration().smallestScreenWidthDp >= 600 ? 0.30f : 0.42f;
+                    quickChannelGesture = event.getX() <= view.getWidth() * leftGestureRatio;
                     quickChannelHoldTriggered = false;
                     quickChannelDownX = event.getX();
                     quickChannelDownY = event.getY();
@@ -812,7 +816,7 @@ public class MainActivity extends Activity {
             // Tam ekranda kanal paneli gizli bekler; telefonda sol kenara basılı tutunca açılır.
             overlayPanel.setPadding(dp(10),dp(10),dp(10),dp(10));
             overlayPanel.setBackground(rounded(0xD9101928,dp(16)));
-            FrameLayout.LayoutParams quickLp = new FrameLayout.LayoutParams(dp(236),-1,Gravity.LEFT | Gravity.CENTER_VERTICAL);
+            FrameLayout.LayoutParams quickLp = new FrameLayout.LayoutParams(dp(tabletLike ? 320 : 236),-1,Gravity.LEFT | Gravity.CENTER_VERTICAL);
             quickLp.setMargins(dp(8),dp(10),0,dp(10));
             videoFrame.addView(overlayPanel,quickLp);
             overlayPanel.setVisibility(View.GONE);
