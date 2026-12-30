@@ -26,3 +26,8 @@ Bu proje eski uygulamanın lisans korumasını değiştirmez veya atlatmaz; bağ
 - Liste, alpayaydemir-ui/tv-kanal-listesi projesindeki günlük güncellenen ücretsiz Türkiye M3U çalışması incelenerek genişletildi.
 - Yalnızca HTTPS ve yayıncı/dağıtım CDN alan adları seçildi; geo-blocked, 7/24 olmayan, abonelikli olduğu bilinen veya kaynağı belirsiz kanallar dışarıda bırakıldı.
 - Kaynak listeler topluluk çalışmasıdır; URL'ler yayıncı tarafından değiştirilebilir. Her kanalın bu derlemede fiziksel cihazda oynatıldığı garanti edilmez.
+
+
+## Sürüm 1.3.0: Tematik kanal grupları
+
+Yerleşik kanal listesi kategoriye göre sıralanır ve `group-title` alanları Türkçe tematik gruplara normalize edilir: Haber, Ulusal, Belgesel ve Kültür, Spor, Müzik, Çocuk, Yerel, Eğitim, Yaşam ve Genel. Toplam kanal sayısı: 95. Kanal sayısı ve yayın erişilebilirliği aynı şey değildir; her URL'nin çalışması ayrıca cihazda doğrulanmalıdır.
