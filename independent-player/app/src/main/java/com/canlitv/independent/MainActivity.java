@@ -53,8 +53,14 @@ public class MainActivity extends Activity {
         VideoChoice(Tracks.Group g, int i, String l) { group=g; trackIndex=i; label=l; }
     }
 
+    static class StreamVariant {
+        String label, url;
+        StreamVariant(String l, String u) { label=l; url=u; }
+    }
+
     static class Channel {
         String name, url, group, logo;
+        ArrayList<StreamVariant> variants = new ArrayList<>();
         Channel(String n, String u, String g, String l) { name=n; url=u; group=g; logo=l; }
     }
 
@@ -606,6 +612,7 @@ public class MainActivity extends Activity {
                         }
                     } catch (Exception ignored) { }
                 }
+                addPublishedQualityVariants(found);
                 final int updatedCount = refreshedLinks;
                 runOnUiThread(() -> {
                     channels.clear();
@@ -621,6 +628,35 @@ public class MainActivity extends Activity {
                 if (connection != null) connection.disconnect();
             }
         });
+    }
+
+    // Public GitHub M3U listelerinde bulunan, yayıncı/CDN alan adlarındaki sabit kalite akışları.
+    // Ana master.m3u8 adresi otomatik kalite için korunur; bunlar isteğe bağlı alternatiflerdir.
+    private void addPublishedQualityVariants(ArrayList<Channel> list) {
+        addVariant(list, "TRT Haber", "720p", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT 1", "720p", "https://tv-trt1.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT 2", "720p", "https://tv-trt2.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Spor", "720p", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Spor Yıldız", "720p", "https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "NTV", "720p", "https://dogus.daioncdn.net/ntv/ntv_720p.m3u8");
+        addVariant(list, "Halk TV SD", "720p", "https://halktv-live.daioncdn.net/halktv/halktv_720p.m3u8");
+        addVariant(list, "A Spor SD", "720p", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_720p.m3u8");
+        addVariant(list, "Kanal D", "1080p", "https://demiroren-live.daioncdn.net/kanald/kanald_1080p.m3u8");
+        addVariant(list, "Show TV", "720p", "https://ciner-live.daioncdn.net/showtv/showtv_720p.m3u8");
+        addVariant(list, "Star TV", "720p", "https://dogus-live.daioncdn.net/startv/startv_720p.m3u8");
+        addVariant(list, "TGRT Haber", "720p", "https://tgrthaber-live.daioncdn.net/tgrthaber/tgrthaber_720p.m3u8");
+    }
+
+    private void addVariant(ArrayList<Channel> list, String channelName, String label, String url) {
+        String key = normalizeChannelName(channelName);
+        for (Channel channel : list) {
+            if (normalizeChannelName(channel.name).equals(key) && isTrustedStreamHost(url)) {
+                boolean duplicate = channel.url.equals(url);
+                for (StreamVariant v : channel.variants) if (v.url.equals(url)) duplicate = true;
+                if (!duplicate) channel.variants.add(new StreamVariant(label, url));
+                return;
+            }
+        }
     }
 
     private ArrayList<Channel> fetchRemoteCandidates() throws Exception {
@@ -854,8 +890,10 @@ public class MainActivity extends Activity {
     private void showQualityDialog() {
         ArrayList<VideoChoice> choices = new ArrayList<>();
         ArrayList<String> labels = new ArrayList<>();
-        labels.add("Otomatik (önerilen)");
+        ArrayList<StreamVariant> sourceChoices = new ArrayList<>();
+        labels.add("Otomatik · ana yayın");
         Tracks tracks = player.getCurrentTracks();
+        java.util.HashSet<String> seen = new java.util.HashSet<>();
         for (Tracks.Group group : tracks.getGroups()) {
             if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
             for (int i = 0; i < group.length; i++) {
@@ -863,50 +901,49 @@ public class MainActivity extends Activity {
                 androidx.media3.common.Format format = group.getTrackFormat(i);
                 if (format.height <= 0) continue;
                 String label = format.height + "p";
-                if (format.height == 240) label += " · en düşük veri";
-                else if (format.height == 360) label += " · düşük veri";
                 if (format.width > 0) label += " (" + format.width + "×" + format.height + ")";
                 if (format.bitrate > 0) label += " · " + Math.round(format.bitrate / 1000f) + " kbps";
-                choices.add(new VideoChoice(group, i, label));
-                labels.add(label);
+                if (seen.add(label)) { choices.add(new VideoChoice(group, i, label)); labels.add(label); }
             }
         }
-        if (choices.isEmpty()) {
+        Channel current = selectedChannel >= 0 && selectedChannel < channels.size() ? channels.get(selectedChannel) : null;
+        if (current != null) {
+            for (StreamVariant variant : current.variants) {
+                labels.add(variant.label + " · alternatif yayın");
+                sourceChoices.add(variant);
+            }
+        }
+        if (labels.size() == 1) {
             androidx.media3.common.VideoSize size = player.getVideoSize();
-            String current = size.width > 0 && size.height > 0
-                ? size.width + "×" + size.height + " (" + size.height + "p)"
-                : "aktif çözünürlük bilgisi henüz alınamadı";
-            new AlertDialog.Builder(this)
-                .setTitle("Görüntü kalitesi")
-                .setMessage("Bu kanalın yayın kaynağı oynatıcıya alternatif çözünürlük seçenekleri sunmuyor.\n\nŞu an alınan görüntü: " + current + ".\n\n360p, 480p veya 720p gibi seçenekler ancak yayın sağlayıcısı bunları ayrıca sunarsa seçilebilir. Bu nedenle burada gerçekte bulunmayan kalite seçenekleri gösterilmiyor.")
-                .setPositiveButton("Tamam", null)
-                .show();
-            qualityButton.setText(size.height > 0 ? "⚙  " + size.height + "p" : "⚙  OTOMATİK");
+            String currentSize = size.width > 0 && size.height > 0 ? size.width + "×" + size.height + " (" + size.height + "p)" : "bilgi bekleniyor";
+            new AlertDialog.Builder(this).setTitle("Görüntü kalitesi")
+                .setMessage("Bu kanal için listelerde doğrulanabilir alternatif kalite adresi bulunamadı. Aktif görüntü: " + currentSize + ". Otomatik yayın kalitesi kullanılmaya devam ediyor.")
+                .setPositiveButton("Tamam", null).show();
             return;
         }
-        String[] options = labels.toArray(new String[0]);
-        new AlertDialog.Builder(this)
-            .setTitle("Görüntü kalitesi")
-            .setItems(options, (dialog, which) -> {
+        new AlertDialog.Builder(this).setTitle("Görüntü kalitesi")
+            .setItems(labels.toArray(new String[0]), (dialog, which) -> {
                 if (which == 0) {
-                    player.setTrackSelectionParameters(
-                        player.getTrackSelectionParameters().buildUpon()
-                            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-                            .build());
+                    if (current != null) {
+                        player.setMediaItem(MediaItem.fromUri(current.url));
+                        player.prepare(); player.play();
+                    }
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).build());
                     qualityButton.setText("⚙  OTOMATİK");
-                } else {
+                } else if (which <= choices.size()) {
                     VideoChoice choice = choices.get(which - 1);
-                    player.setTrackSelectionParameters(
-                        player.getTrackSelectionParameters().buildUpon()
-                            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-                            .setOverrideForType(new TrackSelectionOverride(
-                                choice.group.getMediaTrackGroup(), choice.trackIndex))
-                            .build());
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                        .setOverrideForType(new TrackSelectionOverride(choice.group.getMediaTrackGroup(), choice.trackIndex)).build());
                     qualityButton.setText("⚙  " + choice.label);
+                } else {
+                    StreamVariant variant = sourceChoices.get(which - 1 - choices.size());
+                    player.setMediaItem(MediaItem.fromUri(variant.url));
+                    player.prepare(); player.play();
+                    qualityButton.setText("⚙  " + variant.label);
                 }
-            })
-            .setNegativeButton("Kapat", null)
-            .show();
+            }).setNegativeButton("Kapat", null).show();
     }
 
     private void play(int index) {
