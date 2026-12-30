@@ -212,3 +212,7 @@ https://english-livebkali.cgtn.com/live/doccgtn.m3u8
 https://tv.ensonhaber.com/tv100/tv100.m3u8
 #EXTINF:-1 group-title="Haber",A Para
 https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/apara/apara.m3u8
+#EXTINF:-1 tvg-id="KudusTV.tr@SD" group-title="Dini",Kudüs TV
+https://yayin30.haber100.com/live/kudustv/chunklist.m3u8
+#EXTINF:-1 tvg-id="KudusTV.tr@SD" group-title="Dini",Kudüs TV
+http://stream.tvcdn.net/dini/kudus-tv.m3u8
