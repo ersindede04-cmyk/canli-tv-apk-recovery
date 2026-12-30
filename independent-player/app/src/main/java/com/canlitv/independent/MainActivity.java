@@ -147,6 +147,33 @@ public class MainActivity extends Activity {
         liveBadge.setPadding(dp(12),dp(7),dp(12),dp(7));
         liveBadge.setBackground(rounded(0xFFE94F64,dp(18)));
         topBar.addView(liveBadge);
+        TextView exitButton = new TextView(this);
+        exitButton.setText("×");
+        exitButton.setTextColor(Color.WHITE);
+        exitButton.setTextSize(25);
+        exitButton.setTypeface(Typeface.DEFAULT_BOLD);
+        exitButton.setGravity(Gravity.CENTER);
+        GradientDrawable exitBg = new GradientDrawable();
+        exitBg.setShape(GradientDrawable.OVAL);
+        exitBg.setColor(0xFFE04455);
+        exitBg.setStroke(dp(1), 0xFFFF8791);
+        exitButton.setBackground(exitBg);
+        exitButton.setContentDescription("Uygulamadan çıkış");
+        exitButton.setOnClickListener(v -> new AlertDialog.Builder(this)
+            .setTitle("Uygulamadan çık")
+            .setMessage("Canlı TV uygulamasını kapatmak istiyor musunuz?")
+            .setNegativeButton("Vazgeç", null)
+            .setPositiveButton("Çıkış", (dialog, which) -> {
+                if (player != null) {
+                    player.stop();
+                    player.release();
+                    player = null;
+                }
+                finish();
+            }).show());
+        LinearLayout.LayoutParams exitLp = new LinearLayout.LayoutParams(dp(38), dp(38));
+        exitLp.setMargins(dp(10), 0, 0, 0);
+        topBar.addView(exitButton, exitLp);
         titleView = topBar;
         rootLayout.addView(topBar,new LinearLayout.LayoutParams(-1,dp(58)));
 
