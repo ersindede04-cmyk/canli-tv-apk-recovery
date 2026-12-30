@@ -1,4 +1,4 @@
-// Build target: 1.8.5, expands thematic channels and improves M3U parsing.
+// Build target: 1.8.8, unified channel groups and expanded public sources.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
