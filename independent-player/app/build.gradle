@@ -1,9 +1,9 @@
-// Build target: 1.8.5, expands thematic channels and improves M3U parsing.
+// Build target: 1.8.8, final unified categories and public source import.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 29; versionName '1.8.5' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 32; versionName '1.8.8' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {

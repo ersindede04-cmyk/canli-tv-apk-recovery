@@ -34,6 +34,7 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.Locale;
@@ -58,7 +59,9 @@ public class MainActivity extends Activity {
 
     static class StreamVariant {
         String label, url;
-        StreamVariant(String l, String u) { label=l; url=u; }
+        boolean youtube;
+        StreamVariant(String l, String u) { label=l; url=u; youtube=false; }
+        StreamVariant(String l, String u, boolean y) { label=l; url=u; youtube=y; }
     }
 
     static class Channel {
@@ -74,20 +77,25 @@ public class MainActivity extends Activity {
     private LinearLayout channelItems, overlayPanel, rootLayout, contentLayout;
     private FrameLayout videoFrame;
     private View titleView, playlistEntry, statusView, nowPlayingView;
-    private TextView fullscreenButton, orientationButton, channelEdgeToggle, screenModeButton;
+    private TextView fullscreenButton, orientationButton, channelEdgeToggle, screenModeButton, epgButton;
     private boolean manualOrientationSet = false;
     private boolean manualLandscape = false;
     private boolean fullscreen = false;
+    private int screenMode = 0; // 0=fit, 1=crop, 2=stretch
     private EditText playlistUrl;
     private TextView status, nowPlaying, overlayToggle, qualityButton, favoriteToggle;
     private final Set<String> favorites = new HashSet<>();
+    private final Set<String> attemptedPlaybackUrls = Collections.synchronizedSet(new HashSet<>());
     private boolean showingFavorites = false;
     private String channelSearchQuery = "";
     private ScrollView channelScroll;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private int selectedChannel = -1;
     private boolean overlayVisible = true;
+    private boolean tvLayoutActive = false;
     private SharedPreferences prefs;
+    private volatile EpgGuide epgGuide;
+    private volatile boolean epgLoading = false;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -221,6 +229,8 @@ public class MainActivity extends Activity {
         videoFrame = new FrameLayout(this);
         playerView = new PlayerView(this);
         playerView.setPlayer(player);
+        screenMode = prefs.getInt("screen_mode", 0);
+        applyScreenMode(screenMode);
         playerView.setUseController(true);
         playerView.setControllerShowTimeoutMs(3800);
         playerView.setControllerHideOnTouch(true);
@@ -240,6 +250,8 @@ public class MainActivity extends Activity {
         qualityButton.setBackground(qualityBg);
         FrameLayout.LayoutParams qualityLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.RIGHT);
         qualityLp.setMargins(0,dp(8),dp(8),0);
+        qualityButton.setFocusable(true);
+        qualityButton.setFocusableInTouchMode(false);
         videoFrame.addView(qualityButton,qualityLp);
 
         fullscreenButton = new TextView(this);
@@ -256,6 +268,8 @@ public class MainActivity extends Activity {
         fullscreenButton.setBackground(fullscreenBg);
         FrameLayout.LayoutParams fullscreenLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.BOTTOM | Gravity.RIGHT);
         fullscreenLp.setMargins(0,0,dp(8),dp(8));
+        fullscreenButton.setFocusable(true);
+        fullscreenButton.setFocusableInTouchMode(false);
         videoFrame.addView(fullscreenButton,fullscreenLp);
         fullscreenButton.setOnClickListener(v -> { showPlayerOverlays(); toggleFullscreen(); });
 
@@ -273,6 +287,8 @@ public class MainActivity extends Activity {
         orientationButton.setBackground(orientationBg);
         FrameLayout.LayoutParams orientationLp = new FrameLayout.LayoutParams(-2,dp(40),Gravity.RIGHT | Gravity.CENTER_VERTICAL);
         orientationLp.setMargins(0,0,dp(8),0);
+        orientationButton.setFocusable(true);
+        orientationButton.setFocusableInTouchMode(false);
         videoFrame.addView(orientationButton,orientationLp);
         orientationButton.setOnClickListener(v -> {
             showPlayerOverlays();
@@ -303,6 +319,8 @@ public class MainActivity extends Activity {
         overlayToggle.setTypeface(Typeface.DEFAULT_BOLD);
         overlayToggle.setGravity(Gravity.CENTER);
         overlayToggle.setBackground(rounded(0xFF20364A,dp(10)));
+        overlayToggle.setFocusable(true);
+        overlayToggle.setFocusableInTouchMode(false);
         channelHeader.addView(overlayToggle,new LinearLayout.LayoutParams(0,dp(40),1));
         favoriteToggle = new TextView(this);
         favoriteToggle.setText("★");
@@ -312,6 +330,8 @@ public class MainActivity extends Activity {
         favoriteToggle.setBackground(rounded(0xFF26364A,dp(10)));
         LinearLayout.LayoutParams favHeadLp = new LinearLayout.LayoutParams(dp(42),dp(40));
         favHeadLp.setMargins(dp(5),0,0,0);
+        favoriteToggle.setFocusable(true);
+        favoriteToggle.setFocusableInTouchMode(false);
         channelHeader.addView(favoriteToggle,favHeadLp);
         TextView searchHead = new TextView(this);
         searchHead.setText("⌕");
@@ -321,6 +341,8 @@ public class MainActivity extends Activity {
         searchHead.setBackground(rounded(0xFF26364A,dp(10)));
         LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(dp(40),dp(40));
         searchLp.setMargins(dp(5),0,0,0);
+        searchHead.setFocusable(true);
+        searchHead.setFocusableInTouchMode(false);
         channelHeader.addView(searchHead,searchLp);
         searchHead.setOnClickListener(v -> {
             EditText query = new EditText(this);
@@ -392,6 +414,11 @@ public class MainActivity extends Activity {
         nowPlaying.setText("●  ŞİMDİ YAYINDA   Kanal seçin");
         nowPlayingView = nowPlaying;
         rootLayout.addView(nowPlaying);
+        nowPlaying.setFocusable(true);
+        nowPlaying.setOnClickListener(v -> {
+            if (selectedChannel >= 0 && selectedChannel < channels.size()) showEpgDialog(channels.get(selectedChannel));
+            else Toast.makeText(this, "Önce bir kanal seçin.", Toast.LENGTH_SHORT).show();
+        });
 
         showSplashThenOpenPlayer();
         load.setOnClickListener(v -> {
@@ -408,8 +435,29 @@ public class MainActivity extends Activity {
         screenModeButton.setBackground(rounded(0xB826384D,dp(10)));
         FrameLayout.LayoutParams screenModeLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.LEFT);
         screenModeLp.setMargins(dp(8),dp(8),0,0);
+        screenModeButton.setFocusable(true);
+        screenModeButton.setFocusableInTouchMode(false);
         videoFrame.addView(screenModeButton,screenModeLp);
         screenModeButton.setOnClickListener(v -> { showPlayerOverlays(); showScreenModeDialog(); });
+
+        epgButton = new TextView(this);
+        epgButton.setText("▦  REHBER");
+        epgButton.setTextColor(Color.WHITE);
+        epgButton.setTextSize(11);
+        epgButton.setTypeface(Typeface.DEFAULT_BOLD);
+        epgButton.setGravity(Gravity.CENTER);
+        epgButton.setPadding(dp(10),dp(7),dp(10),dp(7));
+        epgButton.setBackground(rounded(0xD8122638,dp(10)));
+        epgButton.setFocusable(true);
+        epgButton.setFocusableInTouchMode(false);
+        FrameLayout.LayoutParams epgLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.LEFT);
+        epgLp.setMargins(dp(112),dp(8),0,0);
+        videoFrame.addView(epgButton,epgLp);
+        epgButton.setOnClickListener(v -> {
+            showPlayerOverlays();
+            if (selectedChannel >= 0 && selectedChannel < channels.size()) showEpgDialog(channels.get(selectedChannel));
+            else Toast.makeText(this, "Önce bir kanal seçin.", Toast.LENGTH_SHORT).show();
+        });
 
         qualityButton.setOnClickListener(v -> { showPlayerOverlays(); showQualityDialog(); });
         playerView.setOnTouchListener((view, event) -> {
@@ -529,6 +577,17 @@ public class MainActivity extends Activity {
             ? (manualLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
             : (fullscreen ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         setRequestedOrientation(orientation);
+        adaptResponsiveLayout();
+    }
+
+    private boolean isTelevisionDevice() {
+        android.app.UiModeManager uiMode =
+            (android.app.UiModeManager) getSystemService(UI_MODE_SERVICE);
+        boolean televisionMode = uiMode != null
+            && uiMode.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
+        boolean noTouchscreen = !getPackageManager().hasSystemFeature(
+            android.content.pm.PackageManager.FEATURE_TOUCHSCREEN);
+        return televisionMode || noTouchscreen;
     }
 
     private void adaptResponsiveLayout() {
@@ -536,8 +595,9 @@ public class MainActivity extends Activity {
         android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
         boolean tabletLike = Math.min(metrics.widthPixels, metrics.heightPixels) / metrics.density >= 600f;
         boolean landscape = metrics.widthPixels > metrics.heightPixels;
+        tvLayoutActive = isTelevisionDevice();
 
-        // Önce mevcut ebeveynlerden ayır; yeniden yönlendirmede çift ebeveyn oluşmasını önle.
+        // Önce mevcut ebeveynlerden ayır; yön değişiminde çift ebeveyn oluşmasını önle.
         if (overlayPanel.getParent() instanceof android.view.ViewGroup) {
             ((android.view.ViewGroup) overlayPanel.getParent()).removeView(overlayPanel);
         }
@@ -546,43 +606,108 @@ public class MainActivity extends Activity {
         }
         contentLayout.removeAllViews();
 
-        if (tabletLike && landscape) {
+        // Fullscreen must bypass the TV/tablet sidebar and use the entire window.
+        if (fullscreen) {
+            contentLayout.setOrientation(LinearLayout.HORIZONTAL);
+            contentLayout.addView(videoFrame, new LinearLayout.LayoutParams(-1, -1));
+            overlayVisible = false;
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
+            if (screenModeButton != null) screenModeButton.setVisibility(View.VISIBLE);
+            if (orientationButton != null) orientationButton.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        if (tvLayoutActive) {
+            // Android TV / TV Box: solda sabit kanal rehberi, sağda geniş yayın alanı.
+            // Dokunmatik telefon düzenine dokunulmaz; TV kumandasıyla kanal satırları seçilebilir.
+            contentLayout.setOrientation(LinearLayout.HORIZONTAL);
+            overlayPanel.setPadding(dp(12),dp(12),dp(12),dp(12));
+            overlayPanel.setBackground(rounded(0xFF111C2B,dp(12)));
+            contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(dp(286),-1));
+            LinearLayout.LayoutParams playerLp = new LinearLayout.LayoutParams(0,-1,1f);
+            playerLp.setMargins(dp(8),dp(8),dp(8),dp(8));
+            contentLayout.addView(videoFrame,playerLp);
+            overlayVisible = true;
+            overlayPanel.setVisibility(View.VISIBLE);
+            channelScroll.setVisibility(View.VISIBLE);
+            overlayToggle.setText("KANALLAR  ·  " + channels.size());
+            overlayToggle.setTextSize(15);
+            playlistEntry.setVisibility(View.GONE);
+            statusView.setVisibility(View.VISIBLE);
+            status.setTextSize(11);
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
+            if (orientationButton != null) orientationButton.setVisibility(View.GONE);
+            if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
+            // TV kumandasıyla kanal listesi başlığı ve oynatıcı kontrolleri de odak alabilir.
+            View header = overlayPanel.getChildAt(0);
+            if (header instanceof android.view.ViewGroup) {
+                android.view.ViewGroup headerGroup = (android.view.ViewGroup) header;
+                for (int i=0;i<headerGroup.getChildCount();i++) {
+                    View control=headerGroup.getChildAt(i);
+                    control.setFocusable(true);
+                    control.setFocusableInTouchMode(false);
+                }
+            }
+            overlayPanel.setFocusable(false);
+            channelScroll.setFocusable(false);
+            if (channelItems.getChildCount() > 0) {
+                channelItems.getChildAt(0).post(() -> {
+                    if (selectedChannel >= 0 && selectedChannel < channelItems.getChildCount()) {
+                        channelItems.getChildAt(selectedChannel).requestFocus();
+                    } else {
+                        for (int i=0;i<channelItems.getChildCount();i++) {
+                            View item=channelItems.getChildAt(i);
+                            if (item.isFocusable()) { item.requestFocus(); break; }
+                        }
+                    }
+                });
+            }
+        } else if (tabletLike && landscape) {
             // Tablet yatay: solda bağımsız kanal sütunu, sağda geniş yayın.
             contentLayout.setOrientation(LinearLayout.HORIZONTAL);
             overlayPanel.setPadding(dp(10),dp(10),dp(10),dp(10));
+            overlayPanel.setBackground(rounded(0xA8111C2B,dp(14)));
             contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(dp(270),-1));
             contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(0,-1,1));
             overlayToggle.setText("▤  " + channels.size());
+            playlistEntry.setVisibility(View.VISIBLE);
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
         } else if (tabletLike) {
-            // Tablet dikey: üstte geniş video, altta yatay ekranı kullanan kanal alanı.
+            // Tablet dikey: üstte geniş video, altta kanal alanı.
             contentLayout.setOrientation(LinearLayout.VERTICAL);
             overlayPanel.setPadding(dp(10),dp(8),dp(10),dp(8));
+            overlayPanel.setBackground(rounded(0xA8111C2B,dp(14)));
             contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,0,1));
             contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(-1,dp(220)));
             overlayToggle.setText("▤  KANALLAR  ·  " + channels.size());
+            playlistEntry.setVisibility(View.VISIBLE);
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
         } else {
             // Telefon: video tam alanı kullanır, kanal listesi video üzerinde açılır.
             contentLayout.setOrientation(LinearLayout.HORIZONTAL);
             contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,-1));
             overlayPanel.setPadding(dp(7),dp(7),dp(7),dp(7));
+            overlayPanel.setBackground(rounded(0xA8111C2B,dp(14)));
             FrameLayout.LayoutParams overlayLp = new FrameLayout.LayoutParams(dp(174),dp(300),Gravity.TOP | Gravity.LEFT);
             overlayLp.setMargins(dp(8),dp(8),0,0);
             videoFrame.addView(overlayPanel,overlayLp);
             updateChannelPanelSize();
+            playlistEntry.setVisibility(View.VISIBLE);
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
         }
-        boolean phoneLandscape = !tabletLike && landscape;
-        // Telefonda yatay player açıldığında kanal listesi otomatik gizlenir.
-        // Kenardaki tutamak listiyi tekrar açıp kapatır; dikeyde panel varsayılan görünür.
-        overlayVisible = !phoneLandscape;
-        overlayPanel.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
-        channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
-        if (channelEdgeToggle != null) {
-            channelEdgeToggle.setVisibility(View.VISIBLE);
-            channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
-            FrameLayout.LayoutParams edge = (FrameLayout.LayoutParams) channelEdgeToggle.getLayoutParams();
-            edge.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-            edge.setMargins(0,0,dp(8),0);
-            channelEdgeToggle.setLayoutParams(edge);
+        boolean phoneLandscape = !tvLayoutActive && !tabletLike && landscape;
+        if (!tvLayoutActive) {
+            overlayVisible = !phoneLandscape;
+            overlayPanel.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
+            channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
+            if (channelEdgeToggle != null) {
+                channelEdgeToggle.setVisibility(View.VISIBLE);
+                channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
+                FrameLayout.LayoutParams edge = (FrameLayout.LayoutParams) channelEdgeToggle.getLayoutParams();
+                edge.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
+                edge.setMargins(0,0,dp(8),0);
+                channelEdgeToggle.setLayoutParams(edge);
+            }
         }
     }
 
@@ -590,11 +715,15 @@ public class MainActivity extends Activity {
         if (overlayPanel == null || videoFrame == null || overlayPanel.getParent() != videoFrame) return;
         android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
         boolean landscape = metrics.widthPixels > metrics.heightPixels;
-        int panelWidth = dp(174);
-        int panelHeight = dp(landscape ? 260 : 300);
+        float density = metrics.density;
+        int widthDp = Math.round(metrics.widthPixels / density);
+        int heightDp = Math.round(metrics.heightPixels / density);
+        // Keep the channel drawer readable on phones without covering the entire picture.
+        int panelWidth = Math.max(190, Math.min(300, Math.round(widthDp * (landscape ? 0.46f : 0.70f))));
+        int panelHeight = Math.max(180, Math.min(420, Math.round(heightDp * (landscape ? 0.72f : 0.55f))));
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) overlayPanel.getLayoutParams();
-        lp.width = Math.min(panelWidth, Math.max(dp(140), metrics.widthPixels - dp(24)));
-        lp.height = Math.min(panelHeight, Math.max(dp(180), metrics.heightPixels - dp(180)));
+        lp.width = dp(Math.min(panelWidth, Math.max(170, widthDp - 24)));
+        lp.height = dp(Math.min(panelHeight, Math.max(180, heightDp - 100)));
         overlayPanel.setLayoutParams(lp);
     }
 
@@ -682,6 +811,12 @@ public class MainActivity extends Activity {
                     } catch (Exception ignored) { }
                 }
                 addPublishedQualityVariants(found);
+                addOfficialYouTubeAlternatives(found);
+                if (bundled) {
+                    addUmayPublicChannels(found);
+                    addGunesPublicChannels(found);
+                }
+                normalizeAndGroupChannels(found);
                 final int updatedCount = refreshedLinks;
                 runOnUiThread(() -> {
                     channels.clear();
@@ -690,6 +825,7 @@ public class MainActivity extends Activity {
                     renderChannels();
                     status.setText(channels.size() + " kanal yüklendi. " +
                         (updatedCount > 0 ? updatedCount + " yayın adresi yenilendi." : "Adres güncellemesi kontrol edildi."));
+                    loadEpg();
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> status.setText("Liste yüklenemedi: " + e.getMessage()));
@@ -699,35 +835,220 @@ public class MainActivity extends Activity {
         });
     }
 
+    // Merge duplicate channel records and canonicalize categories before rendering.
+    // This keeps a category in one contiguous section even when an M3U interleaves groups.
+    private void normalizeAndGroupChannels(ArrayList<Channel> list) {
+        ArrayList<Channel> merged = new ArrayList<>();
+        for (Channel incoming : list) {
+            if (incoming == null || incoming.name == null || incoming.name.trim().isEmpty()
+                    || incoming.url == null || incoming.url.trim().isEmpty()) continue;
+            incoming.group = canonicalChannelGroup(incoming.name, incoming.group);
+            String key = normalizeChannelName(incoming.name);
+            Channel existing = null;
+            for (Channel item : merged) {
+                if (key.equals(normalizeChannelName(item.name))) { existing = item; break; }
+            }
+            if (existing == null) { merged.add(incoming); continue; }
+            if ((existing.logo == null || existing.logo.isEmpty()) && incoming.logo != null) existing.logo = incoming.logo;
+            if (!existing.url.equals(incoming.url)) {
+                boolean duplicate = false;
+                for (StreamVariant v : existing.variants) if (v.url.equals(incoming.url)) { duplicate = true; break; }
+                if (!duplicate && isTrustedStreamHost(incoming.url)) existing.variants.add(new StreamVariant("Diğer kaynak", incoming.url));
+            }
+            for (StreamVariant v : incoming.variants) {
+                boolean duplicate = existing.url.equals(v.url);
+                for (StreamVariant old : existing.variants) if (old.url.equals(v.url)) { duplicate = true; break; }
+                if (!duplicate) existing.variants.add(v);
+            }
+            if (channelGroupRank(incoming.group) < channelGroupRank(existing.group)) existing.group = incoming.group;
+        }
+        merged.sort((a, b) -> {
+            int rank = Integer.compare(channelGroupRank(a.group), channelGroupRank(b.group));
+            return rank != 0 ? rank : safeText(a.group).compareToIgnoreCase(safeText(b.group));
+        });
+        list.clear();
+        list.addAll(merged);
+    }
+
+    private String canonicalChannelGroup(String channelName, String sourceGroup) {
+        String group = normalizeChannelName(sourceGroup);
+        String name = normalizeChannelName(channelName);
+        if (name.equals("trtebaortaokul") || name.equals("trtebailkokul") || name.equals("trtebalise")
+                || name.equals("trtgenc") || name.equals("tbmmtv")) return "Eğitim ve Kamu";
+        // Kaynakların Türkçe/İngilizce kategori adlarını tek, sabit uygulama başlıklarına indir.
+        if (group.contains("haber") || group.equals("news") || group.contains("newschannel") || isNewsChannel(name)) return "Haber";
+        if (group.contains("cocuk") || group.contains("cartoon") || group.contains("animation")
+                || group.contains("kids") || group.contains("children")
+                || name.contains("minikacocuk") || name.contains("minikago") || name.contains("trtcocuk")
+                || name.contains("trtdiyanetcocuk") || name.contains("spacetoon") || name.equals("zaroktv")) return "Çizgi Film";
+        if (group.contains("belgesel") || group.contains("documentary") || group.contains("docu")
+                || name.equals("dmax") || name.equals("tlc") || name.contains("trtbelgesel") || name.equals("cgtn")) return "Belgesel";
+        if (group.contains("muzik") || group.contains("music") || group.contains("musical")
+                || name.contains("trtmuzik") || name.contains("dreamturk") || name.contains("powerturk")
+                || name.equals("powertv") || name.contains("number1") || name.contains("kralpop") || name.contains("knmusictv")) return "Müzik";
+        if (group.contains("spor") || group.contains("sport") || isSportsChannel(name)) return "Spor";
+        if (group.contains("sinema") || group.contains("movie") || group.contains("film") || group.contains("cinema") || group.contains("yesilcam")) return "Sinema";
+        if (group.contains("yerel") || group.contains("local") || group.contains("regional") || isLocalChannel(name)) return "Yerel";
+        if (group.contains("ulusal") || group.contains("national") || group.contains("general") || group.equals("turkey")) return "Ulusal";
+        if (group.contains("egitim") || group.contains("education") || group.contains("kamu")) return "Eğitim ve Kamu";
+        if (group.contains("kultur") || group.contains("culture") || group.contains("sanat") || name.equals("trtarabi") || name.equals("trtkurdi")) return "Kültür ve Sanat";
+        if (group.contains("yasam") || group.contains("lifestyle") || group.contains("tarim")) return "Yaşam";
+        if (group.contains("eglence") || group.contains("entertainment")) return "Eğlence";
+        if (group.contains("dini") || group.contains("religion") || group.contains("religious")) return "Dini";
+        if (group.contains("ekonomi") || group.contains("business") || group.contains("finance")) return "Ekonomi";
+        if (group.contains("bilim") || group.contains("science")) return "Bilim";
+        if (group.contains("genel")) return "Ulusal";
+        if (group.isEmpty()) {
+            if (name.contains("trtbelgesel") || name.contains("cgtn")) return "Belgesel";
+            if (name.contains("trtmuzik") || name.contains("dreamturk") || name.contains("powerturk")
+                    || name.contains("number1") || name.contains("kralpop")) return "Müzik";
+            if (name.contains("trtspor") || name.contains("aspor") || name.contains("htspor")
+                    || name.contains("tjk") || name.contains("fbtv")) return "Spor";
+            if (name.contains("trt1") || name.contains("kanald") || name.contains("showtv")
+                    || name.equals("atv") || name.contains("startv") || name.contains("nowtv")
+                    || name.contains("tv8") || name.contains("teve2")) return "Ulusal";
+        }
+        // Kaynaktan gelen her serbest grup adını yeni başlık yapma; sınıflanamayanlar tek "Diğer" altında toplanır.
+        return "Diğer";
+    }
+
+    private boolean isNewsChannel(String name) {
+        return name.equals("trthaber") || name.equals("cnnturk") || name.equals("ntv")
+                || name.equals("ahaber") || name.equals("haberturk") || name.equals("halktv")
+                || name.equals("tgrthaber") || name.equals("24tv") || name.equals("360")
+                || name.equals("apara") || name.equals("bloomberght") || name.equals("ekoturk")
+                || name.equals("finansturktv") || name.equals("flashhabertv") || name.equals("turkhabertv")
+                || name.equals("tvnet") || name.equals("tele1") || name.equals("ekoltv")
+                || name.equals("haberglobal") || name.equals("ilketv") || name.equals("cnbce")
+                || name.equals("tv100") || name.equals("benguturk") || name.equals("gzt") || name.equals("akittv")
+                || name.equals("haber61tv") || name.equals("olayturktv") || name.equals("dhahaber");
+    }
+
+    private boolean isSportsChannel(String name) {
+        return name.contains("spor") || name.equals("tjk") || name.equals("tjktv") || name.equals("fbtv");
+    }
+
+    private boolean isLocalChannel(String name) {
+        return name.equals("aksutv") || name.equals("alanyapostatv")
+                || name.equals("alanyatv") || name.equals("anadolunettv") || name.equals("as tv")
+                || name.equals("brtv") || name.equals("denizpostasitv") || name.equals("ertv")
+                || name.equals("erzurumwebtv") || name.equals("hunattv") || name.equals("kanal15")
+                || name.equals("kanal26") || name.equals("kanal3") || name.equals("kanal58")
+                || name.equals("kanalfirat") || name.equals("kanalv") || name.equals("kaytv")
+                || name.equals("kentturk") || name.equals("mavikaradeniztv") || name.equals("mercantv")
+                || name.equals("sunrtv") || name.equals("tontv") || name.equals("tv41")
+                || name.equals("tv1") || name.equals("tv264") || name.equals("tv42")
+                || name.equals("kocaelitv") || name.equals("konyaolaytv") || name.equals("kozatv")
+                || name.equals("meltemtv") || name.equals("mturktv") || name.equals("obbtv")
+                || name.equals("on4tv") || name.equals("tempotv") || name.equals("urfanatiktv")
+                || name.equals("van65tv") || name.equals("vuslattv") || name.equals("yoltv");
+    }
+
+    private int channelGroupRank(String group) {
+        String value = normalizeChannelName(group);
+        if (value.equals("haber")) return 0;
+        if (value.equals("ulusal")) return 1;
+        if (value.equals("spor")) return 2;
+        if (value.equals("cizgifilm")) return 3;
+        if (value.equals("muzik")) return 4;
+        if (value.equals("belgesel")) return 5;
+        if (value.equals("sinema")) return 6;
+        if (value.equals("yerel")) return 7;
+        if (value.equals("egitimvekamu")) return 8;
+        if (value.equals("kulturvesanat")) return 9;
+        if (value.equals("yasam")) return 10;
+        if (value.equals("eglence")) return 11;
+        if (value.equals("dini")) return 12;
+        if (value.equals("ekonomi")) return 13;
+        if (value.equals("bilim")) return 14;
+        if (value.equals("genel")) return 1;
+        if (value.equals("diger")) return 16;
+        return 16;
+    }
+
+    private String safeText(String value) { return value == null ? "" : value; }
+
     // 1.7.0: Public GitHub M3U listelerinde bulunan, yayıncı/CDN alan adlarındaki sabit kalite akışları.
     // Ana master.m3u8 adresi otomatik kalite için korunur; bunlar isteğe bağlı alternatiflerdir.
     private void addPublishedQualityVariants(ArrayList<Channel> list) {
+        // 30.12.2026 FFprobe denetiminde 403/401/404 dönen sabit alternatifler kaldırıldı.
+        // Zaman aşımı olan kaynaklar geçici olabileceği için otomatik silinmedi.
         // Sabit kalite adresleri yalnızca topluluk M3U listelerinde yayımlanan varyantlar bulunduğunda eklenir.
         addVariant(list, "TRT Haber", "360p", "https://tv-trthaber.medya.trt.com.tr/master_360.m3u8");
         addVariant(list, "TRT Haber", "720p", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT 1", "720p", "https://tv-trt1.medya.trt.com.tr/master_720.m3u8");
-        addVariant(list, "TRT 2", "720p", "https://tv-trt2.medya.trt.com.tr/master_720.m3u8");
-        addVariant(list, "TRT Spor", "720p", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8");
-        addVariant(list, "TRT Spor Yıldız", "720p", "https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "Habertürk", "Alternatif", "https://tv.ensonhaber.com/haberturk/haberturk.m3u8");
         addVariant(list, "TRT Müzik", "360p", "https://tv-trtmuzik.medya.trt.com.tr/master_360.m3u8");
         addVariant(list, "TRT Müzik", "720p", "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8");
         addVariant(list, "TRT Türk", "360p", "https://tv-trtturk.medya.trt.com.tr/master_360.m3u8");
-        addVariant(list, "NTV", "720p", "https://dogus.daioncdn.net/ntv/ntv_720p.m3u8");
+
         addVariant(list, "Halk TV SD", "720p", "https://halktv-live.daioncdn.net/halktv/halktv_720p.m3u8");
         addVariant(list, "A Haber", "720p", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_720p.m3u8");
         addVariant(list, "Kanal D", "720p", "https://demiroren.daioncdn.net/kanald/kanald_720p.m3u8?app=kanald_web&ce=3");
-        addVariant(list, "Star TV", "720p", "https://dogus.daioncdn.net/startv/startv_720p.m3u8?app=a20ac41c-bdc3-4aa1-934d-26b484480ac9&ce=3");
-        addVariant(list, "TV8", "720p", "https://tv8.daioncdn.net/tv8/tv8_720p.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3");
-        addVariant(list, "Kanal 7", "720p", "https://kanal7-live.daioncdn.net/kanal7/kanal7_720p.m3u8");
-        addVariant(list, "Show TV", "720p", "https://ciner-live.daioncdn.net/showtv/showtv_720p.m3u8");
-        addVariant(list, "TGRT Haber", "720p", "https://tgrthaber-live.daioncdn.net/tgrthaber/tgrthaber_720p.m3u8");
+
+
+
+
+
         addVariant(list, "Bloomberg HT", "720p", "https://ciner.daioncdn.net/bloomberght/bloomberght_720p.m3u8");
-        addVariant(list, "Habertürk", "720p", "https://ciner.daioncdn.net/haberturktv/haberturktv_720p.m3u8");
+
         addVariant(list, "Bengü Türk", "720p", "https://tv.ensonhaber.com/benguturk/benguturk_720p.m3u8");
-        addVariant(list, "24 TV", "360p", "https://turkmedya-live.ercdn.net/tv24/tv24_360p.m3u8");
+
         addVariant(list, "24 TV", "480p", "https://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live_480p1250000kbps/index.m3u8");
-        addVariant(list, "24 TV", "720p", "https://turkmedya-live.ercdn.net/tv24/tv24_720p.m3u8");
+
         addVariant(list, "360", "480p", "https://360tv-live.lg.mncdn.com/tv360_turkmedya/live_480p1250000kbps/index.m3u8");
+    }
+
+    // Resmî kanalların herkese açık YouTube canlı sekmeleri ikinci kaynak olarak sunulur.
+    // Bunlar HLS değildir; seçildiğinde YouTube uygulaması veya uyumlu tarayıcı açılır.
+    private void addOfficialYouTubeAlternatives(ArrayList<Channel> list) {
+        // CNN Türk, Sözcü TV ve Koza TV için doğrulanmış yayıncı YouTube canlı sayfaları ana kaynak.
+        setYouTubePrimary(list, "CNN Türk", "https://www.youtube.com/@cnnturk/live");
+        setYouTubePrimary(list, "Sözcü TV", "https://www.youtube.com/@Sozcutelevizyonu/live");
+        setYouTubePrimary(list, "Koza TV SD", "https://www.youtube.com/@KozaTv/live");
+        addYouTubeVariant(list, "TRT Haber", "https://www.youtube.com/channel/UCBgTP2LOFVPmq15W-RH-WXA/live");
+        addYouTubeVariant(list, "NTV", "https://www.youtube.com/channel/UC9TDTjbOjFB9jADmPhSAPsw/live");
+        addYouTubeVariant(list, "A Haber", "https://www.youtube.com/channel/UCKQhfw-lzz0uKnE1fY1PsAA/live");
+        addYouTubeVariant(list, "Habertürk", "https://www.youtube.com/channel/UCn6dNfiRE_Xunu7iMyvD7AA/live");
+        addYouTubeVariant(list, "Halk TV", "https://www.youtube.com/@Halktvkanali/live");
+        addYouTubeVariant(list, "Haber Global", "https://www.youtube.com/@haberglobal/live");
+        addYouTubeVariant(list, "Bloomberg HT", "https://www.youtube.com/@bloomberght/live");
+        addYouTubeVariant(list, "TV100", "https://www.youtube.com/@tv100/live");
+        addYouTubeVariant(list, "Tele1", "https://www.youtube.com/@Tele1comtr/live");
+        addYouTubeVariant(list, "TV Net", "https://www.youtube.com/@TVNET/live");
+    }
+
+    private void setYouTubePrimary(ArrayList<Channel> list, String displayName, String youtubeUrl) {
+        String key = normalizeChannelName(displayName);
+        for (Channel channel : list) {
+            if (!key.equals(normalizeChannelName(channel.name))) continue;
+            // Mevcut yayıncı/CDN bağlantısını kaybetme; YouTube ana kaynak, HLS ise yedek kalsın.
+            if (channel.url != null && !channel.url.equals(youtubeUrl)
+                    && isTrustedStreamHost(channel.url)) {
+                boolean duplicate = false;
+                for (StreamVariant v : channel.variants) if (channel.url.equals(v.url)) duplicate = true;
+                if (!duplicate) channel.variants.add(new StreamVariant("HLS yedek", channel.url));
+            }
+            channel.name = displayName;
+            channel.url = youtubeUrl;
+            channel.group = "Haber";
+            return;
+        }
+        list.add(new Channel(displayName, youtubeUrl, "Haber", ""));
+    }
+
+    private void addYouTubeVariant(ArrayList<Channel> list, String channelName, String url) {
+        String key = normalizeChannelName(channelName);
+        for (Channel channel : list) {
+            if (normalizeChannelName(channel.name).equals(key)) {
+                boolean duplicate = false;
+                for (StreamVariant variant : channel.variants) {
+                    if (variant.url.equals(url)) { duplicate = true; break; }
+                }
+                if (!duplicate) channel.variants.add(new StreamVariant("YouTube", url, true));
+                return;
+            }
+        }
     }
 
     private void addVariant(ArrayList<Channel> list, String channelName, String label, String url) {
@@ -736,10 +1057,252 @@ public class MainActivity extends Activity {
             if (normalizeChannelName(channel.name).equals(key) && isTrustedStreamHost(url)) {
                 boolean duplicate = channel.url.equals(url);
                 for (StreamVariant v : channel.variants) if (v.url.equals(url)) duplicate = true;
-                if (!duplicate) channel.variants.add(new StreamVariant(label, url));
+                if (!duplicate) {
+                    String resolvedLabel = label;
+                    Matcher quality = Pattern.compile("(?:_|/)(360|480|576|720|1080|1440|2160)(?:p)?[./?]", Pattern.CASE_INSENSITIVE).matcher(url);
+                    if (quality.find()) resolvedLabel = quality.group(1) + "p";
+                    channel.variants.add(new StreamVariant(resolvedLabel, url));
+                }
                 return;
             }
         }
+    }
+
+    private void addChannelIfMissing(ArrayList<Channel> list, String name, String url, String group) {
+        if (name == null || url == null || !url.startsWith("https://") || !isTrustedStreamHost(url)) return;
+        String key = normalizeChannelName(name);
+        for (Channel channel : list) {
+            if (key.equals(normalizeChannelName(channel.name))) {
+                addVariant(list, name, "Umay alternatif", url);
+                return;
+            }
+        }
+        list.add(new Channel(name, url, group, ""));
+    }
+
+    // Umay APK's checked Turkish list and its public backup URL map.
+    // Only HTTPS streams on the app's existing trusted publisher/CDN allowlist are admitted.
+    private void addUmayPublicChannels(ArrayList<Channel> list) {
+        addChannelIfMissing(list, "Alanya Posta TV", "https://api-tv3.yayin.com.tr/postatv/postatv/playlist.m3u8", "Genel");
+        addChannelIfMissing(list, "BRTV", "https://live.artidijitalmedya.com/artidijital_brtv/brtv/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Deniz Postası TV", "https://live.artidijitalmedya.com/artidijital_denizpostasi/denizpostasi/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "DMAX", "https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7", "Belgesel");
+        addChannelIfMissing(list, "ERTV", "https://live.artidijitalmedya.com/artidijital_ertv_new/ertv/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Erzurum Web TV", "https://win29.yayin.com.tr/erzurumwebtv/erzurumwebtv/iptvdelisi.m3u8", "Yerel");
+        addChannelIfMissing(list, "Haber61 TV", "https://cdn-haber61tv.yayin.com.tr/haber61tv/smil:haber61tv.smil/index.m3u8", "Haber");
+        addChannelIfMissing(list, "Hunat TV", "https://live.artidijitalmedya.com/artidijital_hunattv/hunattv/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Kanal 15", "https://live.artidijitalmedya.com/artidijital_kanal15/kanal15/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Kanal 26", "https://live.artidijitalmedya.com/artidijital_kanal26/kanal26/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Kanal 3", "https://live.artidijitalmedya.com/artidijital_kanal3/kanal3/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Kanal 58", "https://live.artidijitalmedya.com/artidijital_kanal58/kanal58/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Kanal Fırat", "https://live.artidijitalmedya.com/artidijital_kanalfirat/kanalfirat/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Kanal V", "https://live.artidijitalmedya.com/artidijital_kanalv/kanalv/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Kay TV", "https://live.artidijitalmedya.com/artidijital_kaytv/kaytv/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Kent Türk", "https://live.artidijitalmedya.com/artidijital_kentturktv/kentturktv/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Mavi Karadeniz TV", "https://live.artidijitalmedya.com/artidijital_mavikaradeniz/mavikaradeniz/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Mercan TV", "https://live.artidijitalmedya.com/artidijital_mercantv/mercantv/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "Olay Türk TV", "https://live.artidijitalmedya.com/artidijital_olayturk/olayturk/playlist.m3u8", "Haber");
+        addChannelIfMissing(list, "Sun RTV", "https://live.artidijitalmedya.com/artidijital_sunrtv/sunrtv/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "TLC", "https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469", "Belgesel");
+        addChannelIfMissing(list, "Ton TV", "https://live.artidijitalmedya.com/artidijital_tontv/tontv/playlist.m3u8", "Yerel");
+        addChannelIfMissing(list, "TRT Arabi", "https://tv-trtarabi.medya.trt.com.tr/master.m3u8", "Kültür ve Sanat");
+        addChannelIfMissing(list, "TRT Diyanet Çocuk", "https://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8", "Çizgi Film");
+        addChannelIfMissing(list, "TRT Kurdî", "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8", "Kültür ve Sanat");
+        addChannelIfMissing(list, "TV 41", "https://live.artidijitalmedya.com/artidijital_tv41/tv41/playlist.m3u8", "Yerel");
+
+        addVariant(list, "4U TV", "Umay alternatif", "https://hls.4utv.live/hls/stream.m3u8");
+        addVariant(list, "A2TV", "Umay alternatif", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8");
+        addVariant(list, "A Haber", "Umay alternatif", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8");
+        addVariant(list, "Aksu TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_aksutv/aksutv/playlist.m3u8");
+        addVariant(list, "Anadolu Net TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_anadolunet/anadolunet/playlist.m3u8");
+        addVariant(list, "A Spor SD", "Umay alternatif", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8");
+        addVariant(list, "AS TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_astv/astv/playlist.m3u8");
+        addVariant(list, "ATV", "Umay alternatif", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_720p.m3u8");
+        addVariant(list, "ATV Alanya", "Umay alternatif", "https://cdn-alanyatv.yayin.com.tr/alanyatv/alanyatv/playlist.m3u8");
+        addVariant(list, "Bengü Türk", "Umay alternatif", "https://tv.ensonhaber.com/benguturk/benguturk.m3u8");
+        addVariant(list, "Bi Kanal", "Umay alternatif", "https://bikanal-live.ercdn.net/bikanal/bikanal.m3u8");
+        addVariant(list, "Çiftçi TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_ciftcitv/ciftcitv/playlist.m3u8");
+        addVariant(list, "CNBC-E", "Umay alternatif", "https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8");
+        addVariant(list, "Diyar TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_diyartv/diyartv/playlist.m3u8");
+        addVariant(list, "Dost TV", "Umay alternatif", "https://dost.stream.emsal.im/tv/live.m3u8");
+        addVariant(list, "Dream Türk", "Umay alternatif", "https://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8");
+        addVariant(list, "Edessa TV", "Umay alternatif", "https://canli.edessatv.com/hls/stream.m3u8");
+        addVariant(list, "Ekotürk", "Umay alternatif", "https://cdn.ekoturk.net/hls/master.m3u8");
+        addVariant(list, "ES TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_estv/estv/playlist.m3u8");
+        addVariant(list, "ETV Kayseri", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_etv/etv/playlist.m3u8");
+        addVariant(list, "Euro D", "Umay alternatif", "https://live.duhnet.tv/S2/HLS_LIVE/eurodnp/playlist.m3u8");
+        addVariant(list, "Grand Cinema", "Umay alternatif", "https://gcinemahls.wns.live/hls/stream.m3u8");
+        addVariant(list, "Haber Global", "Umay alternatif", "https://tv.ensonhaber.com/haberglobal/haberglobal.m3u8");
+        addVariant(list, "Habertürk", "Umay alternatif", "https://tv.ensonhaber.com/haberturk/haberturk.m3u8");
+        addVariant(list, "Halk TV", "Umay alternatif", "https://halktv-live.daioncdn.net/halktv/halktv.m3u8");
+        addVariant(list, "HTSpor TV", "Umay alternatif", "https://ciner.daioncdn.net/ht-spor/ht-spor.m3u8?app=web");
+        addVariant(list, "İlke TV", "Umay alternatif", "https://stream.ilketv.com.tr/hls/ilkecanli.m3u8");
+        addVariant(list, "Kanal 12", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_kanal12/kanal12/playlist.m3u8");
+        addVariant(list, "Kanal 23", "Umay alternatif", "https://cdn-kanal23.yayin.com.tr/kanal23/index.m3u8");
+        addVariant(list, "Kanal D", "Umay alternatif", "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3");
+        addVariant(list, "Kanal D", "Umay alternatif", "https://ackaxsqacw.turknet.ercdn.net/ozfkfbbjba/kanald/kanald.m3u8");
+        addVariant(list, "Kocaeli TV", "Umay alternatif", "https://edge.taksimbilisim.com/kocaelitv/bant1/playlist.m3u8");
+        addVariant(list, "Konya Olay TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_konyaolaytv/konyaolaytv/playlist.m3u8");
+        addVariant(list, "Life TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_lifetv/lifetv/playlist.m3u8");
+        addVariant(list, "Meltem TV", "Umay alternatif", "https://vhxyrsly.rocketcdn.com/meltemtv/playlist.m3u8");
+        addVariant(list, "Minika Çocuk", "Umay alternatif", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8");
+        addVariant(list, "Minika Go", "Umay alternatif", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago.m3u8");
+        addVariant(list, "NTV", "Umay alternatif", "https://dogus.daioncdn.net/ntv/ntv.m3u8?app=ntv_web");
+        addVariant(list, "NTV", "Umay alternatif", "https://dogus.daioncdn.net/ntv/ntv.m3u8");
+        addVariant(list, "Pati TV", "Umay alternatif", "https://patitv.radyotelekomtv.com:3958/live/patitvlive.m3u8");
+        addVariant(list, "Power Dance", "Umay alternatif", "https://livetv.powerapp.com.tr/dance/dance.smil/playlist.m3u8");
+        addVariant(list, "Power Love", "Umay alternatif", "https://livetv.powerapp.com.tr/plove/love.smil/playlist.m3u8");
+        addVariant(list, "PowerTurk Akustik", "Umay alternatif", "https://livetv.powerapp.com.tr/pturkakustik/akustik.smil/playlist.m3u8");
+        addVariant(list, "PowerTurk Slow", "Umay alternatif", "https://livetv.powerapp.com.tr/pturkslow/slow.smil/playlist.m3u8");
+        addVariant(list, "PowerTurk Taptaze", "Umay alternatif", "https://livetv.powerapp.com.tr/pturktaptaze/taptaze.smil/playlist.m3u8");
+        addVariant(list, "PowerTurk TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_powerturktv/powerturktv/playlist.m3u8");
+        addVariant(list, "Power TV", "Umay alternatif", "https://livetv.powerapp.com.tr/powerTV/powerhd.smil/playlist.m3u8");
+        addVariant(list, "Power TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_powertv/powertv/playlist.m3u8");
+        addVariant(list, "Sat 7 Türk", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_sat7turk/sat7turk/playlist.m3u8");
+        addVariant(list, "Sercem TV", "Umay alternatif", "https://canli.sercemtv.com.tr/hls/0/stream.m3u8");
+        addVariant(list, "Show TV", "Umay alternatif", "https://ciner.daioncdn.net/showtv/showtv.m3u8?ce=3&app=4bc856ef-4c68-4a94-bc87-37dfaaa66558");
+        addVariant(list, "Show TV", "Umay alternatif", "https://rmtftbjlne.turknet.ercdn.net/bpeytmnqyp/showtv/showtv.m3u8");
+        addVariant(list, "Star TV", "Umay alternatif", "https://dogus.daioncdn.net/startv/startv_720p.m3u8?app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3&sid=8l4w3lst4co5");
+        addVariant(list, "Star TV", "Umay alternatif", "https://dogus.daioncdn.net/startv/startv_720p.m3u8?ce=3&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9");
+        addVariant(list, "TBMM TV", "Umay alternatif", "https://meclistv-live.ercdn.net/meclistv/meclistv.m3u8");
+        addVariant(list, "Tempo TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_tempotv/tempotv/playlist.m3u8");
+        addVariant(list, "Teve2", "Umay alternatif", "https://live.duhnet.tv/S2/HLS_LIVE/teve2np/track_4_1000/playlist.m3u8");
+        addVariant(list, "TGRT Haber", "Umay alternatif", "https://canli.tgrthaber.com/tgrt.m3u8");
+        addVariant(list, "Tivi 6", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_tivi6/tivi6/playlist.m3u8");
+        addVariant(list, "TRT 1", "Umay alternatif", "https://tv-trt1.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT 2", "Umay alternatif", "https://tv-trt2.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Avaz", "Umay alternatif", "https://tv-trtavaz.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Belgesel", "Umay alternatif", "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Çocuk", "Umay alternatif", "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT EBA İlkokul", "Umay alternatif", "https://tv-e-okul00.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT EBA Lise", "Umay alternatif", "https://tv-e-okul02.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Genç", "Umay alternatif", "https://tv-trtgenc.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Haber", "Umay alternatif", "https://tv-trthaber.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Müzik", "Umay alternatif", "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Spor", "Umay alternatif", "https://tv-trtspor1.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT Spor Yıldız", "Umay alternatif", "https://trt.daioncdn.net/trtspor-yildiz/master.m3u8?app=web&platform=trtspor");
+        addVariant(list, "TRT Türk", "Umay alternatif", "https://tv-trtturk.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TRT World", "Umay alternatif", "https://tv-trtworld.medya.trt.com.tr/master.m3u8");
+        addVariant(list, "TV 4", "Umay alternatif", "https://turkmedya-live.ercdn.net/tv4/tv4.m3u8");
+        addVariant(list, "TV8", "Umay alternatif", "https://rkhubpaomb.turknet.ercdn.net/fwjkgpasof/tv8/tv8_720p.m3u8");
+        addVariant(list, "TV8", "Umay alternatif", "https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3");
+        addVariant(list, "Urfa Natik TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_urfanatiktv/urfanatiktv/playlist.m3u8");
+        addVariant(list, "Van 65 TV", "Umay alternatif", "https://live.artidijitalmedya.com/artidijital_van65/van65/playlist.m3u8");
+        addVariant(list, "Vav TV", "Umay alternatif", "https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/kltr-sanat-tv/playlist.m3u8");
+        addVariant(list, "YOL TV", "Umay alternatif", "https://live.yoltv.com/hls/stream.m3u8");
+
+        addVariant(list, "TRT 1", "Yedek yayın", "https://tv-trt1.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT 1", "Yedek yayın", "https://tv-trt1.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT 1", "Yedek yayın", "https://tv-trt1.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "TRT 1", "Yedek yayın", "https://tv-trt1.medya.trt.com.tr/master_1080.m3u8");
+        addVariant(list, "TRT 2", "Yedek yayın", "https://tv-trt2.medya.trt.com.tr/master_1080.m3u8");
+        addVariant(list, "TRT 2", "Yedek yayın", "https://tv-trt2.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT 2", "Yedek yayın", "https://tv-trt2.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "TRT 2", "Yedek yayın", "https://tv-trt2.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Haber", "Yedek yayın", "https://tv-trthaber.medya.trt.com.tr/master_1080.m3u8");
+        addVariant(list, "TRT Haber", "Yedek yayın", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Haber", "Yedek yayın", "https://tv-trthaber.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT Haber", "Yedek yayın", "https://tv-trthaber.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "TRT Spor", "Yedek yayın", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Spor", "Yedek yayın", "https://tv-trtspor1.medya.trt.com.tr/master_1080.m3u8");
+        addVariant(list, "TRT Spor", "Yedek yayın", "https://tv-trtspor1.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT Spor", "Yedek yayın", "https://tv-trtspor1.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "TRT Belgesel", "Yedek yayın", "https://tv-trtbelgesel.medya.trt.com.tr/master_1080.m3u8");
+        addVariant(list, "TRT Belgesel", "Yedek yayın", "https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Belgesel", "Yedek yayın", "https://tv-trtbelgesel.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT Belgesel", "Yedek yayın", "https://tv-trtbelgesel.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "TRT Avaz", "Yedek yayın", "https://tv-trtavaz.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Avaz", "Yedek yayın", "https://tv-trtavaz.medya.trt.com.tr/master_1080.m3u8");
+        addVariant(list, "TRT Avaz", "Yedek yayın", "https://tv-trtavaz.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "TRT Avaz", "Yedek yayın", "https://tv-trtavaz.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "Alanya Posta TV", "Yedek yayın", "https://api-tv3.yayin.com.tr/postatv/postatv/playlist_1080.m3u8");
+        addVariant(list, "Alanya Posta TV", "Yedek yayın", "https://api-tv3.yayin.com.tr/postatv/postatv/playlist_480.m3u8");
+        addVariant(list, "Alanya Posta TV", "Yedek yayın", "https://api-tv3.yayin.com.tr/postatv/postatv/playlist_360.m3u8");
+        addVariant(list, "Alanya Posta TV", "Yedek yayın", "https://api-tv3.yayin.com.tr/postatv/postatv/playlist_720.m3u8");
+        addVariant(list, "Erzurum Web TV", "Yedek yayın", "https://win29.yayin.com.tr/erzurumwebtv/erzurumwebtv/iptvdelisi_720.m3u8");
+        addVariant(list, "Erzurum Web TV", "Yedek yayın", "https://win29.yayin.com.tr/erzurumwebtv/erzurumwebtv/iptvdelisi_480.m3u8");
+        addVariant(list, "Erzurum Web TV", "Yedek yayın", "https://win29.yayin.com.tr/erzurumwebtv/erzurumwebtv/iptvdelisi_360.m3u8");
+        addVariant(list, "Erzurum Web TV", "Yedek yayın", "https://win29.yayin.com.tr/erzurumwebtv/erzurumwebtv/iptvdelisi_1080.m3u8");
+        addVariant(list, "Power TV", "Yedek yayın", "https://livetv.powerapp.com.tr/powerTV/powerhd.smil/playlist_480.m3u8");
+        addVariant(list, "Power TV", "Yedek yayın", "https://livetv.powerapp.com.tr/powerTV/powerhd.smil/playlist_360.m3u8");
+        addVariant(list, "Power TV", "Yedek yayın", "https://livetv.powerapp.com.tr/powerTV/powerhd.smil/playlist_1080.m3u8");
+        addVariant(list, "Power TV", "Yedek yayın", "https://livetv.powerapp.com.tr/powerTV/powerhd.smil/playlist_720.m3u8");
+        addVariant(list, "TRT EBA Ortaokul", "Yedek yayın", "https://tv-e-okul01.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT EBA Ortaokul", "Yedek yayın", "https://tv-e-okul01.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT EBA İlkokul", "Yedek yayın", "https://tv-e-okul00.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT EBA İlkokul", "Yedek yayın", "https://tv-e-okul00.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT Genç", "Yedek yayın", "https://tv-trtgenc.medya.trt.com.tr/master_1080.m3u8");
+        addVariant(list, "TRT Genç", "Yedek yayın", "https://tv-trtgenc.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT Genç", "Yedek yayın", "https://tv-trtgenc.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Genç", "Yedek yayın", "https://tv-trtgenc.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "TRT Kurdî", "Yedek yayın", "https://tv-trtkurdi.medya.trt.com.tr/master_1080.m3u8");
+        addVariant(list, "TRT Kurdî", "Yedek yayın", "https://tv-trtkurdi.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Kurdî", "Yedek yayın", "https://tv-trtkurdi.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT Kurdî", "Yedek yayın", "https://tv-trtkurdi.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "TRT EBA Lise", "Yedek yayın", "https://tv-e-okul02.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT EBA Lise", "Yedek yayın", "https://tv-e-okul02.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Müzik", "Yedek yayın", "https://tv-trtmuzik.medya.trt.com.tr/master_1080.m3u8");
+        addVariant(list, "TRT Müzik", "Yedek yayın", "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Müzik", "Yedek yayın", "https://tv-trtmuzik.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT Müzik", "Yedek yayın", "https://tv-trtmuzik.medya.trt.com.tr/master_360.m3u8");
+        addVariant(list, "TRT Türk", "Yedek yayın", "https://tv-trtturk.medya.trt.com.tr/master_1080.m3u8");
+        addVariant(list, "TRT Türk", "Yedek yayın", "https://tv-trtturk.medya.trt.com.tr/master_720.m3u8");
+        addVariant(list, "TRT Türk", "Yedek yayın", "https://tv-trtturk.medya.trt.com.tr/master_480.m3u8");
+        addVariant(list, "TRT Türk", "Yedek yayın", "https://tv-trtturk.medya.trt.com.tr/master_360.m3u8");
+    }
+
+    private void addGunesChannel(ArrayList<Channel> list, String name, String url, String group) {
+        if (name == null || url == null || !url.startsWith("https://") || !isTrustedStreamHost(url)) return;
+        String key = normalizeChannelName(name);
+        for (Channel channel : list) {
+            if (key.equals(normalizeChannelName(channel.name))) {
+                addVariant(list, name, "Güneş TV alternatifi", url);
+                return;
+            }
+        }
+        list.add(new Channel(name, url, group, ""));
+    }
+
+    // Public HTTPS entries from the channel manifest referenced by Güneş TV.
+    // Only its primary public URL field is imported; private portal/MAC URLs in "urls" are excluded.
+    private void addGunesPublicChannels(ArrayList<Channel> list) {
+        addGunesChannel(list, "KANAL D", "https://demiroren.daioncdn.net/kanald/kanald.m3u8?app=kanald_web&ce=3", "Ulusal");
+        addGunesChannel(list, "ATV", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8", "Ulusal");
+        addGunesChannel(list, "STAR TV", "https://dogus.daioncdn.net/startv/startv_720p.m3u8?&sid=7982pzka0gvp&app=a20ac41e-bdc3-4aa1-934d-26b484480ac9&ce=3", "Ulusal");
+        addGunesChannel(list, "TV8", "https://tv8.daioncdn.net/tv8/tv8_1080p.m3u8?&sid=79924vxc2fp5&app=7ddc255a-ef47-4e81-ab14-c0e5f2949788&ce=3", "Ulusal");
+        addGunesChannel(list, "TV8.5", "https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?&sid=79928ef2mqp9&app=bf58ab52-4865-4c81-b223-26b41009801e&ce=3", "Ulusal");
+        addGunesChannel(list, "HALK TV", "https://halktv.daioncdn.net/halktv/halktv_1080p.m3u8?sid=798fhlczp48c&app=c86957d3-74a7-44da-9ad2-dc358c769609&ce=3", "Haber");
+        addGunesChannel(list, "TRT 2", "https://tv-trt2.medya.trt.com.tr/master.m3u8", "Ulusal");
+        addGunesChannel(list, "TRT 1", "https://trt.daioncdn.net/trt-1/master.m3u8?app=web", "Ulusal");
+        addGunesChannel(list, "TRT EBA", "https://tv-e-okul01.medya.trt.com.tr/master_720.m3u8", "Ulusal");
+        addGunesChannel(list, "TRT HABER", "https://tv-trthaber.medya.trt.com.tr/master_720.m3u8", "Haber");
+        addGunesChannel(list, "TRT SPOR", "https://trt.daioncdn.net/trtspor/master_1080p.m3u8?&sid=7990pkt0m3yd&app=71ff325a-50b6-48f4-8a67-3daa89386c24&ce=2", "Spor");
+        addGunesChannel(list, "TRT SPOR YILDIZ", "https://trt.daioncdn.net/trtspor-yildiz/master_1080p.m3u8?platform=trtspor&sid=7i9gjvz1c1wm&app=6d14425d-4281-477b-8b74-49c40e4aa8b8&ce=2", "Spor");
+        addGunesChannel(list, "TRT MÜZİK", "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8", "Müzik");
+        addGunesChannel(list, "TRT TÜRK", "https://tv-trtturk.medya.trt.com.tr/master_720.m3u8", "Ulusal");
+        addGunesChannel(list, "TRT ÇOCUK", "https://tv-trtcocuk.medya.trt.com.tr/master_720.m3u8", "Çocuk");
+        addGunesChannel(list, "A SPOR", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8", "Spor");
+        addGunesChannel(list, "DMAX", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?token=djBLVDVJSVNjRjNmaGgxMUpCNjVaU1VwSk9IZ3ZuVUU1eENNTHYyTWVmTT0=&sid=798epwgsdsxe&app=5a02c599-d17e-4982-9b04-090934d51af7&ce=3", "Ulusal");
+        addGunesChannel(list, "EKOL TV", "https://ekoltv-live.ercdn.net/ekoltv/ekoltv_1080p.m3u8", "Ulusal");
+        addGunesChannel(list, "HABERTÜRK", "https://ciner.daioncdn.net/haberturktv/haberturktv_1080p.m3u8?sid=798fdlc3d64d&app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3", "Haber");
+        addGunesChannel(list, "KANAL 7", "https://kanal7.daioncdn.net/kanal7/kanal7_1080p.m3u8?&sid=798fsk97cfv5&app=f99587ad-1637-494d-8255-da35b09d17a1&ce=3", "Ulusal");
+        addGunesChannel(list, "MAVİ KARADENİZ", "https://live.artidijitalmedya.com/artidijital_mavikaradeniz/mavikaradeniz/playlist.m3u8", "Ulusal");
+        addGunesChannel(list, "NTV", "https://dogus.daioncdn.net/ntv/ntv.m3u8?app=7c4bb802-0c41-409e-8cd2-799984995694", "Haber");
+        addGunesChannel(list, "POWER LOVE", "https://listen.powerapp.com.tr/plove/love.smil/playlist.m3u8", "Müzik");
+        addGunesChannel(list, "POWER DANCE", "https://listen.powerapp.com.tr/dance/dance.smil/playlist.m3u8", "Müzik");
+        addGunesChannel(list, "POWER HİTS", "https://livetv.powerapp.com.tr/powerTV/powerhd.smil/playlists.m3u8", "Müzik");
+        addGunesChannel(list, "POWERTÜRK AKUSTİK", "https://listen.powerapp.com.tr/pturkakustik/akustik.smil/playlist.m3u8", "Müzik");
+        addGunesChannel(list, "POWERTÜRK SLOW", "https://listen.powerapp.com.tr/pturkslow/slow.smil/playlist.m3u8", "Müzik");
+        addGunesChannel(list, "POWERTÜRK", "https://livetv.powerapp.com.tr/powerturkTV/powerturkhd.smil/playlists.m3u8", "Müzik");
+        addGunesChannel(list, "POWERTÜRK TAPTAZE", "https://listen.powerapp.com.tr/pturktaptaze/taptaze.smil/playlist.m3u8", "Müzik");
+        addGunesChannel(list, "TLC", "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?token=Sk5QZ1Y0VG1YMmJBa082all3VkdBcCtDUDI5T2VOT29MZitvUHhQbVRxZz0=&sid=7991xi7llbrw&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469&ce=3", "Ulusal");
+        addGunesChannel(list, "A2 TV", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8", "Ulusal");
+        addGunesChannel(list, "TEVE 2", "https://demiroren.daioncdn.net/teve2/teve2_1080p.m3u8?&sid=79g13gdxxsc7&app=6aab838a-437e-4a1b-bbd0-e30f79cdbbbd&ce=3", "Ulusal");
+        addGunesChannel(list, "HT SPOR", "https://ciner-live.ercdn.net/htspor/htspor.m3u8", "Spor");
+        addGunesChannel(list, "NOW TV", "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8", "Ulusal");
+        addGunesChannel(list, "TRT GENÇ", "https://tv-trtgenc.medya.trt.com.tr/master.m3u8", "Ulusal");
+        addGunesChannel(list, "TYT TÜRK", "https://tytturk-live.ercdn.net/tytturk/tytturk.m3u8", "Haber");
+        addGunesChannel(list, "CNBC-e", "https://hnpsechtsc.turknet.ercdn.net/xpnvudnlsv/cnbc-e/cnbc-e.m3u8", "Haber");
     }
 
     private ArrayList<Channel> fetchRemoteCandidates() throws Exception {
@@ -798,9 +1361,20 @@ public class MainActivity extends Activity {
     private String normalizeChannelName(String name) {
         if (name == null) return "";
         String value = name.toLowerCase(Locale.forLanguageTag("tr-TR"))
+            .replace('ı','i').replace('ğ','g').replace('ü','u')
+            .replace('ş','s').replace('ö','o').replace('ç','c')
             .replaceAll("\\s*\\([^)]*\\)", "")
             .replaceAll("\\s+(sd|hd|uhd|1080p|720p|576p|480p|360p)$", "")
-            .replaceAll("[^\\p{L}\\p{N}]", "");
+            .replaceAll("[^a-z0-9]", "");
+        if (value.equals("tv2")) return "teve2";
+        if (value.equals("360tv")) return "360";
+        if (value.equals("mavikaradeniz")) return "mavikaradeniztv";
+        if (value.equals("htspor")) return "htsportv";
+        if (value.equals("nowtv")) return "now";
+        if (value.equals("powerturk")) return "powerturktv";
+        if (value.equals("benguturktv")) return "benguturk";
+        if (value.equals("haberturktv")) return "haberturk";
+        if (value.equals("trteba")) return "trtebaortaokul";
         return value;
     }
 
@@ -809,30 +1383,43 @@ public class MainActivity extends Activity {
         final int index = selectedChannel;
         final Channel current = channels.get(index);
         repairingPlayback = true;
-        runOnUiThread(() -> status.setText(current.name + " yayını açılamadı. Yeni adres aranıyor..."));
+        runOnUiThread(() -> status.setText(current.name + " yayını açılamadı. Kayıtlı alternatifler deneniyor..."));
         io.execute(() -> {
             String replacement = null;
-            try {
-                String key = normalizeChannelName(current.name);
-                for (Channel candidate : fetchRemoteCandidates()) {
-                    if (key.equals(normalizeChannelName(candidate.name)) && !candidate.url.equals(current.url)) {
-                        replacement = candidate.url;
-                        break;
-                    }
+            // Önce aynı kanala ait denetlenmiş HLS alternatiflerini sırayla dene.
+            for (StreamVariant variant : current.variants) {
+                if (variant == null || variant.youtube || variant.url == null || variant.url.isEmpty()) continue;
+                if (attemptedPlaybackUrls.add(variant.url)) {
+                    replacement = variant.url;
+                    break;
                 }
-            } catch (Exception ignored) { }
+            }
+            // Yerel alternatif kalmadıysa uzaktaki açık kaynak listesini kontrol et.
+            if (replacement == null) {
+                try {
+                    String key = normalizeChannelName(current.name);
+                    for (Channel candidate : fetchRemoteCandidates()) {
+                        if (key.equals(normalizeChannelName(candidate.name))
+                                && candidate.url != null && !candidate.url.isEmpty()
+                                && attemptedPlaybackUrls.add(candidate.url)) {
+                            replacement = candidate.url;
+                            break;
+                        }
+                    }
+                } catch (Exception ignored) { }
+            }
             final String newUrl = replacement;
             runOnUiThread(() -> {
                 repairingPlayback = false;
                 if (newUrl != null && index < channels.size() && channels.get(index) == current) {
                     current.url = newUrl;
                     prefs.edit().putString("link_" + normalizeChannelName(current.name), newUrl).apply();
-                    status.setText(current.name + " için yeni adres bulundu, tekrar deneniyor...");
+                    status.setText(current.name + " için alternatif bulundu, tekrar deneniyor...");
                     player.setMediaItem(MediaItem.fromUri(newUrl));
                     player.prepare();
                     player.play();
                 } else {
-                    status.setText(current.name + " için kaynakta yeni adres bulunamadı. Daha sonra yeniden deneyin.");
+                    status.setText(current.name + " için denenmemiş başka yayın adresi bulunamadı.");
                 }
             });
         });
@@ -859,7 +1446,7 @@ public class MainActivity extends Activity {
                 TextView heading = new TextView(this);
                 heading.setText(group.toUpperCase(Locale.forLanguageTag("tr-TR")));
                 heading.setTextColor(0xFFFFD36A);
-                heading.setTextSize(10);
+                heading.setTextSize(tvLayoutActive ? 12 : 10);
                 heading.setTypeface(Typeface.DEFAULT_BOLD);
                 heading.setPadding(dp(8),dp(9),dp(4),dp(4));
                 channelItems.addView(heading);
@@ -880,7 +1467,7 @@ public class MainActivity extends Activity {
             String initials = words.length > 1 ? (words[0].substring(0,1) + words[1].substring(0,1)) : shortName.substring(0,Math.min(2,shortName.length()));
             logo.setText(initials.toUpperCase(Locale.forLanguageTag("tr-TR")));
             logo.setTextColor(index == selectedChannel ? 0xFF062D36 : 0xFFB8F4EE);
-            logo.setTextSize(10);
+            logo.setTextSize(tvLayoutActive ? 12 : 10);
             logo.setTypeface(Typeface.DEFAULT_BOLD);
             logo.setGravity(Gravity.CENTER);
             logo.setBackground(rounded(index == selectedChannel ? 0xFF8DF1E5 : 0xFF36566A,dp(10)));
@@ -888,7 +1475,7 @@ public class MainActivity extends Activity {
             TextView name = new TextView(this);
             name.setText(channel.name);
             name.setTextColor(Color.WHITE);
-            name.setTextSize(12);
+            name.setTextSize(tvLayoutActive ? 15 : 12);
             name.setTypeface(index == selectedChannel ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             name.setGravity(Gravity.CENTER_VERTICAL);
             name.setMaxLines(2);
@@ -897,13 +1484,28 @@ public class MainActivity extends Activity {
             TextView star = new TextView(this);
             star.setText(isFavorite ? "★" : "☆");
             star.setTextColor(isFavorite ? 0xFFFFD36A : 0xFF9FB2C4);
-            star.setTextSize(19);
+            star.setTextSize(tvLayoutActive ? 22 : 19);
             star.setGravity(Gravity.CENTER);
             tile.addView(star,new LinearLayout.LayoutParams(dp(27),-1));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(48));
-            lp.setMargins(0,dp(3),0,dp(3));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(tvLayoutActive ? 58 : 48));
+            lp.setMargins(0,dp(tvLayoutActive ? 4 : 3),0,dp(tvLayoutActive ? 4 : 3));
             channelItems.addView(tile,lp);
+            // Android TV / TV Box: channel rows must be reachable with a D-pad remote.
+            tile.setFocusable(true);
+            tile.setFocusableInTouchMode(false);
+            tile.setContentDescription(channel.name + " kanalını oynat");
+            tile.setOnFocusChangeListener((view, hasFocus) -> {
+                GradientDrawable focusedBg = new GradientDrawable();
+                focusedBg.setColor(hasFocus ? 0xFF176B78 : (index == selectedChannel ? 0xEE087F8C : 0xCC26384D));
+                focusedBg.setCornerRadius(dp(13));
+                focusedBg.setStroke(dp(hasFocus ? 3 : 1), hasFocus ? 0xFFFFD36A : (index == selectedChannel ? 0xFF65E8DC : 0x334DD8D0));
+                view.setBackground(focusedBg);
+                if (hasFocus) channelScroll.smoothScrollTo(0, Math.max(0, tile.getTop() - dp(70)));
+            });
             tile.setOnClickListener(v -> play(index));
+            star.setFocusable(true);
+            star.setFocusableInTouchMode(false);
+            star.setContentDescription(channel.name + " favorilere ekle veya çıkar");
             star.setOnClickListener(v -> {
                 String key = normalizeChannelName(channel.name);
                 if (favorites.contains(key)) favorites.remove(key); else favorites.add(key);
@@ -920,34 +1522,42 @@ public class MainActivity extends Activity {
             empty.setPadding(dp(8),dp(14),dp(8),dp(14));
             channelItems.addView(empty);
         }
+        else if (tvLayoutActive && channelItems.findFocus() == null) {
+            // Liste ilk kez yüklendiğinde TV kumandasının odağını ilk seçilebilir kanala ver.
+            channelItems.post(() -> {
+                for (int i=0;i<channelItems.getChildCount();i++) {
+                    View item=channelItems.getChildAt(i);
+                    if (item.isFocusable()) { item.requestFocus(); break; }
+                }
+            });
+        }
     }
 
 
-    // 1.6.8: YouTube benzeri görüntü oranı seçenekleri: sığdır, kırp, esnet ve sinema.
+    // Display modes are persisted and applied consistently after orientation/layout changes.
+    private void applyScreenMode(int mode) {
+        screenMode = Math.max(0, Math.min(2, mode));
+        if (playerView != null) {
+            int resizeMode = screenMode == 1
+                ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                : screenMode == 2
+                    ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
+                    : androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT;
+            playerView.setResizeMode(resizeMode);
+        }
+        if (screenModeButton != null) {
+            screenModeButton.setText(screenMode == 1 ? "▣  KIRP" : screenMode == 2 ? "▣  ESNET" : "▣  SIĞDIR");
+        }
+        if (prefs != null) prefs.edit().putInt("screen_mode", screenMode).apply();
+    }
+
     private void showScreenModeDialog() {
-        final String[] modes = {"Orijinal oran · Sığdır", "Ekranı kapla · Kırp", "Tam kapla · Esnet", "Sinema modu · Yakınlaştır"};
+        final String[] modes = {"Sığdır · görüntünün tamamı", "Kırp · ekranı doldur", "Esnet · tüm alana yay"};
         new AlertDialog.Builder(this)
-            .setTitle("Ekran biçimlendirme")
-            .setItems(modes, (dialog, which) -> {
-                switch (which) {
-                    case 0:
-                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT);
-                        screenModeButton.setText("▣  SIĞDIR");
-                        break;
-                    case 1:
-                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-                        screenModeButton.setText("▣  KIRP");
-                        break;
-                    case 2:
-                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL);
-                        screenModeButton.setText("▣  ESNET");
-                        break;
-                    case 3:
-                        playerView.setResizeMode(androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM);
-                        if (!fullscreen) toggleFullscreen();
-                        screenModeButton.setText("▣  SİNEMA");
-                        break;
-                }
+            .setTitle("Görüntü boyutlandırma")
+            .setSingleChoiceItems(modes, screenMode, (dialog, which) -> {
+                applyScreenMode(which);
+                dialog.dismiss();
             })
             .setNegativeButton("Kapat", null)
             .show();
@@ -998,14 +1608,23 @@ public class MainActivity extends Activity {
         // HLS master playlist gerçekten bu seviyeleri sunuyorsa hızlı kalite sınırları gösterilir.
         int cap360Index = -1;
         int cap480Index = -1;
-        if (has360) {
-            cap360Index = labels.size();
-            labels.add("Düşük veri · en fazla 360p");
+        int cap720Index = -1;
+        int cap1080Index = -1;
+        boolean has720 = false;
+        boolean has1080 = false;
+        for (Tracks.Group group : tracks.getGroups()) {
+            if (group.getType() != C.TRACK_TYPE_VIDEO) continue;
+            for (int i = 0; i < group.length; i++) {
+                if (!group.isTrackSupported(i)) continue;
+                int h = group.getTrackFormat(i).height;
+                has720 |= h >= 720;
+                has1080 |= h >= 1080;
+            }
         }
-        if (has480) {
-            cap480Index = labels.size();
-            labels.add("Dengeli · en fazla 480p");
-        }
+        if (has360) { cap360Index = labels.size(); labels.add("Veri tasarrufu · en fazla 360p"); }
+        if (has480) { cap480Index = labels.size(); labels.add("Dengeli · en fazla 480p"); }
+        if (has720) { cap720Index = labels.size(); labels.add("HD · en fazla 720p"); }
+        if (has1080) { cap1080Index = labels.size(); labels.add("Full HD · en fazla 1080p"); }
 
         int trackChoiceStart = labels.size();
         for (VideoChoice choice : choices) labels.add(choice.label);
@@ -1014,7 +1633,7 @@ public class MainActivity extends Activity {
         Channel current = selectedChannel >= 0 && selectedChannel < channels.size() ? channels.get(selectedChannel) : null;
         if (current != null) {
             for (StreamVariant variant : current.variants) {
-                labels.add(variant.label + " · alternatif yayın");
+                labels.add(variant.youtube ? "YouTube · ikinci kaynak" : variant.label + " · alternatif yayın");
                 sourceChoices.add(variant);
             }
         }
@@ -1028,6 +1647,8 @@ public class MainActivity extends Activity {
         }
         final int lowIndex = cap360Index;
         final int balancedIndex = cap480Index;
+        final int hdIndex = cap720Index;
+        final int fullHdIndex = cap1080Index;
         new AlertDialog.Builder(this).setTitle("Görüntü kalitesi")
             .setItems(labels.toArray(new String[0]), (dialog, which) -> {
                 if (which == 0) {
@@ -1049,6 +1670,14 @@ public class MainActivity extends Activity {
                         .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
                         .setMaxVideoSize(854, 480).build());
                     qualityButton.setText("⚙  480p'ye kadar");
+                } else if (which == hdIndex && hdIndex >= 0) {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(1280, 720).build());
+                    qualityButton.setText("⚙  720p'ye kadar");
+                } else if (which == fullHdIndex && fullHdIndex >= 0) {
+                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setMaxVideoSize(1920, 1080).build());
+                    qualityButton.setText("⚙  1080p'ye kadar");
                 } else if (which >= trackChoiceStart && which < variantChoiceStart) {
                     VideoChoice choice = choices.get(which - trackChoiceStart);
                     player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
@@ -1058,12 +1687,24 @@ public class MainActivity extends Activity {
                     qualityButton.setText("⚙  " + choice.label);
                 } else if (which >= variantChoiceStart) {
                     StreamVariant variant = sourceChoices.get(which - variantChoiceStart);
-                    player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                        .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
-                        .clearOverridesOfType(C.TRACK_TYPE_VIDEO).build());
-                    player.setMediaItem(MediaItem.fromUri(variant.url));
-                    player.prepare(); player.play();
-                    qualityButton.setText("⚙  " + variant.label);
+                    if (variant.youtube) {
+                        try {
+                            if (player != null) player.pause();
+                            android.content.Intent intent = new android.content.Intent(
+                                android.content.Intent.ACTION_VIEW, android.net.Uri.parse(variant.url));
+                            startActivity(intent);
+                            status.setText("YouTube alternatifi açılıyor: " + current.name);
+                        } catch (Exception ex) {
+                            status.setText("YouTube açılamadı. Cihazda YouTube uygulamasını veya uyumlu tarayıcıyı kontrol edin.");
+                        }
+                    } else {
+                        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                            .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
+                            .clearOverridesOfType(C.TRACK_TYPE_VIDEO).build());
+                        player.setMediaItem(MediaItem.fromUri(variant.url));
+                        player.prepare(); player.play();
+                        qualityButton.setText("⚙  " + variant.label);
+                    }
                 }
             }).setNegativeButton("Kapat", null).show();
     }
@@ -1074,11 +1715,13 @@ public class MainActivity extends Activity {
         fullscreenButton.setVisibility(View.VISIBLE);
         if (orientationButton != null) orientationButton.setVisibility(View.VISIBLE);
         if (screenModeButton != null) screenModeButton.setVisibility(View.VISIBLE);
+        if (epgButton != null) epgButton.setVisibility(View.VISIBLE);
         if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
         qualityButton.setAlpha(1f);
         fullscreenButton.setAlpha(1f);
         if (orientationButton != null) orientationButton.setAlpha(1f);
         if (screenModeButton != null) screenModeButton.setAlpha(1f);
+        if (epgButton != null) epgButton.setAlpha(1f);
         if (channelEdgeToggle != null) channelEdgeToggle.setAlpha(1f);
         if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
         hidePlayerOverlays = () -> {
@@ -1086,9 +1729,87 @@ public class MainActivity extends Activity {
             if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
             if (orientationButton != null) orientationButton.setVisibility(View.GONE);
             if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
+            if (epgButton != null) epgButton.setVisibility(View.GONE);
             if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
         };
         controlsHandler.postDelayed(hidePlayerOverlays, 4500);
+    }
+
+    private void loadEpg() {
+        if (epgLoading) return;
+        epgLoading = true;
+        nowPlaying.setText("●  PROGRAM REHBERİ   Türkiye EPG verisi yükleniyor...");
+        io.execute(() -> {
+            try {
+                EpgGuide loaded = EpgGuide.download();
+                runOnUiThread(() -> {
+                    epgGuide = loaded;
+                    epgLoading = false;
+                    if (selectedChannel >= 0 && selectedChannel < channels.size()) {
+                        updateNowPlayingForChannel(channels.get(selectedChannel));
+                    } else {
+                        nowPlaying.setText("●  PROGRAM REHBERİ   EPG hazır · Kanal seçin");
+                    }
+                });
+            } catch (Exception error) {
+                android.util.Log.w("CanliTV", "EPG load failed", error);
+                runOnUiThread(() -> {
+                    epgLoading = false;
+                    if (selectedChannel >= 0 && selectedChannel < channels.size()) {
+                        updateNowPlayingForChannel(channels.get(selectedChannel));
+                    } else {
+                        nowPlaying.setText("●  PROGRAM REHBERİ   Rehber şu anda alınamadı");
+                    }
+                });
+            }
+        });
+    }
+
+    private void updateNowPlayingForChannel(Channel channel) {
+        if (channel == null) return;
+        if (epgGuide == null) {
+            nowPlaying.setText("●  ŞİMDİ YAYINDA   " + channel.name +
+                    (epgLoading ? "\nPROGRAM REHBERİ   Yükleniyor..." : "\nPROGRAM REHBERİ   Bilgi bulunamadı"));
+            return;
+        }
+        EpgGuide.Programme[] items = epgGuide.forChannel(channel.name);
+        EpgGuide.Programme current = items.length > 0 ? items[0] : null;
+        EpgGuide.Programme next = items.length > 1 ? items[1] : null;
+        StringBuilder text = new StringBuilder("●  ŞİMDİ YAYINDA   ").append(channel.name);
+        if (current != null) {
+            text.append("\nŞİMDİ  ").append(EpgGuide.formatTime(current.startMillis)).append("–")
+                    .append(EpgGuide.formatTime(current.endMillis)).append("  ").append(current.title);
+        } else {
+            text.append("\nŞİMDİ  Program bilgisi bulunamadı");
+        }
+        if (next != null) text.append("\nSONRA  ").append(EpgGuide.formatTime(next.startMillis)).append("  ").append(next.title);
+        nowPlaying.setText(text.toString());
+    }
+
+    private void showEpgDialog(Channel channel) {
+        if (epgGuide == null) {
+            new AlertDialog.Builder(this).setTitle(channel.name + " · Program rehberi")
+                    .setMessage(epgLoading ? "Türkiye program rehberi yükleniyor. Biraz sonra tekrar deneyin."
+                            : "Bu kanal için şu anda eşleşen EPG kaydı bulunamadı.")
+                    .setPositiveButton("Tamam", null).show();
+            return;
+        }
+        EpgGuide.Programme[] items = epgGuide.forChannel(channel.name);
+        StringBuilder message = new StringBuilder();
+        if (items.length > 0 && items[0] != null) {
+            EpgGuide.Programme p = items[0];
+            message.append("ŞİMDİ  ").append(EpgGuide.formatTime(p.startMillis)).append("–")
+                    .append(EpgGuide.formatTime(p.endMillis)).append("\n").append(p.title);
+            if (!p.description.isEmpty()) message.append("\n").append(p.description);
+        } else message.append("Şu anki program bilgisi bulunamadı.");
+        if (items.length > 1 && items[1] != null) {
+            EpgGuide.Programme p = items[1];
+            message.append("\n\nSONRA  ").append(EpgGuide.formatTime(p.startMillis)).append("–")
+                    .append(EpgGuide.formatTime(p.endMillis)).append("\n").append(p.title);
+            if (!p.description.isEmpty()) message.append("\n").append(p.description);
+        }
+        new AlertDialog.Builder(this).setTitle(channel.name + " · Program rehberi")
+                .setMessage(message.toString()).setPositiveButton("Kapat", null).show();
     }
 
     private void play(int index) {
@@ -1096,9 +1817,24 @@ public class MainActivity extends Activity {
         Channel channel = channels.get(index);
         selectedChannel = index;
         repairingPlayback = false;
+        attemptedPlaybackUrls.clear();
+        if (channel.url != null) attemptedPlaybackUrls.add(channel.url);
         renderChannels();
-        nowPlaying.setText("●  ŞİMDİ YAYINDA    " + channel.name);
+        updateNowPlayingForChannel(channel);
         status.setText("Yayın açılıyor...");
+        if (channel.url != null && (channel.url.contains("youtube.com/") || channel.url.contains("youtu.be/"))) {
+            try {
+                if (player != null) player.pause();
+                android.content.Intent intent = new android.content.Intent(
+                    android.content.Intent.ACTION_VIEW, android.net.Uri.parse(channel.url));
+                startActivity(intent);
+                status.setText("Resmî YouTube canlı yayını açılıyor: " + channel.name);
+            } catch (Exception ex) {
+                status.setText("YouTube açılamadı: " + channel.name + ". Cihazda YouTube uygulamasını kontrol edin.");
+                Toast.makeText(this, "YouTube uygulaması veya uyumlu tarayıcı bulunamadı.", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
         try {
             if (player == null) throw new IllegalStateException("Oynatıcı hazır değil.");
             player.stop();

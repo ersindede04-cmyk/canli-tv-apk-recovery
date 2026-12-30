@@ -20,6 +20,14 @@ for (const raw of playlist.split(/\r?\n/)) {
     current = null;
   }
 }
+const channelPattern = /addChannelIfMissing\(list,\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\s*\);/g;
+for (const match of activity.matchAll(channelPattern)) {
+  entries.push({ channel: match[1], label: "", kind: "Umay ek kanal", url: match[2] });
+}
+const gunesPattern = /addGunesChannel\(list,\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\s*\);/g;
+for (const match of activity.matchAll(gunesPattern)) {
+  entries.push({ channel: match[1], label: "", kind: "Güneş TV kaynağı", url: match[2] });
+}
 const variantPattern = /addVariant\(list,\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)"\s*\);/g;
 for (const match of activity.matchAll(variantPattern)) {
   entries.push({ channel: match[1], label: match[2], kind: "Alternatif kalite kaynağı", url: match[3] });
