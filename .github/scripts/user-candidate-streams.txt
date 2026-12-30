@@ -118,4 +118,4 @@ DIRECT|TRT Belgesel TRT DAI alternate|https://tv-trtbelgesel-dai.medya.trt.com.t
 DIRECT|CNN Türk tecostream candidate|https://yt.tecostream.xyz/live/cnnturk
 DIRECT|CNN Türk kekik HLS relay|https://ythls.kekikakademi.org/youtube/channel/UCV6zcRug6Hqp1UX_FdyUeBg.m3u8
 DIRECT|Sözcü TV yaskar mirror|https://raw.githubusercontent.com/yaskar661-lgtm/stream/refs/heads/main/filbox/szchd.m3u8
-DIRECT|Sözcü TV teco public playlist|https://raw.githubusercontent.com/ugur-demirci/tele/master/tr_legal_channels.m3u
+SOURCE|Ugur Demirci legal Turkish playlist|https://raw.githubusercontent.com/ugur-demirci/tele/master/tr_legal_channels.m3u
