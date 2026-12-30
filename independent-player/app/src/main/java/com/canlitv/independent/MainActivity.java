@@ -404,11 +404,12 @@ public class MainActivity extends Activity {
         categoryStrip.setGravity(Gravity.CENTER_VERTICAL);
         categoryStrip.setPadding(0,dp(5),0,dp(6));
         String[][] quickCategories = {
-            {"Ana Menü","⌂"},{"Tüm Kanallar","▦"},{"Favoriler","★"},{"Haber","▤"},
+            {"Ana Menü","⌂"},{"Favoriler","★"},{"Haber","▤"},
             {"Çizgi Film","▶"},{"Ulusal","▣"},{"Müzik","♫"},{"Belgesel","◉"},
             {"Spor","⚽"},{"Sinema","🎬"},{"Yerel","⌖"},{"Ekonomi","₺"},
             {"Kültür ve Sanat","✦"},{"Eğlence","★"},{"Eğitim ve Kamu","▧"},
             {"Yaşam","⌂"},{"Dini","☾"}
+            {"Tüm Kanallar","▦"}
         };
         for (String[] item : quickCategories) {
             final String categoryName = item[0];
