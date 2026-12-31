@@ -206,3 +206,10 @@ Bu bölüm, aynı dosyadaki daha eski sürüm/commit/Actions kayıtlarıyla çel
 Kullanıcı, mobilde tam ekran kategori geçişi mümkünken TV Box kumandasıyla çalışmadığını bildirdi. Kaynak incelemesinde DPAD_LEFT/UP/DOWN/OK yakalamanın `tvLayoutActive` algısına bağlı olduğu görüldü. Bazı Android TV Box cihazları UI mode veya touchscreen feature bilgisini doğru bildirmeyebileceği için gerçek D-pad olayından `remoteNavigationActive` algılaması eklendi. Fullscreen DPAD_LEFT paneli artık TV algısından bağımsız açıyor; UP/DOWN/OK remoteNavigationActive veya TV layout koşulunda işleniyor. Kategori chip'leri ve kenar tutamacı focusable yapıldı; kategori odak değişiminde yatay şerit ilgili öğeye kayıyor.
 
 Kaynak commit: `a764962fb35ac8baee1c37b78b9d8166853211f4`. APK build ve fiziksel TV Box testi yapılmadı; bu nedenle cihaz desteği henüz doğrulanmış değil.
+
+## 2026-12-31 — YouTube kapsamı Akit TV ve TVNET ile genişletildi
+- Kullanıcı, önceki dört YouTube kanalına Akit TV ve TVNET'in de eklenmesini istedi.
+- Resmî YouTube kanal kimlikleri doğrulandı: Akit TV UCbaLyHJp6S9Lsj6oT9aJsQw; TVNET UC8rh34IlJTN0lDZlTwzWzjg.
+- MainActivity.java applyPreferredDirectSources içine iki kanal eklendi; her ikisi de uygulama içi WebView oynatıcısına yönlendirilecek YouTube /live URL'sini kullanır.
+- Commit: e6b335c93620922cdc5e2d790d902cfe6469896f.
+- Build/cihaz testi yapılmadı; YouTube siyah ekran ve ses-görüntü doğrulaması açık.
