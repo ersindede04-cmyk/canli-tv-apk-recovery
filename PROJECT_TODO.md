@@ -252,6 +252,35 @@ Durum tanımları:
    17. Tyt Türk
    18. Sat 7 Türk
    Bu sıra yalnızca Ulusal kategorisine uygulanacak. Kullanıcının verdiği kanal adları kaynak katalogla eşleştirilirken ad varyantları kontrol edilecek; eşleşmeyen kanal varmış gibi eklenmeyecek ve diğer kategorilerin sırası değiştirilmeyecek.
+18. [KULLANICI SIRALAMASI / AÇIK] Haber kategorisindeki kanallar aşağıdaki kesin sırada gösterilecek:
+   1. TRT haber
+   2. CNN Türk
+   3. Haber Türk
+   4. NTV
+   5. Tv100
+   6. Haber Global
+   7. Ekol TV
+   8. Koza TV
+   9. Sözcü TV
+   10. TGRT haber
+   11. A haber
+   12. 24 TV
+   13. 360 TV
+   14. Ekoturk
+   15. Flash haber TV
+   16. Finans Türk TV
+   17. Bloomberg HT
+   18. Türk haber TV
+   19. GZT
+   20. Bengütürk TV
+   21. İlke TV
+   22. CNBC-e
+   23. TV Net
+   24. A para
+   25. Akit TV
+   26. Haber 61 TV
+   27. Olay Türk TV
+   Bu sıra yalnızca Haber kategorisine uygulanacak. Kullanıcının verdiği kanal adları kaynak katalogla eşleştirilirken ad varyantları kontrol edilecek; eşleşmeyen kanal varmış gibi eklenmeyecek ve diğer kategorilerin sırası değiştirilmeyecek.
 
 ### E. TV kumandasıyla kanal değiştirme
 1. [KAYNAKTA VAR / TEST AÇIK] CH+ ile sonraki kanala geçmek.
