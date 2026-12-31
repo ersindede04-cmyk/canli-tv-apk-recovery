@@ -6,8 +6,9 @@ Son güncelleme: 2026-12-31
 Depo: https://github.com/ersindede04-cmyk/canli-tv-apk-recovery
 Depo gizliliği: Private
 Aktif geliştirme dalı: `feature/tivimate-interface-redesign`
-Son bilinen kaynak commit: `98b9e30e1f454096e17e25d9c49090ff6a44ec57`
-Uygulama sürümü: `1.8.28` (versionCode 52)
+Son bilinen HEAD (31.12.2026): `b8da27207f06238f8712d067b20f965b380312e8` — yeni oturumda tekrar doğrula.
+Güncel uygulama sürümü: `1.8.34` (versionCode 58)
+Önceki 1.8.28 / code 52 kaydı tarihsel durumdur.
 Package: `com.canlitv.independent`
 
 ## 1. Yeni ChatGPT oturumunda ilk yapılacaklar
@@ -162,3 +163,51 @@ Araştırma planı:
 ## 9. Bu belgenin kapsamı
 
 Bu dosya CANLI TV projesinin ChatGPT oturumları arasında devamlılığı içindir. MelodiDNA gibi ayrı projelerin ayrıntılarını burada karıştırma. Kullanıcı açıkça diğer projeyi gündeme getirirse o proje için ayrı devam belgesi kullan.
+
+
+## 10. GÜNCEL DURUM EKİ — 2026-12-31 (v1.8.34 / code 58)
+
+Bu bölüm önceki sürüm kayıtlarını günceller. Eski kayıtlar tarihsel bağlam olarak korunur.
+
+### Güncel proje kimliği
+- Sürüm: **1.8.34**, versionCode **58**.
+- Package: `com.canlitv.independent`.
+- Aktif dal: `feature/tivimate-interface-redesign`.
+- Android proje kökü: `independent-player/`.
+- Son bilinen HEAD: `b8da27207f06238f8712d067b20f965b380312e8`; her yeni oturumda branch HEAD tekrar sorgulanmalı.
+- Ana uygulama workflow'u: `.github/workflows/independent-apk.yml`.
+- Runner tanılama workflow'u: `.github/workflows/runner-diagnostic.yml`.
+- Son incelenen workflow blob SHA: `107223de0e33c8c9bb8f933c32a3c8df66dbf970`.
+- Son incelenen `app/build.gradle` blob SHA: `de3fbf61f63efe7b0f7f60e1f7b7c28186fc9498`.
+
+### Güncel derleme yapılandırması
+- Android Gradle Plugin 8.7.3.
+- Java 17.
+- Gradle 8.9 workflow üzerinden kuruluyor.
+- compileSdk / targetSdk 35; minSdk 23.
+- Media3 1.5.1.
+- `gradle-wrapper.properties` dosyası bulunamadı; workflow sistem Gradle 8.9 kullanıyor.
+
+### Runner / billing engeli
+- APK build run `52890100522` (#275): job başlamadan başarısız.
+- Runner diagnostic run `52890234577`: 4 saniyede başarısız, job adımları başlamadı.
+- Kullanıcının GitHub Actions ekran görüntüsünde: `The job was not started because recent account payments ...`.
+- Kullanıcının Billing ekranı: $26.24 consumed usage, -$26.24 included discounts, $0 billable usage; compute $12/$12 dahil kota tüketilmiş; storage 0.1/0.5 GB; kota 1 gün içinde yenilenecek görünüyordu.
+- Bu, dahil compute kotasının tükendiğini doğrular; $0 billable usage nedeniyle bu ekran tek başına ödenmemiş borç kanıtı değildir. Runner annotation son hesap ödemeleriyle ilgili bir engel bildiriyor; kök neden kesin değil.
+- Kota yenilendikten sonra APK workflow'u tekrar denenmeli. Aynı engel sürerse Payment information, Billing history, Actions budgets ve GitHub Support incelenmeli.
+- Depo görünürlüğü, abonelik veya ödeme değişikliği için kullanıcıdan açık onay al.
+- YAML değişikliği hesap seviyesindeki runner engelini çözmez.
+
+### APK teslimat durumu
+- 1.8.34 / code 58 için doğrulanmış APK ve artifact **yok**.
+- Eski 1.8.28 / code 52 artifact'i güncel değildir.
+- Build başarılı olduktan sonra APK package/version bilgisi, artifact ve SHA-256 kontrol edilmeden teslim edildi denmemeli.
+
+### Devamlılık dosyaları
+- `PROJECT_STATUS_AND_BACKUP_2026-12-31.md`: güncel teknik durum ve doğrulanmış build engeli.
+- `NEXT_SESSION_HANDOFF.md`: yeni oturumun ilk adımları.
+- `SESSION_LOG.md`: bu tarihteki olayların kronolojisi.
+- `DEVELOPMENT_BACKUP_INDEX.md`: yedeklerin ve artifact kayıtlarının indeksi.
+
+### Açık ürün sorunu
+YouTube canlı yayınlarının uygulama içinde siyah ekranda kalması hâlâ çözülmemiştir. Harici tarayıcıya yönlendirmeyi çözüm olarak sunma; gerçek cihaz testi olmadan başarılı de. TRT Belgesel ve TV100 gibi kullanıcının çalıştığını bildirdiği yayınları koru; Tele1'i geri ekleme.
