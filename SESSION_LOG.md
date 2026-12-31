@@ -113,3 +113,10 @@ Kullanıcı uygulamada kanal sıralamasını yukarı/aşağı değiştirme, kull
 - `NEXT_SESSION_HANDOFF.md` ve `CHATGPT_CONTINUITY.md` güncellendi.
 - Bu aşamada kaynak kodu değiştirilmedi; özellik henüz uygulanmadı, derlenmedi veya cihazda test edilmedi.
 - Uygulama sırasında mevcut yayınlar ve alternatif kaynaklar korunmalı; özel sıralama, gizleme/silme ve özel kanal kayıtları uygulama yeniden başlatıldığında ve varsayılan liste yenilendiğinde kalıcı olmalı.
+
+
+## 2026-12-31 devam oturumu: YouTube ses var / siyah görüntü gözlemi
+- Kullanıcı TLC ve DMAX YouTube canlı yayınlarında bazı denemelerde görüntü olmadan ses duyduğunu bildirdi.
+- Bu belirti, YouTube sayfasının/akışının kısmen çalıştığını düşündürür; video yüzeyi, WebView/Chromium, donanım hızlandırma veya codec çözümleme olasılıkları ayrıştırılmalı. Tek başına kök nedeni kanıtlamaz.
+- PROJECT_TODO.md içine ses/video ayrımıyla teşhis ve HLS/Media3 oynatımını koruyan test adımları eklendi.
+- Kanal yönetimi kaynak koduna henüz yazılmadı; önceki patch denemesi araç kodu sözdizimi hatası nedeniyle uygulanmadı. APK/derleme sonucu iddia edilmiyor.
