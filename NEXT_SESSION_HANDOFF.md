@@ -217,3 +217,7 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Sağ üstteki düz kırmızı daire, uluslararası güç/açma-kapama simgesi (⏻) taşıyan, görünümü ve davranışı tutarlı gerçek bir butona dönüştürülecek.
 - Kullanıcı ayrıca kanal sıralamasına ilişkin yeni bir talep iletecek; ayrıntıları gelmeden kapsam veya davranış uydurulmayacak.
 - Ayrıntılı maddeler PROJECT_TODO.md içindeki D bölümüne eklendi. Bu talepler henüz kodlanmadı veya test edilmedi.
+
+
+### Ulusal kategori kanal sıralaması (2026-12-31)
+Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT 1, TRT 2, ATV, Kanal.d, Star tv, Show TV, Now TV, Kanal 7, Kanal 8, Kanal 8.5, Teve 2, A2, Show Türk, Beyaz TV, Euro D, 4u TV, Tyt Türk, Sat 7 Türk. Bu sıra yalnızca Ulusal kategorisine uygulanacak. Kaynak katalogla ad eşleştirmesi yapılırken bulunmayan kanal varmış gibi eklenmeyecek. Henüz kaynak koduna uygulanmadı.
