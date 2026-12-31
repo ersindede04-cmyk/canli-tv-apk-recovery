@@ -2532,12 +2532,70 @@ public class MainActivity extends Activity {
                 .setMessage(message.toString()).setPositiveButton("Kapat", null).show();
     }
 
-    // YouTube yayınlarını harici uygulamaya göndermek yerine resmî IFrame oynatıcıyla
-    // uygulama içinde aç. Ham YouTube akış adresi çıkarılmaz; yayın YouTube oynatıcısında kalır.
+    // YouTube Data API ile kanaldaki aktif canlı videoyu bul, resmî IFrame oynatıcıda aç.
+    // Ham akış çıkarılmaz; normal HLS kanalları Media3 üzerinde aynen kalır.
     private boolean playYouTubeInApp(String channelName, String youtubeUrl) {
-        String channelId = youtubeChannelId(channelName, youtubeUrl);
+        final String channelId = youtubeChannelId(channelName, youtubeUrl);
         if (channelId.isEmpty() || videoFrame == null || playerView == null) return false;
+        stopYouTubeWebView();
+        playerView.setVisibility(View.GONE);
+        status.setText("YouTube canlı yayını aranıyor: " + channelName);
+        io.execute(() -> {
+            String videoId = null;
+            String apiError = null;
+            HttpURLConnection connection = null;
+            try {
+                String endpoint = "https://www.googleapis.com/youtube/v3/search?part=id"
+                        + "&channelId=" + android.net.Uri.encode(channelId)
+                        + "&eventType=live&type=video&order=date&maxResults=5"
+                        + "&key=" + android.net.Uri.encode(BuildConfig.YOUTUBE_API_KEY);
+                connection = (HttpURLConnection) new URL(endpoint).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                int code = connection.getResponseCode();
+                java.io.InputStream stream = code >= 200 && code < 300
+                        ? connection.getInputStream() : connection.getErrorStream();
+                StringBuilder body = new StringBuilder();
+                if (stream != null) {
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                    }
+                }
+                if (code >= 200 && code < 300) {
+                    org.json.JSONArray items = new org.json.JSONObject(body.toString()).optJSONArray("items");
+                    if (items != null && items.length() > 0) {
+                        videoId = items.getJSONObject(0).optJSONObject("id").optString("videoId", "");
+                        if (videoId.isEmpty()) videoId = null;
+                    }
+                } else {
+                    apiError = "YouTube API HTTP " + code;
+                    android.util.Log.w("CanliTV", apiError + ": " + body);
+                }
+            } catch (Exception error) {
+                apiError = error.getMessage();
+                android.util.Log.e("CanliTV", "YouTube live lookup failed", error);
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+            final String resolvedVideoId = videoId;
+            final String lookupError = apiError;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed() || videoFrame == null) return;
+                String embed = resolvedVideoId != null
+                        ? "https://www.youtube.com/embed/" + resolvedVideoId
+                        : "https://www.youtube.com/embed/live_stream?channel=" + channelId;
+                openYouTubeEmbed(channelName, embed);
+                if (resolvedVideoId == null && lookupError != null) {
+                    status.setText("YouTube canlı yayını aranıyor; kanal bağlantısı deneniyor. " + lookupError);
+                }
+            });
+        });
+        return true;
+    }
 
+    private void openYouTubeEmbed(String channelName, String embedBaseUrl) {
         stopYouTubeWebView();
         final WebView webView = new WebView(this);
         youtubeWebView = webView;
@@ -2550,10 +2608,10 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         webView.setBackgroundColor(Color.BLACK);
         webView.setWebChromeClient(new WebChromeClient());
-
         String origin = "https://com.canlitv.independent";
-        String embedUrl = "https://www.youtube.com/embed/live_stream?channel=" + channelId
-                + "&autoplay=1&playsinline=1&controls=1&rel=0&origin="
+        String separator = embedBaseUrl.contains("?") ? "&" : "?";
+        String embedUrl = embedBaseUrl + separator
+                + "autoplay=1&playsinline=1&controls=1&rel=0&origin="
                 + android.net.Uri.encode(origin);
         String html = "<!doctype html><html><head><meta name='viewport' content='width=device-width,"
                 + "initial-scale=1,maximum-scale=1,user-scalable=no'>"
@@ -2564,13 +2622,9 @@ public class MainActivity extends Activity {
                 + "referrerpolicy='strict-origin-when-cross-origin' "
                 + "allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen></iframe>"
                 + "</body></html>";
-
-        playerView.setVisibility(View.GONE);
         videoFrame.addView(webView, 0, new FrameLayout.LayoutParams(-1, -1));
-        // WebView, Media3 yüzeyinin yerine aynı video alanına yerleşir; uygulama kontrolleri korunur.
         webView.loadDataWithBaseURL(origin + "/", html, "text/html", "UTF-8", null);
         status.setText("YouTube canlı yayını uygulama içinde açılıyor: " + channelName);
-        return true;
     }
 
     private void stopYouTubeWebView() {
