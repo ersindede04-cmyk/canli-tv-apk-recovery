@@ -2510,6 +2510,8 @@ public class MainActivity extends Activity {
     // YouTube yayınlarını harici tarayıcıya göndermeden uygulamanın video alanında aç.
     // YouTube'un canlı yayın gömme izni vermediği durumlarda WebView hata gösterebilir;
     // ancak normal HLS kanalları Media3 üzerinde çalışmaya devam eder.
+    // YouTube canlı yayın sayfasını tarayıcıya çıkmadan uygulama içindeki WebView'da aç.
+    // Kanalın kendi /live sayfası kullanılır; böylece YouTube'un kalite ve oynatma kontrolleri korunur.
     private boolean playYouTubeInApp(String channelName, String youtubeUrl) {
         if (youtubeUrl == null || youtubeUrl.trim().isEmpty()) return false;
         try {
@@ -2519,49 +2521,38 @@ public class MainActivity extends Activity {
                 return false;
             }
             if (player != null) player.pause();
-            String embedUrl = "https://www.youtube.com/embed/live_stream?channel="
-                    + android.net.Uri.encode(channelId);
-            openYouTubeEmbed(channelName, embedUrl);
+            String liveUrl = "https://www.youtube.com/channel/"
+                    + android.net.Uri.encode(channelId) + "/live";
+            stopYouTubeWebView();
+            final WebView webView = new WebView(this);
+            youtubeWebView = webView;
+            WebSettings settings = webView.getSettings();
+            settings.setJavaScriptEnabled(true);
+            settings.setDomStorageEnabled(true);
+            settings.setMediaPlaybackRequiresUserGesture(false);
+            settings.setLoadWithOverviewMode(true);
+            settings.setUseWideViewPort(true);
+            settings.setSupportZoom(false);
+            settings.setJavaScriptCanOpenWindowsAutomatically(true);
+            settings.setMediaPlaybackRequiresUserGesture(false);
+            CookieManager cookies = CookieManager.getInstance();
+            cookies.setAcceptCookie(true);
+            cookies.setAcceptThirdPartyCookies(webView, true);
+            webView.setBackgroundColor(Color.BLACK);
+            webView.setWebViewClient(new WebViewClient());
+            webView.setWebChromeClient(new WebChromeClient());
+            videoFrame.addView(webView, 0, new FrameLayout.LayoutParams(-1, -1));
+            if (playerView != null) playerView.setVisibility(View.GONE);
+            webView.loadUrl(liveUrl);
             showPlayerOverlays();
+            status.setText("YouTube canlı yayını uygulama içinde açılıyor: " + channelName);
             return true;
         } catch (Exception error) {
-            android.util.Log.e("CanliTV", "Could not embed YouTube stream: " + channelName, error);
+            android.util.Log.e("CanliTV", "Could not open YouTube live page: " + channelName, error);
             status.setText("YouTube yayını uygulama içinde açılamadı.");
             Toast.makeText(this, "YouTube yayını uygulama içinde açılamadı.", Toast.LENGTH_LONG).show();
             return false;
         }
-    }
-
-    private void openYouTubeEmbed(String channelName, String embedBaseUrl) {
-        stopYouTubeWebView();
-        final WebView webView = new WebView(this);
-        youtubeWebView = webView;
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setLoadWithOverviewMode(true);
-        settings.setUseWideViewPort(true);
-        settings.setSupportZoom(false);
-        webView.setBackgroundColor(Color.BLACK);
-        webView.setWebChromeClient(new WebChromeClient());
-        String origin = "https://com.canlitv.independent";
-        String separator = embedBaseUrl.contains("?") ? "&" : "?";
-        String embedUrl = embedBaseUrl + separator
-                + "autoplay=1&playsinline=1&controls=1&rel=0&origin="
-                + android.net.Uri.encode(origin);
-        String html = "<!doctype html><html><head><meta name='viewport' content='width=device-width,"
-                + "initial-scale=1,maximum-scale=1,user-scalable=no'>"
-                + "<meta name='referrer' content='strict-origin-when-cross-origin'>"
-                + "<style>html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}"
-                + "iframe{border:0;width:100%;height:100%;}</style></head><body>"
-                + "<iframe src='" + embedUrl + "' title='YouTube canlı yayın' "
-                + "referrerpolicy='strict-origin-when-cross-origin' "
-                + "allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen></iframe>"
-                + "</body></html>";
-        videoFrame.addView(webView, 0, new FrameLayout.LayoutParams(-1, -1));
-        webView.loadDataWithBaseURL(origin + "/", html, "text/html", "UTF-8", null);
-        status.setText("YouTube canlı yayını uygulama içinde açılıyor: " + channelName);
     }
 
     private void stopYouTubeWebView() {
