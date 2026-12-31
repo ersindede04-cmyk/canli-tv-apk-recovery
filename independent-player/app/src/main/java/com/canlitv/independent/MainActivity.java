@@ -43,6 +43,8 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -1177,6 +1179,7 @@ public class MainActivity extends Activity {
                 }
                 normalizeAndGroupChannels(found);
                 applyPreferredDirectSources(found);
+                applyUserChannelPreferences(found);
                 final int updatedCount = refreshedLinks;
                 runOnUiThread(() -> {
                     channels.clear();
@@ -1933,6 +1936,227 @@ public class MainActivity extends Activity {
         return channel == null || channel.group == null ? "" : channel.group.trim();
     }
 
+
+    private boolean validHttpUrl(String value) {
+        if (value == null) return false;
+        try {
+            String scheme = android.net.Uri.parse(value.trim()).getScheme();
+            return "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
+        } catch (Exception e) { return false; }
+    }
+
+    private ArrayList<Channel> getCustomChannels() {
+        ArrayList<Channel> result = new ArrayList<>();
+        try {
+            org.json.JSONArray array = new org.json.JSONArray(prefs.getString("custom_channels", "[]"));
+            for (int i=0;i<array.length();i++) {
+                org.json.JSONObject o = array.optJSONObject(i);
+                if (o == null) continue;
+                String name=o.optString("name","").trim(), url=o.optString("url","").trim();
+                if (!name.isEmpty() && validHttpUrl(url) && !isExcludedChannelName(name))
+                    result.add(new Channel(name,url,o.optString("group","Kişisel"),o.optString("logo","")));
+            }
+        } catch (Exception e) { android.util.Log.w("CanliTV","Custom channel read failed",e); }
+        return result;
+    }
+
+    private void saveCustomChannels(ArrayList<Channel> list) {
+        org.json.JSONArray array = new org.json.JSONArray();
+        for (Channel c:list) {
+            if (c==null || c.name==null || c.name.trim().isEmpty() || !validHttpUrl(c.url)) continue;
+            org.json.JSONObject o = new org.json.JSONObject();
+            try { o.put("name",c.name); o.put("url",c.url); o.put("group",c.group==null?"Kişisel":c.group); o.put("logo",c.logo==null?"":c.logo); array.put(o); }
+            catch (Exception ignored) { }
+        }
+        prefs.edit().putString("custom_channels",array.toString()).apply();
+    }
+
+    private void applyUserChannelPreferences(ArrayList<Channel> list) {
+        Set<String> hidden = prefs.getStringSet("hidden_channels", new HashSet<>());
+        if (hidden != null) {
+            for (int i=list.size()-1;i>=0;i--) if (hidden.contains(normalizeChannelName(list.get(i).name))) list.remove(i);
+        }
+        for (Channel custom:getCustomChannels()) {
+            String key=normalizeChannelName(custom.name);
+            boolean duplicate=false;
+            for (Channel current:list) {
+                if (key.equals(normalizeChannelName(current.name))) {
+                    duplicate=true;
+                    if (!current.url.equals(custom.url)) {
+                        boolean variantExists=false;
+                        for (StreamVariant v:current.variants) if (custom.url.equals(v.url)) variantExists=true;
+                        if (!variantExists) current.variants.add(new StreamVariant("Kişisel alternatif",custom.url));
+                    }
+                    break;
+                }
+            }
+            if (!duplicate) list.add(custom);
+        }
+        final Map<String,Integer> order = new HashMap<>();
+        String[] saved=prefs.getString("channel_order","").split("\n");
+        for (int i=0;i<saved.length;i++) if (!saved[i].isEmpty()) order.put(saved[i],i);
+        // Keep category blocks intact; apply the user's order inside each category.
+        list.sort((a,b)->{
+            String ga=a.group==null?"":a.group, gb=b.group==null?"":b.group;
+            if (!ga.equals(gb)) return 0;
+            return Integer.compare(order.getOrDefault(normalizeChannelName(a.name),Integer.MAX_VALUE),
+                    order.getOrDefault(normalizeChannelName(b.name),Integer.MAX_VALUE));
+        });
+    }
+
+    private void saveUserChannelOrder() {
+        StringBuilder b=new StringBuilder();
+        for (Channel c:channels) b.append(normalizeChannelName(c.name)).append('\n');
+        prefs.edit().putString("channel_order",b.toString()).apply();
+    }
+
+    private void refreshUserChannelView() {
+        renderChannels();
+        if (homeScreenActive) showHomeDashboard();
+    }
+
+    private void showChannelManagementDialog() {
+        String[] actions={"Kanalları sırala veya kaldır","M3U/M3U8 listesinden içe aktar","Tek kanal ekle"};
+        new AlertDialog.Builder(this).setTitle("Kanal Yönetimi").setItems(actions,(d,w)->{
+            if (w==0) showManagedChannelList();
+            else if (w==1) showM3uImportPrompt();
+            else showAddChannelPrompt();
+        }).setNegativeButton("Kapat",null).show();
+    }
+
+    private void showManagedChannelList() {
+        String[] names=new String[channels.size()];
+        for(int i=0;i<channels.size();i++) names[i]=channels.get(i).name;
+        new AlertDialog.Builder(this).setTitle("Kanal seç").setItems(names,(d,index)->{
+            if(index<0||index>=channels.size()) return;
+            Channel c=channels.get(index);
+            String[] actions={"Yukarı taşı","Aşağı taşı","Kanallardan kaldır"};
+            new AlertDialog.Builder(this).setTitle(c.name).setItems(actions,(x,action)->{
+                if(action<2) {
+                    int target=action==0?index-1:index+1;
+                    if(target<0||target>=channels.size()) return;
+                    Collections.swap(channels,index,target);
+                    saveUserChannelOrder();
+                    refreshUserChannelView();
+                    showManagedChannelList();
+                } else {
+                    new AlertDialog.Builder(this).setTitle("Kanalı kaldır")
+                        .setMessage(c.name+" listeden kaldırılsın mı? Yenilemede geri gelmeyecek.")
+                        .setNegativeButton("Vazgeç",null).setPositiveButton("Kaldır",(q,z)->{
+                            String key=normalizeChannelName(c.name);
+                            Set<String> hidden=new HashSet<>(prefs.getStringSet("hidden_channels",new HashSet<>()));
+                            hidden.add(key); prefs.edit().putStringSet("hidden_channels",hidden).apply();
+                            ArrayList<Channel> custom=getCustomChannels();
+                            for(int k=custom.size()-1;k>=0;k--) if(key.equals(normalizeChannelName(custom.get(k).name))) custom.remove(k);
+                            saveCustomChannels(custom);
+                            channels.remove(index);
+                            if(selectedChannel==index) selectedChannel=-1; else if(selectedChannel>index) selectedChannel--;
+                            saveUserChannelOrder(); refreshUserChannelView();
+                        }).show();
+                }
+            }).setNegativeButton("Geri",(x,y)->showManagedChannelList()).show();
+        }).setNegativeButton("Kapat",null).show();
+    }
+
+    private void showAddChannelPrompt() {
+        LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(dp(16),dp(6),dp(16),0);
+        EditText name=new EditText(this); name.setHint("Kanal adı");
+        EditText url=new EditText(this); url.setHint("HTTP/HTTPS yayın adresi"); url.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
+        EditText group=new EditText(this); group.setHint("Kategori (isteğe bağlı)");
+        EditText logo=new EditText(this); logo.setHint("Logo URL (isteğe bağlı)");
+        box.addView(name); box.addView(url); box.addView(group); box.addView(logo);
+        new AlertDialog.Builder(this).setTitle("Tek kanal ekle").setView(box).setNegativeButton("İptal",null)
+            .setPositiveButton("Ekle",(d,w)->{
+                String n=name.getText().toString().trim(),u=url.getText().toString().trim();
+                if(n.isEmpty()||!validHttpUrl(u)){Toast.makeText(this,"Kanal adı ve geçerli HTTP/HTTPS adresi gerekli.",Toast.LENGTH_LONG).show();return;}
+                addCustomChannelRecord(new Channel(n,u,group.getText().toString().trim().isEmpty()?"Kişisel":group.getText().toString().trim(),logo.getText().toString().trim()));
+            }).show();
+    }
+
+    private void addCustomChannelRecord(Channel channel) {
+        String key=normalizeChannelName(channel.name);
+        ArrayList<Channel> custom=getCustomChannels();
+        for(Channel c:custom) if(key.equals(normalizeChannelName(c.name)) && channel.url.equals(c.url)) {
+            Toast.makeText(this,"Bu kanal ve adres zaten kayıtlı.",Toast.LENGTH_SHORT).show(); return;
+        }
+        custom.add(channel); saveCustomChannels(custom);
+        Set<String> hidden=new HashSet<>(prefs.getStringSet("hidden_channels",new HashSet<>()));
+        hidden.remove(key); prefs.edit().putStringSet("hidden_channels",hidden).apply();
+        ArrayList<Channel> merged=new ArrayList<>(channels);
+        applyUserChannelPreferences(merged);
+        channels.clear(); channels.addAll(merged); saveUserChannelOrder(); refreshUserChannelView();
+        Toast.makeText(this,"Kanal eklendi.",Toast.LENGTH_SHORT).show();
+    }
+
+    private void showM3uImportPrompt() {
+        EditText address=new EditText(this); address.setSingleLine(true); address.setHint("https://site/kanallar.m3u");
+        address.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
+        new AlertDialog.Builder(this).setTitle("M3U/M3U8 içe aktar")
+            .setMessage("Liste indirilir ve eklemeden önce önizlenir.")
+            .setView(address).setNegativeButton("İptal",null).setPositiveButton("Listeyi getir",(d,w)->{
+                String source=address.getText().toString().trim();
+                if(!validHttpUrl(source)){Toast.makeText(this,"HTTP/HTTPS adresi girin.",Toast.LENGTH_LONG).show();return;}
+                status.setText("M3U listesi okunuyor...");
+                io.execute(()->{
+                    try {
+                        ArrayList<Channel> preview=downloadUserM3u(source);
+                        runOnUiThread(()->showUserM3uPreview(preview));
+                    } catch(Exception e) {
+                        runOnUiThread(()->new AlertDialog.Builder(this).setTitle("Liste okunamadı")
+                            .setMessage(e.getMessage()==null?"M3U listesi alınamadı.":e.getMessage()).setPositiveButton("Tamam",null).show());
+                    }
+                });
+            }).show();
+    }
+
+    private ArrayList<Channel> downloadUserM3u(String source) throws Exception {
+        ArrayList<Channel> result=new ArrayList<>();
+        HttpURLConnection conn=(HttpURLConnection)new URL(source).openConnection();
+        conn.setConnectTimeout(12000); conn.setReadTimeout(20000); conn.setRequestProperty("User-Agent","CanliTVIndependent/1.1");
+        try {
+            int code=conn.getResponseCode(); if(code<200||code>=300) throw new Exception("HTTP "+code);
+            BufferedReader reader=new BufferedReader(new InputStreamReader(conn.getInputStream(),"UTF-8"));
+            try {
+                String line,name="",group="Kişisel",logo=""; int size=0;
+                while((line=reader.readLine())!=null) {
+                    size+=line.length(); if(size>2000000) throw new Exception("M3U listesi çok büyük.");
+                    line=line.trim();
+                    if(line.startsWith("#EXTINF")) {
+                        int comma=line.indexOf(','); name=comma>=0?line.substring(comma+1).trim():"";
+                        group=attribute(line,"group-title"); if(group.isEmpty()) group="Kişisel"; logo=attribute(line,"tvg-logo");
+                    } else if(!line.isEmpty()&&!line.startsWith("#")) {
+                        String u=URI.create(source).resolve(line).toString();
+                        if(!name.isEmpty()&&validHttpUrl(u)&&!isExcludedChannelName(name)) result.add(new Channel(name,u,group,logo));
+                        name="";
+                        if(result.size()>=1000) break;
+                    }
+                }
+            } finally { reader.close(); }
+        } finally { conn.disconnect(); }
+        if(result.isEmpty() && source.toLowerCase(Locale.US).endsWith(".m3u8")) {
+            String host=new URL(source).getHost(); result.add(new Channel(host==null?"İçe aktarılan kanal":host,source,"Kişisel",""));
+        }
+        if(result.isEmpty()) throw new Exception("İçe aktarılabilir kanal bulunamadı.");
+        return result;
+    }
+
+    private void showUserM3uPreview(ArrayList<Channel> preview) {
+        String[] labels=new String[preview.size()]; boolean[] checked=new boolean[preview.size()];
+        for(int i=0;i<preview.size();i++){labels[i]=preview.get(i).name+" · "+preview.get(i).group;checked[i]=true;}
+        new AlertDialog.Builder(this).setTitle("İçe aktarılacak kanalları seç")
+            .setMultiChoiceItems(labels,checked,(d,which,on)->checked[which]=on)
+            .setNegativeButton("İptal",null).setPositiveButton("Seçilenleri ekle",(d,w)->{
+                int added=0;
+                for(int i=0;i<preview.size();i++) if(checked[i]) {
+                    Channel candidate=preview.get(i); String key=normalizeChannelName(candidate.name);
+                    boolean duplicate=false;
+                    for(Channel existing:getCustomChannels()) if(key.equals(normalizeChannelName(existing.name))&&candidate.url.equals(existing.url)) duplicate=true;
+                    if(!duplicate){addCustomChannelRecord(candidate);added++;}
+                }
+                Toast.makeText(this,added+" kanal eklendi.",Toast.LENGTH_LONG).show();
+            }).show();
+    }
+
     private void showHomeDashboard() {
         homeScreenActive = true;
         setContentView(buildHomeDashboard());
@@ -2107,6 +2331,19 @@ public class MainActivity extends Activity {
             if (playlistUrl != null) loadPlaylist("Yerleşik Türkiye kanal listesi".equals(playlistUrl.getText().toString().trim()) ? DEFAULT_PLAYLIST_URL : playlistUrl.getText().toString().trim());
         });
         content.addView(refresh,new LinearLayout.LayoutParams(-1,-2));
+        TextView manage = new TextView(this);
+        manage.setText("☷  Kanal Yönetimi");
+        manage.setTextColor(Color.WHITE);
+        manage.setTextSize(13);
+        manage.setTypeface(Typeface.DEFAULT_BOLD);
+        manage.setGravity(Gravity.CENTER);
+        manage.setPadding(dp(12),dp(15),dp(12),dp(15));
+        manage.setBackground(rounded(0xFF20384B,dp(12)));
+        manage.setFocusable(true);
+        manage.setOnClickListener(v -> showChannelManagementDialog());
+        LinearLayout.LayoutParams manageLp = new LinearLayout.LayoutParams(-1,-2);
+        manageLp.topMargin = dp(8);
+        content.addView(manage,manageLp);
         scroll.addView(content,new ScrollView.LayoutParams(-1,-2));
         page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         TextView footer = new TextView(this);
