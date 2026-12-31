@@ -1,21 +1,33 @@
-# CANLI TV 3.2 APK kaynak kurtarma
+# CANLI TV Android uygulaması — geliştirme deposu
 
-Bu özel depo, kullanıcının sahibi olduğu CANLI TV 3.2 Android uygulamasının mevcut APK paketinden statik kaynak kurtarma, inceleme ve mümkünse yeniden derleme hazırlığı içindir.
+Bu depo iki ayrı işi içerir:
+1. **Bağımsız CANLI TV uygulaması:** Güncel geliştirme çalışması; telefon, tablet ve Android TV Box için uygulama içi yayın oynatma deneyimi.
+2. **CANLI TV 3.2 APK kurtarma:** Eski APK'dan statik kaynak kurtarma ve inceleme. Bu, bağımsız uygulamanın kaynak projesi değildir.
 
-## Mevcut durum
+## ChatGPT oturumları arasında devamlılık
 
-- Girdi APK bu sohbet çalışma alanında doğrulandı; ancak henüz deponun `input/` klasörüne aktarılmadı.
-- GitHub Actions iş akışı APKTool ve JADX kurulumunu, APK/APKS/ZIP paketini seçmeyi, statik kaynak çıkarmayı ve kurtarma çıktısını artifact olarak paketlemeyi tanımlıyor.
-- Kaynak çıkarma veya yeni APK derleme işlemi henüz başarıyla tamamlanmış değil.
-- Ayrıntılı denetim ve devam notları: [RECOVERY_STATUS.md](RECOVERY_STATUS.md).
+Yeni bir ChatGPT oturumu veya hesapla çalışmaya devam ederken ilk olarak şu dosyalar okunmalıdır:
 
-## Güvenlik ve kapsam
+- [CHATGPT_CONTINUITY.md](CHATGPT_CONTINUITY.md) — projenin ana hafızası: kararlar, test sonuçları, kanal korumaları, kod konumları, mevcut sürüm ve açık işler.
+- [NEXT_SESSION_HANDOFF.md](NEXT_SESSION_HANDOFF.md) — yeni oturum için kısa başlangıç talimatı.
+- [SESSION_LOG.md](SESSION_LOG.md) — kronolojik oturum günlüğü.
+- [DEVELOPMENT_BACKUP_INDEX.md](DEVELOPMENT_BACKUP_INDEX.md) — yedek/artifact dizini.
+- [RECOVERY_STATUS.md](RECOVERY_STATUS.md) — eski 3.2 APK kurtarma geçmişi.
+
+Yeni oturumdaki asistan kullanıcıya projeyi yeniden anlattırmamalı; önce bu belgeleri okumalı, sonra GitHub'daki güncel branch/commit ve Actions sonuçlarını doğrulamalıdır.
+
+## Aktif bağımsız uygulama
+
+- Aktif dal: `feature/tivimate-interface-redesign`
+- Son bilinen sürüm: 1.8.28 (versionCode 52)
+- Package: `com.canlitv.independent`
+- Ana kaynak: `independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java`
+- Kanal listesi: `independent-player/app/src/main/assets/channels-tr.m3u`
+
+## Güvenlik ve doğrulama
 
 - Depo Private tutulmalıdır.
-- Bu çalışma statik kaynak kurtarma ve uygulama sahibinin yetkili olduğu kod incelemesi kapsamındadır.
-- Sunucu tarafındaki hesap, lisans, abonelik veya erişim kontrollerini atlatmaya yönelik değişiklik yapılmaz.
-- APK'dan elde edilen kaynaklar orijinal proje kaynaklarıyla aynı kabul edilmemelidir; decompile çıktısı kayıplı ve eksik olabilir.
-
-## İş akışı
-
-`.github/workflows/apk-recovery.yml` dosyası GitHub Actions üzerinde Java 21, APKTool ve JADX kurulumunu yapar. APK `input/` klasörüne eklendiğinde iş akışı tetiklenir. Başarılı çalışmada kurtarma ZIP'i Actions artifact olarak yayımlanır.
+- API anahtarı, token, parola, keystore veya kişisel veri commit edilmemelidir.
+- Build başarısı gerçek cihazda yayın oynatmanın başarılı olduğunu kanıtlamaz. Her test seviyesi ayrı raporlanmalıdır.
+- Büyük APK/ZIP dosyaları kaynak deposuna eklenmemeli; GitHub Actions artifact veya güvenli dosya alanı kullanılmalıdır.
+- Eski APK'dan çıkarılan decompile kaynakları orijinal Android Studio/Gradle kaynak kodu değildir.
