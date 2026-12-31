@@ -299,3 +299,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Ana ekranda kategori dizisi hâlâ önceki sırada; kullanıcının istediği ilk altılı sıra Ulusal, Haber, Belgesel, Çizgi Film, Müzik, Spor. Ulusal ve Haber kanal sıralamaları PROJECT_TODO.md içine tam liste olarak kaydedildi.
 - Sağ üst çıkış düğmesinde ⏻ karakteri mevcut; arka plan hâlâ kırmızı daire. Simgeden ziyade butonun görsel tasarımı açık.
 - APK workflow push ile independent-player/** değişikliklerinde tetikleniyor. Bu nedenle bu oturumda kaynak koduna dokunulmadı, build tetiklenmedi. Actions compute/runner durumu doğrulanmadan kaynak commit'i atılmayacak.
+
+
+## 2026-12-31 — Tablet ve Android TV Box tam ekran kategori geçişi kaydı
+- Kullanıcının cihaz denemesi geri bildirimi: tablet ve Android TV Box tam ekranda kategoriler arasında kullanışlı geçiş sağlamıyor; mobilde bu işlev mevcut.
+- PROJECT_TODO.md D bölümüne tablet ve TV Box için ayrı açık işler eklendi. TV Box kaynak kodunda drawer/D-pad bulunması tamamlandı kabul edilmeyecek; kullanılabilirlik ve gerçek cihaz testi şart.
+- Tablet için dokunmatik panel, portre/yatay uyumu ve oynatmayı koruma; TV Box için sol panel, D-pad, OK, Back davranışı ve odak görünürlüğü netleştirildi. Telefon davranışı korunacak.
+- Bu işlem yalnızca Markdown dokümantasyon kaydıdır. Java/Gradle kaynakları değiştirilmedi, APK derlenmedi ve Actions build tetiklenmedi.
