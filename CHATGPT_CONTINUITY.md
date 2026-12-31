@@ -211,3 +211,13 @@ Bu bölüm önceki sürüm kayıtlarını günceller. Eski kayıtlar tarihsel ba
 
 ### Açık ürün sorunu
 YouTube canlı yayınlarının uygulama içinde siyah ekranda kalması hâlâ çözülmemiştir. Harici tarayıcıya yönlendirmeyi çözüm olarak sunma; gerçek cihaz testi olmadan başarılı de. TRT Belgesel ve TV100 gibi kullanıcının çalıştığını bildirdiği yayınları koru; Tele1'i geri ekleme.
+
+
+## 11. KANAL YÖNETİMİ TALEBİ — 2026-12-31
+
+Kullanıcı yeni özellik olarak kanal sıralamasını değiştirme (yukarı/aşağı), kullanılmayan kanalları silme, M3U/M3U8 URL'sinden yeni kanal listesi içe aktarma ve tek yayın URL'siyle kanal ekleme istedi.
+
+Ayrıntılı teknik gereksinimler: `CHANNEL_MANAGEMENT_SPEC.md`.
+Yeni oturum başlangıç adımları: `NEXT_SESSION_HANDOFF.md`.
+
+**Durum:** Bu özellik henüz kaynak koda uygulanmadı, build edilmedi ve gerçek cihazda test edilmedi. Talep proje hafızasına kaydedildi. Uygularken mevcut çalışan yayınları ve alternatifleri koru; kullanıcı sıralamasını kategori otomatik sıralamasından sonra uygula; silinen kanalları yerel gizleme listesinde tut; M3U içe aktarmayı varsayılan listeyi ezmeden kullanıcı listesine ekle. Kabul testleri spec dosyasındadır.
