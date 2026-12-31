@@ -1,4 +1,4 @@
-// Build target: 1.8.33; in-app YouTube WebView hardware and renderer improvements.
+// Build target: 1.8.34; in-app YouTube WebView hardware and renderer improvements.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,7 +7,7 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 57
+        versionCode 58
         versionName '1.8.33'
     }
     buildFeatures { buildConfig true }
