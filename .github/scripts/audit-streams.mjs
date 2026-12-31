@@ -93,6 +93,9 @@ for (const raw of playlist.split(/\r?\n/)) {
     if (appChannelName) appChannelKeys.add(normalizeChannelKey(appChannelName));
   }
 }
+// Explicitly audit the cinema/sports entries from the user-provided rideordie16 list,
+// even when they are not yet part of the installed app playlist.
+for (const name of ["CINE5 TV", "beIN SPORTS HABER"]) appChannelKeys.add(normalizeChannelKey(name));
 for (const pattern of [
   /addChannelIfMissing\(list,\s*"([^"]+)"/g,
   /addGunesChannel\(list,\s*"([^"]+)"/g,
