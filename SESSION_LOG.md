@@ -144,3 +144,12 @@ Kullanıcı uygulamada kanal sıralamasını yukarı/aşağı değiştirme, kull
 - GitHub Free Actions compute kotası önceki Billing görüntüsünde 12/12 USD doluydu, billable usage 0 USD idi. Yenilenme tarihi hesap faturalandırma döneminden kontrol edilmeli; 1 Ocak kesin varsayılmamalı.
 - Yeni oturum talimatı: önce beş devamlılık belgesini oku, branch HEAD ve son Actions run/artifact durumunu canlı doğrula, kullanıcıya geçmişi tekrar anlattırma, mevcut kodu/commitleri koru. Kota/runner izin verdiğinde aynı workflow'dan APK ve kaynak ZIP üret; artifact, package/version ve SHA-256 doğrula.
 - Açık işler: APK build, YouTube siyah görüntü teşhisi, tablet/TV Box/D-pad, HLS ve kalite kalıcılığı gerçek cihaz testleri. Bunlar tamamlandı olarak işaretlenmedi.
+
+
+## 2026-12-31 TV kumandasıyla kanal değiştirme güncellemesi
+- Kullanıcı TV Box üzerinde uygulamayı denedi; kullanımın iyi olduğunu, kumandadaki CH+/CH- veya yön tuşlarıyla kanal sıralı geçişi istediğini belirtti.
+- `MainActivity.java` içine uzaktan kumanda kanal geçişi eklendi: CH+/CH-, Page Up/Down ve Media Previous/Next önceki/sonraki kanala geçer; tam ekran TV modunda kanal çekmecesi kapalıyken DPAD yukarı/aşağı anında kanal değiştirir. Çekmece açıkken DPAD yukarı/aşağı mevcut kanal seçimini sürdürür; OK/Enter seçimi oynatır.
+- Kanal listesi başı/sonunda geçiş döngüseldir. Tuş basılı tutulduğunda repeat olayları yoksayılır; her fiziksel basış bir kanal ilerletir.
+- Sürüm hedefi 1.8.36, versionCode 60 olarak yükseltildi; APK workflow sürüm doğrulaması ve artifact adları eşitlendi.
+- İlgili kaynak commitleri: `7d571772386bea7e97c2fe27929c70ba99f34ab0`, `918ec278d97d98e6043c115552328ac961e60553`, `0227653da2ec1fbf65fcf12c4322de96cd4f83ac`.
+- ÖNEMLİ: Bu değişiklik kaynakta commit edilmiştir; henüz APK derlemesi ve fiziksel TV Box kumandası testi yapılmamıştır. Sonraki oturumda önce Android build ve gerçek kumanda tuş eşlemesi doğrulanmalı; cihazın CH tuşları farklı keycode gönderiyorsa logcat ile tespit edilmelidir.
