@@ -269,3 +269,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Ana kayıt commit'i: `1d1e643ebc2a2965182eaa66167d93f8cd186262`.
 - Devamlılık kaydı commit'i: `e8671c5f3217ee323e20dfe0fa914c2ce0261514`.
 - Build başlatılmadı; Actions kotasının yenilendiği doğrulanmış değil.
+
+
+## 2026-12-31 — Ana ekran kategori sırası ve güç butonu talebi
+- Kullanıcının ekran görüntüsüne göre ana ekran kategori kutucuklarının ilk altılı sırası PROJECT_TODO.md D bölümüne eklendi: Ulusal, Haber, Belgesel, Çizgi Film, Müzik, Spor.
+- Sağ üstteki düz kırmızı dairenin uluslararası güç/açma-kapama simgeli (⏻), işleviyle tutarlı bir butona dönüştürülmesi talebi kaydedildi.
+- Kullanıcıdan ayrıca gelecek kanal sıralama isteği için yer tutucu not eklendi; ayrıntılar varsayılmadı.
+- Bu oturumda uygulama kaynak kodu değiştirilmedi, APK build başlatılmadı; talepler yalnızca GitHub görev ve devamlılık kayıtlarına işlendi.
