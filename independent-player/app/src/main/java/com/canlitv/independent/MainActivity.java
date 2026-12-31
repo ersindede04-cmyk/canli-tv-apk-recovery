@@ -1285,7 +1285,7 @@ public class MainActivity extends Activity {
                 addDirectBackup(c, "Doğuş CDN yedek", "https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469");
                 addDirectBackup(c, "Doğuş 720p yedek", "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469");
                 addDirectBackup(c, "Geoblock HLS alternatifi", "https://dogus-blackout.daioncdn.net/tlctv_geoblock.smil/playlist.m3u8");
-                addDirectBackup(c, "Eski DYG yayın", "http://dygvideo.dygdigital.com/live/hls/tlctvdai?m3u8");
+                addDirectBackup(c, "360p · DYG alternatif", "http://dygvideo.dygdigital.com/live/hls/tlctvdai?m3u8");
             } else if (key.equals("dmax")) {
                 addDirectBackup(c, "Önceki Doğuş Live CDN", "https://dogus-live.daioncdn.net/dmax/dmax.m3u8");
                 addDirectBackup(c, "Doğuş 720p", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7");
@@ -1293,7 +1293,7 @@ public class MainActivity extends Activity {
                 addDirectBackup(c, "Doğuş CDN yedek", "https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7");
                 addDirectBackup(c, "Doğuş 720p yedek", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7");
                 addDirectBackup(c, "Tulix HLS alternatifi", "https://trn03.tulix.tv/gt-dmax-tv/index.m3u8");
-                addDirectBackup(c, "Eski DYG yayın", "http://dygvideo.dygdigital.com/live/hls/dmaxdai?m3u8");
+                addDirectBackup(c, "360p · DYG alternatif", "http://dygvideo.dygdigital.com/live/hls/dmaxdai?m3u8");
             }
         }
     }
@@ -1436,6 +1436,11 @@ public class MainActivity extends Activity {
         addVariant(list, "Bloomberg HT", "720p", "https://ciner.daioncdn.net/bloomberght/bloomberght_720p.m3u8");
 
         addVariant(list, "Bengü Türk", "720p", "https://tv.ensonhaber.com/benguturk/benguturk_720p.m3u8");
+        
+        // 31.12.2026 toplu M3U denetimi: TV100 master içinden FFprobe ile doğrulanan sabit kalite seçenekleri.
+        addVariant(list, "TV100", "360p", "https://tv.ensonhaber.com/tv100/tv100_360p.m3u8");
+        addVariant(list, "TV100", "720p", "https://tv.ensonhaber.com/tv100/tv100_720p.m3u8");
+        addVariant(list, "TV100", "1080p", "https://tv.ensonhaber.com/tv100/tv100_1080p.m3u8");
 
         addVariant(list, "24 TV", "480p", "https://kanal24-live.lg.mncdn.com/kanal24_turkmedya/live_480p1250000kbps/index.m3u8");
 
