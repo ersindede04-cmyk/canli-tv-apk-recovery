@@ -140,3 +140,11 @@ DIRECT|Sözcü TV playlist candidate|https://raw.githubusercontent.com/tecotv202
 DIRECT|CINE5 TV|https://cdn-cine5tv.yayin.com.tr/cine5tv/cine5tv/playlist.m3u8
 DIRECT|CINE1 TV|https://live.artidijitalmedya.com/artidijital_cine1/cine1/playlist.m3u8
 DIRECT|beIN SPORTS HABER|https://tgn.bozztv.com/dvrfl05/gin-beinsportshaber/tracks-v1a1/mono.m3u8
+
+# 2026-12-31: user-reported device playback failures — recheck only addresses already present in the supplied candidate playlists.
+DIRECT|CNN Türk mono HLS alternate|http://85.117.61.84/cnnturk/tracks-v1a1/mono.m3u8
+DIRECT|Sözcü TV mono TS HLS alternate|https://helga.iptv2022.com/szc_tv/tracks-v1/mono.ts.m3u8
+DIRECT|TLC DYG 360p from supplied legal list|http://dygvideo.dygdigital.com/live/hls/tlctvdai?m3u8
+DIRECT|DMAX DYG 360p from supplied legal list|http://dygvideo.dygdigital.com/live/hls/dmaxdai?m3u8
+DIRECT|TLC Daion 720p from supplied list|https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469
+DIRECT|DMAX Daion 720p from supplied list|https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7
