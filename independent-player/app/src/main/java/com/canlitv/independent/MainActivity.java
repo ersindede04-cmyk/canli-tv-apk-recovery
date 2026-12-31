@@ -1081,6 +1081,12 @@ public class MainActivity extends Activity {
         return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
+    // Kalıcı kanal kara listesi: Tele1 yayını sona erdiği için hiçbir M3U/uzak/yedek kaynaktan alınmaz.
+    private boolean isExcludedChannelName(String name) {
+        String key = normalizeChannelName(name == null ? "" : name);
+        return key.equals("tele1") || key.startsWith("tele1");
+    }
+
     private void loadPlaylist(String address) {
         boolean bundled = DEFAULT_PLAYLIST_URL.equals(address);
         if (!bundled && !(address.startsWith("https://") || address.startsWith("http://"))) {
@@ -1119,7 +1125,7 @@ public class MainActivity extends Activity {
                             String stream = URI.create(address).resolve(line).toString();
                             String channelKey = normalizeChannelName(name);
                             // Kullanıcının kaldırılmasını istediği kanallar hiçbir M3U kaynağından içeri alınmaz.
-                            if (channelKey.equals("lifetv") || channelKey.equals("meltemtv")) continue;
+                            if (isExcludedChannelName(name) || channelKey.equals("lifetv") || channelKey.equals("meltemtv")) continue;
                             // M3U kaynağında DMAX adıyla yanlışlıkla TLC akışı eşleştirilmişti.
                             if (channelKey.equals("dmax") && stream.toLowerCase(Locale.US).contains("/tlc/")) continue;
                             if (channelKey.equals("tlc") && stream.toLowerCase(Locale.US).contains("/dmax/")) continue;
@@ -1184,6 +1190,10 @@ public class MainActivity extends Activity {
     // Merge duplicate channel records and canonicalize categories before rendering.
     // This keeps a category in one contiguous section even when an M3U interleaves groups.
     private void normalizeAndGroupChannels(ArrayList<Channel> list) {
+        // Son güvenlik katmanı: herhangi bir ekleme/uzak kaynak Tele1'i yeniden sokamaz.
+        for (int i = list.size() - 1; i >= 0; i--) {
+            if (isExcludedChannelName(list.get(i).name)) list.remove(i);
+        }
         ArrayList<Channel> merged = new ArrayList<>();
         for (Channel incoming : list) {
             if (incoming == null || incoming.name == null || incoming.name.trim().isEmpty()
@@ -1528,8 +1538,6 @@ public class MainActivity extends Activity {
         addChannelIfMissing(list, "TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8", "Spor");
         addChannelIfMissing(list, "TRT Spor Yıldız", "https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8", "Spor");
         // İlave eksik ulusal, haber, spor ve çocuk kanalları; yayın adaylarıdır, cihazda oynatma testi gerekir.
-        addChannelIfMissing(list, "Tele1", "https://tele1-live.ercdn.net/tele1/tele1.m3u8", "Haber");
-        addVariant(list, "Tele1", "1080p alternatif", "https://tele1-live.ercdn.net/tele1/tele1_1080p.m3u8");
         addChannelIfMissing(list, "TVNET", "https://tvnet-live.lg.mncdn.com/tvnet/tvnet/playlist.m3u8", "Haber");
         addVariant(list, "TVNET", "MNCDN alternatif", "https://mn-nl.mncdn.com/tvnet/tvnet/playlist.m3u8");
         addChannelIfMissing(list, "Akit TV", "https://akittv-live.ercdn.net/akittv/akittv_720p.m3u8", "Haber");
@@ -1763,7 +1771,7 @@ public class MainActivity extends Activity {
                     try {
                         String stream = URI.create(REMOTE_SOURCE_URL).resolve(line).toString();
                         String channelKey = normalizeChannelName(name);
-                        if (!channelKey.equals("lifetv") && !channelKey.equals("meltemtv")
+                        if (!isExcludedChannelName(name) && !channelKey.equals("lifetv") && !channelKey.equals("meltemtv")
                                 && stream.startsWith("https://") && isTrustedStreamHost(stream)
                                 && !name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains("sözcü")) {
                             result.add(new Channel(name, stream, group, logo));
