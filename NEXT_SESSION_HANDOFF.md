@@ -237,3 +237,12 @@ Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT h
 - Ulusal ve Haber kategori kanal sıralamalarının eksiksiz ve kesin listeleri PROJECT_TODO.md dosyasının sonundaki 2026-12-31 kaydında bulunuyor. Kanal adlarını M3U kataloğuyla eşleştir; olmayan kanalları uydurma.
 - ÖNEMLİ: .github/workflows/independent-apk.yml, independent-player/** push'unda otomatik çalışıyor. GitHub Actions kota/runner uygunluğu doğrulanmadan kaynak dosyası değişikliğini branch'e push ederek workflow tetikleme. Son doğrulanmış build engeli Actions runner başlangıç başarısızlıklarıydı; eski APK'yı yeni sürüm gibi sunma.
 - Bu oturumda yalnızca görev/oturum kayıtları güncellenecek; kaynak kodu, Gradle veya workflow değişikliği yapılmayacak ve APK build başlatılmayacak.
+
+
+## 2026-12-31 — Tablet ve Android TV Box tam ekran kategori geçişi: kullanıcı deneyimi açığı
+- Kullanıcı, tablet ve Android TV Box üzerinde yaptığı denemelerde tam ekran modundayken kategoriler arasında kullanışlı geçiş yolu olmadığını; bu işlevin mobilde bulunduğunu bildirdi.
+- Bu geri bildirim, kaynak kodunda TV Box drawer/D-pad işleyişi bulunmasına rağmen gerçek kullanımın yeterli olmadığını gösteriyor. Mevcut kodun varlığı çözüm veya tamamlanma kanıtı değildir.
+- Sonraki geliştirme: tablette dokunmatik, kolay açılan tam ekran kategori paneli; portre/yatay uyumu ve oynatmayı koruma. TV Box'ta kolay açılan sol panel, D-pad kategori odağı, OK seçimi, kanal listesine geçiş ve Back ile önce paneli kapatma. Her iki platformda gerçek cihaz testi yapılmalı.
+- Telefon kategori geçişi korunmalı ve regresyon testi yapılmalı.
+- Bu maddeler PROJECT_TODO.md D bölümüne açık işler olarak kaydedildi. Henüz kaynak kodu değiştirilmedi, cihaz testi yapılmadı ve APK build başlatılmadı.
+- Kaynak koduna push öncesinde GitHub Actions compute/runner kotası ve kullanılabilirliği doğrulanmalı; dokümantasyon güncellemesi build tetiklemek için kullanılmamalı.
