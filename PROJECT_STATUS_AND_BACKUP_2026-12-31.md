@@ -115,3 +115,10 @@ GitHub Billing ekranından kullanıcı tarafından paylaşılan değerler:
 - Mevcut çalışan HLS bağlantılarını ve kanal listesini koru.
 - Her kaynak değişikliğinden sonra derleme ve mümkünse cihaz testi yap.
 - Başarısız veya hiç başlamamış workflow'u başarılı build olarak raporlama.
+
+
+## Son eklenen durum (31.12.2026)
+- Kanal yönetimi kodu eklendi ve commit edildi. Ayrıntı CHANNEL_MANAGEMENT_SPEC.md ve PROJECT_TODO.md içinde.
+- Sürüm 1.8.35 / versionCode 59. APK workflow'u APK ve tam kaynak ZIP artifact üretmek üzere güncellendi.
+- Build run 52922357009 son kontrolde queued, henüz APK veya ZIP artifact yok.
+- YouTube ses var/görüntü siyah hatası açık; cihaz teşhisi ve player değişikliği tamamlanmadı.
