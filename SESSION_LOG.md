@@ -51,3 +51,19 @@ Bu günlük kronolojik tutulur. Her oturum sonunda yeni bölüm ekle; önceki ka
 ### Açık işler / sıradaki adım
 - ...
 ```
+
+## 2026-12-31 — Kalıcı ChatGPT proje hafızası GitHub'a yazıldı
+
+### Yapılan yedekleme
+- `CHATGPT_CONTINUITY.md` oluşturuldu: yeni ChatGPT hesabının projeyi tek dosyada anlayabilmesi için ana hafıza belgesi.
+- `NEXT_SESSION_HANDOFF.md` güncellendi: yeni oturumun ilk adımları ve kaldığımız yer.
+- `SESSION_LOG.md` oluşturuldu ve bu kayıtla güncellendi.
+- `DEVELOPMENT_BACKUP_INDEX.md` güncellendi: belgeler, sürümler, APK hash ve workflow/artifact dizini.
+- `README.md` güncellendi: yeni ChatGPT oturumunun ilk okuyacağı dosyalara yönlendirme eklendi.
+- Tüm değişiklikler aktif `feature/tivimate-interface-redesign` dalına commit edildi.
+- GitHub'dan dosyalar tekrar okunarak varlıkları ve içerikleri doğrulandı.
+
+### Hesap değişimi notu
+- Repo Private olduğu için yeni ChatGPT hesabında GitHub bağlantısının aynı depoya erişim izni olmalı. Yeni hesapta GitHub connector/uygulama bağlantısı kurulmalı ve bu depoya erişim yetkilendirilmeli.
+- ChatGPT hesapları arasında sohbet geçmişi veya kişisel hafıza otomatik taşınmaz. Bu yedek belgeleri ve GitHub kaynak kodu devamlılık için kalıcı referanstır.
+- Kullanıcı yeni oturumda bu depoyu gösterip `CHATGPT_CONTINUITY.md` dosyasını okumasını istemeli; örnek uygulama APK'sını veya mağaza bağlantısını sonra paylaşmalı.
