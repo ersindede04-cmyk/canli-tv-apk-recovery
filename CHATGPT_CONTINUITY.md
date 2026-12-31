@@ -329,10 +329,10 @@ Kullanıcı, TV Box'ta soldaki kategori menüsünün daha kolay açılmasını v
 Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 
 - Aktif dal: feature/tivimate-interface-redesign.
-- Güncel branch HEAD: 5285568684f1d46e9e98db11094092b42adc5476.
+- Bu oturumun başlangıç HEAD doğrulaması: 5285568684f1d46e9e98db11094092b42adc5476 (ardından yalnızca dokümantasyon commit'leri eklendi).
 - Depo görünürlüğü: Private.
 - Son kaynak değişikliği: 4fbd5325464e9d41d497483a39dec531e39d6d44. Disney Channel M3U kaydı ve yayın URL'si kaldırıldı.
-- Son HEAD dokümantasyon commit'i: 5285568684f1d46e9e98db11094092b42adc5476.
+- Bu kontrolün başında görülen HEAD: 5285568684f1d46e9e98db11094092b42adc5476; aşağıdaki belge güncellemeleri sonrasında branch HEAD yeniden doğrulanmalıdır.
 - M3U yeniden okundu; Disney Channel adı veya akış URL'si kalmadı. Başka Disney markalı kanalları kaldırma kararı yoktur.
 - Sürüm hedefi: 1.8.37 / versionCode 61; package com.canlitv.independent.
 - Açık sürüm uyuşmazlığı: independent-player/app/build.gradle içinde versionCode 61, versionName 1.8.36. Workflow 1.8.37 bekliyor. Build öncesi düzeltilecek.
