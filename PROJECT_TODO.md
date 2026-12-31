@@ -82,3 +82,10 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 3. Derleme/otomatik kontrolleri çalıştır. Runner engeli nedeniyle yapılamayan testleri açıkça belirt.
 4. YouTube ve akış denetimi sorunlarını ayrı iş olarak sürdür.
 5. Runner engeli çözüldüğünde APK + kaynak ZIP üret, metadata/hash/artifact doğrula.
+
+
+## YouTube siyah ekran / yalnızca ses hatası (yeni gözlem)
+- [ ] TLC ve DMAX canlı yayınlarında bazı denemelerde ses geliyor ancak görüntü siyah kalıyor. Bu, yayın sayfası/akışının kısmen açıldığını; sorunun video yüzeyi, WebView/Chromium donanım hızlandırması veya codec çözümleme tarafında olabileceğini düşündürüyor.
+- [ ] YouTube hata ayıklamasında ses ve görüntü durumunu ayrı kaydet: WebView console, media playback, render-process, video surface ve cihaz WebView/Android sürümü.
+- [ ] HLS/Media3 oynatımını değiştirmeden YouTube WebView için kontrollü test matrisi oluştur; yalnızca testle doğrulanan değişiklikleri koru.
+- [ ] Gerekirse Umay Multi TV referans APK'sındaki YouTube oynatıcı yaklaşımını incele; mevcut uygulamaya doğrudan kopyalamadan lisans/uyumluluk denetimi yap.
