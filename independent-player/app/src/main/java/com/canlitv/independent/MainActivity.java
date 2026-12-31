@@ -5,6 +5,8 @@ import android.content.pm.ActivityInfo;
 import android.content.Intent;
 import android.app.AlertDialog;
 import android.webkit.WebChromeClient;
+import android.webkit.CookieManager;
+import android.webkit.WebViewClient;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
 import android.app.Dialog;
