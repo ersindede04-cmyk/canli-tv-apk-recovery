@@ -158,3 +158,20 @@ Bu bölüm, aşağıdaki eski sürüm/commit notlarıyla çelişirse esas alınm
 - Sürüm hedefi 1.8.37 / versionCode 61 olarak yükseltildi; APK workflow doğrulama ve artifact adları güncellendi.
 - Kaynak commit: `b0831af44d9bcde41cf698057e3d7696bc3f9573`; build config commit: `e3664a6dcd9875c8616adce1614173ec9fc799c9`; workflow commit: `608ee7b4d53bd16b21d32e60cbef9f2058a000f7`.
 - Henüz derleme ve fiziksel TV Box testi yapılmadı. Özellikle cihazın rakam tuşlarının Android KeyEvent kodları ve kanal listesinin görünen sırası ile indeks sırası eşleşmesi doğrulanmalı.
+
+
+## CANLI DURUM DOĞRULAMASI — 31.12.2026 (bu oturum)
+Bu bölüm, aynı dosyadaki daha eski sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
+
+- GitHub API üzerinden aktif dal doğrulandı: `feature/tivimate-interface-redesign`.
+- Branch HEAD: `f833c4a450a402ad58b697f58453182801e829c0` — `docs: add mandatory TV remote channel tasks`.
+- HEAD'in ebeveyni: `00b8fe3bd7b5ff492ba26f47a90dabc5cfadbdfb`.
+- Güncel özellik kaynak commit'i: `b0831af44d9bcde41cf698057e3d7696bc3f9573` (sayı tuşlarıyla kanal seçimi). Sürüm yapılandırma commit'i: `e3664a6dcd9875c8616adce1614173ec9fc799c9`. Workflow commit'i: `608ee7b4d53bd16b21d32e60cbef9f2058a000f7`.
+- Güncel kaynak hedefi: versionCode 61. Workflow 1.8.37 bekliyor ve artifact adları 1.8.37/code61. **ÖNEMLİ TESPİT:** `independent-player/app/build.gradle` dosyasındaki `versionName` hâlâ `1.8.36`; 1.8.37 olarak düzeltilmesi gerekiyor. Bu nedenle runner açıldığında mevcut workflow APK doğrulama adımında başarısız olacaktır. Kota/runner engeli sürerken yeni push/build tetikleyip boşuna deneme yapılmadı; bu düzeltme ilk build öncesi yapılmalı.
+- Repo API yanıtında `private: true`; gizlilik korunuyor.
+- Son iki build run: `52931038359` (#285, commit `e3664a6...`) ve `52931045052` (#286, commit `608ee7b...`). İkisi de completed/failure. Her ikisinde de job `steps: null`, `logs_url: null`; artifact listesi boş. Job log indirme isteği de kullanılabilir log döndürmedi. Önceki run `52930945132` de aynı şekilde başarısız ve artifactsiz.
+- Bu kayıtlar Gradle derlemesinin başladığını değil, job'ın runner/başlangıç aşamasında kesildiğini gösteriyor. Kesin yeni hata metni alınamadı. Önceki kullanıcı Billing ekranında Actions compute kotası 12/12 USD dolu görünüyordu; bugünkü canlı veride kotanın yenilendiğine dair kanıt yok. Tarih 31 Aralık 2026 olduğundan yeni build başlatılmadı. 1 Ocak'ta yenilenme varsayım değil, Billing ekranından doğrulanacak.
+- Güncel APK ve kaynak ZIP artifact'i yok. Eski artifact'ler 1.8.37 build çıktısı değildir ve bu sürüm için teslimat olarak kullanılamaz.
+- Açık ürün işleri korunuyor: YouTube siyah ekran/ses var görüntü yok; kanal yönetimi cihaz testleri; tablet/yatay-dikey; TV Box D-pad/CH+/CH-; sayısal kanal seçimi; kanal numarası + ad OSD bandı; yayın/kalite kalıcılığı.
+- Sonraki işlem sırası: (1) Actions kotasının gerçekten yenilendiğini kontrol et; (2) build.gradle versionName değerini 1.8.37 yap ve workflow ile tutarlılığı doğrula; (3) tek APK build başlat; (4) package/version, APK boyutu, SHA-256 ve tam kaynak ZIP artifact'ini doğrula; (5) TV Box fiziksel kumanda testini ayrı kaydet.
+- Repo Private kalmalı; ücretli kullanım açma, ödeme yapma veya repo görünürlüğünü değiştirme.
