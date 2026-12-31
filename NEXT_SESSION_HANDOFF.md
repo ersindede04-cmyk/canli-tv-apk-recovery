@@ -210,3 +210,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Sonraki oturumda kullanıcıdan talepleri tekrar isteme. Önce `PROJECT_TODO.md` içindeki “KULLANICI İSTEKLERİ ANA KAYDI (2026-12-31)” bölümünü oku ve aynı sıralamayı koruyarak devam et.
 - Sabit başlangıç noktası: branch `feature/tivimate-interface-redesign`; bu kayıt öncesi HEAD `1af9708edcbe9cef2c1c675210e30725fe210e44`. Ana kayıt commit'i ayrıca doğrulanmalı.
 - Actions kotası yenilenmesi hâlâ doğrulanmadan build başlatılmayacak. Kota yenilenirse önce Gradle versionName 1.8.36 → 1.8.37 düzeltilecek; versionCode 61 korunacak; ardından tek build çalıştırılacak.
+
+
+### 2026-12-31 ek kullanıcı arayüzü talepleri
+- Ana ekran kategori kutucuklarının ilk altılı sırası: **Ulusal → Haber → Belgesel → Çizgi Film → Müzik → Spor**. Diğer mevcut kategoriler korunacak.
+- Sağ üstteki düz kırmızı daire, uluslararası güç/açma-kapama simgesi (⏻) taşıyan, görünümü ve davranışı tutarlı gerçek bir butona dönüştürülecek.
+- Kullanıcı ayrıca kanal sıralamasına ilişkin yeni bir talep iletecek; ayrıntıları gelmeden kapsam veya davranış uydurulmayacak.
+- Ayrıntılı maddeler PROJECT_TODO.md içindeki D bölümüne eklendi. Bu talepler henüz kodlanmadı veya test edilmedi.
