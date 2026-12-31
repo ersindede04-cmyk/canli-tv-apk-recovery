@@ -324,3 +324,41 @@ Kullanıcı, TV Box'ta soldaki kategori menüsünün daha kolay açılmasını v
 
 ### Kanal listesi güncellemesi
 - 2026-12-31: Disney Channel kullanıcı talebiyle iptal edildi. `channels-tr.m3u` içindeki kanal kaydı ve akış URL'si kaldırıldı. APK derlemesi/cihaz testi henüz yapılmadı.
+
+## CANLI DOĞRULAMA EKİ — 31.12.2026 13:12 Türkiye saati
+Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
+
+- Aktif dal: feature/tivimate-interface-redesign.
+- Güncel branch HEAD: 5285568684f1d46e9e98db11094092b42adc5476.
+- Depo görünürlüğü: Private.
+- Son kaynak değişikliği: 4fbd5325464e9d41d497483a39dec531e39d6d44. Disney Channel M3U kaydı ve yayın URL'si kaldırıldı.
+- Son HEAD dokümantasyon commit'i: 5285568684f1d46e9e98db11094092b42adc5476.
+- M3U yeniden okundu; Disney Channel adı veya akış URL'si kalmadı. Başka Disney markalı kanalları kaldırma kararı yoktur.
+- Sürüm hedefi: 1.8.37 / versionCode 61; package com.canlitv.independent.
+- Açık sürüm uyuşmazlığı: independent-player/app/build.gradle içinde versionCode 61, versionName 1.8.36. Workflow 1.8.37 bekliyor. Build öncesi düzeltilecek.
+
+### Actions canlı durumu
+- En yeni APK workflow run #292, ID 52940757881, kaynak commit 4fbd5325464e9d41d497483a39dec531e39d6d44; 31.12.2026 09:35:34 UTC. Sonuç failure.
+- Run #292 job ID 163906091375; steps null ve logs_url null. Artifact listesi boş. Gradle adımlarının başladığına dair kanıt yok; APK üretilmedi.
+- Önceki APK run #291 (52940426272) ve #290 (52934586190) da failure; job adımları null ve artifact yok.
+- Son stream audit run #172 (52940757886) failure; yeni audit rapor artifact'i yok.
+- 1.8.37/code61 için doğrulanmış APK ve tam kaynak ZIP artifact'i yok. Eski 1.8.27 ve daha eski artifact'ler güncel sürüm değildir.
+
+### Kota / build kararı
+- Önceki kullanıcı Billing ekranında Actions compute dahil kotası 12/12 USD dolu, billable usage 0 USD görünüyordu; runner hatası ayrıca hesap ödemeleriyle ilgili kısıt bildirmişti.
+- Bu oturumda GitHub connector üzerinden güncel Billing/Actions kullanım ekranına erişilemedi. Ücretsiz compute kotasının yenilendiği doğrulanamadı.
+- Kota yenilenmesi Billing ekranında doğrulanmadan yeni build tetiklenmeyecek. Tekrarlı deneme yapılmayacak.
+- Ödeme, ücretli plan, public repo veya görünürlük değişikliği yapılmayacak.
+
+### Korunan açık işler
+- YouTube uygulama içi siyah ekran/ses var görüntü yok sorunu çözülmedi. Kapsam: TLC, DMAX, CNN Türk, Sözcü TV, Akit TV, TVNET. Harici tarayıcı/YouTube uygulamasına yönlendirme çözüm sayılmayacak.
+- Kanal yönetimi, telefon/tablet yerleşimleri, yatay/dikey kullanım ve Android TV Box kumanda/D-pad, CH+/CH-, sayı tuşları, OSD ve tam ekran kategori menüsü fiziksel cihazlarda doğrulanmayı bekliyor.
+- Disney Channel kaldırma değişikliği kaynakta yapıldı; başarılı APK ve cihaz testi henüz yok.
+- Gelecekteki her yeni kullanıcı ihtiyacı PROJECT_TODO.md içindeki tek birleştirilmiş backlog'a eklenmeli. Yinelenen maddeler mevcut görevle birleştirilmeli; devamlılık belgeleri yalnızca kısa özet taşımalı.
+
+### Sıradaki güvenli işlem sırası
+1. GitHub Billing > Actions ekranında dahil compute kotasının yenilendiğini doğrula; doğrulanmadıysa build başlatma.
+2. Kota yenilendikten sonra app/build.gradle versionName değerini 1.8.37 yap; versionCode 61 ve workflow ile eşleştir.
+3. Tek APK workflow çalıştırması başlat; job adımları, loglar ve artifact'leri incele.
+4. Başarılıysa package, versionName, versionCode, APK boyutu, SHA-256 ve tam kaynak ZIP'i doğrula.
+5. YouTube ve cihaz testlerini APK build başarısından ayrı doğrula; fiziksel cihaz testi olmadan oynatma/uzaktan kumanda başarısı iddia etme.
