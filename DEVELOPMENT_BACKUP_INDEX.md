@@ -1,47 +1,64 @@
-# CANLI TV geliştirme yedek indeksi
+# DEVELOPMENT_BACKUP_INDEX.md — CANLI TV proje yedek dizini
 
-Güncelleme: 2026-12-30
+Son güncelleme: 2026-12-31
+Depo: https://github.com/ersindede04-cmyk/canli-tv-apk-recovery
+Aktif geliştirme dalı: `feature/tivimate-interface-redesign`
+Son bilinen kaynak commit: `98b9e30e1f454096e17e25d9c49090ff6a44ec57`
 
-## GitHub deposu
-- https://github.com/ersindede04-cmyk/canli-tv-apk-recovery
-- Ana dal: `main`
-- Bağımsız uygulama geliştirme dalı: `release-1.8.5-thematic-channels`
-- Diğer dal: `independent-android-player`
+## ChatGPT'nin kaldığı yerden devam etmesi için
 
-## Kalıcı oturum belgeleri
-- `NEXT_SESSION_HANDOFF.md`: Yeni oturumda ilk okunacak, iki projeyi ayıran devam talimatları.
-- `DEVELOPMENT_BACKUP_INDEX.md`: Bu indeks.
-- `RECOVERY_STATUS.md`: Eski 3.2 APK kurtarma iş akışı ve önceki durum kaydı. Bu dosyanın eski bölümleri tarihsel kayıt niteliğindedir; en güncel sonuçlar devir belgesindedir.
-- `.github/workflows/apk-recovery.yml`: 3.2 APK parçalarını birleştirme, APKTool/JADX kurtarma ve APK denemesi workflow'u.
-- `input/README.md`: Büyük APK'nın parçalara ayrılmış girdi düzeni.
+- **`CHATGPT_CONTINUITY.md`**: Tek ana hafıza belgesi. Projenin amacı, kullanıcı kararları, kesin kanal korumaları, cihaz testleri, YouTube sorunu, kod konumları, sürüm ve açık işler.
+- **`NEXT_SESSION_HANDOFF.md`**: Yeni ChatGPT oturumunda ilk yapılacaklar ve kısa devir talimatı.
+- **`SESSION_LOG.md`**: Tarihli işlem günlüğü; her oturum sonunda ek kayıt.
+- **`DEVELOPMENT_BACKUP_INDEX.md`**: Bu dosya; yedeklerin ve kayıtların haritası.
+- **`RECOVERY_STATUS.md`**: Eski CANLI TV 3.2 APK kurtarma çalışmasının tarihsel durumu. Bağımsız 1.8.x uygulama ile karıştırma.
+- `.github/workflows/`: Build ve stream audit iş akışları.
+- Ana uygulama kaynakları: `independent-player/`.
 
-## APK ve Actions kayıtları
-| Çalışma | Workflow run | Artifact ID | Sonuç |
+## Aktif proje — bağımsız uygulama
+
+| Alan | Değer |
+|---|---|
+| Sürüm | 1.8.28 |
+| versionCode | 52 |
+| Package | `com.canlitv.independent` |
+| Dal | `feature/tivimate-interface-redesign` |
+| Son bilinen commit | `98b9e30e1f454096e17e25d9c49090ff6a44ec57` |
+| Ana Java | `independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java` |
+| M3U | `independent-player/app/src/main/assets/channels-tr.m3u` |
+
+## APK build kayıtları
+
+| Sürüm | Workflow run | Artifact ID | SHA-256 APK |
 |---|---:|---:|---|
-| Bağımsız Canlı TV 1.8.6 | 52803258687 | 18261878898 | Başarılı build |
-| 3.2 kaynak kurtarma | 52674285629 | 18208442892 | Kaynak kurtarma ve debug APK çıktıları |
-| Bağımsız akış denetimi | 52803162249 | Sonuç teyit edilecek | Önceki oturumda çalışıyordu |
-| Bağımsız akış denetimi | 52803258484 | Job 163445923983 | Önceki oturumda çalışıyordu |
+| 1.8.28 (52) | 52880410246 | 18293329986 | `06521b32429a392d3b035fb38f6369a991df50b2ddb3f942f5df5b55f36d05cf` |
+| 1.8.6 (30) — eski | 52803258687 | 18261878898 | `0e197124fbe6288227cc2ccc61cf53f5dc35bc436650000f9f974b649e1e6e2c` |
 
-## Bağımsız 1.8.6 APK
-- Dosya: `CanliTV-1.8.6.apk`
-- Boyut: 4,874,232 bayt
-- SHA-256: `0e197124fbe6288227cc2ccc61cf53f5dc35bc436650000f9f974b649e1e6e2c`
-- Package: `com.canlitv.independent`
-- versionName/versionCode: `1.8.6 / 30`
-- Önceki sohbet çalışma alanındaki yol: `/mnt/data/CanliTV-1.8.6.apk`
+1.8.28 artifact ZIP SHA-256: `19db6ddaa103def889a0231da8efa276f3f85525c99886f6b68440ce2f63f324`.
 
-## Eski 3.2 kurtarma
+## Açık stream audit
+
+- Run ID: `52880410215`
+- Run #: 146
+- Son kaydedilen durum: `in_progress`
+- Job ID: `163707454847`
+- Sonuç ve artifact yeni oturumda kontrol edilmeli.
+
+## Tarihsel 3.2 APK kurtarma
+
+- Workflow run: `52674285629`
+- Artifact ID: `18208442892`
 - Orijinal APK SHA-256: `eee97a187ca90bf41e8ac0c3e158a454efe359ccae6afea239c3dd0278da703f`
-- Kurtarma arşivi: `CANLI-TV-3.2-kaynak-ve-apk.zip` (279 MB)
-- Universal debug APK: `CANLI-TV-3.2-universal-debug.apk` (20,595,108 bayt)
-- Universal debug SHA-256: `f8d857e5f7cf21194ed6099808e99d6e764ae49797dd66236364698f9b7a4932`
-- Not: debug imza orijinal imza değildir; gerçek cihaz testi yapılmamıştır.
-- Not: Decompile çıktısı orijinal Android Studio/Gradle projesi değildir.
+- Universal debug APK SHA-256: `f8d857e5f7cf21194ed6099808e99d6e764ae49797dd66236364698f9b7a4932`
+- Bu, orijinal Android Studio projesi değildir; JADX çıktısı decompile edilmiş Java benzeri kaynaklardır.
+- Ayrıntılar `RECOVERY_STATUS.md` ve `CHATGPT_CONTINUITY.md` içinde.
 
-## Yedekleme politikası
-- Her yeni özellik/onarım ayrı ve açıklayıcı commit.
-- Her sürümde APK metadata + SHA-256 + Actions run/artifact ID.
-- Son oturumda alınan kararlar ve kalan işler `NEXT_SESSION_HANDOFF.md` içine yazılır.
-- APK ve büyük ZIP dosyaları repo içine değil, Actions artifact olarak saklanır.
-- Secret/credential/keystore dosyaları commit edilmez.
+## Yedekleme disiplini
+
+1. Her oturum sonunda `SESSION_LOG.md` dosyasına tarihli kayıt ekle.
+2. Önemli kullanıcı kararları veya yeni doğrulanmış teknik bulgular varsa `CHATGPT_CONTINUITY.md` güncelle.
+3. Sonraki oturumun ilk adımlarını `NEXT_SESSION_HANDOFF.md` içinde güncelle.
+4. Yeni build'de sürüm, versionCode, commit, run ID, artifact ID, APK boyutu ve SHA-256 kaydet.
+5. Build sonucu ile gerçek cihaz testi sonucunu birbirinden ayır.
+6. Secret, token, keystore, parola veya özel erişim anahtarlarını bu dosyalara yazma.
+7. Eski kayıtları silme; tarihsel bilgiler yeni durumla çelişiyorsa eski satırı “tarihsel” olarak işaretle.
