@@ -1,6 +1,6 @@
 # UMUT TV — Yapılacaklar Listesi
 
-Son güncelleme: 31.12.2026
+Son güncelleme: 31.12.2026 (TV kumanda görevleri eklendi)
 Depo: ersindede04-cmyk/canli-tv-apk-recovery
 Çalışma dalı: feature/tivimate-interface-redesign
 
@@ -16,11 +16,13 @@ Bu dosya, açık geliştirme, doğrulama ve teslimat işlerinin tek kayıt nokta
 - [x] Özel kanallar, gizlenen kanallar ve sıra bilgisini cihazda kalıcı tutma eklendi.
 - [x] M3U indirme/ayrıştırma hatasında mevcut kataloğu değiştirmeyen önizleme akışı eklendi.
 - [ ] Telefon, tablet ve Android TV kumandası/D-pad ile kullanılabilirlik testi.
+- [ ] TV kumandasında rakam tuşlarıyla doğrudan kanal numarası seçimini doğrula (ör. 1 ardından 2 = listedeki 12. kanal).
 Teknik kabul kriterleri: CHANNEL_MANAGEMENT_SPEC.md. Kod commit'leri: 81f99c6, 27a94be, f32f7c2. Derleme henüz tamamlanmadı; tüm maddeler build ve cihaz testinden sonra ancak doğrulanmış sayılacak.
 
 ## Öncelik 2 — APK ve kaynak ZIP teslimatı (yeni build tetiklendi, sonuç bekleniyor)
 - [ ] GitHub Actions runner/hesap engelini çözümle; workflow run 52890100522 ve tanılama run 52890234577 job başlamadan başarısız oldu.
 - [ ] Actions annotation'ındaki recent account payments kısıtlamasını GitHub Billing/Support üzerinden netleştir. $0 billable usage tek başına borç kanıtı değildir; YAML değişikliği hesap kısıtını çözmez.
+- [ ] GitHub Actions ücretsiz kullanım hakkının 1 Ocak 2027'de yenilenmesini bekle; yenilenme doğrulanmadan gereksiz workflow denemesi yapma.
 - [ ] Runner açıldığında APK workflow'unu çalıştır.
 - [ ] APK package=com.canlitv.independent, versionName=1.8.34, versionCode=58 doğrula.
 - [ ] APK SHA-256 ve artifact bağlantısını kaydet.
@@ -48,6 +50,10 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 ## Öncelik 5 — Arayüz, cihaz desteği ve oynatıcı davranışı
 - [ ] Telefon, tablet ve Android TV Box için portre/yatay yerleşimi kontrol et.
 - [ ] Android TV kumanda odağı ve D-pad ile gezinmeyi kontrol et.
+- [ ] CH+/CH-, Page Up/Down ve D-pad yukarı/aşağı ile kanal değiştirmeyi fiziksel TV Box kumandasında doğrula.
+- [ ] Sayısal kanal seçimini fiziksel kumandada doğrula: 12 yazıldığında listedeki 12. kanal açılmalı; tek haneli numara zaman aşımıyla, OK/Enter ile de onaylanabilmeli.
+- [ ] Kanal değişiminde ekranda kanal numarası ve kanal adını birlikte gösteren kısa bilgi bandı (OSD) ekle/doğrula; numaralandırma, ekranda görünen kanal sırasıyla birebir eşleşmeli.
+- [ ] Rakam tuşlarının farklı TV Box/Android TV kumandalarında gönderdiği KeyEvent kodlarını test et; desteklenmeyen tuş eşlemelerini cihaz kaydıyla düzelt.
 - [ ] Oynatıcı kontrollerinin görünme/gizlenme, tam ekran ve ekran yönü davranışlarını denetle.
 - [ ] Kullanıcının seçtiği yayın kalitesinin kanal değişiminde ve uygulama yeniden açıldığında korunmasını doğrula.
 - [ ] Kategori menüsü, tüm kanallara dönüş ve alternatif yayınların kanal altında gruplanmasını koru.
@@ -63,7 +69,7 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 
 ## Korunacak teknik sabitler
 - Package: com.canlitv.independent
-- Kayıtlı sürüm: 1.8.34 / versionCode 58
+- Güncel kaynak hedefi: 1.8.37 / versionCode 61 (APK henüz derlenmedi/doğrulanmadı)
 - Android proje kökü: independent-player/
 - Ana kaynak: independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java
 - M3U: independent-player/app/src/main/assets/channels-tr.m3u
@@ -100,3 +106,22 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 - Aynı dakikada kaynak commitleriyle tetiklenen diğer workflow'lar da hemen failure oldu. Önceki hesap kullanım kontrolünde Free plan included compute $12/$12 görünmüştü; özel depoda aylık dahilî Actions compute sınırının dolması olası engel. Kesin hata mesajı GitHub job loglarında bulunmadığından kök neden kesin olarak doğrulanmış değil.
 - Bu oturumdaki container'da Java 21 var; Gradle ve Android SDK yok. Bu yüzden yerel APK derlemesi de yapılamadı.
 - Çözüm: GitHub Actions included compute yenilenince yeniden derle; veya kullanıcı GitHub Actions budget/paid usage ayarından ek kullanım izni verirse yeniden çalıştır. Depoyu public yapma; kullanıcı izni yok.
+
+
+## KESİNLİKLE YAPILMASI GEREKENLER — TV kumandası / gerçek kanal deneyimi (31.12.2026)
+Bu bölüm önceki yapılacakların üzerine eklenmiştir; hiçbir eski açık işin yerine geçmez. Maddeler APK ve gerçek cihaz testleriyle doğrulanana kadar açık kalacaktır.
+
+- [x] CH+/CH-, Page Up/Down, medya ileri/geri ve tam ekran TV modunda D-pad yukarı/aşağı ile kanal değiştirme kaynak koduna eklendi (commit 7d57177; sonraki kaynak commitleriyle korunuyor).
+- [x] Sayı tuşları 0-9 ve NUMPAD 0-9 ile kanal numarası girme kaynak koduna eklendi. Örnek: 1 ardından 2, 1,2 saniyelik giriş aralığında 12. kanalı seçer. OK/Enter bekleyen sayıyı anında onaylar (commit b0831af).
+- [ ] Sayısal seçimin kanal sırasıyla doğru eşleştiğini doğrula. Kullanıcıya görünen aktif liste, kategori filtresi, gizlenen kanallar ve özel sıralama dikkate alınmalı; ekrandaki 12 numara gerçekten ekrandaki 12. kanal olmalı. Gerekirse sabit M3U indeksine değil, o anda kullanıcıya gösterilen kanal sırasına bağla.
+- [ ] Kanal numarası + kanal adı içeren kısa OSD bilgi bandı ekle. Kanal değişince görünmeli, birkaç saniye sonra kaybolmalı; yayın görüntüsünü gereksiz kapatmamalı.
+- [ ] Rakam girişinde 1,2 saniyelik çok haneli giriş aralığını TV Box üzerinde test et; kumanda gecikmesine göre gerekirse ayarlanabilir yap. 1 gibi tek haneli kanalların açılması ile 12 gibi çok haneli numaraların girilmesi çakışmamalı.
+- [ ] Rakam girişini kanal listesi/kategori/gizli kanal/özel kanal düzeniyle tutarlı hale getir; geçersiz numara ve boş liste durumlarında uygulama çökmeden anlaşılır geri bildirim ver.
+- [ ] CH+/CH-, D-pad yukarı/aşağı, sayı tuşları ve OK/Enter davranışlarının birbirini bozmadan çalıştığını test et. Kanal çekmecesi açıkken yön tuşlarıyla seçim, kapalıyken hızlı kanal değiştirme davranışı korunmalı.
+- [ ] Gerçek Android TV Box ve fiziksel kumandada tüm tuşları test et; kullanılan cihaz modeli, Android sürümü ve tuş davranışlarını SESSION_LOG.md'ye kaydet.
+- [ ] Telefon ve tablette mevcut dokunmatik kanal seçimini bozmadığını doğrula.
+- [ ] GitHub Actions ücretsiz kullanım hakkı 1 Ocak 2027'de yenilenene kadar build denemesi yapma; yenilendiği doğrulanınca 1.8.37 / versionCode 61 APK ve tam kaynak ZIP üret.
+- [ ] Derleme sonrası package, versionName, versionCode, APK boyutu ve SHA-256 değerini doğrula; artifact indirme bağlantılarını kaydet.
+- [ ] APK fiziksel TV Box üzerinde test edilmeden bu bölümdeki kaynak kodu maddelerini tamamlanmış kabul etme.
+
+Güncel kaynak hedefi: **1.8.37 / versionCode 61**. Sayısal kumanda ve kanal geçişi kaynak kodunda bulunuyor; derleme ve fiziksel cihaz doğrulaması henüz yapılmadı.
