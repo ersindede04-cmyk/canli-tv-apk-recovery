@@ -282,3 +282,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kullanıcının Ulusal kategorisi için verdiği 18 kanallık sıralama PROJECT_TODO.md içine aynen kaydedildi.
 - Sıralama yalnızca Ulusal kategorisine uygulanacak; diğer kategoriler etkilenmeyecek.
 - Kaynak katalogdaki adlarla eşleştirme ve sıralamanın koda uygulanması sonraki geliştirme adımıdır. Bu işlem henüz yapılmadı; build başlatılmadı.
+
+
+## 2026-12-31 — Haber kategori kanal sırası
+- Kullanıcının Haber kategorisi için verdiği 27 kanallık sıralama PROJECT_TODO.md içine aynen kaydedildi.
+- Sıralama yalnızca Haber kategorisine uygulanacak; diğer kategoriler etkilenmeyecek.
+- Kaynak katalogdaki adlarla eşleştirme ve sıralamanın koda uygulanması sonraki geliştirme adımıdır. Bu işlem henüz yapılmadı; build başlatılmadı.
