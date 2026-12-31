@@ -1262,19 +1262,30 @@ public class MainActivity extends Activity {
     private void setYouTubeOnlyPrimary(ArrayList<Channel> list, String displayName,
                                        String group, String youtubeUrl) {
         String key = normalizeChannelName(displayName);
-        for (Channel channel : list) {
+        Channel target = null;
+        for (int i = list.size() - 1; i >= 0; i--) {
+            Channel channel = list.get(i);
             String existingKey = normalizeChannelName(channel.name);
             boolean matches = key.equals(existingKey)
+                    || existingKey.startsWith(key)
                     || (key.equals("sozcutv") && existingKey.startsWith("sozcu"))
                     || (key.equals("cnnturk") && existingKey.startsWith("cnnturk"));
             if (!matches) continue;
-            channel.name = displayName;
-            channel.url = youtubeUrl;
-            channel.group = group;
-            channel.variants.clear();
-            return;
+            if (target == null) {
+                target = channel;
+            } else {
+                // Aynı kanalın farklı eski adlarla gelen kopyalarını da kaldır.
+                list.remove(i);
+            }
         }
-        list.add(new Channel(displayName, youtubeUrl, group, ""));
+        if (target == null) {
+            target = new Channel(displayName, youtubeUrl, group, "");
+            list.add(target);
+        }
+        target.name = displayName;
+        target.url = youtubeUrl;
+        target.group = group;
+        target.variants.clear();
     }
 
     private void addDirectBackup(Channel c, String label, String url) {
