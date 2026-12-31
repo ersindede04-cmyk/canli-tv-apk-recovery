@@ -71,7 +71,7 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 - Çalışan yayınlar ve alternatif kaynaklar korunmalı; özel kullanıcı ayarları varsayılan liste yenilemesinden bağımsız olmalı.
 
 ## Son doğrulanmış Actions durumu
-- 31.12.2026 07:18 UTC itibarıyla kanal yönetimi kaynak kodu commit edildi; 1.8.35 / versionCode 59 için APK + kaynak ZIP workflow'u güncellendi. Yeni workflow run sonucu henüz doğrulanmadı.
+- 31.12.2026 07:18 UTC itibarıyla kanal yönetimi kaynak kodu commit edildi; 1.8.35 / versionCode 59 için APK + kaynak ZIP workflow'u güncellendi. Workflow run 52922357009 ilk denemede runner/başlangıç aşamasında başarısız oldu; başarısız job yeniden çalıştırıldı ve 2. deneme şu an queued. Henüz artifact yok.
 
 - APK run 52890100522: job failed; artifact listesi boş.
 - Runner diagnostic run 52890234577: job failed; artifact listesi boş.
