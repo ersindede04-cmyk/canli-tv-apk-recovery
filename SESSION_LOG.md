@@ -67,3 +67,41 @@ Bu günlük kronolojik tutulur. Her oturum sonunda yeni bölüm ekle; önceki ka
 - Repo Private olduğu için yeni ChatGPT hesabında GitHub bağlantısının aynı depoya erişim izni olmalı. Yeni hesapta GitHub connector/uygulama bağlantısı kurulmalı ve bu depoya erişim yetkilendirilmeli.
 - ChatGPT hesapları arasında sohbet geçmişi veya kişisel hafıza otomatik taşınmaz. Bu yedek belgeleri ve GitHub kaynak kodu devamlılık için kalıcı referanstır.
 - Kullanıcı yeni oturumda bu depoyu gösterip `CHATGPT_CONTINUITY.md` dosyasını okumasını istemeli; örnek uygulama APK'sını veya mağaza bağlantısını sonra paylaşmalı.
+
+
+## 2026-12-31 — v1.8.34 APK engeli ve oturumlar arası yedek güncellemesi
+
+### Güncel kaynak durumu
+- Sürüm: 1.8.34, versionCode 58, package `com.canlitv.independent`.
+- Android proje kökü: `independent-player/`.
+- Aktif dal: `feature/tivimate-interface-redesign`.
+- Son bilinen HEAD: `b8da27207f06238f8712d067b20f965b380312e8` (oturum başında tekrar doğrulanmalı).
+- Build workflow: `.github/workflows/independent-apk.yml`.
+- Runner diagnostic workflow: `.github/workflows/runner-diagnostic.yml`.
+
+### Actions denemeleri ve engel
+- APK workflow run `52890100522` (#275) job başlamadan başarısız oldu.
+- Runner diagnostic run `52890234577` 4 saniyede başarısız oldu; adımlar başlamadı.
+- Kullanıcının ekran görüntüsündeki hata: `The job was not started because recent account payments ...`.
+- Kullanıcı Billing ekranından $26.24 Actions tüketimi, -$26.24 dahil kullanım indirimi, $0 billable usage, $12/$12 compute kotası ve 1 gün içinde kota yenileme bilgisini paylaştı.
+- Sonuç: aylık dahil compute kotası dolu; billable usage $0. Bu veri tek başına borç/başarısız ödeme kanıtı değildir. Runner anotasyonu ayrıca son ödemelerle ilgili kısıt bildiriyor. Kök neden henüz kesinleşmedi.
+- Kota yenilendikten sonra workflow yeniden denenmeli. Aynı hata sürerse Billing > Payment information, Billing history, Actions budgets ve GitHub Support incelenmeli.
+
+### APK teslimat durumu
+- 1.8.34 / code 58 için başarılı build veya artifact yok.
+- APK'nın oluşturulduğu ya da cihazda test edildiği iddia edilmemeli.
+- Eski 1.8.28 / code 52 artifact'i güncel teslimat değildir.
+
+### Kalıcı dokümantasyon
+- `PROJECT_STATUS_AND_BACKUP_2026-12-31.md` oluşturuldu.
+- `NEXT_SESSION_HANDOFF.md` v1.8.34 ve runner engeliyle yenilendi.
+- `SESSION_LOG.md` bu kayıtla güncellendi.
+- `CHATGPT_CONTINUITY.md` ve `DEVELOPMENT_BACKUP_INDEX.md` yeni sürüm ve build durumu ile senkronize edilmeli/edildiğinde doğrulanmalı.
+- Tüm belgeler aktif geliştirme dalında tutulur. Yeni oturumda önce belgeler, sonra canlı GitHub durumu okunur.
+
+### Sıradaki işlem
+1. Kota yenilenme durumunu ve son Actions annotation'ını doğrula.
+2. Uygunsa mevcut APK workflow'unu yeniden çalıştır.
+3. Build loglarında gerçek hata varsa düzelt.
+4. Artifact, package/version ve SHA-256 doğrulaması yap.
+5. YouTube siyah ekran sorununu ayrı açık iş olarak koru; çözülmüş sayma.
