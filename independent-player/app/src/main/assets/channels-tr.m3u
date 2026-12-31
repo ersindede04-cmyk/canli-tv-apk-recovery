@@ -157,6 +157,8 @@ https://tv-trtmuzik.medya.trt.com.tr/master.m3u8
 https://zindikurmanci.zaroktv.com.tr/hls/stream.m3u8
 #EXTINF:-1 tvg-id="CNNTurk.tr" tvg-logo="https://static.cnnturk.com/images/cnnturk-logo.png" group-title="Haber",CNN Türk
 http://85.117.61.84/cnnturk/index.m3u8
+#EXTINF:-1 tvg-id="SozcuTV.tr" group-title="Haber",Sözcü TV
+https://szctv.daioncdn.net/szctv/master.m3u8
 
 #EXTINF:-1 tvg-id="TRTBelgesel.tr" tvg-logo="https://i.ibb.co/MkvY46q/trt-belgesel.png" group-title="Belgesel",TRT Belgesel
 https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8
