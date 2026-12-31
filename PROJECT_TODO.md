@@ -20,7 +20,8 @@ Bu dosya, açık geliştirme, doğrulama ve teslimat işlerinin tek kayıt nokta
 Teknik kabul kriterleri: CHANNEL_MANAGEMENT_SPEC.md. Kod commit'leri: 81f99c6, 27a94be, f32f7c2. Derleme henüz tamamlanmadı; tüm maddeler build ve cihaz testinden sonra ancak doğrulanmış sayılacak.
 
 ## Öncelik 2 — APK ve kaynak ZIP teslimatı (yeni build tetiklendi, sonuç bekleniyor)
-- [ ] GitHub Actions runner/hesap engelini çözümle; workflow run 52890100522 ve tanılama run 52890234577 job başlamadan başarısız oldu.
+- [ ] GitHub Actions runner/hesap engelini çözümle; son build run 52931038359 (#285) ve 52931045052 (#286) job adımları başlamadan başarısız oldu; artifact yok.
+- [ ] APK build öncesi `independent-player/app/build.gradle` içindeki versionName değerini 1.8.36'dan 1.8.37'ye düzelt; workflow 1.8.37 bekliyor. Bu uyuşmazlık build doğrulamasını kesin olarak başarısız kılar.
 - [ ] Actions annotation'ındaki recent account payments kısıtlamasını GitHub Billing/Support üzerinden netleştir. $0 billable usage tek başına borç kanıtı değildir; YAML değişikliği hesap kısıtını çözmez.
 - [ ] GitHub Actions ücretsiz kullanım hakkının 1 Ocak 2027'de yenilenmesini bekle; yenilenme doğrulanmadan gereksiz workflow denemesi yapma.
 - [ ] Runner açıldığında APK workflow'unu çalıştır.
@@ -120,7 +121,7 @@ Bu bölüm önceki yapılacakların üzerine eklenmiştir; hiçbir eski açık i
 - [ ] CH+/CH-, D-pad yukarı/aşağı, sayı tuşları ve OK/Enter davranışlarının birbirini bozmadan çalıştığını test et. Kanal çekmecesi açıkken yön tuşlarıyla seçim, kapalıyken hızlı kanal değiştirme davranışı korunmalı.
 - [ ] Gerçek Android TV Box ve fiziksel kumandada tüm tuşları test et; kullanılan cihaz modeli, Android sürümü ve tuş davranışlarını SESSION_LOG.md'ye kaydet.
 - [ ] Telefon ve tablette mevcut dokunmatik kanal seçimini bozmadığını doğrula.
-- [ ] GitHub Actions ücretsiz kullanım hakkı 1 Ocak 2027'de yenilenene kadar build denemesi yapma; yenilendiği doğrulanınca 1.8.37 / versionCode 61 APK ve tam kaynak ZIP üret.
+- [ ] GitHub Actions ücretsiz kullanım hakkının yenilendiğini Billing ekranından doğrulamadan build denemesi yapma. Yenilenme doğrulanınca önce versionName uyuşmazlığını düzelt, sonra 1.8.37 / versionCode 61 APK ve tam kaynak ZIP üret.
 - [ ] Derleme sonrası package, versionName, versionCode, APK boyutu ve SHA-256 değerini doğrula; artifact indirme bağlantılarını kaydet.
 - [ ] APK fiziksel TV Box üzerinde test edilmeden bu bölümdeki kaynak kodu maddelerini tamamlanmış kabul etme.
 
