@@ -223,7 +223,9 @@ public class MainActivity extends Activity {
             }
             if (fullscreen && tvLayoutActive && (key == android.view.KeyEvent.KEYCODE_DPAD_CENTER
                     || key == android.view.KeyEvent.KEYCODE_ENTER)) {
-                if (quickChannelHoldTriggered && selectedChannel >= 0 && selectedChannel < channels.size()) {
+                View focusedView = getCurrentFocus();
+                boolean categoryHasFocus = focusedView != null && focusedView.getParent() == categoryStrip;
+                if (quickChannelHoldTriggered && !categoryHasFocus && selectedChannel >= 0 && selectedChannel < channels.size()) {
                     quickChannelHoldTriggered = false;
                     hideQuickChannelOverlay();
                     play(selectedChannel);
