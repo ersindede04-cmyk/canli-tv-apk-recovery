@@ -1241,8 +1241,13 @@ public class MainActivity extends Activity {
                 addDirectBackup(c, "Eski doğrudan HLS", "http://85.117.61.84/cnnturk/index.m3u8");
                 addDirectBackup(c, "Eski HLS alternatif", "http://85.117.61.84/cnnturk/tracks-v1a1/mono.m3u8");
             } else if (key.equals("sozcutv")) {
+                // Sözcü TV kaynakları tek kanal altında, kullanıcı tarafından tek tek denenmek üzere tutulur.
                 addDirectBackup(c, "BluTV HLS", "https://szctvdvr.blutv.com/blutv_szctv_dvr/live.m3u8");
                 addDirectBackup(c, "BluTV 720p", "https://szctvdvr.blutv.com/blutv_szctv_dvr/live_720p4350000kbps/index.m3u8");
+                addDirectBackup(c, "TVCDN alternatifi", "https://stream.tvcdn.net/haber/sozcu-tv.m3u8");
+                addDirectBackup(c, "CanlıTVApp alternatifi", "https://x.canlitvapp.com/sozcu/index.m3u8");
+                addDirectBackup(c, "Tulix alternatifi", "https://trn03.tulix.tv/gt-sozcutv/playlist.m3u8");
+                addDirectBackup(c, "CanlıTV Ulusal alternatifi", "https://canlitvulusal.xyz/live/sozcutv/index.m3u8");
             } else if (key.equals("tv100")) {
                 addDirectBackup(c, "BluTV HLS", "https://tv100.blutv.com/blutv_tv100_live/live.m3u8");
                 addDirectBackup(c, "Daion master", "https://tv100.daioncdn.net/tv100/master.m3u8");
