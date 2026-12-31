@@ -1515,6 +1515,16 @@ public class MainActivity extends Activity {
     // Umay APK's checked Turkish list and its public backup URL map.
     // Only HTTPS streams on the app's existing trusted publisher/CDN allowlist are admitted.
     private void addUmayPublicChannels(ArrayList<Channel> list) {
+        // Eksik ulusal kanallar: birden fazla güncel açık M3U kaynağında tekrarlanan, HTTPS yayıncı/CDN akışları.
+        // Bu adresler kaynak düzeyinde adaydır; gerçek oynatma uygulama cihazında ayrıca test edilmelidir.
+        addChannelIfMissing(list, "NOW", "https://uycyyuuzyh.turknet.ercdn.net/nphindgytw/nowtv/nowtv.m3u8", "Ulusal");
+        addChannelIfMissing(list, "TV 8", "https://tv8.daioncdn.net/tv8/tv8.m3u8?app=7ddc255a-ef47-4e81-ab14-c0e5f2949788", "Ulusal");
+        addChannelIfMissing(list, "Kanal 7", "https://kanal7-live.daioncdn.net/kanal7/kanal7.m3u8", "Ulusal");
+        addChannelIfMissing(list, "Teve2", "https://live.duhnet.tv/S2/HLS_LIVE/teve2np/track_4_1000/playlist.m3u8", "Ulusal");
+        addChannelIfMissing(list, "A2 TV", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8", "Ulusal");
+        addChannelIfMissing(list, "TV 8.5", "https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?app=tv8bucuk_web&ce=3", "Ulusal");
+        addChannelIfMissing(list, "TRT 1", "https://tv-trt1.medya.trt.com.tr/master_720.m3u8", "Ulusal");
+
         addChannelIfMissing(list, "BRTV", "https://live.artidijitalmedya.com/artidijital_brtv/brtv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "Deniz Postası TV", "https://live.artidijitalmedya.com/artidijital_denizpostasi/denizpostasi/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "DMAX", "https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7", "Belgesel");
