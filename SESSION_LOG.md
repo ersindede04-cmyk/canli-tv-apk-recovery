@@ -276,3 +276,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Sağ üstteki düz kırmızı dairenin uluslararası güç/açma-kapama simgeli (⏻), işleviyle tutarlı bir butona dönüştürülmesi talebi kaydedildi.
 - Kullanıcıdan ayrıca gelecek kanal sıralama isteği için yer tutucu not eklendi; ayrıntılar varsayılmadı.
 - Bu oturumda uygulama kaynak kodu değiştirilmedi, APK build başlatılmadı; talepler yalnızca GitHub görev ve devamlılık kayıtlarına işlendi.
+
+
+## 2026-12-31 — Ulusal kategori kanal sırası
+- Kullanıcının Ulusal kategorisi için verdiği 18 kanallık sıralama PROJECT_TODO.md içine aynen kaydedildi.
+- Sıralama yalnızca Ulusal kategorisine uygulanacak; diğer kategoriler etkilenmeyecek.
+- Kaynak katalogdaki adlarla eşleştirme ve sıralamanın koda uygulanması sonraki geliştirme adımıdır. Bu işlem henüz yapılmadı; build başlatılmadı.
