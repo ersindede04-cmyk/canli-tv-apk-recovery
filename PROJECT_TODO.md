@@ -91,3 +91,12 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 - [ ] YouTube hata ayıklamasında ses ve görüntü durumunu ayrı kaydet: WebView console, media playback, render-process, video surface ve cihaz WebView/Android sürümü.
 - [ ] HLS/Media3 oynatımını değiştirmeden YouTube WebView için kontrollü test matrisi oluştur; yalnızca testle doğrulanan değişiklikleri koru.
 - [ ] Gerekirse Umay Multi TV referans APK'sındaki YouTube oynatıcı yaklaşımını incele; mevcut uygulamaya doğrudan kopyalamadan lisans/uyumluluk denetimi yap.
+
+
+## APK derleme engeli: 31.12.2026 07:20 UTC
+- Sürüm hedefi: 1.8.35 / versionCode 59.
+- Build workflow run: https://github.com/ersindede04-cmyk/canli-tv-apk-recovery/actions/runs/52922357009
+- Attempt 1 ve attempt 2 failure; artifact yok. Job `steps: null`, job log endpoint'i 404 döndürüyor. Bu, Gradle/Java derleme adımlarına ulaşılmadan önce runner/Actions tahsis aşamasında kesildiğine işaret ediyor.
+- Aynı dakikada kaynak commitleriyle tetiklenen diğer workflow'lar da hemen failure oldu. Önceki hesap kullanım kontrolünde Free plan included compute $12/$12 görünmüştü; özel depoda aylık dahilî Actions compute sınırının dolması olası engel. Kesin hata mesajı GitHub job loglarında bulunmadığından kök neden kesin olarak doğrulanmış değil.
+- Bu oturumdaki container'da Java 21 var; Gradle ve Android SDK yok. Bu yüzden yerel APK derlemesi de yapılamadı.
+- Çözüm: GitHub Actions included compute yenilenince yeniden derle; veya kullanıcı GitHub Actions budget/paid usage ayarından ek kullanım izni verirse yeniden çalıştır. Depoyu public yapma; kullanıcı izni yok.
