@@ -145,3 +145,11 @@ Son oturumda kullanıcının talebi doğrultusunda tam ekran kategori menüsü i
 - Bu nedenle yeni kategori menüsü kodu henüz Gradle tarafından derlenmiş değil. Bu durum kaynak kodunda hata bulunduğunu kanıtlamaz; runner/job başlangıç engeli devam ediyor. Gereksiz yeniden deneme yapılmadı.
 - Canlı branch HEAD dokümantasyon commit'i `0d543fd3bcacce0605648a83a38752462445da06`; depo API yanıtında `private: true`.
 - Build öncesi sürüm uyuşmazlığı `app/build.gradle` versionName 1.8.36 / workflow 1.8.37 olarak açık kalıyor. Kota/runner erişimi doğrulanmadan yeni build tetikleme.
+
+
+### TV Box kumandası kategori geçişi düzeltmesi
+Son kullanıcı geri bildirimi: Mobilde tam ekran kategori geçişi var, TV Box kumandası desteklemiyor. `MainActivity.java` içinde DPAD olaylarının yalnızca `tvLayoutActive` koşuluna bağlanması olası engeldi. `remoteNavigationActive` gerçek D-pad olaylarıyla set ediliyor; fullscreen DPAD_LEFT artık TV mode algısından bağımsız menü açıyor. Kategori chip'leri ve kenar tutamacı focusable; yatay şerit focus alan kategoriye kayıyor; DPAD_DOWN kategori listesinden kanal satırına geçiyor.
+
+Commit: `a764962fb35ac8baee1c37b78b9d8166853211f4`.
+
+**Test edilmedi:** APK derlenmedi, gerçek TV Box kumandasında doğrulanmadı. Önce Actions runner/kota engelini kontrol et. Sonra tek derleme al. TV Box testinde fullscreen DPAD_LEFT, kategori DPAD_RIGHT/LEFT, OK, DPAD_DOWN, kanal satırında DPAD_UP/DOWN, OK ile oynatma ve Back sırasını doğrula. TV Box cihazı yine menüyü açmıyorsa kumandanın gönderdiği keycode'ları logcat ile tespit et; varsayımla yeni kısayol ekleme.
