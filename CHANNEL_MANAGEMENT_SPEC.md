@@ -1,6 +1,6 @@
 # Kanal Yönetimi Özelliği
 
-Durum: Kullanıcı talebi alındı; kaynak koda henüz uygulanmadı ve APK'da test edilmedi.
+Durum: Kanal yönetimi kodu MainActivity.java içine eklendi (commit 81f99c6, 27a94be, f32f7c2); APK derlemesi ve gerçek cihaz kabul testleri bekliyor.
 Tarih: 2026-12-31
 
 ## Amaç
@@ -35,4 +35,4 @@ Uygulama içinden kanal listesini kullanıcıya göre yönetilebilir yapmak. Öz
 - Tablet ve TV Box kumandasında tüm yönetim işlemleri erişilebilir olmalı.
 
 ## Uygulama durumu
-Bu belge talebi ve teknik kabul kriterlerini kaydeder. Henüz Java kaynak kodu değişikliği, derleme veya cihaz testi yapılmış değildir. Uygulama tamamlandı diye raporlanmamalıdır.
+Kanal yönetimi arayüzü, yerel özel kanal kataloğu, gizleme, aynı kategori içinde sıralama, M3U önizleme ve tek kanal ekleme kaynak koda eklendi. Derleme/cihaz testleri geçmeden özellik doğrulanmış kabul edilmemelidir.
