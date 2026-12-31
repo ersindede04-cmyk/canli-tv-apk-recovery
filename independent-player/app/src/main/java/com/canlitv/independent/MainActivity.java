@@ -119,27 +119,57 @@ public class MainActivity extends Activity {
     private volatile EpgGuide epgGuide;
     private volatile boolean epgLoading = false;
 
+    // TV kumandalarında kanal tuşları ve oynatıcı kapalıyken yön tuşlarıyla
+    // listedeki bir önceki/sonraki kanala anında geç.
+    private void changeChannelByRemote(int direction) {
+        if (channels.isEmpty()) return;
+        int current = selectedChannel;
+        int next;
+        if (current < 0 || current >= channels.size()) {
+            next = direction > 0 ? 0 : channels.size() - 1;
+        } else {
+            next = (current + direction + channels.size()) % channels.size();
+        }
+        quickChannelHoldTriggered = false;
+        if (fullscreen && overlayVisible) hideQuickChannelOverlay();
+        play(next);
+    }
+
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
-        if (fullscreen && tvLayoutActive && event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
             int key = event.getKeyCode();
-            if (key == android.view.KeyEvent.KEYCODE_DPAD_UP || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN) {
-                if (channels.isEmpty()) return true;
-                if (!quickChannelHoldTriggered) {
-                    quickChannelHoldTriggered = true;
-                    showQuickChannelOverlay();
-                }
-                if (selectedChannel < 0) {
-                    selectedChannel = 0;
-                } else {
-                    selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP
-                        ? Math.max(0, selectedChannel - 1) : Math.min(channels.size() - 1, selectedChannel + 1);
-                }
-                View row = findChannelRow(selectedChannel);
-                if (row != null) channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,row.getTop()-dp(100))));
-                renderQuickSelectionOnly(selectedChannel);
+            // CH+/CH-, Page Up/Down ve bazı kumandaların medya ileri/geri tuşları.
+            if (key == android.view.KeyEvent.KEYCODE_CHANNEL_UP || key == android.view.KeyEvent.KEYCODE_PAGE_UP
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
+                changeChannelByRemote(-1);
                 return true;
             }
-            if (key == android.view.KeyEvent.KEYCODE_DPAD_CENTER || key == android.view.KeyEvent.KEYCODE_ENTER) {
+            if (key == android.view.KeyEvent.KEYCODE_CHANNEL_DOWN || key == android.view.KeyEvent.KEYCODE_PAGE_DOWN
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_NEXT) {
+                changeChannelByRemote(1);
+                return true;
+            }
+            if (fullscreen && tvLayoutActive && (key == android.view.KeyEvent.KEYCODE_DPAD_UP
+                    || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
+                if (channels.isEmpty()) return true;
+                // Kanal çekmecesi açıksa yön tuşları seçim yapar; kapalıysa kanalı hemen değiştirir.
+                if (quickChannelHoldTriggered) {
+                    if (selectedChannel < 0) {
+                        selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP ? channels.size() - 1 : 0;
+                    } else {
+                        selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP
+                            ? Math.max(0, selectedChannel - 1) : Math.min(channels.size() - 1, selectedChannel + 1);
+                    }
+                    View row = findChannelRow(selectedChannel);
+                    if (row != null) channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,row.getTop()-dp(100))));
+                    renderQuickSelectionOnly(selectedChannel);
+                } else {
+                    changeChannelByRemote(key == android.view.KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+                }
+                return true;
+            }
+            if (fullscreen && tvLayoutActive && (key == android.view.KeyEvent.KEYCODE_DPAD_CENTER
+                    || key == android.view.KeyEvent.KEYCODE_ENTER)) {
                 if (quickChannelHoldTriggered && selectedChannel >= 0 && selectedChannel < channels.size()) {
                     quickChannelHoldTriggered = false;
                     hideQuickChannelOverlay();
@@ -147,7 +177,7 @@ public class MainActivity extends Activity {
                     return true;
                 }
             }
-            if (key == android.view.KeyEvent.KEYCODE_BACK && quickChannelHoldTriggered) {
+            if (fullscreen && tvLayoutActive && key == android.view.KeyEvent.KEYCODE_BACK && quickChannelHoldTriggered) {
                 quickChannelHoldTriggered = false;
                 hideQuickChannelOverlay();
                 return true;
