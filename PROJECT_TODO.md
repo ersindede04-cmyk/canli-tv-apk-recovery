@@ -126,3 +126,17 @@ Bu bölüm önceki yapılacakların üzerine eklenmiştir; hiçbir eski açık i
 - [ ] APK fiziksel TV Box üzerinde test edilmeden bu bölümdeki kaynak kodu maddelerini tamamlanmış kabul etme.
 
 Güncel kaynak hedefi: **1.8.37 / versionCode 61**. Sayısal kumanda ve kanal geçişi kaynak kodunda bulunuyor; derleme ve fiziksel cihaz doğrulaması henüz yapılmadı.
+
+
+## Yeni geliştirme — Tam ekranda kategori şeridi (31.12.2026)
+- [x] Tam ekran kanal çekmecesinin açma tutamacı sağ kenardan sol kenara taşındı.
+- [x] Telefon/tablette sol kenar tutamacına sağa kaydırma veya dokunma ile tam ekrandan çıkmadan kategori/kanal panelini açma eklendi.
+- [x] Menü açıldığında kategori akordiyonu otomatik genişletiliyor; Haber, Ulusal, Çizgi Film, Belgesel ve mevcut diğer kategoriler yatay şeritte erişilebilir.
+- [x] Android TV Box'ta DPAD_LEFT ile paneli açma; kategori öğelerine odaklanma ve DPAD_DOWN ile kanal listesine geçme eklendi.
+- [x] Kategori odaktayken OK/Enter tuşunun kanal oynatma kestirmesi tarafından yutulması engellendi; kategori öğesi kendi tıklama davranışını alır.
+- [ ] TV Box fiziksel kumandasında kategori şeridinde sağ/sol, OK, aşağı ve kanal satırında seçim davranışını doğrula.
+- [ ] Telefon/tablette sol kenardan sağa kaydırma hareketini farklı ekran boyutlarında doğrula; player dokunmatik kontrolleriyle çakışma olmadığını test et.
+- [ ] Kategori seçimi sonrası doğru kanal gruplarının geldiğini ve kanal seçildiğinde tam ekranın korunarak yayının değiştiğini cihazda doğrula.
+- [ ] APK derlemesi ve cihaz testi yapılmadan bu özellik tamamlanmış kabul edilmemeli.
+
+Kaynak commitleri: `e092f53` (sol kenar swipe + otomatik kategori açılışı), `27376b9` (kategori OK/Enter), `5a6caa6` (D-pad ile kanal listesine geçiş).
