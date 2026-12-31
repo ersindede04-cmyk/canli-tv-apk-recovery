@@ -202,3 +202,11 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 3. Tek APK workflow çalıştırması başlat; job adımları, loglar ve artifact'leri incele.
 4. Başarılıysa package, versionName, versionCode, APK boyutu, SHA-256 ve tam kaynak ZIP'i doğrula.
 5. YouTube ve cihaz testlerini APK build başarısından ayrı doğrula; fiziksel cihaz testi olmadan oynatma/uzaktan kumanda başarısı iddia etme.
+
+### Kullanıcı istekleri ana kaydı sabitlendi (2026-12-31)
+- Kullanıcının bugüne kadar verdiği talepler, önceki sohbet yanıtındaki A-I sıralaması korunarak `PROJECT_TODO.md` dosyasına tek ve kapsamlı ana kayıt olarak eklendi.
+- Ana kayıt sırası: A) Kanal listesi/kaynaklar, B) YouTube, C) Kanal yönetimi, D) Tam ekran/kategoriler/TV Box, E) Kumanda/kanal değiştirme, F) Telefon/tablet/ekran düzeni, G) Görüntü kalitesi/oynatıcı, H) APK/kaynak teslimatı, I) Güvenlik/çalışma kuralları.
+- Her madde KAYNAKTA VAR, KISMEN/İNCELEME, AÇIK veya KAYNAKTA TAMAM gibi durumlarla ayrıldı; kaynakta kod bulunması APK/cihaz testi tamamlandı anlamına gelmiyor.
+- Sonraki oturumda kullanıcıdan talepleri tekrar isteme. Önce `PROJECT_TODO.md` içindeki “KULLANICI İSTEKLERİ ANA KAYDI (2026-12-31)” bölümünü oku ve aynı sıralamayı koruyarak devam et.
+- Sabit başlangıç noktası: branch `feature/tivimate-interface-redesign`; bu kayıt öncesi HEAD `1af9708edcbe9cef2c1c675210e30725fe210e44`. Ana kayıt commit'i ayrıca doğrulanmalı.
+- Actions kotası yenilenmesi hâlâ doğrulanmadan build başlatılmayacak. Kota yenilenirse önce Gradle versionName 1.8.36 → 1.8.37 düzeltilecek; versionCode 61 korunacak; ardından tek build çalıştırılacak.
