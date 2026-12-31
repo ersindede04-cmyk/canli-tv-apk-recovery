@@ -441,3 +441,9 @@ Aşağıdaki sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogdaki 
 23. [AÇIK / KODA UYGULANACAK] **Ekonomi kategorisini doldur:** Haber kategorisinde yer alan ekonomi odaklı kanalların Ekonomi kategorisinde de görünmesini sağla. Kullanıcının örnek verdiği kanallar: CNBC-e, Bloomberg HT ve Ekotürk (Eko Türk). Ekonomi kategorisinde eksik kalan ilgili kanalları da katalogdan doğrulayarak tamamla.
 24. [KORUNACAK KURAL] Bu işlem kanalları Haber kategorisinden çıkarmak veya Haber listesindeki sıralamayı değiştirmek anlamına gelmez. CNBC-e, Bloomberg HT ve Ekotürk Haber kategorisindeki kesinleştirilmiş mevcut sıralarında kalmalı; aynı kanallar ayrıca Ekonomi kategorisinde de görünmeli.
 25. [GENEL KATEGORİLEME KURALI] Bir kanal birden fazla kategoriye uygunsa, kullanıcı aksini istemedikçe tek kategoriye taşınıp diğerinden silinmemeli. Kategori üyeliği çoklu olabilmeli; kanalın yayın kaynağı/kimliği gereksiz kopyalanmamalı ve kategoriye özel sıralamalar birbirinden bağımsız korunmalı. Eksik kategoriler mevcut kanal kataloğu doğrulanarak doldurulmalı; hayalî kanal eklenmemeli.
+
+
+### Ekonomi kategorisi — ek kanal kararı (2026-12-31)
+- Ekonomi kategorisinde CNBC-e, Bloomberg HT, Ekotürk, Finans Türk ve A Para bulunmalı.
+- Bu kanallar Haber kategorisindeki mevcut sıralarından çıkarılmayacak; ilgili kanallar hem Haber hem Ekonomi kategorisinde gösterilecek.
+- Ekonomi kategorisi diğer ekonomi odaklı kanallarla da katalog kontrolü yapılarak tamamlanmalı. Mevcut Haber sıralaması değiştirilmeyecek.
