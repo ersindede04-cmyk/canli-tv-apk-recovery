@@ -115,6 +115,8 @@ public class MainActivity extends Activity {
     private float quickChannelDownY = 0f;
     private final Handler quickChannelHandler = new Handler();
     private Runnable quickChannelHoldRunnable;
+    private float edgeSwipeStartX = 0f;
+    private boolean edgeSwipeOpened = false;
     private SharedPreferences prefs;
     private volatile EpgGuide epgGuide;
     private volatile boolean epgLoading = false;
@@ -194,6 +196,10 @@ public class MainActivity extends Activity {
             if (key == android.view.KeyEvent.KEYCODE_CHANNEL_DOWN || key == android.view.KeyEvent.KEYCODE_PAGE_DOWN
                     || key == android.view.KeyEvent.KEYCODE_MEDIA_NEXT) {
                 changeChannelByRemote(1);
+                return true;
+            }
+            if (fullscreen && tvLayoutActive && key == android.view.KeyEvent.KEYCODE_DPAD_LEFT && !overlayVisible) {
+                showQuickChannelOverlay();
                 return true;
             }
             if (fullscreen && tvLayoutActive && (key == android.view.KeyEvent.KEYCODE_DPAD_UP
@@ -506,6 +512,8 @@ public class MainActivity extends Activity {
             chip.setTextSize(10);
             chip.setGravity(Gravity.CENTER);
             chip.setSingleLine(true);
+            chip.setFocusable(true);
+            chip.setFocusableInTouchMode(false);
             chip.setPadding(dp(10),dp(7),dp(10),dp(7));
             chip.setBackground(rounded(0xFF26384D,dp(10)));
             LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(-2,dp(34));
@@ -647,22 +655,29 @@ public class MainActivity extends Activity {
         channelEdgeToggle.setGravity(Gravity.CENTER);
         channelEdgeToggle.setBackground(rounded(0xCC087F8C,dp(12)));
         channelEdgeToggle.setElevation(dp(8));
-        FrameLayout.LayoutParams edgeLp = new FrameLayout.LayoutParams(dp(42),dp(76),Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        FrameLayout.LayoutParams edgeLp = new FrameLayout.LayoutParams(dp(46),dp(112),Gravity.LEFT | Gravity.CENTER_VERTICAL);
         edgeLp.setMargins(0,0,0,0);
         videoFrame.addView(channelEdgeToggle,edgeLp);
+        channelEdgeToggle.setContentDescription("Kategorileri açmak için sağa kaydır veya dokun");
         channelEdgeToggle.setOnTouchListener((v, event) -> {
-            if (!fullscreen) return false;
-            if (event.getAction() == MotionEvent.ACTION_DOWN && !overlayVisible) {
-                // Sol kenar tutamacına ilk temas menüyü anında açar.
-                // Açılış dokunuşu kanal seçimi sayılmaz; kullanıcı parmağını
-                // kaldırdıktan sonra listeyi serbestçe kaydırıp ayrı dokunur.
-                quickChannelHoldTriggered = true;
-                showQuickChannelOverlay();
-                return true;
+            if (!fullscreen || overlayVisible) return false;
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    edgeSwipeStartX = event.getX();
+                    edgeSwipeOpened = false;
+                    return true;
+                case MotionEvent.ACTION_MOVE:
+                    if (!edgeSwipeOpened && event.getX() - edgeSwipeStartX >= dp(24)) {
+                        edgeSwipeOpened = true;
+                        showQuickChannelOverlay();
+                    }
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (!edgeSwipeOpened) showQuickChannelOverlay();
+                    return true;
             }
-            if ((event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL)
-                    && quickChannelHoldTriggered && overlayVisible) return true;
-            return false;
+            return true;
         });
         channelEdgeToggle.setOnClickListener(v -> {
             if (fullscreen) {
@@ -904,11 +919,17 @@ public class MainActivity extends Activity {
             if (target != null) channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,target.getTop()-dp(110))));
         }
         quickChannelHoldTriggered = true;
+        // Tam ekran hızlı menü açıldığında kategori şeridi de görünür olsun.
+        categoryAccordionExpanded = true;
+        updateCategoryAccordionVisibility();
         if (channelEdgeToggle != null) {
             channelEdgeToggle.setText("‹");
             channelEdgeToggle.bringToFront();
         }
-        status.setText("KANAL SEÇ  ·  Kaydır, istediğin kanala dokun");
+        if (tvLayoutActive && categoryStrip != null && categoryStrip.getChildCount() > 0) {
+            categoryStrip.getChildAt(0).requestFocus();
+        }
+        status.setText("KATEGORİ SEÇ  ·  Haber, Ulusal, Çizgi Film veya Belgesel");
     }
 
     private View findChannelRow(int channelIndex) {
@@ -965,6 +986,7 @@ public class MainActivity extends Activity {
             overlayPanel.setVisibility(View.GONE);
         }
         overlayVisible=false;
+        quickChannelHoldTriggered = false;
         if (channelEdgeToggle != null) channelEdgeToggle.setText("☰");
     }
 
