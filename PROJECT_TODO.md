@@ -230,6 +230,9 @@ Durum tanımları:
 12. [AÇIK / TEST AÇIK] Gerçek Android TV Box ve fiziksel kumanda üzerinde tam gezinme, odak ve Back sırası testleri.
 13. [AÇIK / İNCELEME] Panel açıkken DPAD_UP/DOWN davranışının kategori seçimi ile kanal seçimini karıştırmadığını kontrol etmek.
 14. [AÇIK / TEST AÇIK] Telefon ve tablet dokunmatik davranışlarının TV Box değişikliklerinden etkilenmediğini doğrulamak.
+15. [YENİ İSTEK / AÇIK] Ana ekrandaki kategori kutucuklarını şu kesin sırada göster: Ulusal, Haber, Belgesel, Çizgi Film, Müzik, Spor. Bu altı kategori ilk sıralama grubudur; diğer mevcut kategoriler korunmalı ve bunların devamındaki yerleşim ayrıca düzenlenmelidir.
+16. [YENİ İSTEK / AÇIK] Ana ekranın sağ üstündeki düz kırmızı daire butonunu, uluslararası standartta tanınan güç/açma-kapama simgesi (⏻) taşıyan anlaşılır bir butona dönüştür. Butonun görünümü ve gerçek açma-kapama davranışı birlikte tutarlı olmalı; yalnızca simgeyi değiştirmek yeterli değildir.
+17. [BEKLEYEN KULLANICI DETAYI] Kullanıcı ayrıca kanal sıralamasına ilişkin yeni bir istek bildirecek. Ayrıntılar gelene kadar yeni kural veya sıralama varsayımı üretme; mevcut kanal sıralama ve yönetim özelliklerini koru.
 
 ### E. TV kumandasıyla kanal değiştirme
 1. [KAYNAKTA VAR / TEST AÇIK] CH+ ile sonraki kanala geçmek.
