@@ -31,13 +31,13 @@ Teknik kabul kriterleri: CHANNEL_MANAGEMENT_SPEC.md. Kod commit'leri: 81f99c6, 2
 - [ ] Yeni APK ve kaynak ZIP teslimat bilgilerini handoff, durum ve yedek indeksine ekle.
 Durum: 1.8.37/code61 için doğrulanmış APK veya artifact yok.
 
-## Öncelik 3 — YouTube uygulama içi oynatma
-- [ ] TLC, DMAX, CNN Türk, Sözcü TV ve YouTube alternatiflerinde siyah ekran/oynatılmıyor sorununu teşhis et.
+## Öncelik 3 — YouTube uygulama içi oynatma (altı kanal)
+- [ ] TLC, DMAX, CNN Türk, Sözcü TV, Akit TV ve TVNET YouTube yayınlarında siyah ekran/oynatılmıyor sorununu teşhis et.
 - [ ] Harici tarayıcıya veya YouTube uygulamasına yönlendirmeyi çözüm olarak kullanma.
 - [ ] Kullanıcının örnek uygulama adını/Play Store bağlantısını veya APK'sını sağlayınca teknik player yaklaşımını incele.
 - [ ] YouTube embed/oynatıcı koşullarını ve hata callback'lerini doğrula; politika veya erişim kısıtlarını aşmaya çalışma.
 - [ ] Gerçek cihazda görüntü ve ses oynatımını doğrula. Kalite menüsünün görünmesi başarı değildir.
-- [ ] YouTube teşhis sonuçlarını cihaz/Android WebView bilgisi ve her denemenin ayrı ses-görüntü sonucuyla proje günlüğüne kaydet.
+- [ ] Altı kanalın resmî YouTube canlı bağlantıları kaynak koduna eklendi: CNN Türk, Sözcü TV, TLC, DMAX, Akit TV ve TVNET. Akit TV kanal kimliği UCbaLyHJp6S9Lsj6oT9aJsQw; TVNET kanal kimliği UC8rh34IlJTN0lDZlTwzWzjg. Kaynak kodu eklentisi derleme/cihaz testi bekliyor. YouTube teşhis sonuçlarını cihaz/Android WebView bilgisi ve her denemenin ayrı ses-görüntü sonucuyla proje günlüğüne kaydet.
 - [ ] Tam ekran kategori navigasyonu ile YouTube oynatma ekranının D-pad/Back davranışlarının çakışmadığını TV Box üzerinde doğrula.
 Detaylı bağlam: CHATGPT_CONTINUITY.md.
 
@@ -127,3 +127,12 @@ Bu bölüm, kullanıcının son açıklamasını netleştirir: mobilde tam ekran
 - [ ] Bu gereksinimlerin kaynak kodunda bulunması tek başına tamamlanma değildir; APK derlemesi ve fiziksel TV Box testi beklenir.
 
 Mevcut kaynakta sol kenar paneli ve temel D-pad kategori odağı için önceki değişiklikler bulunuyor (e092f53, 27376b9, 5a6caa6, a764962). Yukarıdaki maddeler, bu tasarımın gerçek TV Box üzerinde kullanılabilir ve tamamlanmış hale getirilmesi için açık kabul kriterleridir.
+
+
+## YouTube kapsam genişletmesi — Akit TV ve TVNET (31.12.2026)
+- [x] Akit TV resmî YouTube kanalı canlı sayfası uygulama içi YouTube kaynak listesine eklendi (kanal ID: UCbaLyHJp6S9Lsj6oT9aJsQw).
+- [x] TVNET resmî YouTube kanalı canlı sayfası uygulama içi YouTube kaynak listesine eklendi (kanal ID: UC8rh34IlJTN0lDZlTwzWzjg).
+- [ ] Altı kanalın tamamında YouTube görüntü ve ses oynatımını gerçek Android telefon/TV Box üzerinde ayrı ayrı doğrula.
+- [ ] Akit TV ve TVNET için YouTube açılışı, canlı yayın bulunması, WebView hata kayıtları ve siyah ekran davranışını kaydet.
+- [ ] YouTube ana kaynağına geçişin mevcut HLS/Media3 kanallarını etkilemediğini doğrula.
+Kaynak kodu commit: e6b335c93620922cdc5e2d790d902cfe6469896f. Bu yalnızca kaynak değişikliğidir; APK derlenmedi ve cihaz testi yapılmadı.
