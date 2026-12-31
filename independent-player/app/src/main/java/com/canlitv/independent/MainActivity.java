@@ -1993,12 +1993,18 @@ public class MainActivity extends Activity {
             if (!duplicate) list.add(custom);
         }
         final Map<String,Integer> order = new HashMap<>();
-        String[] saved=prefs.getString("channel_order","").split("\n");
+        final Map<String,Integer> groupOrder = new HashMap<>();
+        String[] saved=prefs.getString("channel_order","").split("\\n");
         for (int i=0;i<saved.length;i++) if (!saved[i].isEmpty()) order.put(saved[i],i);
-        // Keep category blocks intact; apply the user's order inside each category.
+        for (Channel c:list) {
+            String group=c.group==null?"":c.group;
+            if (!groupOrder.containsKey(group)) groupOrder.put(group,groupOrder.size());
+        }
+        // Keep category blocks contiguous and preserve their established order.
         list.sort((a,b)->{
             String ga=a.group==null?"":a.group, gb=b.group==null?"":b.group;
-            if (!ga.equals(gb)) return 0;
+            int groupCompare=Integer.compare(groupOrder.getOrDefault(ga,Integer.MAX_VALUE),groupOrder.getOrDefault(gb,Integer.MAX_VALUE));
+            if (groupCompare!=0) return groupCompare;
             return Integer.compare(order.getOrDefault(normalizeChannelName(a.name),Integer.MAX_VALUE),
                     order.getOrDefault(normalizeChannelName(b.name),Integer.MAX_VALUE));
         });
