@@ -8,7 +8,7 @@ on:
         required: false
         default: "14"
       channels:
-        description: "İsteğe bağlı kanal filtresi; boş bırakılırsa tüm kanallar denetlenir"
+        description: "İsteğe bağlı kanal filtresi (boş bırakılırsa tüm uygun kanallar denetlenir)"
         required: false
         default: ""
   schedule:
@@ -38,7 +38,7 @@ jobs:
         env:
           PROBE_TIMEOUT_SECONDS: ${{ github.event.inputs.timeout_seconds || '14' }}
           PROBE_CONCURRENCY: "4"
-          PROBE_CHANNELS: ${{ github.event.inputs.channels || 'TV100,CNN Türk,CNN TÜRK,Sözcü,Sozcu,DMAX,TLC' }}
+          PROBE_CHANNELS: ${{ github.event.inputs.channels || '' }}
         run: node .github/scripts/audit-streams.mjs
       - name: Add summary to workflow
         if: always()
