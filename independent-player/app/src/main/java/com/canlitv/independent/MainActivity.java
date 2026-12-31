@@ -1264,6 +1264,7 @@ public class MainActivity extends Activity {
                 || name.equals("trtgenc") || name.equals("tbmmtv")) return "Eğitim ve Kamu";
         if (name.equals("ulusalkanal") || name.equals("ulusal")) return "Ulusal";
         // Kaynakların Türkçe/İngilizce kategori adlarını tek, sabit uygulama başlıklarına indir.
+        if (isLocalChannel(name)) return "Yerel";
         if (group.contains("haber") || group.equals("news") || group.contains("newschannel") || isNewsChannel(name)) return "Haber";
         if (group.contains("cocuk") || group.contains("cartoon") || group.contains("animation")
                 || group.contains("kids") || group.contains("children")
@@ -1301,7 +1302,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean isNewsChannel(String name) {
-        return name.equals("trthaber") || name.equals("cnnturk") || name.equals("ntv")
+        return !name.equals("kozatv") && (name.equals("trthaber") || name.equals("cnnturk") || name.equals("ntv")
                 || name.equals("ahaber") || name.equals("haberturk") || name.equals("halktv")
                 || name.equals("tgrthaber") || name.equals("24tv") || name.equals("360")
                 || name.equals("apara") || name.equals("bloomberght") || name.equals("ekoturk")
@@ -1310,7 +1311,7 @@ public class MainActivity extends Activity {
                 || name.equals("haberglobal") || name.equals("ilketv") || name.equals("cnbce")
                 || name.equals("tv100") || name.equals("benguturk") || name.equals("gzt") || name.equals("akittv")
                 || name.equals("haber61tv") || name.equals("olayturktv") || name.equals("dhahaber")
-                || name.equals("kozatv") || name.equals("sozcutv") || name.equals("sozcutelevizyonu");
+                || name.equals("sozcutv") || name.equals("sozcutelevizyonu"));
     }
 
     private boolean isSportsChannel(String name) {
@@ -1318,7 +1319,8 @@ public class MainActivity extends Activity {
     }
 
     private boolean isLocalChannel(String name) {
-        return name.equals("aksutv") || name.equals("alanyapostatv")
+        return name.equals("aksutv") || name.equals("altastv") || name.equals("kayitv")
+                || name.equals("astvturkiye") || name.equals("astv") || name.equals("alanyapostatv")
                 || name.equals("alanyatv") || name.equals("anadolunettv") || name.equals("as tv")
                 || name.equals("brtv") || name.equals("denizpostasitv") || name.equals("ertv")
                 || name.equals("erzurumwebtv") || name.equals("hunattv") || name.equals("kanal15")
