@@ -306,3 +306,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - PROJECT_TODO.md D bölümüne tablet ve TV Box için ayrı açık işler eklendi. TV Box kaynak kodunda drawer/D-pad bulunması tamamlandı kabul edilmeyecek; kullanılabilirlik ve gerçek cihaz testi şart.
 - Tablet için dokunmatik panel, portre/yatay uyumu ve oynatmayı koruma; TV Box için sol panel, D-pad, OK, Back davranışı ve odak görünürlüğü netleştirildi. Telefon davranışı korunacak.
 - Bu işlem yalnızca Markdown dokümantasyon kaydıdır. Java/Gradle kaynakları değiştirilmedi, APK derlenmedi ve Actions build tetiklenmedi.
+
+
+## 2026-12-31 — Ekonomi kategorisi kapsamı ve Haber sıralamasını koruma
+- Kullanıcının kararı kaydedildi: CNBC-e, Bloomberg HT ve Ekotürk Haber kategorisindeki mevcut yerlerinde kalacak, ayrıca Ekonomi kategorisinde de gösterilecek.
+- Haber kategorisinin önceden belirlenmiş kanal sıralaması bozulmayacak. Ekonomi kategorisi katalogda bulunan ilgili kanallarla tamamlanacak; kanal uydurulmayacak.
+- Çoklu kategori üyeliği genel kuralı PROJECT_TODO.md içine eklendi. Kaynak kodu değişikliği veya APK derlemesi bu kayıt sırasında yapılmadı.
