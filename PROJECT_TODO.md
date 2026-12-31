@@ -232,7 +232,26 @@ Durum tanımları:
 14. [AÇIK / TEST AÇIK] Telefon ve tablet dokunmatik davranışlarının TV Box değişikliklerinden etkilenmediğini doğrulamak.
 15. [YENİ İSTEK / AÇIK] Ana ekrandaki kategori kutucuklarını şu kesin sırada göster: Ulusal, Haber, Belgesel, Çizgi Film, Müzik, Spor. Bu altı kategori ilk sıralama grubudur; diğer mevcut kategoriler korunmalı ve bunların devamındaki yerleşim ayrıca düzenlenmelidir.
 16. [YENİ İSTEK / AÇIK] Ana ekranın sağ üstündeki düz kırmızı daire butonunu, uluslararası standartta tanınan güç/açma-kapama simgesi (⏻) taşıyan anlaşılır bir butona dönüştür. Butonun görünümü ve gerçek açma-kapama davranışı birlikte tutarlı olmalı; yalnızca simgeyi değiştirmek yeterli değildir.
-17. [BEKLEYEN KULLANICI DETAYI] Kullanıcı ayrıca kanal sıralamasına ilişkin yeni bir istek bildirecek. Ayrıntılar gelene kadar yeni kural veya sıralama varsayımı üretme; mevcut kanal sıralama ve yönetim özelliklerini koru.
+17. [KULLANICI SIRALAMASI / AÇIK] Ulusal kategorisindeki kanallar aşağıdaki kesin sırada gösterilecek:
+   1. TRT 1
+   2. TRT 2
+   3. ATV
+   4. Kanal.d
+   5. Star tv
+   6. Show TV
+   7. Now TV
+   8. Kanal 7
+   9. Kanal 8
+   10. Kanal 8.5
+   11. Teve 2
+   12. A2
+   13. Show Türk
+   14. Beyaz TV
+   15. Euro D
+   16. 4u TV
+   17. Tyt Türk
+   18. Sat 7 Türk
+   Bu sıra yalnızca Ulusal kategorisine uygulanacak. Kullanıcının verdiği kanal adları kaynak katalogla eşleştirilirken ad varyantları kontrol edilecek; eşleşmeyen kanal varmış gibi eklenmeyecek ve diğer kategorilerin sırası değiştirilmeyecek.
 
 ### E. TV kumandasıyla kanal değiştirme
 1. [KAYNAKTA VAR / TEST AÇIK] CH+ ile sonraki kanala geçmek.
