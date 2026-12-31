@@ -117,6 +117,9 @@ public class MainActivity extends Activity {
     private Runnable quickChannelHoldRunnable;
     private float edgeSwipeStartX = 0f;
     private boolean edgeSwipeOpened = false;
+    // Bazı Android TV Box cihazları TV UI mode veya dokunmatik donanım
+    // bilgisini doğru bildirmez. Gerçek D-pad olayı gelince kumanda modunu algıla.
+    private boolean remoteNavigationActive = false;
     private SharedPreferences prefs;
     private volatile EpgGuide epgGuide;
     private volatile boolean epgLoading = false;
@@ -172,6 +175,13 @@ public class MainActivity extends Activity {
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
         if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
             int key = event.getKeyCode();
+            if (key == android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                    || key == android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+                    || key == android.view.KeyEvent.KEYCODE_DPAD_UP
+                    || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                    || key == android.view.KeyEvent.KEYCODE_DPAD_CENTER) {
+                remoteNavigationActive = true;
+            }
             // Sayı tuşları: 12 girildiğinde 12. kanal açılır. Tek haneli giriş
             // 1,2 saniye sonra tamamlanır; çok haneli girişte süre her basışta yenilenir.
             if (key >= android.view.KeyEvent.KEYCODE_0 && key <= android.view.KeyEvent.KEYCODE_9) {
@@ -198,11 +208,11 @@ public class MainActivity extends Activity {
                 changeChannelByRemote(1);
                 return true;
             }
-            if (fullscreen && tvLayoutActive && key == android.view.KeyEvent.KEYCODE_DPAD_LEFT && !overlayVisible) {
+            if (fullscreen && key == android.view.KeyEvent.KEYCODE_DPAD_LEFT && !overlayVisible) {
                 showQuickChannelOverlay();
                 return true;
             }
-            if (fullscreen && tvLayoutActive && (key == android.view.KeyEvent.KEYCODE_DPAD_UP
+            if (fullscreen && (tvLayoutActive || remoteNavigationActive) && (key == android.view.KeyEvent.KEYCODE_DPAD_UP
                     || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
                 if (channels.isEmpty()) return true;
                 // Kategori şeridinden aşağı inildiğinde ilk kanal satırına odaklan.
@@ -234,7 +244,7 @@ public class MainActivity extends Activity {
                 }
                 return true;
             }
-            if (fullscreen && tvLayoutActive && (key == android.view.KeyEvent.KEYCODE_DPAD_CENTER
+            if (fullscreen && (tvLayoutActive || remoteNavigationActive) && (key == android.view.KeyEvent.KEYCODE_DPAD_CENTER
                     || key == android.view.KeyEvent.KEYCODE_ENTER)) {
                 View focusedView = getCurrentFocus();
                 boolean categoryHasFocus = focusedView != null && focusedView.getParent() == categoryStrip;
@@ -503,6 +513,8 @@ public class MainActivity extends Activity {
         categoryAccordionArrow.setContentDescription("Kanal kategorilerini aç");
         categoryAccordionHeader.addView(categoryAccordionArrow,new LinearLayout.LayoutParams(dp(38),dp(34)));
         overlayPanel.addView(categoryAccordionHeader,new LinearLayout.LayoutParams(-1,dp(38)));
+        categoryAccordionHeader.setFocusable(true);
+        categoryAccordionHeader.setFocusableInTouchMode(false);
         categoryAccordionHeader.setOnClickListener(v -> toggleCategoryAccordion());
 
         HorizontalScrollView categoryHorizontalScroll = new HorizontalScrollView(this);
@@ -529,6 +541,17 @@ public class MainActivity extends Activity {
             chip.setSingleLine(true);
             chip.setFocusable(true);
             chip.setFocusableInTouchMode(false);
+            chip.setOnFocusChangeListener((view, hasFocus) -> {
+                if (hasFocus) {
+                    android.view.ViewParent parent = categoryStrip.getParent();
+                    if (parent instanceof HorizontalScrollView) {
+                        ((HorizontalScrollView) parent).smoothScrollTo(Math.max(0, chip.getLeft() - dp(18)), 0);
+                    }
+                    chip.setBackground(rounded(0xFF176B78,dp(10)));
+                } else {
+                    chip.setBackground(rounded(0xFF26384D,dp(10)));
+                }
+            });
             chip.setPadding(dp(10),dp(7),dp(10),dp(7));
             chip.setBackground(rounded(0xFF26384D,dp(10)));
             LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(-2,dp(34));
@@ -673,7 +696,9 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams edgeLp = new FrameLayout.LayoutParams(dp(46),dp(112),Gravity.LEFT | Gravity.CENTER_VERTICAL);
         edgeLp.setMargins(0,0,0,0);
         videoFrame.addView(channelEdgeToggle,edgeLp);
-        channelEdgeToggle.setContentDescription("Kategorileri açmak için sağa kaydır veya dokun");
+        channelEdgeToggle.setContentDescription("Kategorileri açmak için sol kenar menüsünü aç");
+        channelEdgeToggle.setFocusable(true);
+        channelEdgeToggle.setFocusableInTouchMode(false);
         channelEdgeToggle.setOnTouchListener((v, event) -> {
             if (!fullscreen || overlayVisible) return false;
             switch (event.getAction()) {
@@ -941,7 +966,7 @@ public class MainActivity extends Activity {
             channelEdgeToggle.setText("‹");
             channelEdgeToggle.bringToFront();
         }
-        if (tvLayoutActive && categoryStrip != null && categoryStrip.getChildCount() > 0) {
+        if ((tvLayoutActive || remoteNavigationActive) && categoryStrip != null && categoryStrip.getChildCount() > 0) {
             categoryStrip.getChildAt(0).requestFocus();
         }
         status.setText("KATEGORİ SEÇ  ·  Haber, Ulusal, Çizgi Film veya Belgesel");
