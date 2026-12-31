@@ -130,3 +130,5 @@ Kullanıcı uygulamada kanal sıralamasını yukarı/aşağı değiştirme, kull
 - Workflow run 52922357009 queued; build sonucu ve artifact henüz yok. Run 52922311042 (audit) ve 52922311074 (önceki build) failure oldu.
 - YouTube ses var/siyah görüntü sorununun kök nedeni henüz çözülmedi. WebView mevcut; cihaz testi ve uygun resmi embed/player yaklaşımı açık.
 - Tablet, Android TV D-pad, kalite kalıcılığı, HLS ve 1080p koruma, gerçek cihaz oynatımı hâlâ doğrulanmalı.
+
+- APK workflow run 52922357009 ilk denemede failure oldu ve artifact üretmedi. Failed job yeniden çalıştırıldı; attempt 2 queued olarak son görüldü. Sonuç bekleniyor.
