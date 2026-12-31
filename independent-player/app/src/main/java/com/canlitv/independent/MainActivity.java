@@ -1302,7 +1302,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean isNewsChannel(String name) {
-        return !name.equals("kozatv") && (name.equals("trthaber") || name.equals("cnnturk") || name.equals("ntv")
+        return (name.equals("trthaber") || name.equals("cnnturk") || name.equals("ntv")
                 || name.equals("ahaber") || name.equals("haberturk") || name.equals("halktv")
                 || name.equals("tgrthaber") || name.equals("24tv") || name.equals("360")
                 || name.equals("apara") || name.equals("bloomberght") || name.equals("ekoturk")
@@ -1311,7 +1311,7 @@ public class MainActivity extends Activity {
                 || name.equals("haberglobal") || name.equals("ilketv") || name.equals("cnbce")
                 || name.equals("tv100") || name.equals("benguturk") || name.equals("gzt") || name.equals("akittv")
                 || name.equals("haber61tv") || name.equals("olayturktv") || name.equals("dhahaber")
-                || name.equals("sozcutv") || name.equals("sozcutelevizyonu"));
+                || name.equals("sozcutv") || name.equals("sozcutelevizyonu") || name.equals("kozatv"));
     }
 
     private boolean isSportsChannel(String name) {
@@ -1329,7 +1329,7 @@ public class MainActivity extends Activity {
                 || name.equals("kentturk") || name.equals("mavikaradeniztv") || name.equals("mercantv")
                 || name.equals("sunrtv") || name.equals("tontv") || name.equals("tv41")
                 || name.equals("tv1") || name.equals("tv264") || name.equals("tv42")
-                || name.equals("kocaelitv") || name.equals("konyaolaytv") || name.equals("kozatv")
+                || name.equals("kocaelitv") || name.equals("konyaolaytv")
                 || name.equals("meltemtv") || name.equals("mturktv") || name.equals("obbtv")
                 || name.equals("on4tv") || name.equals("tempotv") || name.equals("urfanatiktv")
                 || name.equals("van65tv") || name.equals("vuslattv") || name.equals("yoltv");
