@@ -1377,8 +1377,8 @@ public class MainActivity extends Activity {
         list.addAll(merged);
     }
 
-    // CNN Türk, Sözcü TV, TLC ve DMAX için tek, resmî YouTube canlı bağlantısı kullan.
-    // Önceki HLS adresleri çalışmadığından bu dört kanalın alternatif listesi tamamen temizlenir.
+    // CNN Türk, Sözcü TV, TLC, DMAX, Akit TV ve TVNET için resmî YouTube canlı bağlantısı kullan.
+    // Bu altı kanalın önceki çalışmayan kaynakları temizlenir; oynatma uygulama içi WebView'da yapılır.
     private void applyPreferredDirectSources(ArrayList<Channel> list) {
         setYouTubeOnlyPrimary(list, "CNN Türk", "Haber",
                 "https://www.youtube.com/channel/UCV6zcRug6Hqp1UX_FdyUeBg/live");
@@ -1388,6 +1388,10 @@ public class MainActivity extends Activity {
                 "https://www.youtube.com/channel/UCFRlf6tcfcWl1R1yQvR1IrA/live");
         setYouTubeOnlyPrimary(list, "DMAX", "Belgesel",
                 "https://www.youtube.com/channel/UCuEgo07zsZr_FTcNTETRS5Q/live");
+        setYouTubeOnlyPrimary(list, "Akit TV", "Haber",
+                "https://www.youtube.com/channel/UCbaLyHJp6S9Lsj6oT9aJsQw/live");
+        setYouTubeOnlyPrimary(list, "TVNET", "Haber",
+                "https://www.youtube.com/channel/UC8rh34IlJTN0lDZlTwzWzjg/live");
 
         // TV100, TRT Belgesel ve diğer kanalların mevcut doğrulanmış HLS kaynakları korunur.
         for (Channel c : list) {
