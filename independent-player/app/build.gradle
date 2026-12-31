@@ -1,4 +1,4 @@
-// Build target: 1.8.32; explicit least-privilege Actions workflow permissions.
+// Build target: 1.8.33; in-app YouTube WebView hardware and renderer improvements.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,8 +7,8 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 56
-        versionName '1.8.32'
+        versionCode 57
+        versionName '1.8.33'
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
