@@ -1,4 +1,4 @@
-// Build target: 1.8.36; TV remote channel zapping controls.
+// Build target: 1.8.37; TV remote channel zapping controls.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,7 +7,7 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 60
+        versionCode 61
         versionName '1.8.36'
     }
     buildFeatures { buildConfig true }
