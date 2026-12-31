@@ -119,6 +119,38 @@ public class MainActivity extends Activity {
     private volatile EpgGuide epgGuide;
     private volatile boolean epgLoading = false;
 
+    // Sayısal kanal seçimi: çok haneli numaralar için kısa giriş aralığı.
+    private final StringBuilder remoteChannelDigits = new StringBuilder();
+    private final Handler remoteChannelHandler = new Handler();
+    private Runnable remoteChannelCommit;
+
+    private void commitRemoteChannelNumber() {
+        if (remoteChannelCommit != null) remoteChannelHandler.removeCallbacks(remoteChannelCommit);
+        remoteChannelCommit = null;
+        if (remoteChannelDigits.length() == 0) return;
+        String entered = remoteChannelDigits.toString();
+        remoteChannelDigits.setLength(0);
+        try {
+            int channelNumber = Integer.parseInt(entered);
+            if (channelNumber >= 1 && channelNumber <= channels.size()) {
+                play(channelNumber - 1);
+            } else {
+                Toast.makeText(this, "Kanal numarası bulunamadı: " + entered, Toast.LENGTH_SHORT).show();
+            }
+        } catch (NumberFormatException ignored) {
+            Toast.makeText(this, "Geçersiz kanal numarası", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void queueRemoteChannelDigit(int digit) {
+        if (channels.isEmpty()) return;
+        if (remoteChannelDigits.length() >= 3) remoteChannelDigits.setLength(0);
+        remoteChannelDigits.append(digit);
+        if (remoteChannelCommit != null) remoteChannelHandler.removeCallbacks(remoteChannelCommit);
+        remoteChannelCommit = this::commitRemoteChannelNumber;
+        remoteChannelHandler.postDelayed(remoteChannelCommit, 1200);
+    }
+
     // TV kumandalarında kanal tuşları ve oynatıcı kapalıyken yön tuşlarıyla
     // listedeki bir önceki/sonraki kanala anında geç.
     private void changeChannelByRemote(int direction) {
@@ -138,6 +170,21 @@ public class MainActivity extends Activity {
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
         if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
             int key = event.getKeyCode();
+            // Sayı tuşları: 12 girildiğinde 12. kanal açılır. Tek haneli giriş
+            // 1,2 saniye sonra tamamlanır; çok haneli girişte süre her basışta yenilenir.
+            if (key >= android.view.KeyEvent.KEYCODE_0 && key <= android.view.KeyEvent.KEYCODE_9) {
+                queueRemoteChannelDigit(key - android.view.KeyEvent.KEYCODE_0);
+                return true;
+            }
+            if (key >= android.view.KeyEvent.KEYCODE_NUMPAD_0 && key <= android.view.KeyEvent.KEYCODE_NUMPAD_9) {
+                queueRemoteChannelDigit(key - android.view.KeyEvent.KEYCODE_NUMPAD_0);
+                return true;
+            }
+            if ((key == android.view.KeyEvent.KEYCODE_DPAD_CENTER || key == android.view.KeyEvent.KEYCODE_ENTER)
+                    && remoteChannelDigits.length() > 0) {
+                commitRemoteChannelNumber();
+                return true;
+            }
             // CH+/CH-, Page Up/Down ve bazı kumandaların medya ileri/geri tuşları.
             if (key == android.view.KeyEvent.KEYCODE_CHANNEL_UP || key == android.view.KeyEvent.KEYCODE_PAGE_UP
                     || key == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
