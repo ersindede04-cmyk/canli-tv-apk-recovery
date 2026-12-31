@@ -1471,6 +1471,7 @@ public class MainActivity extends Activity {
         addYouTubeVariant(list, "TV Net", "https://www.youtube.com/@TVNET/live");
         // NOW resmi hesabı; mevcut HLS ana yayın olarak kalır, YouTube yalnızca alternatif olur.
         addYouTubeVariant(list, "NOW", "https://www.youtube.com/@nowtvturkiye/live");
+        setKudusTvSources(list);
     }
 
     private void setYouTubePrimary(ArrayList<Channel> list, String displayName, String youtubeUrl) {
@@ -1504,6 +1505,26 @@ public class MainActivity extends Activity {
                 return;
             }
         }
+    }
+
+    // Kudüs TV'nin iki çalışmayan HLS kaynağı yerine resmî canlı sayfası kullanılır.
+    // YouTube hesabı yalnızca yedek seçenek olarak tutulur.
+    private void setKudusTvSources(ArrayList<Channel> list) {
+        String key = normalizeChannelName("Kudüs TV");
+        for (Channel channel : list) {
+            if (!normalizeChannelName(channel.name).equals(key)) continue;
+            channel.url = "https://www.kudustv.com.tr/canli-yayin";
+            channel.variants.clear();
+            channel.variants.add(new StreamVariant("Resmî YouTube yedek hesabı",
+                "https://www.youtube.com/@kudustvmedya/live", true));
+            channel.group = "Dini";
+            return;
+        }
+        Channel channel = new Channel("Kudüs TV",
+            "https://www.kudustv.com.tr/canli-yayin", "Dini", "");
+        channel.variants.add(new StreamVariant("Resmî YouTube yedek hesabı",
+            "https://www.youtube.com/@kudustvmedya/live", true));
+        list.add(channel);
     }
 
     private void addVariant(ArrayList<Channel> list, String channelName, String label, String url) {
@@ -2519,19 +2540,23 @@ public class MainActivity extends Activity {
     private boolean playYouTubeInApp(String channelName, String youtubeUrl) {
         if (youtubeUrl == null || youtubeUrl.trim().isEmpty()) return false;
         try {
-            String channelId = youtubeChannelId(channelName, youtubeUrl);
             String liveUrl;
-            if (channelId != null && !channelId.isEmpty()) {
-                liveUrl = "https://www.youtube.com/channel/"
-                        + android.net.Uri.encode(channelId) + "/live";
+            if (youtubeUrl.contains("kudustv.com.tr/canli-yayin")) {
+                liveUrl = "https://www.kudustv.com.tr/canli-yayin";
             } else {
-                // Resmî @handle adresleri için kanal kimliği tahmin edilmez; YouTube'un kendi /live yolu kullanılır.
-                Matcher handle = Pattern.compile("youtube\\.com/@([A-Za-z0-9._-]+)").matcher(youtubeUrl);
-                if (!handle.find()) {
-                    status.setText("Bu kanalın YouTube kanal adresi çözümlenemedi.");
-                    return false;
+                String channelId = youtubeChannelId(channelName, youtubeUrl);
+                if (channelId != null && !channelId.isEmpty()) {
+                    liveUrl = "https://www.youtube.com/channel/"
+                            + android.net.Uri.encode(channelId) + "/live";
+                } else {
+                    // Resmî @handle adresleri için kanal kimliği tahmin edilmez.
+                    Matcher handle = Pattern.compile("youtube\\.com/@([A-Za-z0-9._-]+)").matcher(youtubeUrl);
+                    if (!handle.find()) {
+                        status.setText("Bu kanalın yayın adresi çözümlenemedi.");
+                        return false;
+                    }
+                    liveUrl = "https://www.youtube.com/@" + handle.group(1) + "/live";
                 }
-                liveUrl = "https://www.youtube.com/@" + handle.group(1) + "/live";
             }
             if (player != null) player.pause();
             stopYouTubeWebView();
@@ -2614,7 +2639,7 @@ public class MainActivity extends Activity {
         renderChannels();
         updateNowPlayingForChannel(channel);
         status.setText("Yayın açılıyor...");
-        if (channel.url != null && (channel.url.contains("youtube.com/") || channel.url.contains("youtu.be/"))) {
+        if (channel.url != null && (channel.url.contains("youtube.com/") || channel.url.contains("youtu.be/") || channel.url.contains("kudustv.com.tr/canli-yayin"))) {
             if (player != null) player.pause();
             if (playYouTubeInApp(channel.name, channel.url)) {
                 showPlayerOverlays();
