@@ -213,3 +213,10 @@ Kaynak commit: `a764962fb35ac8baee1c37b78b9d8166853211f4`. APK build ve fiziksel
 - MainActivity.java applyPreferredDirectSources içine iki kanal eklendi; her ikisi de uygulama içi WebView oynatıcısına yönlendirilecek YouTube /live URL'sini kullanır.
 - Commit: e6b335c93620922cdc5e2d790d902cfe6469896f.
 - Build/cihaz testi yapılmadı; YouTube siyah ekran ve ses-görüntü doğrulaması açık.
+
+
+## 2026-12-31 | Disney Channel kaldırıldı
+- Kullanıcı kararı: Disney Channel iptal edilecek/silinecek.
+- `independent-player/app/src/main/assets/channels-tr.m3u` içindeki tek Disney Channel girdisi ve hemen altındaki M3U8 URL'si kaldırıldı.
+- Proje TODO, continuity ve handoff belgeleri güncellendi.
+- APK derlemesi ve fiziksel cihaz doğrulaması yapılmadı.
