@@ -246,3 +246,11 @@ Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT h
 - Telefon kategori geçişi korunmalı ve regresyon testi yapılmalı.
 - Bu maddeler PROJECT_TODO.md D bölümüne açık işler olarak kaydedildi. Henüz kaynak kodu değiştirilmedi, cihaz testi yapılmadı ve APK build başlatılmadı.
 - Kaynak koduna push öncesinde GitHub Actions compute/runner kotası ve kullanılabilirliği doğrulanmalı; dokümantasyon güncellemesi build tetiklemek için kullanılmamalı.
+
+
+## 2026-12-31 — Ekonomi kategorisi ve çoklu kategori üyeliği kararı
+- Kullanıcı, Haber kategorisindeki ekonomi odaklı kanalların ayrıca Ekonomi kategorisinde de yer almasını istedi. Örnekler: CNBC-e, Bloomberg HT ve Ekotürk.
+- Kanallar Haber kategorisinden çıkarılmayacak; Haber için daha önce kesinleştirilen sıralama aynen korunacak. Aynı kanallar Ekonomi kategorisinde de gösterilecek.
+- Ekonomi kategorisindeki eksik ilgili kanallar mevcut katalogdan doğrulanarak tamamlanacak. Olmayan kanal uydurulmayacak.
+- Genel kural: Bir kanal birden fazla kategoriye ait olabilir. Kategoriye özel sıralamalar bağımsız korunmalı; gereksiz yinelenen yayın/kaynak kaydı oluşturulmamalı.
+- Bu karar PROJECT_TODO.md içine açık geliştirme işi olarak eklendi. Kaynak koduna henüz uygulanmadı.
