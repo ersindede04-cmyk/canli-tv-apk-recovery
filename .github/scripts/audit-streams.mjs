@@ -91,40 +91,51 @@ const masterCandidates = [...new Map(auditEntries
   .filter(item => /\.m3u8(?:[?#]|$)/i.test(item.url))
   .map(item => [item.channel + "\n" + item.url, item])).values()];
 const masterExpansionNotes = [];
-for (const item of masterCandidates) {
-  try {
-    const response = await fetch(item.url, {
-      headers: { "user-agent": item.user_agent || "CanliTVStreamAudit/1.0", "accept": "application/vnd.apple.mpegurl,application/x-mpegURL,*/*" },
-      signal: AbortSignal.timeout(12000)
-    });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const body = (await response.text()).slice(0, 1000000);
-    if (!body.includes("#EXTM3U")) throw new Error("HLS manifest değil");
-    const rows = body.split(/\r?\n/);
-    for (let i = 0; i < rows.length; i++) {
-      const line = rows[i].trim();
-      if (!line.startsWith("#EXT-X-STREAM-INF:")) continue;
-      let uri = "";
-      for (let j = i + 1; j < rows.length; j++) {
-        const candidate = rows[j].trim();
-        if (candidate && !candidate.startsWith("#")) { uri = candidate; break; }
-      }
-      if (!uri) continue;
-      const height = Number((line.match(/RESOLUTION=\d+x(\d+)/i) || [])[1] || 0);
-      const quality = height ? height + "p" : "HLS varyantı";
-      const variantUrl = new URL(uri, item.url).toString();
-      auditEntries.push({
-        channel: item.channel,
-        label: quality,
-        kind: "HLS master kalite varyantı",
-        url: variantUrl
+let masterCursor = 0;
+async function expandMasterWorker() {
+  while (true) {
+    const index = masterCursor++;
+    if (index >= masterCandidates.length) return;
+    const item = masterCandidates[index];
+    try {
+      const response = await fetch(item.url, {
+        headers: {
+          "user-agent": item.user_agent || "CanliTVStreamAudit/1.0",
+          "accept": "application/vnd.apple.mpegurl,application/x-mpegURL,*/*"
+        },
+        signal: AbortSignal.timeout(9000)
       });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const body = (await response.text()).slice(0, 1000000);
+      if (!body.includes("#EXTM3U")) throw new Error("HLS manifest değil");
+      const rows = body.split(/\\r?\\n/);
+      for (let i = 0; i < rows.length; i++) {
+        const line = rows[i].trim();
+        if (!line.startsWith("#EXT-X-STREAM-INF:")) continue;
+        let uri = "";
+        for (let j = i + 1; j < rows.length; j++) {
+          const candidate = rows[j].trim();
+          if (candidate && !candidate.startsWith("#")) { uri = candidate; break; }
+        }
+        if (!uri) continue;
+        const height = Number((line.match(/RESOLUTION=\\d+x(\\d+)/i) || [])[1] || 0);
+        const quality = height ? height + "p" : "HLS varyantı";
+        const variantUrl = new URL(uri, item.url).toString();
+        auditEntries.push({
+          channel: item.channel,
+          label: quality,
+          kind: "HLS master kalite varyantı",
+          url: variantUrl,
+          user_agent: item.user_agent || ""
+        });
+      }
+      masterExpansionNotes.push(item.channel + ": master incelendi");
+    } catch (error) {
+      masterExpansionNotes.push(item.channel + ": master varyantları okunamadı — " + error.message);
     }
-    masterExpansionNotes.push(item.channel + ": master incelendi");
-  } catch (error) {
-    masterExpansionNotes.push(item.channel + ": master varyantları okunamadı — " + error.message);
   }
 }
+await Promise.all(Array.from({ length: Math.min(8, masterCandidates.length) }, () => expandMasterWorker()));
 console.log("HLS kalite taraması: " + masterExpansionNotes.join(" | "));
 // Includes the adaptive Sözcü TV BluTV master endpoint in the channel-specific candidate set.
 const unique = [...new Map(auditEntries.map(item => [item.channel + "\n" + item.url, item])).values()];
