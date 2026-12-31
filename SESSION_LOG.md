@@ -194,3 +194,9 @@ Bu bölüm, aynı dosyadaki daha eski sürüm/commit/Actions kayıtlarıyla çel
 - Kategori chip'leri TV kumandası için focusable yapıldı. Tam ekran TV modunda DPAD_LEFT paneli açıyor; DPAD_DOWN kategori şeridinden ilk kanal satırına odak geçiriyor. OK/Enter kategori chip'inin click işlemini çalıştıracak şekilde korundu.
 - Kanal seçimi mevcut `play(index)` akışını kullanıyor; tam ekran durumunu koruyarak yayın değiştirme davranışı mevcut kodda kalıyor.
 - Kaynak commitleri: `e092f53`, `27376b9`, `5a6caa6`. Bu değişiklikler kaynakta; henüz APK build, emülatör veya fiziksel telefon/TV Box testi yapılmadı. Dokunmatik/player çakışması ve kumanda odak sırası gerçek cihazda doğrulanmalı.
+
+### Tam ekran kategori menüsü sonrası Actions kontrolü (31.12.2026 08:31 UTC)
+- Kaynak commit `5a6caa6ef926c2669b9e52563f26e6a0802c8480` sonrası APK workflow run `52931840809` (#289) başarısız oldu. Job `steps: null`, `logs_url: null`; artifact listesi boş. Aynı push'ta stream audit run `52931840804` (#169) da aynı şekilde job adımları başlamadan başarısız oldu; artifact yok.
+- Bu nedenle yeni kategori menüsü kodu henüz Gradle tarafından derlenmiş değil. Bu durum kaynak kodunda hata bulunduğunu kanıtlamaz; runner/job başlangıç engeli devam ediyor. Gereksiz yeniden deneme yapılmadı.
+- Canlı branch HEAD dokümantasyon commit'i `0d543fd3bcacce0605648a83a38752462445da06`; depo API yanıtında `private: true`.
+- Build öncesi sürüm uyuşmazlığı `app/build.gradle` versionName 1.8.36 / workflow 1.8.37 olarak açık kalıyor. Kota/runner erişimi doğrulanmadan yeni build tetikleme.
