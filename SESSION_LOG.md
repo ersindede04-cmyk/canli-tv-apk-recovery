@@ -132,3 +132,15 @@ Kullanıcı uygulamada kanal sıralamasını yukarı/aşağı değiştirme, kull
 - Tablet, Android TV D-pad, kalite kalıcılığı, HLS ve 1080p koruma, gerçek cihaz oynatımı hâlâ doğrulanmalı.
 
 - APK workflow run 52922357009 ilk denemede failure oldu ve artifact üretmedi. Failed job yeniden çalıştırıldı; attempt 2 queued olarak son görüldü. Sonuç bekleniyor.
+
+
+## 2026-12-31 — Yeni hesapta kaldığı yerden devam için son durum sabitlendi
+
+- Kullanıcı, 1 Ocak sonrasında yeni ChatGPT oturumundan projeye bağlandığında önceki çalışmaların kaybolmamasını ve aynı noktadan devam edilmesini istedi.
+- GitHub aktif dalı `feature/tivimate-interface-redesign` üzerinde son kaynak commit'i doğrulandı: `767db53627c2032170a18c4c92112476751be9fa`.
+- Son kaynak sürümü 1.8.35 / versionCode 59. Kanal yönetimi kodu ve APK + kaynak ZIP workflow'u korunuyor.
+- Build run `52922357009` (#280) attempt 2 tamamlandı/başarısız oldu; artifact yok. Job adımları başlamadan runner tahsisi aşamasında durdu. Gradle kaynak hatası olduğu söylenemez.
+- `CHATGPT_CONTINUITY.md`, `NEXT_SESSION_HANDOFF.md`, `PROJECT_STATUS_AND_BACKUP_2026-12-31.md` ve `DEVELOPMENT_BACKUP_INDEX.md` dosyalarına en güncel devam noktası eklendi. Eski sürüm/commit satırları tarihsel olarak korunuyor; yeni “DEVAM NOKTASI” bölümü güncel gerçekleri belirliyor.
+- GitHub Free Actions compute kotası önceki Billing görüntüsünde 12/12 USD doluydu, billable usage 0 USD idi. Yenilenme tarihi hesap faturalandırma döneminden kontrol edilmeli; 1 Ocak kesin varsayılmamalı.
+- Yeni oturum talimatı: önce beş devamlılık belgesini oku, branch HEAD ve son Actions run/artifact durumunu canlı doğrula, kullanıcıya geçmişi tekrar anlattırma, mevcut kodu/commitleri koru. Kota/runner izin verdiğinde aynı workflow'dan APK ve kaynak ZIP üret; artifact, package/version ve SHA-256 doğrula.
+- Açık işler: APK build, YouTube siyah görüntü teşhisi, tablet/TV Box/D-pad, HLS ve kalite kalıcılığı gerçek cihaz testleri. Bunlar tamamlandı olarak işaretlenmedi.
