@@ -2041,6 +2041,12 @@ public class MainActivity extends Activity {
                 if(action<2) {
                     int target=action==0?index-1:index+1;
                     if(target<0||target>=channels.size()) return;
+                    String currentGroup=channels.get(index).group==null?"":channels.get(index).group;
+                    String targetGroup=channels.get(target).group==null?"":channels.get(target).group;
+                    if(!currentGroup.equals(targetGroup)) {
+                        Toast.makeText(this,"Sıralama aynı kategori içinde yapılır.",Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     Collections.swap(channels,index,target);
                     saveUserChannelOrder();
                     refreshUserChannelView();
