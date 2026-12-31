@@ -221,3 +221,7 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 
 ### Ulusal kategori kanal sıralaması (2026-12-31)
 Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT 1, TRT 2, ATV, Kanal.d, Star tv, Show TV, Now TV, Kanal 7, Kanal 8, Kanal 8.5, Teve 2, A2, Show Türk, Beyaz TV, Euro D, 4u TV, Tyt Türk, Sat 7 Türk. Bu sıra yalnızca Ulusal kategorisine uygulanacak. Kaynak katalogla ad eşleştirmesi yapılırken bulunmayan kanal varmış gibi eklenmeyecek. Henüz kaynak koduna uygulanmadı.
+
+
+### Haber kategori kanal sıralaması (2026-12-31)
+Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT haber, CNN Türk, Haber Türk, NTV, Tv100, Haber Global, Ekol TV, Koza TV, Sözcü TV, TGRT haber, A haber, 24 TV, 360 TV, Ekoturk, Flash haber TV, Finans Türk TV, Bloomberg HT, Türk haber TV, GZT, Bengütürk TV, İlke TV, CNBC-e, TV Net, A para, Akit TV, Haber 61 TV, Olay Türk TV. Bu sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogla ad eşleştirmesi yapılırken bulunmayan kanal varmış gibi eklenmeyecek. Henüz kaynak koduna uygulanmadı.
