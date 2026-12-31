@@ -312,3 +312,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kullanıcının kararı kaydedildi: CNBC-e, Bloomberg HT ve Ekotürk Haber kategorisindeki mevcut yerlerinde kalacak, ayrıca Ekonomi kategorisinde de gösterilecek.
 - Haber kategorisinin önceden belirlenmiş kanal sıralaması bozulmayacak. Ekonomi kategorisi katalogda bulunan ilgili kanallarla tamamlanacak; kanal uydurulmayacak.
 - Çoklu kategori üyeliği genel kuralı PROJECT_TODO.md içine eklendi. Kaynak kodu değişikliği veya APK derlemesi bu kayıt sırasında yapılmadı.
+
+
+## 2026-12-31 — Ekonomi kategorisi kanal listesi genişletildi
+- Ekonomi kategorisine CNBC-e, Bloomberg HT, Ekotürk, Finans Türk ve A Para dahil edilecek.
+- Finans Türk ve A Para da Haber kategorisindeki yerlerinden çıkarılmadan Ekonomi kategorisinde ayrıca gösterilecek.
+- PROJECT_TODO.md ve NEXT_SESSION_HANDOFF.md güncellendi. Bu karar henüz kaynak koda uygulanmadı.
