@@ -63,3 +63,12 @@ Kullanıcı uygulamada şu özellikleri istedi:
 - Tek yayın URL'si girerek yeni kanal ekleme.
 
 Detaylı gereksinimler ve kabul testleri `CHANNEL_MANAGEMENT_SPEC.md` içinde. Yeni oturum bu dosyayı okumalı. Bu özellikler henüz kaynak koda uygulanmadı, derlenmedi veya cihazda test edilmedi. Uygulamaya başlamadan önce `MainActivity.java` içindeki `loadPlaylist()`, `normalizeAndGroupChannels()`, `Channel` modeli ve mevcut SharedPreferences yapısını incele. Kullanıcı sıralamasını otomatik kategori sıralamasından sonra uygula. Kullanıcı silme listesi varsayılan/uzak kaynaklar birleştirildikten sonra uygulanmalı. M3U import mevcut ana listeyi ezmemeli; kullanıcı kanal kataloğuna eklemeli. Mevcut çalışan yayınları ve alternatifleri koru.
+
+
+## 2026-12-31 güncel devam noktası
+- Branch: feature/tivimate-interface-redesign. Kaynak sürüm: 1.8.35 / code 59.
+- Kanal yönetimi kodu eklendi: ana ekran girişi, aynı kategori içinde sıralama, kalıcı gizleme, JSON özel kanal kataloğu, M3U/M3U8 önizleme ve seçili içe aktarma, tek kanal ekleme.
+- Önce build run 52922357009 durumunu kontrol et. Son görülen durum queued, artifact yok. Başarılıysa APK package/version ve SHA-256 doğrula; source ZIP artifact'ını da kontrol et.
+- YouTube: TLC/DMAX bazen ses verip siyah görüntü gösteriyor. Mevcut WebView çözümü kök nedeni çözmedi. YouTube için ayrı, resmi/uyumlu player yaklaşımı araştırılmalı; Media3 HLS oynatımı değiştirilmemeli. Gerçek cihaz testi olmadan başarılı sayma.
+- Kullanıcı korumaları: TRT Belgesel ve TV100 kaynaklarına dokunma; Tele1'i tüm listelerden hariç tut; TLC/DMAX/CNN Türk/Sözcü TV için eski çalışmayan linkleri temiz tut, diğer kanalları koru.
+- Açık testler: Android build, tablet, TV Box D-pad, yatay/dikey, kalite tercihi kalıcılığı, EPG ve HLS/1080p oynatım.
