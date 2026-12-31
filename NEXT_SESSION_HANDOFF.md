@@ -53,3 +53,13 @@ APK ancak workflow başarılı olduktan, artifact gerçekten oluşup indirilebil
 
 ## Tarihsel kayıt
 Eski handoff içindeki 1.8.28 / code 52, commit `98b9e30...` ve eski başarılı APK kaydı tarihsel durumdur; güncel sürüm veya son APK olarak kullanılmamalıdır. Ayrıntı için `CHATGPT_CONTINUITY.md` ve `SESSION_LOG.md` oku.
+
+
+## Yeni özellik talebi — Kanal Yönetimi (31.12.2026)
+Kullanıcı uygulamada şu özellikleri istedi:
+- Kanal sırasını yukarı/aşağı taşıyarak değiştirme ve sırayı kalıcı saklama.
+- Kullanılmayan kanalları silme; silinenlerin liste yenilemesinde geri gelmemesi.
+- M3U/M3U8 URL'sinden kanal listesi içe aktarma.
+- Tek yayın URL'si girerek yeni kanal ekleme.
+
+Detaylı gereksinimler ve kabul testleri `CHANNEL_MANAGEMENT_SPEC.md` içinde. Yeni oturum bu dosyayı okumalı. Bu özellikler henüz kaynak koda uygulanmadı, derlenmedi veya cihazda test edilmedi. Uygulamaya başlamadan önce `MainActivity.java` içindeki `loadPlaylist()`, `normalizeAndGroupChannels()`, `Channel` modeli ve mevcut SharedPreferences yapısını incele. Kullanıcı sıralamasını otomatik kategori sıralamasından sonra uygula. Kullanıcı silme listesi varsayılan/uzak kaynaklar birleştirildikten sonra uygulanmalı. M3U import mevcut ana listeyi ezmemeli; kullanıcı kanal kataloğuna eklemeli. Mevcut çalışan yayınları ve alternatifleri koru.
