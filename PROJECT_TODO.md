@@ -37,7 +37,7 @@ Durum: 1.8.34/code58 için doğrulanmış APK veya artifact yok.
 Detaylı bağlam: CHATGPT_CONTINUITY.md.
 
 ## Öncelik 4 — Yayın kaynakları ve denetim
-- [ ] Akış denetimi run 52880410215'in güncel durumunu ve artifact'ını kontrol et; varsa raporu indirip özetle.
+- [x] Akış denetimi run 52880410215 tamamlandı; artifact indirildi ve rapor incelendi. 1.064 kaynak: 599 çalışıyor, 39 zaman aşımı, 426 başarısız, yalnızca ses 0, çözünürlük etiketi uyuşmazlığı 0. Bu FFprobe kontrolüdür, cihaz oynatımını kanıtlamaz.
 - [ ] CNN Türk, Sözcü TV, TLC ve DMAX kaynaklarını yalnızca mevcut/kullanıcı tarafından sağlanan adaylarla incele; FFprobe erişimini cihaz oynatımı olarak etiketleme.
 - [ ] Kullanıcının çalıştığını bildirdiği TRT Belgesel ve TV100 kaynaklarını değiştirme.
 - [ ] Tele1'i tüm listelerden ve denetimlerden hariç tut.
@@ -74,7 +74,7 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 - APK run 52890100522: job failed; artifact listesi boş.
 - Runner diagnostic run 52890234577: job failed; artifact listesi boş.
 - Her iki run için job adımları başlamamış. Yeni APK yok.
-- Run 52880410215 akış denetimi bu oturumda henüz doğrulanmadı.
+- Run 52880410215 akış denetimi başarılı; artifact ID 18296375447 (CANLI-TV-stream-audit), SHA-256 digest `11010c9dfa29287245b8ea6c93f25649cccb5d4f908c115cb0727ea82ccd5195`. Rapor 1.064 kaynakta 599 erişilebilir, 39 timeout, 426 başarısız sonucu verdi. Bu yalnızca FFprobe/erişim kontrolüdür.
 
 ## Devam sırası
 1. Önce gerçek kaynak kodunda kanal yönetimi için mevcut yükleme, model ve SharedPreferences akışını incele.
