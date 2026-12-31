@@ -1,213 +1,163 @@
-name: CANLI TV APK - Kaynak Kurtarma ve Yeniden Derleme
+
+name: UMUT TV - Full Source and APK Build
 
 on:
   workflow_dispatch:
   push:
+    branches:
+      - feature/tivimate-interface-redesign
     paths:
-      - "input/**"
-      - ".github/workflows/apk-recovery.yml"
+      - 'independent-player/**'
+      - '.github/workflows/independent-apk.yml'
+  pull_request:
+    paths:
+      - 'independent-player/**'
+      - '.github/workflows/independent-apk.yml'
 
 permissions:
   contents: read
 
 jobs:
-  decompile:
-    name: Split APK çözümleme, kaynak kurtarma ve APK denemesi
+  source-package:
+    name: Package complete tracked source code
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-
+    timeout-minutes: 15
     steps:
-      - name: Depoyu indir
+      - name: Checkout complete repository
         uses: actions/checkout@v4
-
-      - name: Java 21 kur
-        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "21"
+          fetch-depth: 0
 
-      - name: APKTool ve Android imzalama araçlarını kur
+      - name: Verify required source files
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y unzip jq curl apksigner zipalign
-          APKTOOL_URL="$(curl -fsSL https://api.github.com/repos/iBotPeaches/Apktool/releases/latest | jq -r '[.assets[] | select(.name | test("^apktool_.*\\.jar$"))][0].browser_download_url // empty')"
-          test -n "$APKTOOL_URL"
-          mkdir -p "$RUNNER_TEMP/apktool-bin"
-          curl -fL "$APKTOOL_URL" -o "$RUNNER_TEMP/apktool.jar"
-          cat > "$RUNNER_TEMP/apktool-bin/apktool" <<'EOF'
-          #!/usr/bin/env bash
-          exec java -jar "$RUNNER_TEMP/apktool.jar" "$@"
-          EOF
-          chmod +x "$RUNNER_TEMP/apktool-bin/apktool"
-          echo "$RUNNER_TEMP/apktool-bin" >> "$GITHUB_PATH"
-
-      - name: JADX kur
-        shell: bash
-        run: |
-          set -euo pipefail
-          URL="$(curl -fsSL https://api.github.com/repos/skylot/jadx/releases/latest | jq -r '[.assets[] | select(.name | endswith(".zip"))][0].browser_download_url // empty')"
-          test -n "$URL"
-          curl -fL "$URL" -o "$RUNNER_TEMP/jadx.zip"
-          mkdir -p "$RUNNER_TEMP/jadx"
-          unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
-          chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
-          echo "$RUNNER_TEMP/jadx/bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/jadx/bin/jadx" --version
-          apktool --version
-          apksigner version
-
-      - name: APK parçalarını birleştir ve doğrula
-        id: archive
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p recovery/package recovery/package/splits
-          PART0="input/CANLI_TV_3_2.part-00"
-          PART1="input/CANLI_TV_3_2.part-01"
-          PART2="input/CANLI_TV_3_2.part-02"
-          for part in "$PART0" "$PART1" "$PART2"; do
-            if [ ! -s "$part" ]; then
-              echo "::error::Eksik veya boş parça: $part"
+          required_files=(
+            "independent-player/settings.gradle"
+            "independent-player/build.gradle"
+            "independent-player/gradle.properties"
+            "independent-player/app/build.gradle"
+            "independent-player/app/src/main/AndroidManifest.xml"
+            "independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java"
+            "independent-player/app/src/main/assets/channels-tr.m3u"
+          )
+          for file in "${required_files[@]}"; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error::Required source file missing or empty: $file"
               exit 1
             fi
           done
-          cat "$PART0" "$PART1" "$PART2" > recovery/CANLI_TV_3_2_PACKAGE.zip
-          ACTUAL_SIZE="$(stat -c%s recovery/CANLI_TV_3_2_PACKAGE.zip)"
-          EXPECTED_SIZE="45659445"
-          if [ "$ACTUAL_SIZE" != "$EXPECTED_SIZE" ]; then
-            echo "::error::Birleştirilen arşiv boyutu hatalı: $ACTUAL_SIZE (beklenen $EXPECTED_SIZE)"
-            exit 1
-          fi
-          ACTUAL_SHA="$(sha256sum recovery/CANLI_TV_3_2_PACKAGE.zip | awk '{print $1}')"
-          EXPECTED_SHA="eee97a187ca90bf41e8ac0c3e158a454efe359ccae6afea239c3dd0278da703f"
-          if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
-            echo "::error::Arşiv SHA-256 eşleşmedi: $ACTUAL_SHA"
-            exit 1
-          fi
-          unzip -t recovery/CANLI_TV_3_2_PACKAGE.zip
-          unzip -oq recovery/CANLI_TV_3_2_PACKAGE.zip -d recovery/package
-          if [ -s recovery/package/base.apk ]; then
-            cp recovery/package/base.apk recovery/CANLI_TV_3_2_BASE.apk
-          else
-            echo "::error::Arşiv içinde base.apk bulunamadı"
-            exit 1
-          fi
-          find recovery/package -maxdepth 1 -type f -name 'split_*.apk' -exec cp {} recovery/package/splits/ \;
-          echo "base=recovery/CANLI_TV_3_2_BASE.apk" >> "$GITHUB_OUTPUT"
-          echo "$ACTUAL_SHA  recovery/CANLI_TV_3_2_PACKAGE.zip" | tee recovery/package-sha256.txt
-          echo "Paket içeriği:"
-          find recovery/package -maxdepth 2 -type f -printf '%p (%s bytes)\n' | sort
+          echo "All required Android source files are present."
+          echo "Tracked repository files: $(git ls-files | wc -l)"
 
-      - name: APKTool ile base APK kaynaklarını çıkar
+      - name: Create complete repository source ZIP
         shell: bash
         run: |
           set -euo pipefail
-          apktool d -f recovery/CANLI_TV_3_2_BASE.apk -o recovery/apktool
+          git archive --format=zip \
+            --output="$GITHUB_WORKSPACE/UMUT-TV-full-repository-source.zip" \
+            HEAD
+          test -s "$GITHUB_WORKSPACE/UMUT-TV-full-repository-source.zip"
 
-      - name: JADX ile base APK Java kaynaklarını çıkar
-        continue-on-error: true
+      - name: Create standalone Android project ZIP
         shell: bash
         run: |
           set -euo pipefail
-          jadx --show-bad-code -d recovery/jadx recovery/CANLI_TV_3_2_BASE.apk
+          git archive --format=zip \
+            --output="$GITHUB_WORKSPACE/UMUT-TV-Android-project-source.zip" \
+            HEAD independent-player
+          test -s "$GITHUB_WORKSPACE/UMUT-TV-Android-project-source.zip"
 
-      - name: APKTool çıktısından yeniden APK oluşturmayı dene
-        id: rebuild
-        continue-on-error: true
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p recovery/build
-          apktool b recovery/apktool -o recovery/build/CANLI_TV_3_2-unsigned.apk
-          zipalign -f 4 recovery/build/CANLI_TV_3_2-unsigned.apk recovery/build/CANLI_TV_3_2-aligned.apk
-          keytool -genkeypair -v \
-            -keystore "$RUNNER_TEMP/canli-tv-debug.jks" \
-            -storepass android -keypass android \
-            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-          apksigner sign \
-            --ks "$RUNNER_TEMP/canli-tv-debug.jks" \
-            --ks-pass pass:android --key-pass pass:android \
-            --out recovery/build/CANLI_TV_3_2-rebuilt-debug.apk \
-            recovery/build/CANLI_TV_3_2-aligned.apk
-          apksigner verify --verbose recovery/build/CANLI_TV_3_2-rebuilt-debug.apk
-          echo "APKTool base APK yeniden oluşturuldu ve debug anahtarıyla imzalandı."
-
-
-      - name: Split APK paketlerini tek APK halinde birleştir ve imzala
-        id: universal
-        continue-on-error: true
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p recovery/merge-input recovery/build "$RUNNER_TEMP/apkeditor-bin"
-          cp recovery/package/base.apk recovery/merge-input/base.apk
-          find recovery/package -maxdepth 1 -type f -name 'split_*.apk' -exec cp {} recovery/merge-input/ \;
-          APKEDITOR_URL="$(curl -fsSL https://api.github.com/repos/REAndroid/APKEditor/releases/latest | jq -r '[.assets[] | select(.name | endswith(".jar"))][0].browser_download_url // empty')"
-          test -n "$APKEDITOR_URL"
-          curl -fL "$APKEDITOR_URL" -o "$RUNNER_TEMP/APKEditor.jar"
-          java -jar "$RUNNER_TEMP/APKEditor.jar" m -i recovery/merge-input -o recovery/build/CANLI_TV_3_2-universal-merged.apk
-          test -s recovery/build/CANLI_TV_3_2-universal-merged.apk
-          zipalign -f 4 recovery/build/CANLI_TV_3_2-universal-merged.apk recovery/build/CANLI_TV_3_2-universal-aligned.apk
-          if [ ! -s "$RUNNER_TEMP/canli-tv-debug.jks" ]; then
-            keytool -genkeypair -v \
-              -keystore "$RUNNER_TEMP/canli-tv-debug.jks" \
-              -storepass android -keypass android \
-              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          fi
-          apksigner sign \
-            --ks "$RUNNER_TEMP/canli-tv-debug.jks" \
-            --ks-pass pass:android --key-pass pass:android \
-            --out recovery/build/CANLI_TV_3_2-universal-debug.apk \
-            recovery/build/CANLI_TV_3_2-universal-aligned.apk
-          apksigner verify --verbose recovery/build/CANLI_TV_3_2-universal-debug.apk
-          echo "Split paketler tek APK halinde birleştirildi ve debug imzası doğrulandı."
-
-      - name: Kurtarma ve derleme raporunu oluştur
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          {
-            printf '# CANLI TV 3.2 kaynak kurtarma ve APK denemesi\n\n'
-            printf -- '- Kaynak paket SHA-256: %s\n' "$(sha256sum recovery/CANLI_TV_3_2_PACKAGE.zip 2>/dev/null | awk '{print $1}' || echo unavailable)"
-            printf -- '- Base APK mevcut: %s\n' "$([ -s recovery/CANLI_TV_3_2_BASE.apk ] && echo yes || echo no)"
-            printf -- '- APKTool kaynak dizini: %s\n' "$([ -d recovery/apktool ] && echo created || echo missing)"
-            printf -- '- JADX kaynak dizini: %s\n' "$([ -d recovery/jadx ] && echo created || echo missing)"
-            printf -- '- APKTool base yeniden oluşturma adımı: %s\n' "${{ steps.rebuild.outcome }}"
-            printf -- '- Universal split birleştirme adımı: %s\n' "${{ steps.universal.outcome }}"
-            if [ -s recovery/build/CANLI_TV_3_2-rebuilt-debug.apk ]; then
-              printf -- '- APKTool base çıktısı: recovery/build/CANLI_TV_3_2-rebuilt-debug.apk (%s bayt)\n' "$(stat -c%s recovery/build/CANLI_TV_3_2-rebuilt-debug.apk)"
-            else
-              printf -- '- APKTool base çıktısı: yok\n'
-            fi
-            if [ -s recovery/build/CANLI_TV_3_2-universal-debug.apk ]; then
-              printf -- '- Önerilen universal APK: recovery/build/CANLI_TV_3_2-universal-debug.apk (%s bayt)\n' "$(stat -c%s recovery/build/CANLI_TV_3_2-universal-debug.apk)"
-              apksigner verify --verbose recovery/build/CANLI_TV_3_2-universal-debug.apk
-            else
-              printf -- '- Önerilen universal APK: yok\n'
-            fi
-            printf '\n## Kaynak kurtarma sınırları\n'
-            printf 'JADX Java ve APKTool Smali/resource çıktıları tersine mühendislikle elde edilmiştir; özgün Android Studio/Gradle proje dosyaları değildir. Bu arşivde özgün Gradle proje yapısı bulunmadığından temiz bir Gradle projesi henüz yeniden oluşturulmuş sayılmaz.\n'
-            printf 'Universal APK, base ve mevcut ABI/dil/yoğunluk split paketlerinin APKEditor ile birleştirilmiş ve debug anahtarıyla imzalanmış çıktısıdır. Orijinal geliştirici imzasını taşımaz; mevcut uygulamanın üzerine güncelleme olarak kurulamayabilir. Gerçek cihaz kurulumu ve canlı yayın testi henüz yapılmamıştır.\n'
-          } > recovery/RECOVERY_REPORT.md
-
-      - name: Kurtarma çıktısını ZIP yap
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd recovery
-          zip -qr ../CANLI_TV_3_2_RECOVERY_AND_BUILD.zip .
-
-      - name: Kurtarma ve APK çıktısını yükle
-        if: always()
+      - name: Upload complete source packages
         uses: actions/upload-artifact@v4
         with:
-          name: CANLI-TV-3.2-kaynak-ve-apk
-          path: CANLI_TV_3_2_RECOVERY_AND_BUILD.zip
+          name: UMUT-TV-COMPLETE-SOURCE-v1.8.34
+          path: |
+            UMUT-TV-full-repository-source.zip
+            UMUT-TV-Android-project-source.zip
           if-no-files-found: error
-          retention-days: 14
+          compression-level: 0
+          retention-days: 90
+
+  build-apk:
+    name: Build and verify Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx3g
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Verify project configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s independent-player/settings.gradle
+          test -s independent-player/build.gradle
+          test -s independent-player/app/build.gradle
+          test -s independent-player/app/src/main/AndroidManifest.xml
+          grep -F "applicationId 'com.canlitv.independent'" independent-player/app/build.gradle
+          grep -F "versionCode 58" independent-player/app/build.gradle
+          grep -F "versionName '1.8.34'" independent-player/app/build.gradle
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: independent-player/**/*.gradle*
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+          yes | sdkmanager --licenses >/dev/null || true
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Confirm build toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -version
+          gradle --version
+          adb version
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/aapt"
+
+      - name: Build debug APK
+        working-directory: independent-player
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK package and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="independent-player/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee apk-badging.txt
+          grep -F "package: name='com.canlitv.independent' versionCode='58' versionName='1.8.34'" apk-badging.txt
+          sha256sum "$APK" | tee APK-SHA256.txt
+
+      - name: Upload verified APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UMUT-TV-debug-APK-v1.8.34-code58
+          path: |
+            independent-player/app/build/outputs/apk/debug/app-debug.apk
+            APK-SHA256.txt
+            apk-badging.txt
+          if-no-files-found: error
+          retention-days: 90
