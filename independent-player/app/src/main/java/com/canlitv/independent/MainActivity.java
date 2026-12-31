@@ -2535,117 +2535,23 @@ public class MainActivity extends Activity {
 
     // YouTube Data API ile kanaldaki aktif canlı videoyu bul, resmî IFrame oynatıcıda aç.
     // Ham akış çıkarılmaz; normal HLS kanalları Media3 üzerinde aynen kalır.
+    // YouTube yayınlarını resmî YouTube uygulamasında veya cihazın tarayıcısında aç.
+    // YouTube bazı canlı yayınların WebView/IFrame içinde oynatılmasını engeller;
+    // haricî ACTION_VIEW akışı bu gömülü oynatma kısıtını ortadan kaldırır.
     private boolean playYouTubeInApp(String channelName, String youtubeUrl) {
-        final String channelId = youtubeChannelId(channelName, youtubeUrl);
-        if (channelId.isEmpty() || videoFrame == null || playerView == null) return false;
-        stopYouTubeWebView();
-        playerView.setVisibility(View.GONE);
-        status.setText("YouTube canlı yayını aranıyor: " + channelName);
-        io.execute(() -> {
-            String videoId = null;
-            String apiError = null;
-            HttpURLConnection connection = null;
-            try {
-                String endpoint = "https://www.googleapis.com/youtube/v3/search?part=id"
-                        + "&channelId=" + android.net.Uri.encode(channelId)
-                        + "&eventType=live&type=video&order=date&maxResults=5"
-                        + "&key=" + android.net.Uri.encode(BuildConfig.YOUTUBE_API_KEY);
-                connection = (HttpURLConnection) new URL(endpoint).openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(10000);
-                connection.setReadTimeout(10000);
-                int code = connection.getResponseCode();
-                java.io.InputStream stream = code >= 200 && code < 300
-                        ? connection.getInputStream() : connection.getErrorStream();
-                StringBuilder body = new StringBuilder();
-                if (stream != null) {
-                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"))) {
-                        String line;
-                        while ((line = reader.readLine()) != null) body.append(line);
-                    }
-                }
-                if (code >= 200 && code < 300) {
-                    org.json.JSONArray items = new org.json.JSONObject(body.toString()).optJSONArray("items");
-                    if (items != null && items.length() > 0) {
-                        videoId = items.getJSONObject(0).optJSONObject("id").optString("videoId", "");
-                        if (videoId.isEmpty()) videoId = null;
-                    }
-                } else {
-                    apiError = "YouTube API HTTP " + code;
-                    android.util.Log.w("CanliTV", apiError + ": " + body);
-                }
-                // YouTube canlı videolarının bir kısmı gömülü oynatmaya kapalıdır.
-                // IFrame'de siyah "Bu video kullanılamıyor" ekranı göstermemek için
-                // videos.list üzerinden embeddable iznini ayrıca doğrula.
-                if (videoId != null) {
-                    String statusEndpoint = "https://www.googleapis.com/youtube/v3/videos?part=status&id="
-                            + android.net.Uri.encode(videoId)
-                            + "&key=" + android.net.Uri.encode(BuildConfig.YOUTUBE_API_KEY);
-                    HttpURLConnection statusConnection = (HttpURLConnection) new URL(statusEndpoint).openConnection();
-                    try {
-                        statusConnection.setRequestMethod("GET");
-                        statusConnection.setConnectTimeout(10000);
-                        statusConnection.setReadTimeout(10000);
-                        int statusCode = statusConnection.getResponseCode();
-                        java.io.InputStream statusStream = statusCode >= 200 && statusCode < 300
-                                ? statusConnection.getInputStream() : statusConnection.getErrorStream();
-                        StringBuilder statusBody = new StringBuilder();
-                        if (statusStream != null) {
-                            try (BufferedReader reader = new BufferedReader(new InputStreamReader(statusStream, "UTF-8"))) {
-                                String line;
-                                while ((line = reader.readLine()) != null) statusBody.append(line);
-                            }
-                        }
-                        if (statusCode >= 200 && statusCode < 300) {
-                            org.json.JSONArray statusItems = new org.json.JSONObject(statusBody.toString()).optJSONArray("items");
-                            org.json.JSONObject videoStatus = statusItems != null && statusItems.length() > 0
-                                    ? statusItems.getJSONObject(0).optJSONObject("status") : null;
-                            if (videoStatus == null || !videoStatus.optBoolean("embeddable", false)) {
-                                apiError = "Bu canlı yayın uygulama içi oynatmaya kapalı.";
-                                videoId = null;
-                            }
-                        } else {
-                            apiError = "YouTube video durumu HTTP " + statusCode;
-                            videoId = null;
-                        }
-                    } finally {
-                        statusConnection.disconnect();
-                    }
-                }
-            } catch (Exception error) {
-                apiError = error.getMessage();
-                android.util.Log.e("CanliTV", "YouTube live lookup failed", error);
-            } finally {
-                if (connection != null) connection.disconnect();
-            }
-            final String resolvedVideoId = videoId;
-            final String lookupError = apiError;
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed() || videoFrame == null) return;
-                if (resolvedVideoId != null) {
-                    openYouTubeEmbed(channelName, "https://www.youtube.com/embed/" + resolvedVideoId);
-                } else {
-                    status.setText(lookupError == null
-                            ? "Gömülü oynatmaya uygun aktif yayın bulunamadı. YouTube açılıyor."
-                            : lookupError + " YouTube uygulaması/tarayıcısı açılıyor.");
-                    openExternalYouTube(channelId);
-                }
-            });
-        });
-        return true;
-    }
-
-    private void openExternalYouTube(String channelId) {
+        if (youtubeUrl == null || youtubeUrl.trim().isEmpty()) return false;
         try {
             stopYouTubeWebView();
             if (player != null) player.pause();
-            Intent intent = new Intent(Intent.ACTION_VIEW,
-                    android.net.Uri.parse("https://www.youtube.com/channel/" + channelId + "/live"));
+            status.setText("YouTube açılıyor: " + channelName);
+            Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(youtubeUrl));
             startActivity(intent);
+            return true;
         } catch (Exception error) {
-            android.util.Log.e("CanliTV", "Could not open YouTube externally", error);
-            status.setText("YouTube açılamadı. Cihazda YouTube uygulaması veya tarayıcı bulunamadı.");
+            android.util.Log.e("CanliTV", "Could not open YouTube link: " + channelName, error);
+            status.setText("YouTube bağlantısı açılamadı. Cihazda YouTube uygulaması veya tarayıcıyı kontrol edin.");
             Toast.makeText(this, "YouTube bağlantısı açılamadı.", Toast.LENGTH_LONG).show();
+            return false;
         }
     }
 
