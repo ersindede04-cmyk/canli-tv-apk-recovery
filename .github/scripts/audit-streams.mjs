@@ -85,7 +85,7 @@ const eligibleEntries = entries.filter(item => !excludedFromAudit(item));
 // Candidate playlists may contain thousands of unrelated international channels.
 const appChannelKeys = new Set();
 let appChannelName = "";
-for (const raw of playlist.split(/\\r?\\n/)) {
+for (const raw of playlist.split(/\r?\n/)) {
   const line = raw.trim();
   if (line.startsWith("#EXTINF")) {
     const comma = line.indexOf(",");
@@ -94,15 +94,15 @@ for (const raw of playlist.split(/\\r?\\n/)) {
   }
 }
 for (const pattern of [
-  /addChannelIfMissing\\(list,\\s*"([^"]+)"/g,
-  /addGunesChannel\\(list,\\s*"([^"]+)"/g,
-  /addVariant\\(list,\\s*"([^"]+)"/g
+  /addChannelIfMissing\(list,\s*"([^"]+)"/g,
+  /addGunesChannel\(list,\s*"([^"]+)"/g,
+  /addVariant\(list,\s*"([^"]+)"/g
 ]) {
   for (const match of activity.matchAll(pattern)) appChannelKeys.add(normalizeChannelKey(match[1]));
 }
 function normalizeChannelKey(value) {
-  let key = normalizeFilter(String(value || "").replace(/\\([^)]*\\)/g, ""))
-    .replace(/\\b(sd|hd|uhd|360p|480p|576p|720p|1080p|1440p|2160p|backup|yedek|alternatif)\\b/g, " ")
+  let key = normalizeFilter(String(value || "").replace(/\([^)]*\)/g, ""))
+    .replace(/\b(sd|hd|uhd|360p|480p|576p|720p|1080p|1440p|2160p|backup|yedek|alternatif)\b/g, " ")
     .replace(/[^a-z0-9]/g, "");
   const aliases = {
     sozcutelevizyonu:"sozcutv", sozcu:"sozcutv", szctv:"sozcutv",
