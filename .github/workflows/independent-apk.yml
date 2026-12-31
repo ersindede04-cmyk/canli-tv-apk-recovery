@@ -1,5 +1,5 @@
 name: Build independent APK
-# Single maintained Android build workflow for Umut TV 1.8.34.
+# Single maintained Android build workflow for Umut TV 1.8.35.
 on:
   workflow_dispatch:
   push:
@@ -57,12 +57,25 @@ jobs:
           APK="independent-player/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee apk-badging.txt
-          grep -F "package: name='com.canlitv.independent' versionCode='58' versionName='1.8.34'" apk-badging.txt
+          grep -F "package: name='com.canlitv.independent' versionCode='59' versionName='1.8.35'" apk-badging.txt
+
+      - name: Create full source archive
+        run: |
+          git archive --format=zip --output=UMUT-TV-source-v1.8.35-code59.zip HEAD
+          test -s UMUT-TV-source-v1.8.35-code59.zip
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UMUT-TV-debug-APK-v1.8.34-code58
+          name: UMUT-TV-debug-APK-v1.8.35-code59
           path: independent-player/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload source ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UMUT-TV-source-v1.8.35-code59
+          path: UMUT-TV-source-v1.8.35-code59.zip
           if-no-files-found: error
           retention-days: 30
