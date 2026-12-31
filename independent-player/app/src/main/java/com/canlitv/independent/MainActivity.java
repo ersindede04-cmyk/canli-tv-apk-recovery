@@ -205,6 +205,19 @@ public class MainActivity extends Activity {
             if (fullscreen && tvLayoutActive && (key == android.view.KeyEvent.KEYCODE_DPAD_UP
                     || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
                 if (channels.isEmpty()) return true;
+                // Kategori şeridinden aşağı inildiğinde ilk kanal satırına odaklan.
+                View focusedForNavigation = getCurrentFocus();
+                if (quickChannelHoldTriggered && key == android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                        && focusedForNavigation != null && focusedForNavigation.getParent() == categoryStrip) {
+                    for (int i = 0; i < channelItems.getChildCount(); i++) {
+                        View candidate = channelItems.getChildAt(i);
+                        if (candidate.getTag() instanceof Integer && candidate.isFocusable()) {
+                            candidate.requestFocus();
+                            break;
+                        }
+                    }
+                    return true;
+                }
                 // Kanal çekmecesi açıksa yön tuşları seçim yapar; kapalıysa kanalı hemen değiştirir.
                 if (quickChannelHoldTriggered) {
                     if (selectedChannel < 0) {
