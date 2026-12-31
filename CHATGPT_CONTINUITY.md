@@ -288,3 +288,13 @@ Bu bölüm, aynı dosyadaki daha eski sürüm/commit/Actions kayıtlarıyla çel
 - Böylece sayısal kanal seçimi kaynak commitinden sonra tetiklenen APK run #284, #285 ve #286 üçü de runner/job başlangıç aşamasında başarısız; hiçbiri APK üretmedi. Bu durum Gradle kaynak hatası olarak teşhis edilemez.
 - Dokümantasyon güncellemeleri sonrasında branch HEAD `60d1d2f26863139de198a724beaf73d06c82591a` olarak tekrar doğrulandı. Repo Private.
 - `app/build.gradle` sürüm uyuşmazlığı hâlâ açık: versionCode 61 ama versionName 1.8.36; workflow 1.8.37 bekliyor. Ücretsiz kota yenilenmeden yeni push/build tetiklenmeyecek; düzeltme build öncesinde yapılacak.
+
+
+### Tam ekran kategori şeridi — 31.12.2026 ek not
+Kullanıcı, TV Box'ta soldaki kategori menüsünün daha kolay açılmasını ve tam ekrandan çıkmadan Haber / Ulusal / Çizgi Film / Belgesel kategorileri arasında geçişi; telefonda da soldan sağa kaydırma hareketini istedi. Kaynakta:
+- Tam ekran kanal tutamacı sol kenara taşındı; sağa kaydırma veya dokunma paneli açıyor.
+- Panel açılırken kategori akordiyonu otomatik genişletiliyor.
+- Kategori chip'leri D-pad odağı alabiliyor. TV Box'ta DPAD_LEFT paneli açıyor; DPAD_DOWN kategori şeridinden ilk kanal satırına geçiriyor; kategori odaktayken OK/Enter kategori seçimini çalıştırıyor.
+- Kanal seçimi mevcut oynatma akışını kullanıyor; tam ekranı kapatmadan kanal değiştirmesi bekleniyor.
+- Kaynak commitleri: `e092f53`, `27376b9`, `5a6caa6`.
+- Build ve gerçek cihaz doğrulaması henüz yapılmadı. Özellikle DPAD sağ/sol odak geçişi, dokunmatik swipe hit-area ve kategori filtre eşleşmesi kontrol edilmeli. Bu nedenle özellik kaynak koduna uygulanmış, test edilmemiş durumdadır.
