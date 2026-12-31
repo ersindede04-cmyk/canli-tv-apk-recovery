@@ -120,3 +120,13 @@ Kullanıcı uygulamada kanal sıralamasını yukarı/aşağı değiştirme, kull
 - Bu belirti, YouTube sayfasının/akışının kısmen çalıştığını düşündürür; video yüzeyi, WebView/Chromium, donanım hızlandırma veya codec çözümleme olasılıkları ayrıştırılmalı. Tek başına kök nedeni kanıtlamaz.
 - PROJECT_TODO.md içine ses/video ayrımıyla teşhis ve HLS/Media3 oynatımını koruyan test adımları eklendi.
 - Kanal yönetimi kaynak koduna henüz yazılmadı; önceki patch denemesi araç kodu sözdizimi hatası nedeniyle uygulanmadı. APK/derleme sonucu iddia edilmiyor.
+
+
+## 2026-12-31: Birleşik görevlerin uygulanması
+- Önceki proje görevleri ile son YouTube ses/görüntü gözlemi tek PROJECT_TODO.md altında tutuldu.
+- MainActivity.java: Kanal Yönetimi ekranı, aynı kategori içinde kalıcı sıralama, kaldırma/gizleme, yerel özel kanal JSON kataloğu, HTTP/HTTPS M3U önizleme/seçim ve tek kanal ekleme eklendi.
+- Mevcut kanal ve alternatif akışlar sessizce değiştirilmeden, özel kanal aynı ada farklı URL ile eklenirse alternatif olarak saklanıyor.
+- Uygulama sürümü 1.8.35 / versionCode 59'a yükseltildi. APK workflow'u tam kaynak ZIP üretip APK ve kaynak ZIP artifact olarak yükleyecek şekilde güncellendi.
+- Workflow run 52922357009 queued; build sonucu ve artifact henüz yok. Run 52922311042 (audit) ve 52922311074 (önceki build) failure oldu.
+- YouTube ses var/siyah görüntü sorununun kök nedeni henüz çözülmedi. WebView mevcut; cihaz testi ve uygun resmi embed/player yaklaşımı açık.
+- Tablet, Android TV D-pad, kalite kalıcılığı, HLS ve 1080p koruma, gerçek cihaz oynatımı hâlâ doğrulanmalı.
