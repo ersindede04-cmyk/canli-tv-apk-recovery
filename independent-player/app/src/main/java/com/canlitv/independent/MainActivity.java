@@ -1263,7 +1263,11 @@ public class MainActivity extends Activity {
                                        String group, String youtubeUrl) {
         String key = normalizeChannelName(displayName);
         for (Channel channel : list) {
-            if (!key.equals(normalizeChannelName(channel.name))) continue;
+            String existingKey = normalizeChannelName(channel.name);
+            boolean matches = key.equals(existingKey)
+                    || (key.equals("sozcutv") && existingKey.startsWith("sozcu"))
+                    || (key.equals("cnnturk") && existingKey.startsWith("cnnturk"));
+            if (!matches) continue;
             channel.name = displayName;
             channel.url = youtubeUrl;
             channel.group = group;
