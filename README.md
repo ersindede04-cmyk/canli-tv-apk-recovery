@@ -12,6 +12,7 @@ Yeni bir ChatGPT oturumu veya hesapla çalışmaya devam ederken ilk olarak şu 
 - [NEXT_SESSION_HANDOFF.md](NEXT_SESSION_HANDOFF.md) — yeni oturum için kısa başlangıç talimatı.
 - [SESSION_LOG.md](SESSION_LOG.md) — kronolojik oturum günlüğü.
 - [DEVELOPMENT_BACKUP_INDEX.md](DEVELOPMENT_BACKUP_INDEX.md) — yedek/artifact dizini.
+- [PROJECT_STATUS_AND_BACKUP_2026-12-31.md](PROJECT_STATUS_AND_BACKUP_2026-12-31.md) — güncel teknik durum, runner engeli ve sıradaki işlemler.
 - [RECOVERY_STATUS.md](RECOVERY_STATUS.md) — eski 3.2 APK kurtarma geçmişi.
 
 Yeni oturumdaki asistan kullanıcıya projeyi yeniden anlattırmamalı; önce bu belgeleri okumalı, sonra GitHub'daki güncel branch/commit ve Actions sonuçlarını doğrulamalıdır.
@@ -19,7 +20,8 @@ Yeni oturumdaki asistan kullanıcıya projeyi yeniden anlattırmamalı; önce bu
 ## Aktif bağımsız uygulama
 
 - Aktif dal: `feature/tivimate-interface-redesign`
-- Son bilinen sürüm: 1.8.28 (versionCode 52)
+- Güncel kayıtlı sürüm: 1.8.34 (versionCode 58)
+- Son sürüm için APK henüz başarıyla derlenmedi; ayrıntı için güncel durum belgesine bakın.
 - Package: `com.canlitv.independent`
 - Ana kaynak: `independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java`
 - Kanal listesi: `independent-player/app/src/main/assets/channels-tr.m3u`
