@@ -2598,8 +2598,9 @@ public class MainActivity extends Activity {
                         }
                         if (statusCode >= 200 && statusCode < 300) {
                             org.json.JSONArray statusItems = new org.json.JSONObject(statusBody.toString()).optJSONArray("items");
-                            if (statusItems == null || statusItems.length() == 0
-                                    || !statusItems.getJSONObject(0).optJSONObject("status").optBoolean("embeddable", false)) {
+                            org.json.JSONObject videoStatus = statusItems != null && statusItems.length() > 0
+                                    ? statusItems.getJSONObject(0).optJSONObject("status") : null;
+                            if (videoStatus == null || !videoStatus.optBoolean("embeddable", false)) {
                                 apiError = "Bu canlı yayın uygulama içi oynatmaya kapalı.";
                                 videoId = null;
                             }
