@@ -254,3 +254,10 @@ Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT h
 - Ekonomi kategorisindeki eksik ilgili kanallar mevcut katalogdan doğrulanarak tamamlanacak. Olmayan kanal uydurulmayacak.
 - Genel kural: Bir kanal birden fazla kategoriye ait olabilir. Kategoriye özel sıralamalar bağımsız korunmalı; gereksiz yinelenen yayın/kaynak kaydı oluşturulmamalı.
 - Bu karar PROJECT_TODO.md içine açık geliştirme işi olarak eklendi. Kaynak koduna henüz uygulanmadı.
+
+
+## 2026-12-31 — Ekonomi kategorisine eklenecek kanallar
+- Kullanıcı, CNBC-e, Bloomberg HT ve Ekotürk'e ek olarak Finans Türk ile A Para'nın da Ekonomi kategorisinde bulunmasını istedi.
+- Bu kanallar Haber kategorisindeki mevcut yerlerinde kalacak; çoklu kategori kuralı gereği Ekonomi kategorisinde de gösterilecek.
+- Haber sıralaması korunacak. Ekonomi kategorisinin geri kalan eksikleri kaynak katalogla karşılaştırılarak tamamlanacak.
+- Henüz kaynak koda uygulanmadı.
