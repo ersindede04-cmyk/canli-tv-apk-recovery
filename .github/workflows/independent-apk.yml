@@ -1,6 +1,5 @@
 name: Build independent APK
-# Build: audit-passing Sozcu TV candidate added.
-# Version 1.8.13: Category home dashboard with dedicated Haber, Müzik, Çizgi Film, Ulusal and other channel groups
+# Version 1.8.25: audit-informed channel source priorities; TRT Belgesel stream preserved.
 on:
   workflow_dispatch:
   push:
