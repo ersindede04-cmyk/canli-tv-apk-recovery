@@ -80,10 +80,43 @@ const excludedFromAudit = item => {
   return key.startsWith("tele1") || key.includes("trtbelgesel");
 };
 const eligibleEntries = entries.filter(item => !excludedFromAudit(item));
+
+// Keep the quality scan focused on channels that actually exist in the app.
+// Candidate playlists may contain thousands of unrelated international channels.
+const appChannelKeys = new Set();
+let appChannelName = "";
+for (const raw of playlist.split(/\\r?\\n/)) {
+  const line = raw.trim();
+  if (line.startsWith("#EXTINF")) {
+    const comma = line.indexOf(",");
+    appChannelName = comma >= 0 ? line.slice(comma + 1).trim() : "";
+    if (appChannelName) appChannelKeys.add(normalizeChannelKey(appChannelName));
+  }
+}
+for (const pattern of [
+  /addChannelIfMissing\\(list,\\s*"([^"]+)"/g,
+  /addGunesChannel\\(list,\\s*"([^"]+)"/g,
+  /addVariant\\(list,\\s*"([^"]+)"/g
+]) {
+  for (const match of activity.matchAll(pattern)) appChannelKeys.add(normalizeChannelKey(match[1]));
+}
+function normalizeChannelKey(value) {
+  let key = normalizeFilter(String(value || "").replace(/\\([^)]*\\)/g, ""))
+    .replace(/\\b(sd|hd|uhd|360p|480p|576p|720p|1080p|1440p|2160p|backup|yedek|alternatif)\\b/g, " ")
+    .replace(/[^a-z0-9]/g, "");
+  const aliases = {
+    sozcutelevizyonu:"sozcutv", sozcu:"sozcutv", szctv:"sozcutv",
+    tv2:"teve2", nowtv:"now", htspor:"htsportv", haberturktv:"haberturk",
+    trteba:"trtebaortaokul", powerturk:"powerturktv", benguturktv:"benguturk",
+    tlctr:"tlc", tlctv:"tlc", dmaxtr:"dmax"
+  };
+  return aliases[key] || key;
+}
+const appChannelEntries = eligibleEntries.filter(item => appChannelKeys.has(normalizeChannelKey(item.channel)));
 const filterTokens = (process.env.PROBE_CHANNELS || "").split(",").map(value => normalizeFilter(value.trim())).filter(Boolean);
 const auditEntries = filterTokens.length
-  ? eligibleEntries.filter(item => filterTokens.some(token => normalizeFilter(item.channel).includes(token)))
-  : eligibleEntries;
+  ? appChannelEntries.filter(item => filterTokens.some(token => normalizeFilter(item.channel).includes(token)))
+  : appChannelEntries;
 // Focused news-channel runs keep the CNN Türk, Sözcü TV and EKOTÜRK variant matrix quick to inspect.
 // CNN Türk, Sözcü TV ve Ekotürk için HLS master içindeki gerçek kalite varyantlarını
 // ayrı ayrı çözümleyip FFprobe ile denetle. Ana playlist adresi de ayrıca test edilir.
