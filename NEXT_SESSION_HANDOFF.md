@@ -225,3 +225,15 @@ Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT 1
 
 ### Haber kategori kanal sıralaması (2026-12-31)
 Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT haber, CNN Türk, Haber Türk, NTV, Tv100, Haber Global, Ekol TV, Koza TV, Sözcü TV, TGRT haber, A haber, 24 TV, 360 TV, Ekoturk, Flash haber TV, Finans Türk TV, Bloomberg HT, Türk haber TV, GZT, Bengütürk TV, İlke TV, CNBC-e, TV Net, A para, Akit TV, Haber 61 TV, Olay Türk TV. Bu sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogla ad eşleştirmesi yapılırken bulunmayan kanal varmış gibi eklenmeyecek. Henüz kaynak koduna uygulanmadı.
+
+
+
+## 2026-12-31 — En son devam işi: Hakkında ekranı ve kategori/kanal sıralamaları
+- Kullanıcının son talebi: uygulamaya **Hakkında** bölümü ekle; gerçek uygulama sürüm numarasını ve tam olarak **“Umut TV Tüm Hakları Saklıdır © 2027”** satırını göster.
+- Mevcut MainActivity.java içinde Hakkında bölümü bulunmuyor. Hakkında girişi ve ekranı eklenmeli; sürüm BuildConfig.VERSION_NAME gibi uygulamanın derleme sürümünden okunmalı, sabit metin olmamalı.
+- Güncel app/build.gradle incelemesinde versionCode 61, versionName 1.8.36; workflow 1.8.37/code61 bekliyor. Bu uyuşmazlığı build öncesinde 1.8.37 ile eşleştir.
+- Ana ekran kategori sırası talebi: Ulusal, Haber, Belgesel, Çizgi Film, Müzik, Spor. Kaynak dizisinde mevcut sıra farklı; kodda henüz uygulanmadı.
+- Sağ üst çıkış düğmesinin kodunda ⏻ simgesi zaten var; ancak düz kırmızı daire arka planı mevcut. Kullanıcının görsel tasarım talebi henüz tamamlanmadı. Çıkış onay davranışını koru.
+- Ulusal ve Haber kategori kanal sıralamalarının eksiksiz ve kesin listeleri PROJECT_TODO.md dosyasının sonundaki 2026-12-31 kaydında bulunuyor. Kanal adlarını M3U kataloğuyla eşleştir; olmayan kanalları uydurma.
+- ÖNEMLİ: .github/workflows/independent-apk.yml, independent-player/** push'unda otomatik çalışıyor. GitHub Actions kota/runner uygunluğu doğrulanmadan kaynak dosyası değişikliğini branch'e push ederek workflow tetikleme. Son doğrulanmış build engeli Actions runner başlangıç başarısızlıklarıydı; eski APK'yı yeni sürüm gibi sunma.
+- Bu oturumda yalnızca görev/oturum kayıtları güncellenecek; kaynak kodu, Gradle veya workflow değişikliği yapılmayacak ve APK build başlatılmayacak.
