@@ -136,3 +136,7 @@ Mevcut kaynakta sol kenar paneli ve temel D-pad kategori odağı için önceki d
 - [ ] Akit TV ve TVNET için YouTube açılışı, canlı yayın bulunması, WebView hata kayıtları ve siyah ekran davranışını kaydet.
 - [ ] YouTube ana kaynağına geçişin mevcut HLS/Media3 kanallarını etkilemediğini doğrula.
 Kaynak kodu commit: e6b335c93620922cdc5e2d790d902cfe6469896f. Bu yalnızca kaynak değişikliğidir; APK derlenmedi ve cihaz testi yapılmadı.
+
+
+## Kanal iptali
+- [x] Disney Channel kullanıcı kararıyla iptal edildi ve `channels-tr.m3u` listesinden kaldırıldı. Eski Disney Channel akış URL'si artık aktif kanal listesinde tutulmayacak.
