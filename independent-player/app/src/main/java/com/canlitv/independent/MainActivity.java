@@ -2507,23 +2507,27 @@ public class MainActivity extends Activity {
     }
 
     // YouTube Data API ile kanaldaki aktif canlı videoyu bul, resmî IFrame oynatıcıda aç.
-    // Ham akış çıkarılmaz; normal HLS kanalları Media3 üzerinde aynen kalır.
-    // YouTube yayınlarını resmî YouTube uygulamasında veya cihazın tarayıcısında aç.
-    // YouTube bazı canlı yayınların WebView/IFrame içinde oynatılmasını engeller;
-    // haricî ACTION_VIEW akışı bu gömülü oynatma kısıtını ortadan kaldırır.
+    // YouTube yayınlarını harici tarayıcıya göndermeden uygulamanın video alanında aç.
+    // YouTube'un canlı yayın gömme izni vermediği durumlarda WebView hata gösterebilir;
+    // ancak normal HLS kanalları Media3 üzerinde çalışmaya devam eder.
     private boolean playYouTubeInApp(String channelName, String youtubeUrl) {
         if (youtubeUrl == null || youtubeUrl.trim().isEmpty()) return false;
         try {
-            stopYouTubeWebView();
+            String channelId = youtubeChannelId(channelName, youtubeUrl);
+            if (channelId == null || channelId.isEmpty()) {
+                status.setText("Bu kanalın YouTube kanal kimliği bulunamadı.");
+                return false;
+            }
             if (player != null) player.pause();
-            status.setText("YouTube açılıyor: " + channelName);
-            Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(youtubeUrl));
-            startActivity(intent);
+            String embedUrl = "https://www.youtube.com/embed/live_stream?channel="
+                    + android.net.Uri.encode(channelId);
+            openYouTubeEmbed(channelName, embedUrl);
+            showPlayerOverlays();
             return true;
         } catch (Exception error) {
-            android.util.Log.e("CanliTV", "Could not open YouTube link: " + channelName, error);
-            status.setText("YouTube bağlantısı açılamadı. Cihazda YouTube uygulaması veya tarayıcıyı kontrol edin.");
-            Toast.makeText(this, "YouTube bağlantısı açılamadı.", Toast.LENGTH_LONG).show();
+            android.util.Log.e("CanliTV", "Could not embed YouTube stream: " + channelName, error);
+            status.setText("YouTube yayını uygulama içinde açılamadı.");
+            Toast.makeText(this, "YouTube yayını uygulama içinde açılamadı.", Toast.LENGTH_LONG).show();
             return false;
         }
     }
