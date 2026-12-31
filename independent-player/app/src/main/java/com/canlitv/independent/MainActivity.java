@@ -1237,9 +1237,9 @@ public class MainActivity extends Activity {
     // Önceki HLS adresleri çalışmadığından bu dört kanalın alternatif listesi tamamen temizlenir.
     private void applyPreferredDirectSources(ArrayList<Channel> list) {
         setYouTubeOnlyPrimary(list, "CNN Türk", "Haber",
-                "https://www.youtube.com/@cnnturk/live");
+                "https://www.youtube.com/channel/UCV6zcRug6Hqp1UX_FdyUeBg/live");
         setYouTubeOnlyPrimary(list, "Sözcü TV", "Haber",
-                "https://www.youtube.com/@Sozcutelevizyonu/live");
+                "https://www.youtube.com/channel/UCOulx_rep5O4i9y6AyDqVvw/live");
         setYouTubeOnlyPrimary(list, "TLC", "Belgesel",
                 "https://www.youtube.com/channel/UCFRlf6tcfcWl1R1yQvR1IrA/live");
         setYouTubeOnlyPrimary(list, "DMAX", "Belgesel",
