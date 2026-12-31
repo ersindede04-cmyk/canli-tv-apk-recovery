@@ -133,3 +133,9 @@ Bu bölüm, aynı dosyadaki daha eski sürüm/commit/Actions kayıtlarıyla çel
 - Böylece sayısal kanal seçimi kaynak commitinden sonra tetiklenen APK run #284, #285 ve #286 üçü de runner/job başlangıç aşamasında başarısız; hiçbiri APK üretmedi. Bu durum Gradle kaynak hatası olarak teşhis edilemez.
 - Dokümantasyon güncellemeleri sonrasında branch HEAD `60d1d2f26863139de198a724beaf73d06c82591a` olarak tekrar doğrulandı. Repo Private.
 - `app/build.gradle` sürüm uyuşmazlığı hâlâ açık: versionCode 61 ama versionName 1.8.36; workflow 1.8.37 bekliyor. Ücretsiz kota yenilenmeden yeni push/build tetiklenmeyecek; düzeltme build öncesinde yapılacak.
+
+
+### Yeni iş — tam ekran kategori şeridi
+Son oturumda kullanıcının talebi doğrultusunda tam ekran kategori menüsü için kaynak değişikliği yapıldı. Commitler: `e092f53`, `27376b9`, `5a6caa6`. Sol kenar tutamacı sağa kaydırma/dokunma ile paneli açıyor; kategori şeridi otomatik genişliyor; TV Box DPAD_LEFT ile açıp DPAD_DOWN ile kanal listesine geçebiliyor; kategori odaktayken OK/Enter kategori seçimini çalıştırıyor.
+
+**Önemli:** APK henüz derlenmedi ve bu davranış fiziksel TV Box/telefon üzerinde test edilmedi. Sonraki oturumda önce bu kodun güncel branch HEAD içinde bulunduğunu doğrula. Ardından Android build imkânı varsa compile et; Actions kota/runner engelini önceki kurala göre kontrol et. Fiziksel testte sol kenardan swipe, kategori chip odak sırası, OK/Enter, DPAD_DOWN, kategoriye ait kanalların görünmesi ve kanal değişiminde tam ekranın korunması ayrı ayrı doğrulanmalı. Başarılı cihaz testi olmadan bu işi tamamlandı işaretleme.
