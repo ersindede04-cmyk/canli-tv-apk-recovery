@@ -1,9 +1,9 @@
-// Build target: 1.8.27, Disney Channel Türkiye added to Kids category.
+// Build target: 1.8.28, unified in-app YouTube playback and dashboard control polish.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 51; versionName '1.8.27' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 52; versionName '1.8.28' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
