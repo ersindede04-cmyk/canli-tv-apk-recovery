@@ -20,7 +20,7 @@ Yeni oturumdaki asistan kullanıcıya projeyi yeniden anlattırmamalı; önce bu
 ## Aktif bağımsız uygulama
 
 - Aktif dal: `feature/tivimate-interface-redesign`
-- Güncel kayıtlı sürüm: 1.8.34 (versionCode 58)
+- Güncel kaynak sürümü: 1.8.35 (versionCode 59). Kanal yönetimi kodu eklendi; APK/cihaz testleri bekliyor.
 - Son sürüm için APK henüz başarıyla derlenmedi; ayrıntı için güncel durum belgesine bakın.
 - Package: `com.canlitv.independent`
 - Ana kaynak: `independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java`
