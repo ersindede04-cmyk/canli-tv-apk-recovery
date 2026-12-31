@@ -353,3 +353,78 @@ Durum tanımları:
 - Son APK run #292 (52940757881) başarısız; job steps/logs yok ve artifact yok. #291/#290 da başarısız.
 - Sonraki işlem: önce GitHub Billing > Actions üzerinden compute yenilenmesini doğrula. Kota yenilenmemişse hiçbir build başlatma. Yenilenmişse versionName düzelt, tek workflow build al, APK ve kaynak ZIP'i doğrula.
 - Bu kayıt, kullanıcı taleplerinin sıralı ana listesi olarak esas alınacaktır. Devam oturumlarında önce bu bölümü oku; talepleri yeniden kullanıcıya sordurma.
+
+
+
+## 2026-12-31 — Umut TV ana ekran, kategori sırası ve Hakkında bölümü (yeni devam kaydı)
+
+### Ana ekran kategori kutucukları
+- [AÇIK / KODA UYGULANACAK] İlk altı kategori kutucuğu kesin olarak şu sırada gösterilecek: **Ulusal, Haber, Belgesel, Çizgi Film, Müzik, Spor**.
+- Diğer mevcut kategoriler silinmeyecek; bu altılıdan sonra mevcut kategori havuzunda kalacak.
+
+### Sağ üst güç/çıkış düğmesi
+- [KISMEN / GÖRSEL DÜZENLEME AÇIK] Mevcut MainActivity.java kaynak kodunda düğmenin metni zaten uluslararası güç simgesi **⏻**. Ancak arka plan hâlâ düz kırmızı daire. Kullanıcının talebi, bu alanın yalnızca kırmızı daire gibi görünmemesi; anlaşılır, standart güç simgeli, dengeli ve profesyonel bir düğme olarak tasarlanmasıdır.
+- Mevcut çıkış onay davranışı korunmalı; simge/renk değişikliği gerçek işlevi bozmamalı.
+
+### Ulusal kategori kanal sırası — kullanıcı tarafından kesinleştirildi
+Aşağıdaki sıra yalnızca Ulusal kategorisine uygulanacak. Kaynak katalogdaki adlarla eşleştir; eşleşmeyen kanalı uydurarak ekleme.
+1. TRT 1
+2. TRT 2
+3. ATV
+4. Kanal.d
+5. Star tv
+6. Show TV
+7. Now TV
+8. Kanal 7
+9. Kanal 8
+10. Kanal 8.5
+11. Teve 2
+12. A2
+13. Show Türk
+14. Beyaz TV
+15. Euro D
+16. 4u TV
+17. Tyt Türk
+18. Sat 7 Türk
+
+### Haber kategorisi kanal sırası — kullanıcı tarafından kesinleştirildi
+Aşağıdaki sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogdaki adlarla eşleştir; eşleşmeyen kanalı uydurarak ekleme.
+1. TRT haber
+2. CNN Türk
+3. Haber Türk
+4. NTV
+5. Tv100
+6. Haber Global
+7. Ekol TV
+8. Koza TV
+9. Sözcü TV
+10. TGRT haber
+11. A haber
+12. 24 TV
+13. 360 TV
+14. Ekoturk
+15. Flash haber TV
+16. Finans Türk TV
+17. Bloomberg HT
+18. Türk haber TV
+19. GZT
+20. Bengütürk TV
+21. İlke TV
+22. CNBC-e
+23. TV Net
+24. A para
+25. Akit TV
+26. Haber 61 TV
+27. Olay Türk TV
+
+### Hakkında ekranı
+- [AÇIK / KODA UYGULANACAK] Uygulama içinde erişilebilir bir **Hakkında** bölümü oluştur.
+- [AÇIK] Uygulamanın sürüm numarasını gerçek Gradle/BuildConfig sürümünden dinamik göster; elle sabitlenmiş sürüm metni kullanma.
+- [AÇIK] Telif satırını tam olarak **“Umut TV Tüm Hakları Saklıdır © 2027”** şeklinde göster.
+- [AÇIK] Hakkında ekranı uygulamanın mevcut koyu tema ve marka tasarımıyla uyumlu, telefon/tablet/Android TV Box üzerinde okunabilir olmalı.
+- [AÇIK / SÜRÜM UYUŞMAZLIĞI] Şu an app/build.gradle versionCode 61 ve versionName 1.8.36; APK workflow 1.8.37/code61 bekliyor. Hakkında ekranı eklenirken hedeflenen versionName 1.8.37 ile yapılandırma eşleştirilmeli. Build doğrulaması ayrı yapılmalı.
+
+### Uygulama ve teslimat durumu
+- Bu kayıt güncellemesinde Java kaynak kodu değiştirilmedi ve APK workflow'u tetiklenmedi.
+- APK workflow'u independent-player/** değişikliklerinde push ile otomatik tetiklendiğinden, kaynak değişikliği öncesi GitHub Actions compute/runner uygunluğu doğrulanmalı. Kota yenilendiği doğrulanmadan kaynak dosyasına push ederek build denemesi başlatma.
+- Bu maddeler kaynak koduna uygulanmış, derlenmiş veya cihazda test edilmiş olarak işaretlenmeyecek.
