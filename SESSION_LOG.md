@@ -200,3 +200,9 @@ Bu bölüm, aynı dosyadaki daha eski sürüm/commit/Actions kayıtlarıyla çel
 - Bu nedenle yeni kategori menüsü kodu henüz Gradle tarafından derlenmiş değil. Bu durum kaynak kodunda hata bulunduğunu kanıtlamaz; runner/job başlangıç engeli devam ediyor. Gereksiz yeniden deneme yapılmadı.
 - Canlı branch HEAD dokümantasyon commit'i `0d543fd3bcacce0605648a83a38752462445da06`; depo API yanıtında `private: true`.
 - Build öncesi sürüm uyuşmazlığı `app/build.gradle` versionName 1.8.36 / workflow 1.8.37 olarak açık kalıyor. Kota/runner erişimi doğrulanmadan yeni build tetikleme.
+
+
+### TV Box kumanda uyumluluğu düzeltmesi (31.12.2026)
+Kullanıcı, mobilde tam ekran kategori geçişi mümkünken TV Box kumandasıyla çalışmadığını bildirdi. Kaynak incelemesinde DPAD_LEFT/UP/DOWN/OK yakalamanın `tvLayoutActive` algısına bağlı olduğu görüldü. Bazı Android TV Box cihazları UI mode veya touchscreen feature bilgisini doğru bildirmeyebileceği için gerçek D-pad olayından `remoteNavigationActive` algılaması eklendi. Fullscreen DPAD_LEFT paneli artık TV algısından bağımsız açıyor; UP/DOWN/OK remoteNavigationActive veya TV layout koşulunda işleniyor. Kategori chip'leri ve kenar tutamacı focusable yapıldı; kategori odak değişiminde yatay şerit ilgili öğeye kayıyor.
+
+Kaynak commit: `a764962fb35ac8baee1c37b78b9d8166853211f4`. APK build ve fiziksel TV Box testi yapılmadı; bu nedenle cihaz desteği henüz doğrulanmış değil.
