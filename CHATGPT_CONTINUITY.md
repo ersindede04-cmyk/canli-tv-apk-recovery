@@ -1,0 +1,164 @@
+# CHATGPT_CONTINUITY.md — CANLI TV proje hafızası
+
+> **Bu dosya, yeni bir ChatGPT hesabında projeyi devralmak için hazırlanmıştır.** Yeni oturumdaki asistan önce bu dosyanın tamamını, sonra `NEXT_SESSION_HANDOFF.md` ve `SESSION_LOG.md` dosyalarını okumalıdır. Ardından GitHub'daki güncel dalı/commit'i ve Actions sonuçlarını yeniden doğrulamalıdır. Buradaki eski kayıtlar kanıt yerine geçmez; tarihsel bağlam ve kullanıcı kararlarıdır.
+
+Son güncelleme: 2026-12-31
+Depo: https://github.com/ersindede04-cmyk/canli-tv-apk-recovery
+Depo gizliliği: Private
+Aktif geliştirme dalı: `feature/tivimate-interface-redesign`
+Son bilinen kaynak commit: `98b9e30e1f454096e17e25d9c49090ff6a44ec57`
+Uygulama sürümü: `1.8.28` (versionCode 52)
+Package: `com.canlitv.independent`
+
+## 1. Yeni ChatGPT oturumunda ilk yapılacaklar
+
+1. Bu dosyayı oku; kullanıcıdan geçmişi tekrar anlatmasını isteme.
+2. `NEXT_SESSION_HANDOFF.md` ve `SESSION_LOG.md` dosyalarını oku.
+3. GitHub deposunun güncel durumunu kontrol et. Aktif dalın HEAD SHA'sını ve kaynak dosyaların son halini doğrula; bu belgelerdeki bilgilerden daha yeni commit varsa onu esas al.
+4. Son APK workflow run'ını ve artifact'i doğrula. APK'yı indirip hash/metadata kontrolü yapmadan “hazır” deme.
+5. Son akış denetimi run ID `52880410215` hâlâ beklemede olabilir; önce durumunu kontrol et. Tamamlanmamış işi tamamlandı gibi gösterme.
+6. Kullanıcının göndereceği örnek IPTV uygulamasının adını veya Play Store bağlantısını bekle. Kullanıcı APK'yı daha sonra yükleyebilirse, dosyayı incele; yüklenemiyorsa uygulamanın herkese açık bilgileri ve teknik belgeleri üzerinden araştır.
+7. Kullanıcıya Türkçe, saygılı ve doğrudan cevap ver. İlerlemenin hangi kısmı kod, hangi kısmı build, hangi kısmı gerçek cihaz testi olduğunu ayır.
+
+## 2. Ürünün amacı ve temel deneyim
+
+Kullanıcı, telefon/tablet ve Android TV Box üzerinde çalışacak, TiviMate benzeri düzenli ve profesyonel görünümlü bir CANLI TV uygulaması istiyor. Ana hedef tek ve tutarlı bir oynatma deneyimi: kullanıcı kanala dokunduğunda yayın mümkün olduğunca uygulamanın kendi oynatıcısında açılmalı; sebepsiz yere harici tarayıcıya atılmamalı. YouTube kaynakları da destekleniyorsa uygulama içinde açılmalı, ancak bunun teknik olarak gerçekten çalıştığı test edilmeden vaat edilmemeli.
+
+Arayüz ve davranış kararları:
+- Tek kanal listesinde kanal tek satır görünür; alternatif kaynaklar/çözünürlükler o kanalın altında gruplanır.
+- Kategori menüsü ve kategori içinden ana menüye dönme kontrolü uygulama içinde bulunur. Kullanıcı yalnızca telefonun sistem geri tuşuna mahkûm edilmemeli.
+- “Tüm Kanallar” menüsü/geri dönüş noktası olmalı.
+- Kullanıcı çözünürlüğü değiştirdiğinde seçimi kalıcı olmalı; uygulama yeniden açıldığında veya başka kanala geçildiğinde kendiliğinden başka kaliteye dönmemeli. Kullanıcı değiştirene kadar tercih korunmalı.
+- 360p, 480p, 720p, 1080p ve 2160p seçenekleri yalnızca ilgili kanal için gerçekten çalışan akış varsa sunulmalı. Var olmayan kalite seçeneği uydurulmamalı.
+- Tablet ve Android TV Box düzenleri desteklenmeli; TV tarafında kumanda/D-pad odağı düzgün olmalı.
+- Aynı kanalın alternatif linkleri kanal başlığı altında toplanmalı; kullanıcı URL'leri tek tek görmek zorunda kalmamalı.
+- Uygulama içi player tercih edilmeli. Harici browser açılması profesyonel deneyimi bozuyor.
+- Kullanıcı özellikle bir kanalın çalıştığını söylediyse onu bozmamak için koruma kuralı uygula.
+
+## 3. Kullanıcının bildirdiği kanal gerçekleri ve koruma kuralları
+
+### Kesin korunacaklar
+- **TRT Belgesel:** Kullanıcı cihazında kusursuz çalıştığını söyledi. Kesinlikle değiştirme, yeniden test etmek için gereksiz yere kurcalama.
+- **TV100:** `https://tv.ensonhaber.com/tv100/tv100.m3u8` kullanıcının cihazında çalışıyor. URL'yi değiştirme.
+- **Tele1:** Kullanıcı talimatıyla tüm listelerden ve denetimlerden kalıcı olarak hariç tutulmalı.
+
+### Kullanıcının cihazında çalışmadığını bildirdiği kaynaklar
+- CNN Türk: kullanıcı mevcut doğrudan akışın çalışmadığını söyledi.
+- Sözcü TV: kullanıcı mevcut doğrudan akışın çalışmadığını söyledi.
+- TLC: kullanıcı mevcut doğrudan akışın çalışmadığını söyledi.
+- DMAX: kullanıcı mevcut doğrudan akışın çalışmadığını söyledi.
+- Kullanıcı, bu kanallar için önceki mesajlarda paylaştığı M3U listelerindeki kaynakların kullanılmasını istedi. Açıkça izin vermedikçe yeni üçüncü taraf listelerden URL ekleme.
+
+### Denetimde görülen adaylar — cihazda çalıştığı doğrulanmış sayılmaz
+- CNN Türk:
+  - `http://85.117.61.84/cnnturk/index.m3u8` — FFprobe ile erişilebilir, 1080p raporlandı.
+  - `http://85.117.61.84/cnnturk/tracks-v1a1/mono.m3u8` — FFprobe ile erişilebilir, 1080p raporlandı.
+- Sözcü TV:
+  - `https://helga.iptv2022.com/szc_tv/index.m3u8` — FFprobe ile erişilebilir, 720p raporlandı.
+  - `https://szctv.daioncdn.net/szctv/master.m3u8` — DNS başarısız.
+- TLC:
+  - `http://dygvideo.dygdigital.com/live/hls/tlctvdai?m3u8` — FFprobe ile erişilebilir, 360p raporlandı.
+  - `https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469` — FFprobe ile erişilebilir, 720p raporlandı.
+  - `https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469` — FFprobe ile erişilebilir, 720p raporlandı.
+  - `https://dogus-blackout.daioncdn.net/tlctv_geoblock.smil/playlist.m3u8` — FFprobe ile erişilebilir, 720p raporlandı.
+- DMAX:
+  - `http://dygvideo.dygdigital.com/live/hls/dmaxdai?m3u8` — FFprobe ile erişilebilir, 360p raporlandı.
+  - `https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7` — FFprobe ile erişilebilir, 720p raporlandı.
+  - `https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7` — FFprobe ile erişilebilir, 720p raporlandı.
+
+**Önemli:** FFprobe/HTTP erişilebilirliği, Android cihazdaki Media3 oynatımının başarılı olduğunu kanıtlamaz. Bu adayları “çalışıyor” diye etiketleme; yalnızca cihaz testi sonrası doğrula. Akış adresleri geçici olabilir ve üçüncü taraf kaynakların yetki/erişim koşulları ayrıca gözetilmelidir.
+
+## 4. YouTube uygulama içi oynatma sorunu — aktif araştırma
+
+Kullanıcı YouTube alternatiflerini seçtiğinde uygulama “Bu kanal kullanılmıyor” uyarısı görüyor ve video açılmıyor. Kullanıcının aradığı çözüm: YouTube bağlantısı harici tarayıcıya gitmeden, başka bir örnek uygulamada olduğu gibi uygulama içinde oynasın.
+
+Mevcut kaynak incelemesi (1.8.28):
+- Ana kaynak: `independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java`
+- M3U: `independent-player/app/src/main/assets/channels-tr.m3u`
+- `playYouTubeInApp(channelName, youtubeUrl)` yaklaşık 2537–2574. WebView oluşturuyor; JS ve DOM storage açık; media playback gesture şartı kapalı; iframe URL'si `https://www.youtube.com/embed/live_stream?channel=<channelId>...` olarak kuruluyor.
+- HTML `loadDataWithBaseURL` ile yükleniyor. WebChromeClient var; WebViewClient ve ayrıntılı hata raporlama yok.
+- `youtubeChannelId` içinde:
+  - CNN Türk: `UCV6zcRug6Hqp1UX_FdyUeBg`
+  - Sözcü TV: `UCOulx_rep5O4i9y6AyDqVvw`
+  - TLC: `UCFRlf6tcfcWl1R1yQvR1IrA`
+  - DMAX: `UCuEgo07zsZr_FTcNTETRS5Q`
+- `play(index)` ve kalite alternatifi seçimi YouTube URL'lerinde `playYouTubeInApp` çağırıyor.
+- `addYouTubeBackup` kanalın `/live` URL'sini alternatif olarak ekliyor.
+- `repairPlayback` HLS hatasında YouTube yedeğini bazı durumlarda harici ACTION_VIEW ile açıyor; bu, uygulama içi oynatma hedefiyle tutarsız.
+- `/embed/live_stream?channel=...` tüm kanallar için garanti çalışan bir embed değildir. Kanalın canlı yayın embed izni, o anda canlı yayın bulunması ve YouTube politikaları etkili olabilir. Kanal `/live` sayfası video ID değildir.
+- Kullanıcı henüz örnek uygulamanın adını veya Play Store bağlantısını vermedi. Önce bunu al ve incele; varsayımla yeni player yazma.
+
+Araştırma planı:
+1. Kullanıcının örnek uygulama adını/Play Store URL'sini öğren.
+2. Resmî uygulama sayfası, geliştirici dokümanları, açık kaynak varsa kaynak kodu ve kullanılan player/SDK bilgilerini araştır.
+3. Kullanıcı örnek APK'yı daha sonra yüklerse manifest, package, DEX strings, resources, player SDK/iframe entegrasyonu ve WebView ayarlarını incele. Bu, yalnızca teknik davranış incelemesi olsun; DRM/reklam/lisans/erişim kısıtlarını aşmaya çalışma.
+4. Mevcut WebView'e körlemesine yama yapma. Önce gerçek YouTube video ID veya desteklenen resmi embed yönteminin bulunup bulunmadığını doğrula; WebViewClient, origin/Referer, hata callback'leri, JS API, cookies ve user agent gereksinimlerini incele.
+5. Gerçek cihazda kullanıcı ile test et. Hata mesajının uygulamadan mı YouTube iframe'inden mi geldiğini ayırt et.
+6. YouTube reklamlarını atlatma veya reklamları kaldırma sözü verme. YouTube'un kendi oynatıcısı ve reklamları uygulamanın kontrolünde değildir.
+
+## 5. Mevcut kod ve build bilgileri
+
+- Son bilinen aktif commit: `98b9e30e1f454096e17e25d9c49090ff6a44ec57`
+- Son bilinen sürüm: 1.8.28 / versionCode 52
+- Package: `com.canlitv.independent`
+- MainActivity: `independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java`
+- M3U: `independent-player/app/src/main/assets/channels-tr.m3u`
+- Branch: `feature/tivimate-interface-redesign`
+- Önceki sürüm 1.8.6/30 ve eski branch notları artık güncel değildir; tarihsel kayıt olarak ele alınmalı.
+
+### Son başarılı APK
+- Workflow run ID: `52880410246`
+- Run #243 — “Build independent APK”
+- Artifact ID: `18293329986`
+- Artifact: `CANLI-TV-independent-debug-APK`
+- APK: `CanliTV-1.8.28.apk`
+- APK boyutu: yaklaşık 4.7 MB
+- ZIP SHA-256: `19db6ddaa103def889a0231da8efa276f3f85525c99886f6b68440ce2f63f324`
+- APK SHA-256: `06521b32429a392d3b035fb38f6369a991df50b2ddb3f942f5df5b55f36d05cf`
+- Önceki sohbet çalışma alanında doğrulanmış yol: `/mnt/data/CanliTV-1.8.28.apk`
+- Kullanıcıya daha önce indirme bağlantısı verildi.
+- Build ve artifact doğrulaması başarılıydı; bu, tüm kanalların cihazda çalıştığı anlamına gelmez.
+
+### Devam eden akış denetimi
+- Workflow run ID: `52880410215`
+- Workflow: “Canli TV stream health audit”
+- Run #146, commit `98b9e30e1f454096e17e25d9c49090ff6a44ec57`
+- Son kontrol anında status: `in_progress`; audit job ID `163707454847`.
+- Son kontrol anında “Audit channel and alternate stream URLs” adımı çalışıyordu.
+- Sonuç ve artifact henüz doğrulanmış değil. Yeni oturumda ilk iş bu run'ı kontrol etmek.
+- Eski denetim raporu: 1,058 endpoint; 604 erişilebilir, 420 başarısız, 34 timeout, sıfır kalite uyuşmazlığı raporlanmıştı. Bu yalnızca FFprobe/erişim denetimiydi, cihaz oynatma testi değildi.
+- Eski rapor dosyası önceki çalışma alanında `/mnt/data/current-audit/report.json`; yeni oturumda dosya mevcut varsayılmamalı. Gerekirse Actions artifact'ten tekrar indir.
+
+## 6. Kullanıcının çalışma tercihleri ve iletişim
+
+- Kullanıcı teknik geliştirici değil; Android telefon ve GitHub üzerinden ilerliyor. Teknik ayrıntıları gerektiğinde açıkla ama yapılacak işi ve sonucu sade biçimde anlat.
+- Türkçe konuş; saygılı, samimi ve küfürsüz ol.
+- Kullanıcıya tamamlanmamış işleri bitmiş gibi sunma.
+- “Build başarılı”, “akış sunucudan yanıt verdi”, “APK kuruldu”, “gerçek cihazda oynatıldı” farklı doğrulama seviyeleridir. Her raporda bunları ayır.
+- APK linki, commit, branch, sürüm ve hash bilgilerini net ver.
+- Kullanıcı aynı şeyi tekrar tekrar anlatmak istemiyor. Bu dosyaları ve GitHub commit geçmişini kullanarak kaldığı yerden devam et.
+- Kullanıcı örnek uygulama APK'sını şu an dosya yükleme hakkı olmadığı için gönderemiyor. Hesap değiştirdikten sonra göndereceğini belirtti; dosyayı gönderdiğinde incele.
+
+## 7. Sıradaki iş sırası
+
+1. Run `52880410215` akış denetimini tamamlandı mı diye kontrol et; rapor artifact'ini indir ve özetle.
+2. 1.8.28 kaynak kodunu ve workflow'u mevcut branch HEAD'den tekrar doğrula.
+3. Kullanıcının örnek uygulama adını veya Play Store linkini iste; sağladığında araştır.
+4. YouTube oynatma hatasının gerçek kaynağını belirle ve örnek uygulamayla karşılaştır.
+5. Çalışan TRT Belgesel ve TV100 kaynaklarını koruyarak; CNN Türk, Sözcü TV, TLC ve DMAX sorunlarını çöz.
+6. UI taleplerini ve kalite tercihi kalıcılığını test et; kullanıcı onayı olmadan çalışan kanalları değiştirme.
+7. Her kod değişikliğinde küçük commit; sonra build; sonra APK hash ve artifact doğrulaması; ardından kullanıcı cihazında test.
+8. Her yeni oturum sonunda bu dosya, `NEXT_SESSION_HANDOFF.md`, `SESSION_LOG.md` ve `DEVELOPMENT_BACKUP_INDEX.md` güncellensin.
+
+## 8. Güvenlik ve yedekleme
+
+- GitHub deposu Private kalmalı.
+- API key, token, parola, keystore, kişisel veri veya gizli yayıncı erişim bilgilerini Markdown'a ya da commit'e koyma.
+- Kullanıcının M3U dosyaları ve üçüncü taraf URL'leri gizli/özel erişim bilgisi içerebilir; sadece gerekli olanları ve kullanıcı tarafından sağlananları koru.
+- APK/ZIP gibi büyük binary'leri kaynak depoya commit etme; Actions artifact veya güvenli dosya alanı kullan.
+- Actions artifact saklama süresi sınırlı olabilir. Kritik APK ve raporların SHA256/metadata bilgilerini burada kaydet; mümkünse kullanıcıya kendi cihazına indirmesini hatırlat.
+- Dosya yolunu veya artifact linkini tahmin etme; her zaman GitHub'dan doğrula.
+
+## 9. Bu belgenin kapsamı
+
+Bu dosya CANLI TV projesinin ChatGPT oturumları arasında devamlılığı içindir. MelodiDNA gibi ayrı projelerin ayrıntılarını burada karıştırma. Kullanıcı açıkça diğer projeyi gündeme getirirse o proje için ayrı devam belgesi kullan.
