@@ -288,3 +288,14 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kullanıcının Haber kategorisi için verdiği 27 kanallık sıralama PROJECT_TODO.md içine aynen kaydedildi.
 - Sıralama yalnızca Haber kategorisine uygulanacak; diğer kategoriler etkilenmeyecek.
 - Kaynak katalogdaki adlarla eşleştirme ve sıralamanın koda uygulanması sonraki geliştirme adımıdır. Bu işlem henüz yapılmadı; build başlatılmadı.
+
+
+
+## 2026-12-31 — Hakkında ekranı talebi ve kaynak incelemesi
+- Kullanıcı önceki Umut TV sohbetinden devam edilmesini istedi; son uygulama işi Hakkında bölümünün oluşturulması olarak netleştirildi.
+- Hakkında ekranında gerçek uygulama sürüm numarası ve tam olarak “Umut TV Tüm Hakları Saklıdır © 2027” metni gösterilecek.
+- GitHub branch kaynakları yeniden incelendi. MainActivity.java içinde mevcut Hakkında ekranı/menüsü bulunmadı.
+- app/build.gradle içinde versionCode 61, versionName 1.8.36; independent-apk.yml içinde beklenen versionName 1.8.37/code61. Bu uyuşmazlık Hakkında ekranı uygulanırken düzeltilmeli.
+- Ana ekranda kategori dizisi hâlâ önceki sırada; kullanıcının istediği ilk altılı sıra Ulusal, Haber, Belgesel, Çizgi Film, Müzik, Spor. Ulusal ve Haber kanal sıralamaları PROJECT_TODO.md içine tam liste olarak kaydedildi.
+- Sağ üst çıkış düğmesinde ⏻ karakteri mevcut; arka plan hâlâ kırmızı daire. Simgeden ziyade butonun görsel tasarımı açık.
+- APK workflow push ile independent-player/** değişikliklerinde tetikleniyor. Bu nedenle bu oturumda kaynak koduna dokunulmadı, build tetiklenmedi. Actions compute/runner durumu doğrulanmadan kaynak commit'i atılmayacak.
