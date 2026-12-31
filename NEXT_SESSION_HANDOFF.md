@@ -7,34 +7,49 @@ Aktif dal: `feature/tivimate-interface-redesign`
 ## Yeni oturumda ilk talimat
 
 **Kullanıcıya geçmişi tekrar anlattırma.** Önce şu dosyaları GitHub'dan oku:
-1. `CHATGPT_CONTINUITY.md` — projenin bütün hafızası, kararlar, kanal testleri ve teknik durum.
-2. `NEXT_SESSION_HANDOFF.md` — bu kısa başlangıç talimatı.
-3. `SESSION_LOG.md` — kronolojik son işlem günlüğü.
+1. `CHATGPT_CONTINUITY.md` — projenin bütün hafızası ve kararlar.
+2. `NEXT_SESSION_HANDOFF.md` — bu başlangıç talimatı.
+3. `SESSION_LOG.md` — kronolojik işlem günlüğü.
 4. `DEVELOPMENT_BACKUP_INDEX.md` — yedek ve artifact dizini.
+5. `PROJECT_STATUS_AND_BACKUP_2026-12-31.md` — güncel teknik durum ve derleme engeli.
 
-Ardından GitHub'daki aktif dalın güncel HEAD commit'ini, MainActivity.java'yı, M3U'yu ve son Actions kayıtlarını yeniden kontrol et. Belgelerdeki bilgiler 2026-12-31 itibarıyla kaydedilmiştir; yeni commit varsa güncel GitHub verisi önceliklidir.
+Ardından aktif dalın güncel HEAD commit'ini, `MainActivity.java`, M3U ve Actions kayıtlarını yeniden kontrol et. Belgelerdeki SHA/versiyonlar oturum başında doğrulanmalı.
 
-## Kaldığımız yer
+## EN GÜNCEL DURUM (31 Aralık 2026)
 
-- Uygulama: CANLI TV, sürüm 1.8.28 / versionCode 52.
+- Uygulama sürümü: **1.8.34 / versionCode 58**.
 - Package: `com.canlitv.independent`.
+- Android proje kökü: `independent-player/`.
 - Aktif branch: `feature/tivimate-interface-redesign`.
-- Son bilinen commit: `98b9e30e1f454096e17e25d9c49090ff6a44ec57`.
-- Son başarılı APK build: run `52880410246`, artifact `18293329986`.
-- APK SHA-256: `06521b32429a392d3b035fb38f6369a991df50b2ddb3f942f5df5b55f36d05cf`.
-- Son kullanıcı testi: YouTube alternatifinde “Bu kanal kullanılmıyor” uyarısı ve oynatma başarısızlığı.
-- YouTube iframe/WebView kodu incelendi; henüz düzeltme yapılmadı.
-- Örnek uygulamanın APK'sı henüz alınmadı. Kullanıcı hesap değiştirdikten sonra göndermeyi planlıyor.
-- Akış denetimi run `52880410215` son kontrolde devam ediyordu; ilk iş sonucunu kontrol et.
+- Son bilinen commit: `b8da27207f06238f8712d067b20f965b380312e8` (yeni oturumda güncel HEAD'i doğrula).
+- Build workflow: `.github/workflows/independent-apk.yml`.
+- Runner tanılama workflow'u: `.github/workflows/runner-diagnostic.yml`.
+- Son incelenen APK workflow blob SHA: `107223de0e33c8c9bb8f933c32a3c8df66dbf970`.
+- Son incelenen app/build.gradle blob SHA: `de3fbf61f63efe7b0f7f60e1f7b7c28186fc9498`.
 
-## İlk yapılacak teknik işler
+### APK ve runner durumu
+- 1.8.34 / code 58 için **başarılı APK yok**, artifact yok.
+- Son APK build denemesi run ID `52890100522`, run #275: job başlamadan başarısız.
+- Runner diagnostic run ID `52890234577`: 4 saniyede başarısız; job adımları başlamadı.
+- GitHub Actions hata anotasyonu: `The job was not started because recent account payments ...`.
+- Kullanıcının Billing ekranında: $26.24 tüketim, -$26.24 dahil kullanım indirimi, $0 billable usage; compute $12/$12 dahil kotası dolu; 0.1/0.5 GB storage; dahil limitlerin 1 gün içinde yenileneceği görünüyordu.
+- Bu bilgiler borç bulunduğunu kanıtlamıyor. Dahil compute kotası dolmuş. Hata metni ayrıca hesap ödemeleriyle ilgili runner kısıtlaması bildiriyor. Kök neden kesinleşmiş değil.
+- İlk sonraki adım: güncel Actions sonuçlarını kontrol et; kota yenilendiyse APK workflow'unu yeniden çalıştır. Aynı hata sürerse Billing > Payment information, Billing history, Actions budgets ve GitHub Support incele.
+- Depoyu public yapma, ücretli plana geçme veya ödeme yapma; açık kullanıcı onayı olmadan hiçbirini yapma.
+- YAML değiştirerek hesap/runner kısıtlamasını aşmaya çalışma.
 
-1. Akış denetimi run `52880410215` ve artifact'lerini kontrol et.
-2. Kullanıcının örnek uygulama adını veya Google Play bağlantısını al; kaynak kodu/oynatma yöntemi hakkında araştır.
-3. Kullanıcı örnek APK'yı yükleyince statik olarak incele; mevcut WebView yaklaşımıyla kıyasla.
-4. TRT Belgesel ve TV100 kaynaklarını kesinlikle bozma. Tele1'i hiçbir listeye geri ekleme.
-5. CNN Türk, Sözcü TV, TLC, DMAX sorunlarını kullanıcının daha önce verdiği M3U kaynakları içinde çözmeye çalış.
-6. YouTube'u uygulama içinde açma hedefini ancak teknik ve gerçek cihaz testiyle doğrula. Dış tarayıcıya yönlendirmeyi başarı gibi sunma.
-7. Her değişiklikten sonra build/metadata/hash/artifact ve cihaz testini ayrı raporla.
+## Proje kaynakları ve yapılandırma
+- `independent-player/app/build.gradle`: package, versionCode 58, versionName 1.8.34, compile/target 35, min 23, AGP 8.7.3, Media3 1.5.1.
+- Java 17, workflow Gradle 8.9 kullanıyor.
+- `gradle-wrapper.properties` bulunamadı; sistem Gradle 8.9 kuruluyor.
+- Ana Java: `independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java`.
+- M3U: `independent-player/app/src/main/assets/channels-tr.m3u`.
 
-Ayrıntılar ve kesin kurallar `CHATGPT_CONTINUITY.md` dosyasındadır.
+## Açık ürün konusu
+YouTube canlı yayınlarının uygulama içinde siyah ekranda kalması hâlâ çözülmedi. Harici tarayıcı/YouTube uygulamasına yönlendirmeyi çözüm olarak sunma. Gerçek cihaz testi olmadan oynatma çalışıyor deme. TRT Belgesel ve TV100 gibi kullanıcının çalıştığını bildirdiği kaynakları koru; Tele1'i listelere geri ekleme.
+
+## Teslimat kuralı
+APK ancak workflow başarılı olduktan, artifact gerçekten oluşup indirilebilir olduktan ve içindeki package/version bilgisi doğrulandıktan sonra teslim edilir. Build başarısı ile gerçek cihaz testi ayrı raporlanır.
+
+## Tarihsel kayıt
+Eski handoff içindeki 1.8.28 / code 52, commit `98b9e30...` ve eski başarılı APK kaydı tarihsel durumdur; güncel sürüm veya son APK olarak kullanılmamalıdır. Ayrıntı için `CHATGPT_CONTINUITY.md` ve `SESSION_LOG.md` oku.
