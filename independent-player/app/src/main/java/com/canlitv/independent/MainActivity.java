@@ -78,6 +78,7 @@ public class MainActivity extends Activity {
     private ExoPlayer player;
     private DefaultTrackSelector trackSelector;
     private PlayerView playerView;
+    private WebView youtubeWebView;
     private LinearLayout channelItems, overlayPanel, rootLayout, contentLayout;
     private FrameLayout videoFrame;
     private View titleView, playlistEntry, statusView, nowPlayingView;
@@ -343,7 +344,8 @@ public class MainActivity extends Activity {
         fullscreenButton.setOnClickListener(v -> { showPlayerOverlays(); toggleFullscreen(); });
 
         orientationButton = new TextView(this);
-        orientationButton.setText("▯  DÖNDÜR");
+        orientationButton.setText("⤢");
+        orientationButton.setContentDescription("Ekranı döndür");
         orientationButton.setTextColor(Color.WHITE);
         orientationButton.setTextSize(11);
         orientationButton.setTypeface(Typeface.DEFAULT_BOLD);
@@ -366,7 +368,7 @@ public class MainActivity extends Activity {
             int requested = manualLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
             setRequestedOrientation(requested);
-            orientationButton.setText(manualLandscape ? "▭  YATAY" : "▯  DİKEY");
+            orientationButton.setText(manualLandscape ? "⤡" : "⤢");
         });
 
         overlayPanel = new LinearLayout(this);
@@ -1253,6 +1255,10 @@ public class MainActivity extends Activity {
                 primary = "https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7";
             }
             if (primary == null) continue;
+            if (key.equals("cnnturk")) addYouTubeBackup(c, "CNN Türk", "UCV6zcRug6Hqp1UX_FdyUeBg");
+            else if (key.equals("sozcutv")) addYouTubeBackup(c, "Sözcü TV", "UCOulx_rep5O4i9y6AyDqVvw");
+            else if (key.equals("tlc")) addYouTubeBackup(c, "TLC", "UCFRlf6tcfcWl1R1yQvR1IrA");
+            else if (key.equals("dmax")) addYouTubeBackup(c, "DMAX", "UCuEgo07zsZr_FTcNTETRS5Q");
             String previous = c.url;
             c.url = primary;
             if (previous != null && !previous.equals(primary)) addDirectBackup(c, "Önceki kaynak", previous);
@@ -1949,7 +1955,36 @@ public class MainActivity extends Activity {
         brand.setTextSize(25);
         brand.setTypeface(Typeface.DEFAULT_BOLD);
         brand.setLetterSpacing(0.08f);
-        header.addView(brand);
+        LinearLayout headerTop = new LinearLayout(this);
+        headerTop.setOrientation(LinearLayout.HORIZONTAL);
+        headerTop.setGravity(Gravity.CENTER_VERTICAL);
+        headerTop.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView homeExitButton = new TextView(this);
+        homeExitButton.setText("⏻");
+        homeExitButton.setTextColor(Color.WHITE);
+        homeExitButton.setTextSize(24);
+        homeExitButton.setTypeface(Typeface.DEFAULT_BOLD);
+        homeExitButton.setGravity(Gravity.CENTER);
+        homeExitButton.setContentDescription("Uygulamadan çıkış");
+        GradientDrawable homeExitBg = new GradientDrawable();
+        homeExitBg.setShape(GradientDrawable.OVAL);
+        homeExitBg.setColor(0xFFE04455);
+        homeExitBg.setStroke(dp(1), 0xFFFF8791);
+        homeExitButton.setBackground(homeExitBg);
+        homeExitButton.setOnClickListener(v -> new AlertDialog.Builder(this)
+            .setTitle("Uygulamadan çık")
+            .setMessage("Umut TV uygulamasını kapatmak istiyor musunuz?")
+            .setNegativeButton("Vazgeç", null)
+            .setPositiveButton("Çıkış", (dialog, which) -> {
+                if (player != null) {
+                    player.stop();
+                    player.release();
+                    player = null;
+                }
+                finish();
+            }).show());
+        headerTop.addView(homeExitButton, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        header.addView(headerTop, new LinearLayout.LayoutParams(-1, -2));
         TextView welcome = new TextView(this);
         welcome.setText("Ne izlemek istersin?");
         welcome.setTextColor(0xFFEAF6FF);
@@ -2372,13 +2407,12 @@ public class MainActivity extends Activity {
                 if (current == null || which <= variantStart) return;
                 StreamVariant variant = current.variants.get(which - variantStart - 1);
                 if (variant.youtube) {
-                    try {
-                        if (player != null) player.pause();
-                        startActivity(new android.content.Intent(
-                            android.content.Intent.ACTION_VIEW, android.net.Uri.parse(variant.url)));
-                        status.setText("YouTube alternatifi açılıyor: " + current.name);
-                    } catch (Exception ex) {
-                        status.setText("YouTube açılamadı. Cihazda YouTube uygulamasını veya uyumlu tarayıcıyı kontrol edin.");
+                    if (player != null) player.pause();
+                    if (playYouTubeInApp(current.name, variant.url)) {
+                        showPlayerOverlays();
+                        if (!fullscreen) toggleFullscreen();
+                    } else {
+                        status.setText("Bu kanalın uygulama içi YouTube oynatıcı kimliği bulunamadı.");
                     }
                 } else {
                     if (player != null) {
@@ -2502,10 +2536,11 @@ public class MainActivity extends Activity {
     // uygulama içinde aç. Ham YouTube akış adresi çıkarılmaz; yayın YouTube oynatıcısında kalır.
     private boolean playYouTubeInApp(String channelName, String youtubeUrl) {
         String channelId = youtubeChannelId(channelName, youtubeUrl);
-        if (channelId.isEmpty()) return false;
+        if (channelId.isEmpty() || videoFrame == null || playerView == null) return false;
 
-        final Dialog dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        stopYouTubeWebView();
         final WebView webView = new WebView(this);
+        youtubeWebView = webView;
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -2530,32 +2565,32 @@ public class MainActivity extends Activity {
                 + "allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen></iframe>"
                 + "</body></html>";
 
-        dialog.setContentView(webView);
-        dialog.setOnDismissListener(d -> {
-            try {
-                webView.stopLoading();
-                webView.loadUrl("about:blank");
-                webView.destroy();
-            } catch (Exception ignored) { }
-            if (player != null && selectedChannel >= 0 && selectedChannel < channels.size()) {
-                playerView.setVisibility(View.VISIBLE);
-            }
-        });
-        dialog.show();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setLayout(-1, -1);
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.black);
-        }
-        // YouTube API istemci kimliği: uygulamanın paket kimliğini HTTPS Referer olarak bildir.
+        playerView.setVisibility(View.GONE);
+        videoFrame.addView(webView, 0, new FrameLayout.LayoutParams(-1, -1));
+        // WebView, Media3 yüzeyinin yerine aynı video alanına yerleşir; uygulama kontrolleri korunur.
         webView.loadDataWithBaseURL(origin + "/", html, "text/html", "UTF-8", null);
         status.setText("YouTube canlı yayını uygulama içinde açılıyor: " + channelName);
         return true;
+    }
+
+    private void stopYouTubeWebView() {
+        if (youtubeWebView == null) return;
+        try {
+            youtubeWebView.stopLoading();
+            youtubeWebView.loadUrl("about:blank");
+            videoFrame.removeView(youtubeWebView);
+            youtubeWebView.destroy();
+        } catch (Exception ignored) { }
+        youtubeWebView = null;
+        if (playerView != null) playerView.setVisibility(View.VISIBLE);
     }
 
     private String youtubeChannelId(String channelName, String youtubeUrl) {
         String key = normalizeChannelName(channelName);
         if (key.equals("cnnturk")) return "UCV6zcRug6Hqp1UX_FdyUeBg";
         if (key.equals("sozcutv") || key.equals("sozcutelevizyonu")) return "UCOulx_rep5O4i9y6AyDqVvw";
+        if (key.equals("tlc")) return "UCFRlf6tcfcWl1R1yQvR1IrA";
+        if (key.equals("dmax")) return "UCuEgo07zsZr_FTcNTETRS5Q";
         if (key.equals("trthaber")) return "UCBgTP2LOFVPmq15W-RH-WXA";
         if (key.equals("ntv")) return "UC9TDTjbOjFB9jADmPhSAPsw";
         if (key.equals("ahaber")) return "UCKQhfw-lzz0uKnE1fY1PsAA";
@@ -2565,6 +2600,15 @@ public class MainActivity extends Activity {
             if (matcher.find()) return matcher.group(1);
         }
         return "";
+    }
+
+    private void addYouTubeBackup(Channel channel, String label, String channelId) {
+        if (channel == null || channelId == null || channelId.isEmpty()) return;
+        String url = "https://www.youtube.com/channel/" + channelId + "/live";
+        for (StreamVariant variant : channel.variants) {
+            if (variant.youtube && url.equals(variant.url)) return;
+        }
+        channel.variants.add(new StreamVariant(label + " · uygulama içi", url, true));
     }
 
     private void play(int index) {
@@ -2579,17 +2623,15 @@ public class MainActivity extends Activity {
         status.setText("Yayın açılıyor...");
         if (channel.url != null && (channel.url.contains("youtube.com/") || channel.url.contains("youtu.be/"))) {
             if (player != null) player.pause();
-            if (!playYouTubeInApp(channel.name, channel.url)) {
-                status.setText("Bu YouTube kanalı için gömülü canlı yayın kimliği bulunamadı; YouTube bağlantısı açılıyor.");
-                try {
-                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse(channel.url)));
-                } catch (Exception ex) {
-                    status.setText("YouTube bağlantısı açılamadı: " + channel.name);
-                }
+            if (playYouTubeInApp(channel.name, channel.url)) {
+                showPlayerOverlays();
+                if (!fullscreen) toggleFullscreen();
+            } else {
+                status.setText("Bu kanalın YouTube yayını uygulama içinde açılamadı; harici tarayıcıya yönlendirme yapılmadı.");
             }
             return;
         }
+        stopYouTubeWebView();
         try {
             if (player == null) throw new IllegalStateException("Oynatıcı hazır değil.");
             player.stop();
@@ -2622,6 +2664,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         super.onDestroy();
+        stopYouTubeWebView();
         if (player != null) player.release();
         io.shutdownNow();
     }
