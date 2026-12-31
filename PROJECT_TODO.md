@@ -159,3 +159,146 @@ Bu bölüm, kullanıcıdan gelen yeni ihtiyaçların tek birleştirilmiş backlo
 - #291 / 52940426272 ve #290 / 52934586190: failure; steps null, artifact yok.
 - 1.8.37/code61 APK ve tam kaynak ZIP artifact'i yok.
 - Kota yenilenmesi bu oturumda doğrulanamadı; yeni build başlatılmadı.
+
+---
+
+## KULLANICI İSTEKLERİ ANA KAYDI (2026-12-31)
+Bu kayıt, kullanıcının bugüne kadar verdiği taleplerin sohbet geçmişi ile GitHub kaynak kodu/commit/dokümantasyon durumları karşılaştırılarak hazırlanmış sıralı ana listedir. **Bölüm ve madde sırası korunacaktır.** Yeni istekler ilgili mevcut maddeye eklenir; yinelenen ayrı görev açılmaz. Durumlar kaynak kodu, başarılı derleme ve gerçek cihaz doğrulamasını birbirinden ayırır.
+
+Durum tanımları:
+- **KAYNAKTA VAR:** İlgili kod veya yapılandırma GitHub dalında mevcut; APK ve cihaz doğrulaması anlamına gelmez.
+- **KISMEN / İNCELEME:** Bazı parçalar var, kapsamın tamamı doğrulanmamış veya eksik.
+- **AÇIK:** Yapılmamış, düzeltilmemiş ya da test edilmemiş.
+- **KAYNAKTA TAMAM:** Kullanıcı kararı kaynak dosyaya işlenmiş; uygulama içi doğrulama ayrıca bekler.
+
+### A. Kanal listesi ve yayın kaynakları
+1. [KAYNAKTA VAR] Önceki sürümde bulunan 100'ün üzerindeki kanalın korunması; mevcut kanal havuzunun kaybolmaması.
+2. [KAYNAKTA VAR] CNN Türk'ün eklenmesi.
+3. [KISMEN / İNCELEME] Dini kanalların listede bulunması ve mevcut dini kanal kaynaklarının korunması.
+4. [KISMEN / İNCELEME] Çalışmayan ve kullanılmayan bağlantıların temizlenmesi; yalnızca gerçekten kullanılmayan bağlantılar kaldırılmalı.
+5. [KAYNAKTA VAR] TRT Belgesel'in mevcut yayın kaynaklarının korunması.
+6. [KAYNAKTA VAR] TV100'ün mevcut yayın kaynaklarının korunması; 360p, 720p ve 1080p alternatifleri.
+7. [KAYNAKTA VAR] Tele1'in kanal listelerine eklenmemesi.
+8. [AÇIK / İNCELEME] Mümkün olan kanallara 360p ve 480p gibi düşük çözünürlüklü yayın alternatiflerinin eklenmesi; kaynak uydurulmaması.
+9. [KISMEN / İNCELEME] Çalışan 1080p ve diğer alternatif kalite kaynaklarının korunması; kaynaklar sessizce ezilmemeli.
+10. [KISMEN / İNCELEME] NOW ve Kudüs TV gibi mevcut yayın ve alternatiflerinin korunması; gerçek erişilebilirlik testi yapılmalı.
+11. [KAYNAKTA TAMAM] Disney Channel ve ilgili M3U8 satırının kaldırılması. Diğer Disney markalı kanallar bu talep kapsamında otomatik kaldırılmayacak. Kaynak değişikliği commit'i: 4fbd5325464e9d41d497483a39dec531e39d6d44. APK/cihaz testi açık.
+
+### B. YouTube canlı yayınları
+1. [KAYNAKTA VAR / TEST AÇIK] CNN Türk için resmî YouTube canlı adresini kullanmak.
+2. [KAYNAKTA VAR / TEST AÇIK] Sözcü TV için resmî YouTube canlı adresini kullanmak.
+3. [KAYNAKTA VAR / TEST AÇIK] TLC için resmî YouTube canlı adresini kullanmak.
+4. [KAYNAKTA VAR / TEST AÇIK] DMAX için resmî YouTube canlı adresini kullanmak.
+5. [KAYNAKTA VAR / TEST AÇIK] Akit TV için resmî YouTube canlı adresini kullanmak.
+6. [KAYNAKTA VAR / TEST AÇIK] TVNET için resmî YouTube canlı adresini kullanmak.
+7. [KAYNAKTA VAR] Bu altı kanalın önceki çalışmayan kaynaklarını temizleyip YouTube'u birincil kaynak yapmak.
+8. [KISMEN / TEST AÇIK] YouTube canlı yayınlarını harici tarayıcıya veya YouTube uygulamasına göndermeden uygulama içindeki WebView/video alanında açmak.
+9. [AÇIK / TEST AÇIK] YouTube'un kendi kalite ve oynatma kontrollerinin kullanılabilir olmasını doğrulamak.
+10. [AÇIK] TLC/DMAX ve diğer kanallarda ses duyulup görüntünün siyah kalması sorununu çözmek. Sebep henüz kanıtlanmadı; WebView video frame rendering/codec/compositing olasılıkları araştırılmalı.
+11. [AÇIK] Altı kanalın tamamını Android telefonda ve Android TV Box'ta ayrı ayrı görüntü+ses testinden geçirmek.
+12. [AÇIK / İNCELEME] Ana YouTube oynatma yolu dışındaki alternatif yayın hata/geri dönüş akışlarının harici ACTION_VIEW açılışı yapıp yapmadığını denetlemek. Harici yönlendirme, uygulama içi oynatma talebinin çözümü sayılmayacak.
+13. [AÇIK / İNCELEME] Kaynak yorumlarında YouTube Data API/IFrame oynatıcı denirken gerçek kodun kanal /live WebView sayfası açması arasındaki dokümantasyon tutarsızlığını düzeltmek.
+
+### C. Kanal yönetimi
+1. [KAYNAKTA VAR / TEST AÇIK] Uygulama içinden kanalları sıralamak.
+2. [KAYNAKTA VAR / TEST AÇIK] Kanalları aynı kategori içinde yukarı/aşağı taşımak.
+3. [KAYNAKTA VAR / TEST AÇIK] Kullanıcı kanal sıralamasını kalıcı olarak saklamak.
+4. [KAYNAKTA VAR / TEST AÇIK] Kanalları listeden kaldırmak/gizlemek.
+5. [KAYNAKTA VAR / TEST AÇIK] Kaldırılan kanalların yenilemede geri gelmesini engellemek.
+6. [KAYNAKTA VAR / TEST AÇIK] Tek kanal eklemek; HTTP/HTTPS adresini doğrulamak.
+7. [KAYNAKTA VAR / TEST AÇIK] Kanal adı, kategori ve isteğe bağlı logo tanımlamak.
+8. [KAYNAKTA VAR / TEST AÇIK] Uzak M3U/M3U8 adresinden kanal listesi indirmek.
+9. [KAYNAKTA VAR / TEST AÇIK] İçe aktarmadan önce liste önizlemesi göstermek ve seçilen kanalları eklemek.
+10. [KAYNAKTA VAR / TEST AÇIK] Aynı kanalın farklı URL'sini ana kaynağı ezmeden alternatif yayın olarak eklemek.
+11. [KAYNAKTA VAR / TEST AÇIK] Aynı kanal ve aynı URL'nin yinelenen özel kayıt olarak eklenmesini engellemek.
+12. [AÇIK / İNCELEME] Toplu M3U içe aktarmada gereksiz tekrarlanan UI yenileme/toast işlemlerini iyileştirmek.
+13. [AÇIK / İNCELEME] URL sonunda sorgu parametresi bulunan .m3u8 adreslerinin liste/tek yayın olarak sınıflandırılmasını kontrol etmek.
+14. [AÇIK / TEST AÇIK] Kanal yönetiminin telefon, tablet ve Android TV Box kumandasıyla kullanılabilirliğini doğrulamak.
+
+### D. Tam ekran, kategoriler ve Android TV Box
+1. [KAYNAKTA VAR / TEST AÇIK] Mobilde tam ekran oynatırken kategoriler arasında geçiş yapmak.
+2. [KAYNAKTA VAR / TEST AÇIK] Aynı kategori geçişini Android TV Box'ta desteklemek.
+3. [KAYNAKTA VAR / TEST AÇIK] Tam ekran oynatıcıda sol taraftan kolay açılabilen kategori paneli/tutamaç sunmak.
+4. [KAYNAKTA VAR / TEST AÇIK] Haber, Ulusal, Çizgi Film, Belgesel ve diğer bütün mevcut kategorileri göstermek.
+5. [KAYNAKTA VAR / TEST AÇIK] Kumandanın sol/sağ tuşlarıyla kategori şeridinde gezinmek.
+6. [KAYNAKTA VAR / TEST AÇIK] OK/Enter ile kategori seçmek.
+7. [KAYNAKTA VAR / TEST AÇIK] Aşağı tuşuyla kategori şeridinden kanal listesine geçmek.
+8. [KAYNAKTA VAR / TEST AÇIK] Kategori seçildiğinde tam ekran oynatmayı kapatmamak.
+9. [KAYNAKTA VAR / TEST AÇIK] Dokunmatik TV Box'ta sol kenardan kaydırma ile paneli açmak.
+10. [KISMEN / TEST AÇIK] Panel açıkken Back tuşuyla önce paneli kapatmak; gerçek kumandada ve tüm odak durumlarında doğrulamak.
+11. [KAYNAKTA VAR / TEST AÇIK] TV ekranında görünür ve anlaşılır odak/focus göstergesi sunmak.
+12. [AÇIK / TEST AÇIK] Gerçek Android TV Box ve fiziksel kumanda üzerinde tam gezinme, odak ve Back sırası testleri.
+13. [AÇIK / İNCELEME] Panel açıkken DPAD_UP/DOWN davranışının kategori seçimi ile kanal seçimini karıştırmadığını kontrol etmek.
+14. [AÇIK / TEST AÇIK] Telefon ve tablet dokunmatik davranışlarının TV Box değişikliklerinden etkilenmediğini doğrulamak.
+
+### E. TV kumandasıyla kanal değiştirme
+1. [KAYNAKTA VAR / TEST AÇIK] CH+ ile sonraki kanala geçmek.
+2. [KAYNAKTA VAR / TEST AÇIK] CH- ile önceki kanala geçmek.
+3. [KAYNAKTA VAR / TEST AÇIK] Page Up/Page Down ile kanal değiştirmek.
+4. [KAYNAKTA VAR / TEST AÇIK] Media Previous/Next ile kanal değiştirmek.
+5. [KAYNAKTA VAR / TEST AÇIK] Tam ekranda D-pad yukarı/aşağı ile kanal değiştirmek.
+6. [KAYNAKTA VAR / TEST AÇIK] Kumandadan sayısal kanal numarası girmek.
+7. [KAYNAKTA VAR / TEST AÇIK] Çok haneli numara girişinde 1,2 saniyelik bekleme penceresi kullanmak.
+8. [KAYNAKTA VAR / TEST AÇIK] OK/Enter ile bekleyen sayısal girişi onaylamak.
+9. [AÇIK] Ekranda kanal numarası ve kanal adını gösteren OSD bilgisini eklemek/doğrulamak.
+10. [AÇIK] Sayısal kanal seçimini ham channels indeksinden değil, kullanıcıya gösterilen etkin kanal sırasından yapmak; kategori filtresi, gizli kanallar, özel kanallar ve kullanıcı sıralamasıyla tutarlı hâle getirmek.
+11. [AÇIK / TEST AÇIK] Gerçek fiziksel kumandada CH, Page, medya, sayı, OK ve D-pad tuşlarını test etmek.
+
+### F. Telefon, tablet ve ekran düzeni
+1. [KISMEN / TEST AÇIK] Telefonlarda portre ve yatay kullanımı desteklemek.
+2. [AÇIK / TEST AÇIK] Tabletlerde portre ve yatay yerleşimleri ayrıca optimize etmek.
+3. [KISMEN / TEST AÇIK] Android TV Box için geniş ekran ve kumanda odaklı arayüzü tamamlamak.
+4. [KISMEN / TEST AÇIK] Tam ekranda gereksiz kontrolleri gizlemek ve gerekli kontrolleri kolay erişilebilir tutmak.
+5. [KAYNAKTA VAR / TEST AÇIK] Tam ekrandan çıkmadan kanal ve kategori değiştirmek.
+6. [KAYNAKTA VAR / TEST AÇIK] Alternatif yayınları aynı kanal altında gruplamak.
+7. [KAYNAKTA VAR / TEST AÇIK] Aynı kanalın yinelenen isimli kayıtlarını birleştirmek/temizlemek.
+8. [AÇIK / TEST AÇIK] TiviMate benzeri düzenli, anlaşılır ve kullanımı kolay canlı TV arayüzünü telefon, tablet ve TV Box'ta doğrulamak.
+9. [AÇIK / TEST AÇIK] Farklı ekran oranları, çözünürlükler, overscan ve yatay/dikey yön değişimlerinde taşma/kırpılma kontrolü.
+
+### G. Görüntü kalitesi ve oynatıcı
+1. [KISMEN / TEST AÇIK] Kanalın desteklediği çözünürlük/kalite seçeneklerini sunmak.
+2. [AÇIK / İNCELEME] Mümkün olan kanallara 360p ve 480p alternatiflerini eklemek; yalnız doğrulanmış kaynak kullanmak.
+3. [KISMEN / TEST AÇIK] 720p, 1080p ve varsa 2160p kaynaklarını korumak.
+4. [AÇIK / TEST AÇIK] Kullanıcının seçtiği kaliteyi kanal değişimlerinde korumak.
+5. [AÇIK / TEST AÇIK] Uygulama yeniden açıldığında kalite tercihinin kalıcı olmasını sağlamak.
+6. [KAYNAKTA VAR / TEST AÇIK] YouTube düzenlemeleri sırasında çalışan normal HLS kanallarını Media3 üzerinde korumak.
+7. [AÇIK / TEST AÇIK] Video oynatma kontrollerinin, sesin, görüntünün ve kalite menüsünün desteklenen cihazlarda düzgün çalıştığını doğrulamak.
+8. [AÇIK / İNCELEME] Alternatif yayınlar arasında geçiş ve başarısız kaynak sonrası geri dönüş davranışını test etmek.
+
+### H. APK, kaynak kodu ve teslimat
+1. [KAYNAKTA VAR / DERLEME AÇIK] Eksiksiz Android kaynak projesini korumak; yalnızca birkaç dosyadan oluşan eksik paket sunmamak.
+2. [KAYNAKTA VAR / ARTIFACT AÇIK] Java kaynakları, M3U, görseller, AndroidManifest, Gradle ve gerekli proje dosyaları dâhil tam kaynak ZIP üretmek.
+3. [KAYNAKTA VAR / TEST AÇIK] .github/workflows/independent-apk.yml konumunda eksiksiz APK build YAML'ını kullanmak.
+4. [KAYNAKTA VAR / ARTIFACT AÇIK] Workflow'un APK ve tam kaynak ZIP artifact'lerini üretmesini sağlamak.
+5. [AÇIK] APK package, versionName ve versionCode değerlerini doğrulamak.
+6. [AÇIK] APK dosya boyutunu ve SHA-256 değerini hesaplayıp bildirmek.
+7. [AÇIK] Yalnızca gerçekten oluşmuş ve erişilebilir APK ile kaynak ZIP için indirme bağlantısı sunmak.
+8. [AÇIK] app/build.gradle içindeki versionName uyuşmazlığını düzeltmek: hedef 1.8.37, versionCode 61; workflow ile eşleşmeli.
+9. [AÇIK / ENGEL] GitHub Actions ücretsiz dahil compute kotası yenilenmeden yeni build tetiklememek. Yenilenme Billing > Actions ekranından doğrulanmalı.
+10. [AÇIK / ENGEL] Ücretli kullanım açmamak, ücretli plan/harcama başlatmamak ve depoyu public yapmamak.
+11. [AÇIK] Kota yenilendiğinde önce sürüm uyuşmazlığını düzeltmek, ardından tek APK workflow çalıştırması başlatmak.
+12. [AÇIK] Başarılı build sonrası job adımları, loglar ve artifact'leri incelemek; APK ve kaynak ZIP'i gerçekten doğrulamak.
+
+### I. Güvenlik ve çalışma kuralları
+1. [KURAL] GitHub deposu Private kalacak; kullanıcı izni olmadan public yapılmayacak.
+2. [KURAL] Kullanıcı açıkça onaylamadan ücretli kullanım/harcama açılmayacak.
+3. [KURAL] API anahtarı, parola, token ve diğer gizli bilgiler kaynak koda veya herkese açık loglara yazılmayacak.
+4. [KURAL] Çalışan kanallar ve mevcut özellikler korunacak; kullanıcı kararı olmadan kaynaklar topluca silinmeyecek.
+5. [KURAL] Kod değişiklikleri küçük, izlenebilir ve açıklayıcı commit'lerle kaydedilecek.
+6. [KURAL] Her değişiklikten sonra uygun statik kontrol, derleme ve mümkün olan cihaz testi yapılacak.
+7. [KURAL] Kodlandı, derlendi, APK'ya girdi ve gerçek cihazda doğrulandı durumları ayrı raporlanacak.
+8. [KURAL] Test edilmemiş özellik tamamlandı olarak sunulmayacak.
+9. [KURAL] Her oturum başında README.md, CHATGPT_CONTINUITY.md, NEXT_SESSION_HANDOFF.md, SESSION_LOG.md ve PROJECT_STATUS_AND_BACKUP_2026-12-31.md okunacak; aktif dal, HEAD, Actions ve artifact'ler canlı doğrulanacak.
+10. [KURAL] Yeni kullanıcı istekleri bu ana kayıttaki ilgili maddeye birleştirilecek; yinelenen görev listeleri açılmayacak.
+11. [KURAL] Kota yenilenmesi doğrulanana kadar tekrarlı Actions denemesi yapılmayacak.
+
+### Devam için sabit başlangıç noktası
+- Repo: ersindede04-cmyk/canli-tv-apk-recovery
+- Branch: feature/tivimate-interface-redesign
+- Son bu kayıt öncesi doğrulanmış HEAD: 1af9708edcbe9cef2c1c675210e30725fe210e44
+- Paket: com.canlitv.independent
+- Hedef: versionName 1.8.37 / versionCode 61
+- Açık build engeli: Actions compute yenilenmesi doğrulanmadı; app/build.gradle versionName 1.8.36 olarak kalmış.
+- Son APK run #292 (52940757881) başarısız; job steps/logs yok ve artifact yok. #291/#290 da başarısız.
+- Sonraki işlem: önce GitHub Billing > Actions üzerinden compute yenilenmesini doğrula. Kota yenilenmemişse hiçbir build başlatma. Yenilenmişse versionName düzelt, tek workflow build al, APK ve kaynak ZIP'i doğrula.
+- Bu kayıt, kullanıcı taleplerinin sıralı ana listesi olarak esas alınacaktır. Devam oturumlarında önce bu bölümü oku; talepleri yeniden kullanıcıya sordurma.
