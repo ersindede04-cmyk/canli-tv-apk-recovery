@@ -1233,80 +1233,44 @@ public class MainActivity extends Activity {
         list.addAll(merged);
     }
 
-    // Kullanıcı cihazında çalışmayan veya YouTube'a yönlenen ana kaynakları düzelt.
-    // Kısa sunucu testi cihazda oynatmayı garanti etmez; alternatifler korunur.
+    // CNN Türk, Sözcü TV, TLC ve DMAX için tek, resmî YouTube canlı bağlantısı kullan.
+    // Önceki HLS adresleri çalışmadığından bu dört kanalın alternatif listesi tamamen temizlenir.
     private void applyPreferredDirectSources(ArrayList<Channel> list) {
+        setYouTubeOnlyPrimary(list, "CNN Türk", "Haber",
+                "https://www.youtube.com/@cnnturk/live");
+        setYouTubeOnlyPrimary(list, "Sözcü TV", "Haber",
+                "https://www.youtube.com/@Sozcutelevizyonu/live");
+        setYouTubeOnlyPrimary(list, "TLC", "Belgesel",
+                "https://www.youtube.com/channel/UCFRlf6tcfcWl1R1yQvR1IrA/live");
+        setYouTubeOnlyPrimary(list, "DMAX", "Belgesel",
+                "https://www.youtube.com/channel/UCuEgo07zsZr_FTcNTETRS5Q/live");
+
+        // TV100, TRT Belgesel ve diğer kanalların mevcut doğrulanmış HLS kaynakları korunur.
         for (Channel c : list) {
             String key = normalizeChannelName(c.name);
-            String primary = null;
-            if (key.equals("cnnturk")) {
-                // 31.12.2026 FFprobe denetiminde 1080p erişilebilir çıkan IP akışı.
-                primary = "http://85.117.61.84/cnnturk/index.m3u8";
-            } else if (key.equals("sozcutv")) {
-                // Denetimde 720p erişilebilir çıkan alternatif; resmî YouTube seçeneği de korunur.
-                primary = "https://helga.iptv2022.com/szc_tv/index.m3u8";
-            } else if (key.equals("tv100")) {
-                // Denetimde 1080p erişilebilir çıkan Ensonhaber HLS.
-                primary = "https://tv.ensonhaber.com/tv100/tv100.m3u8";
-            } else if (key.equals("tlc")) {
-                // Denetimde 720p erişilebilir çıkan Doğuş CDN adresi.
-                primary = "https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469";
-            } else if (key.equals("dmax")) {
-                // Denetimde 720p erişilebilir çıkan Doğuş CDN adresi.
-                primary = "https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7";
-            }
-            if (primary == null) continue;
-            if (key.equals("cnnturk")) addYouTubeBackup(c, "CNN Türk", "UCV6zcRug6Hqp1UX_FdyUeBg");
-            else if (key.equals("sozcutv")) addYouTubeBackup(c, "Sözcü TV", "UCOulx_rep5O4i9y6AyDqVvw");
-            else if (key.equals("tlc")) addYouTubeBackup(c, "TLC", "UCFRlf6tcfcWl1R1yQvR1IrA");
-            else if (key.equals("dmax")) addYouTubeBackup(c, "DMAX", "UCuEgo07zsZr_FTcNTETRS5Q");
+            if (!key.equals("tv100")) continue;
+            String primary = "https://tv.ensonhaber.com/tv100/tv100.m3u8";
             String previous = c.url;
             c.url = primary;
             if (previous != null && !previous.equals(primary)) addDirectBackup(c, "Önceki kaynak", previous);
-            if (key.equals("cnnturk")) {
-                addDirectBackup(c, "Önceki Duhnet CDN", "https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8");
-                addDirectBackup(c, "CNN Türk 1080p alternatif HLS", "http://85.117.61.84/cnnturk/tracks-v1a1/mono.m3u8");
-                addDirectBackup(c, "Eski doğrudan HLS", "http://85.117.61.84/cnnturk/index.m3u8");
-                addDirectBackup(c, "Eski HLS alternatif", "http://85.117.61.84/cnnturk/tracks-v1a1/mono.m3u8");
-                addDirectBackup(c, "CNN Türk 720p HLS", "https://live.duhnet.tv:443/S2/HLS_LIVE/cnnturknp/track_4_1000/playlist.m3u8");
-                addDirectBackup(c, "Tulix alternatif 1", "https://trn03.tulix.tv/gt-cnnturk-tv/index.m3u8");
-                addDirectBackup(c, "Tulix alternatif 2", "http://trn03.tulix.tv/gt-cnn-turk/tracks-v1a1/mono.m3u8");
-                addDirectBackup(c, "CanlıTV alternatif", "https://yayin2.canlitv.fun/livetv/cnnturk.stream/playlist.m3u8");
-            } else if (key.equals("sozcutv")) {
-                // FFprobe'da çalışan 720p mono varyantı ve eski CDN kaynakları tek kanalda tutulur.
-                addDirectBackup(c, "Sözcü TV 720p HLS", "https://helga.iptv2022.com/szc_tv/tracks-v1/mono.ts.m3u8");
-                addDirectBackup(c, "Önceki Daion CDN", "https://szctv.daioncdn.net/szctv/master.m3u8");
-                addDirectBackup(c, "BluTV HLS", "https://szctvdvr.blutv.com/blutv_szctv_dvr/live.m3u8");
-                addDirectBackup(c, "BluTV 720p", "https://szctvdvr.blutv.com/blutv_szctv_dvr/live_720p4350000kbps/index.m3u8");
-                addDirectBackup(c, "TVCDN alternatifi", "https://stream.tvcdn.net/haber/sozcu-tv.m3u8");
-                addDirectBackup(c, "CanlıTVApp alternatifi", "https://x.canlitvapp.com/sozcu/index.m3u8");
-                addDirectBackup(c, "Tulix alternatifi", "https://trn03.tulix.tv/gt-sozcutv/playlist.m3u8");
-                addDirectBackup(c, "CanlıTV Ulusal alternatifi", "https://canlitvulusal.xyz/live/sozcutv/index.m3u8");
-            } else if (key.equals("tv100")) {
-                addDirectBackup(c, "Önceki Daion 1080p CDN", "https://tv100-live.daioncdn.net/tv100/tv100_1080p.m3u8");
-                addDirectBackup(c, "BluTV HLS", "https://tv100.blutv.com/blutv_tv100_live/live.m3u8");
-                addDirectBackup(c, "Daion master", "https://tv100.daioncdn.net/tv100/master.m3u8");
-                addDirectBackup(c, "Daion web alternatifi", "https://tv100.daioncdn.net/tv100/tv100.m3u8?app=web");
-                addDirectBackup(c, "Ensonhaber CDN", "https://ensonhaber-live.ercdn.net/tv100/tv100.m3u8");
-                addDirectBackup(c, "Ensonhaber TV alternatifi", "https://tv.ensonhaber.com/tv100/tv100.m3u8");
-            } else if (key.equals("tlc")) {
-                addDirectBackup(c, "Önceki Doğuş Live CDN", "https://dogus-live.daioncdn.net/tlc/tlc.m3u8");
-                addDirectBackup(c, "Doğuş 720p", "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469");
-                addDirectBackup(c, "Daion 720p", "https://dogus-live.daioncdn.net/tlc/tlc_720p.m3u8");
-                addDirectBackup(c, "Doğuş CDN yedek", "https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469");
-                addDirectBackup(c, "Doğuş 720p yedek", "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469");
-                addDirectBackup(c, "Geoblock HLS alternatifi", "https://dogus-blackout.daioncdn.net/tlctv_geoblock.smil/playlist.m3u8");
-                addDirectBackup(c, "360p · DYG alternatif", "http://dygvideo.dygdigital.com/live/hls/tlctvdai?m3u8");
-            } else if (key.equals("dmax")) {
-                addDirectBackup(c, "Önceki Doğuş Live CDN", "https://dogus-live.daioncdn.net/dmax/dmax.m3u8");
-                addDirectBackup(c, "Doğuş 720p", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7");
-                addDirectBackup(c, "Daion 720p", "https://dogus-live.daioncdn.net/dmax/dmax_720p.m3u8");
-                addDirectBackup(c, "Doğuş CDN yedek", "https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7");
-                addDirectBackup(c, "Doğuş 720p yedek", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7");
-                addDirectBackup(c, "Tulix HLS alternatifi", "https://trn03.tulix.tv/gt-dmax-tv/index.m3u8");
-                addDirectBackup(c, "360p · DYG alternatif", "http://dygvideo.dygdigital.com/live/hls/dmaxdai?m3u8");
-            }
+            addDirectBackup(c, "TV100 360p", "https://tv.ensonhaber.com/tv100/tv100_360p.m3u8");
+            addDirectBackup(c, "TV100 720p", "https://tv.ensonhaber.com/tv100/tv100_720p.m3u8");
+            addDirectBackup(c, "TV100 1080p", "https://tv.ensonhaber.com/tv100/tv100_1080p.m3u8");
         }
+    }
+
+    private void setYouTubeOnlyPrimary(ArrayList<Channel> list, String displayName,
+                                       String group, String youtubeUrl) {
+        String key = normalizeChannelName(displayName);
+        for (Channel channel : list) {
+            if (!key.equals(normalizeChannelName(channel.name))) continue;
+            channel.name = displayName;
+            channel.url = youtubeUrl;
+            channel.group = group;
+            channel.variants.clear();
+            return;
+        }
+        list.add(new Channel(displayName, youtubeUrl, group, ""));
     }
 
     private void addDirectBackup(Channel c, String label, String url) {
@@ -1583,9 +1547,6 @@ public class MainActivity extends Activity {
         addChannelIfMissing(list, "DMAX", "https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7", "Belgesel");
         // Alternatif DMAX yayıncı CDN yolları. Denetim raporunda erişilebilirliği
         // görülene kadar mevcut ana akışın yerine geçirilmez.
-        addVariant(list, "DMAX", "720p yedek", "https://dogus-live.daioncdn.net/dmax/dmax_720p.m3u8");
-        addVariant(list, "DMAX", "CDN yedek", "https://dogus-live.daioncdn.net/dmax/dmax.m3u8");
-        addVariant(list, "DMAX", "Daion 720p yedek", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7");
         addChannelIfMissing(list, "ERTV", "https://live.artidijitalmedya.com/artidijital_ertv_new/ertv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "Haber61 TV", "https://cdn-haber61tv.yayin.com.tr/haber61tv/smil:haber61tv.smil/index.m3u8", "Haber");
         addChannelIfMissing(list, "Hunat TV", "https://live.artidijitalmedya.com/artidijital_hunattv/hunattv/playlist.m3u8", "Yerel");
@@ -1602,9 +1563,6 @@ public class MainActivity extends Activity {
         addChannelIfMissing(list, "Sun RTV", "https://live.artidijitalmedya.com/artidijital_sunrtv/sunrtv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "TLC", "https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469", "Belgesel");
         // TLC alternatif yayıncı CDN yolları.
-        addVariant(list, "TLC", "720p yedek", "https://dogus-live.daioncdn.net/tlc/tlc_720p.m3u8");
-        addVariant(list, "TLC", "CDN yedek", "https://dogus-live.daioncdn.net/tlc/tlc.m3u8");
-        addVariant(list, "TLC", "Daion 720p yedek", "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469");
         addChannelIfMissing(list, "TRT Belgesel", "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8", "Belgesel");
         addVariant(list, "TRT Belgesel", "TRT DAI yedek", "https://tv-trtbelgesel-dai.medya.trt.com.tr/master.m3u8");
         addVariant(list, "TRT Belgesel", "TRT 720p yedek", "https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8");
