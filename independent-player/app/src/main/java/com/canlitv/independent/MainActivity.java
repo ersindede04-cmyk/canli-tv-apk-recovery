@@ -3,6 +3,10 @@ package com.canlitv.independent;
 import android.app.Activity;
 import android.content.pm.ActivityInfo;
 import android.app.AlertDialog;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import android.webkit.WebSettings;
+import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -2494,6 +2498,75 @@ public class MainActivity extends Activity {
                 .setMessage(message.toString()).setPositiveButton("Kapat", null).show();
     }
 
+    // YouTube yayınlarını harici uygulamaya göndermek yerine resmî IFrame oynatıcıyla
+    // uygulama içinde aç. Ham YouTube akış adresi çıkarılmaz; yayın YouTube oynatıcısında kalır.
+    private boolean playYouTubeInApp(String channelName, String youtubeUrl) {
+        String channelId = youtubeChannelId(channelName, youtubeUrl);
+        if (channelId.isEmpty()) return false;
+
+        final Dialog dialog = new Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        final WebView webView = new WebView(this);
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
+        settings.setSupportZoom(false);
+        webView.setBackgroundColor(Color.BLACK);
+        webView.setWebChromeClient(new WebChromeClient());
+
+        String origin = "https://com.canlitv.independent";
+        String embedUrl = "https://www.youtube.com/embed/live_stream?channel=" + channelId
+                + "&autoplay=1&playsinline=1&controls=1&rel=0&origin="
+                + android.net.Uri.encode(origin);
+        String html = "<!doctype html><html><head><meta name='viewport' content='width=device-width,"
+                + "initial-scale=1,maximum-scale=1,user-scalable=no'>"
+                + "<meta name='referrer' content='strict-origin-when-cross-origin'>"
+                + "<style>html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}"
+                + "iframe{border:0;width:100%;height:100%;}</style></head><body>"
+                + "<iframe src='" + embedUrl + "' title='YouTube canlı yayın' "
+                + "referrerpolicy='strict-origin-when-cross-origin' "
+                + "allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen></iframe>"
+                + "</body></html>";
+
+        dialog.setContentView(webView);
+        dialog.setOnDismissListener(d -> {
+            try {
+                webView.stopLoading();
+                webView.loadUrl("about:blank");
+                webView.destroy();
+            } catch (Exception ignored) { }
+            if (player != null && selectedChannel >= 0 && selectedChannel < channels.size()) {
+                playerView.setVisibility(View.VISIBLE);
+            }
+        });
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(-1, -1);
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.black);
+        }
+        // YouTube API istemci kimliği: uygulamanın paket kimliğini HTTPS Referer olarak bildir.
+        webView.loadDataWithBaseURL(origin + "/", html, "text/html", "UTF-8", null);
+        status.setText("YouTube canlı yayını uygulama içinde açılıyor: " + channelName);
+        return true;
+    }
+
+    private String youtubeChannelId(String channelName, String youtubeUrl) {
+        String key = normalizeChannelName(channelName);
+        if (key.equals("cnnturk")) return "UCV6zcRug6Hqp1UX_FdyUeBg";
+        if (key.equals("sozcutv") || key.equals("sozcutelevizyonu")) return "UCOulx_rep5O4i9y6AyDqVvw";
+        if (key.equals("trthaber")) return "UCBgTP2LOFVPmq15W-RH-WXA";
+        if (key.equals("ntv")) return "UC9TDTjbOjFB9jADmPhSAPsw";
+        if (key.equals("ahaber")) return "UCKQhfw-lzz0uKnE1fY1PsAA";
+        if (key.equals("haberturk")) return "UCn6dNfiRE_Xunu7iMyvD7AA";
+        if (youtubeUrl != null) {
+            Matcher matcher = Pattern.compile("/channel/(UC[A-Za-z0-9_-]{20,})").matcher(youtubeUrl);
+            if (matcher.find()) return matcher.group(1);
+        }
+        return "";
+    }
+
     private void play(int index) {
         if (index < 0 || index >= channels.size()) return;
         Channel channel = channels.get(index);
@@ -2505,15 +2578,15 @@ public class MainActivity extends Activity {
         updateNowPlayingForChannel(channel);
         status.setText("Yayın açılıyor...");
         if (channel.url != null && (channel.url.contains("youtube.com/") || channel.url.contains("youtu.be/"))) {
-            try {
-                if (player != null) player.pause();
-                android.content.Intent intent = new android.content.Intent(
-                    android.content.Intent.ACTION_VIEW, android.net.Uri.parse(channel.url));
-                startActivity(intent);
-                status.setText("Resmî YouTube canlı yayını açılıyor: " + channel.name);
-            } catch (Exception ex) {
-                status.setText("YouTube açılamadı: " + channel.name + ". Cihazda YouTube uygulamasını kontrol edin.");
-                Toast.makeText(this, "YouTube uygulaması veya uyumlu tarayıcı bulunamadı.", Toast.LENGTH_LONG).show();
+            if (player != null) player.pause();
+            if (!playYouTubeInApp(channel.name, channel.url)) {
+                status.setText("Bu YouTube kanalı için gömülü canlı yayın kimliği bulunamadı; YouTube bağlantısı açılıyor.");
+                try {
+                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(channel.url)));
+                } catch (Exception ex) {
+                    status.setText("YouTube bağlantısı açılamadı: " + channel.name);
+                }
             }
             return;
         }
