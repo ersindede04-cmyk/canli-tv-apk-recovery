@@ -159,3 +159,8 @@ Commit: `a764962fb35ac8baee1c37b78b9d8166853211f4`.
 - Akit TV kanal ID: UCbaLyHJp6S9Lsj6oT9aJsQw; TVNET kanal ID: UC8rh34IlJTN0lDZlTwzWzjg.
 - Kaynak commit: e6b335c93620922cdc5e2d790d902cfe6469896f.
 - Sonraki oturumda önce bu commit ve dosya değişikliğini doğrula; sonra Actions/derleme engelini kontrol et. APK ve gerçek cihaz testleri olmadan YouTube çalışıyor kabul etme.
+
+
+### Sonraki oturum notu: Disney Channel iptali
+- Disney Channel M3U listesinden kaldırıldı (2026-12-31).
+- Derleme sonrası kanal listesinde görünmediğini doğrula; başka Disney markalı kanalları bu karara dayanarak kaldırma.
