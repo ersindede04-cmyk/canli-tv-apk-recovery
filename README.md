@@ -1,39 +1,45 @@
 # CANLI TV Android uygulaması — geliştirme deposu
 
-Bu depo iki ayrı işi içerir:
-1. **Bağımsız CANLI TV uygulaması:** Güncel geliştirme çalışması; telefon, tablet ve Android TV Box için uygulama içi yayın oynatma deneyimi.
+Bu özel depo iki ayrı işi içerir:
+1. **Bağımsız CANLI TV / Umut TV uygulaması:** Telefon, tablet ve Android TV Box için uygulama içi yayın oynatma deneyimi.
 2. **CANLI TV 3.2 APK kurtarma:** Eski APK'dan statik kaynak kurtarma ve inceleme. Bu, bağımsız uygulamanın kaynak projesi değildir.
 
-## ChatGPT oturumları arasında devamlılık
+## Aktif geliştirme durumu
+- Aktif dal: feature/tivimate-interface-redesign
+- Son canlı doğrulanan HEAD (31.12.2026): 5285568684f1d46e9e98db11094092b42adc5476
+- Depo görünürlüğü: **Private**
+- Package: com.canlitv.independent
+- Sürüm hedefi: **1.8.37 / versionCode 61**
+- Android proje kökü: independent-player/
+- Ana kaynak: independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java
+- Kanal listesi: independent-player/app/src/main/assets/channels-tr.m3u
+- APK workflow: .github/workflows/independent-apk.yml
 
-Yeni bir ChatGPT oturumu veya hesapla çalışmaya devam ederken ilk olarak şu dosyalar okunmalıdır:
+### APK durumu
+1.8.37 / code 61 için doğrulanmış APK veya tam kaynak ZIP artifact'i yok. Son APK workflow run #292 (52940757881) başarısız oldu; job payload'unda steps/logs yok ve artifact oluşmadı. Önceki #291 ve #290 da aynı şekilde başarısız. Bunlar Gradle derleme hatası kanıtı değildir, runner/job başlangıcı seviyesinde kalmıştır.
 
-- [CHATGPT_CONTINUITY.md](CHATGPT_CONTINUITY.md) — projenin ana hafızası: kararlar, test sonuçları, kanal korumaları, kod konumları, mevcut sürüm ve açık işler.
-- [NEXT_SESSION_HANDOFF.md](NEXT_SESSION_HANDOFF.md) — yeni oturum için kısa başlangıç talimatı.
-- [SESSION_LOG.md](SESSION_LOG.md) — kronolojik oturum günlüğü.
-- [DEVELOPMENT_BACKUP_INDEX.md](DEVELOPMENT_BACKUP_INDEX.md) — yedek/artifact dizini.
-- [PROJECT_STATUS_AND_BACKUP_2026-12-31.md](PROJECT_STATUS_AND_BACKUP_2026-12-31.md) — güncel teknik durum, runner engeli ve sıradaki işlemler.
-- [RECOVERY_STATUS.md](RECOVERY_STATUS.md) — eski 3.2 APK kurtarma geçmişi.
+Build öncesi zorunlu düzeltme: independent-player/app/build.gradle içinde versionCode 61 olmasına rağmen versionName hâlâ 1.8.36; workflow 1.8.37 bekliyor. GitHub Actions ücretsiz compute kotasının yenilendiği bu oturumda doğrulanamadı. Billing ekranında yenilenme doğrulanmadan yeni build tetiklenmemelidir.
 
-Yeni oturumdaki asistan kullanıcıya projeyi yeniden anlattırmamalı; önce bu belgeleri okumalı, sonra GitHub'daki güncel branch/commit ve Actions sonuçlarını doğrulamalıdır.
+### Son kanal değişikliği
+Disney Channel kullanıcı kararıyla channels-tr.m3u listesinden ve yayın URL'siyle birlikte kaldırıldı. M3U tekrar kontrol edildi; Disney Channel girdisi kalmadı. Bu değişiklik henüz yeni APK'ya girmedi, çünkü başarılı build yok.
 
-## Aktif bağımsız uygulama
+## Oturumlar arası devamlılık dosyaları
+- CHATGPT_CONTINUITY.md: proje kararları, teknik bağlam ve koruma kuralları.
+- NEXT_SESSION_HANDOFF.md: bir sonraki oturumun başlangıç sırası.
+- SESSION_LOG.md: kronolojik değişiklik günlüğü.
+- PROJECT_TODO.md: birleştirilmiş açık işler ve yeni istek kaydı.
+- PROJECT_STATUS_AND_BACKUP_2026-12-31.md: teknik durum ve build engeli.
+- DEVELOPMENT_BACKUP_INDEX.md: yedek/artifact dizini.
 
-- Aktif dal: `feature/tivimate-interface-redesign`
-- Güncel kaynak hedefi: 1.8.37 (versionCode 61). Kanal yönetimi ve TV kumandası kanal seçimi kaynak koduna eklendi; APK/cihaz testleri bekliyor.
-- Son sürüm için APK henüz başarıyla derlenmedi; ayrıntı için güncel durum belgesine bakın.
-- Package: `com.canlitv.independent`
-- Ana kaynak: `independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java`
-- Kanal listesi: `independent-player/app/src/main/assets/channels-tr.m3u`
+Yeni istekler tek bir birleştirilmiş backlog'a kaydedilmeli; aynı işi farklı başlıklarla çoğaltmak yerine mevcut görevle birleştirilmeli. Tamamlanmamış işler tamamlandı olarak işaretlenmemelidir.
 
-- Güncel kaynak hedefi: **1.8.37 / versionCode 61**, package `com.canlitv.independent`. Sayı tuşlarıyla kanal seçimi ve TV kumandası kanal geçişleri kaynak koduna eklendi; APK ve fiziksel kumanda testleri bekliyor.
-- Build workflow son iki denemede runner başlangıç aşamasında başarısız oldu; artifact yok. Ayrıntı ve kritik sürüm uyuşmazlığı için `NEXT_SESSION_HANDOFF.md` ve `PROJECT_STATUS_AND_BACKUP_2026-12-31.md` dosyalarındaki 31.12.2026 canlı doğrulama ekini oku.
-- Önümüzdeki build öncesi `app/build.gradle` içindeki versionName 1.8.36 → 1.8.37 olarak düzeltilmeli; workflow 1.8.37 bekliyor.
+## Açık ürün doğrulamaları
+- YouTube uygulama içi siyah ekran sorunu: TLC, DMAX, CNN Türk, Sözcü TV, Akit TV ve TVNET için çözülmedi.
+- Kanal yönetimi, kalite ve yayın kalıcılığı, telefon/tablet portre-yatay yerleşimleri, Android TV Box D-pad/CH+/CH-/sayı tuşları/OSD ve tam ekran kategori menüsü gerçek cihaz testlerini bekliyor.
+- FFprobe/HTTP erişimi Android cihazda görüntü ve sesin oynadığını kanıtlamaz.
 
-## Güvenlik ve doğrulama
-
-- Depo Private tutulmalıdır.
+## Güvenlik
+- Depo Private kalmalıdır.
+- Kullanıcı onayı olmadan ücretli kullanım, ödeme, abonelik veya repo görünürlüğü değişikliği yapılmamalıdır.
 - API anahtarı, token, parola, keystore veya kişisel veri commit edilmemelidir.
-- Build başarısı gerçek cihazda yayın oynatmanın başarılı olduğunu kanıtlamaz. Her test seviyesi ayrı raporlanmalıdır.
-- Büyük APK/ZIP dosyaları kaynak deposuna eklenmemeli; GitHub Actions artifact veya güvenli dosya alanı kullanılmalıdır.
-- Eski APK'dan çıkarılan decompile kaynakları orijinal Android Studio/Gradle kaynak kodu değildir.
+- APK build başarısı gerçek cihaz oynatımını kanıtlamaz.
