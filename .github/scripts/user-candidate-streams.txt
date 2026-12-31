@@ -135,3 +135,8 @@ DIRECT|Sözcü TV community fulltvizle candidate|https://b.fulltvizle.com/sozcu/
 DIRECT|Sözcü TV additional candidate|http://45.88.139.156/yt1/szctv.m3u8
 DIRECT|Sözcü TV TVCDN candidate|https://stream.tvcdn.net/haber/sozcu-tv.m3u8
 DIRECT|Sözcü TV playlist candidate|https://raw.githubusercontent.com/tecotv2025/tecotv/refs/heads/main/playlist/Sozcu_Tv.m3u8
+
+# 2026-12-31: exact cinema/sports entries from the user-provided rideordie16/tv2.m3u playlist; audit only, do not auto-import.
+DIRECT|CINE5 TV|https://cdn-cine5tv.yayin.com.tr/cine5tv/cine5tv/playlist.m3u8
+DIRECT|CINE1 TV|https://live.artidijitalmedya.com/artidijital_cine1/cine1/playlist.m3u8
+DIRECT|beIN SPORTS HABER|https://tgn.bozztv.com/dvrfl05/gin-beinsportshaber/tracks-v1a1/mono.m3u8
