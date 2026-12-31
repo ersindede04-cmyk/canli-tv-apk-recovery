@@ -4,56 +4,81 @@ Son güncelleme: 31.12.2026
 Depo: ersindede04-cmyk/canli-tv-apk-recovery
 Çalışma dalı: feature/tivimate-interface-redesign
 
-Bu dosya, yeni bir ChatGPT oturumunda veya geliştirme ortamında projeye kaldığı yerden devam edilebilmesi için açık işleri ve kabul ölçütlerini tutar. Tamamlanmamış işler tamamlandı olarak işaretlenmemelidir.
+Bu dosya, açık geliştirme, doğrulama ve teslimat işlerinin tek kayıt noktasıdır. Tamamlanmamış işler tamamlandı olarak işaretlenmemelidir.
 
-## Öncelikli işler
+## Öncelik 1 — Kanal yönetimi (kaynak koduna henüz uygulanmadı)
+- [ ] Erişilebilir Kanal Yönetimi ekranı ekle.
+- [ ] Kanalları yukarı/aşağı taşıma ve kullanıcı sırasını kalıcı saklama.
+- [ ] Kanal kaldırma/gizleme; varsayılan veya uzak liste yenilenince geri gelmesini engelleme.
+- [ ] HTTP/HTTPS M3U/M3U8 URL'sini alıp listeyi önizleme ve seçili kanalları içe aktarma.
+- [ ] Tek kanal ekleme: ad, yayın URL'si, isteğe bağlı kategori/logo.
+- [ ] Yinelenen kanal kontrolü; var olan yayın ve alternatiflerini sessizce ezmeme.
+- [ ] Özel kanallar, gizlenen kanallar ve sıra bilgisini cihazda kalıcı tutma.
+- [ ] Hatalı liste/ağ hatasında mevcut kataloğu koruma.
+- [ ] Telefon, tablet ve Android TV kumandası/D-pad ile kullanılabilirlik testi.
+Teknik kabul kriterleri: CHANNEL_MANAGEMENT_SPEC.md.
 
-### 1. Kanal yönetimi
-Durum: **Yapılacak — henüz kaynak koda uygulanmadı, derlenmedi ve cihazda test edilmedi.**
+## Öncelik 2 — APK ve kaynak ZIP teslimatı (engelli)
+- [ ] GitHub Actions runner/hesap engelini çözümle; workflow run 52890100522 ve tanılama run 52890234577 job başlamadan başarısız oldu.
+- [ ] Actions annotation'ındaki recent account payments kısıtlamasını GitHub Billing/Support üzerinden netleştir. $0 billable usage tek başına borç kanıtı değildir; YAML değişikliği hesap kısıtını çözmez.
+- [ ] Runner açıldığında APK workflow'unu çalıştır.
+- [ ] APK package=com.canlitv.independent, versionName=1.8.34, versionCode=58 doğrula.
+- [ ] APK SHA-256 ve artifact bağlantısını kaydet.
+- [ ] Tam kaynak ZIP artifact'ı üret ve indirilebilirliğini doğrula.
+- [ ] Yeni APK ve kaynak ZIP teslimat bilgilerini handoff, durum ve yedek indeksine ekle.
+Durum: 1.8.34/code58 için doğrulanmış APK veya artifact yok.
 
-- [ ] Uygulamaya erişilebilir bir **Kanal Yönetimi** ekranı ekle.
-- [ ] Kullanıcı kanalları yukarı/aşağı taşıyarak sıralamayı değiştirebilsin.
-- [ ] Kullanıcının özel kanal sıralaması uygulama kapanıp açıldığında korunsun.
-- [ ] Kullanıcı istemediği kanalı listeden kaldırabilsin.
-- [ ] Kaldırılan kanal, varsayılan M3U veya kaynak listesi yenilendiğinde geri gelmesin.
-- [ ] M3U/M3U8 URL'si girerek uzak kanal listesini içe aktarabilsin.
-- [ ] M3U içe aktarma öncesinde kanallar önizlenebilsin ve mümkünse seçerek eklenebilsin.
-- [ ] Tek kanal ekleme formu bulunsun: kanal adı, HTTP/HTTPS yayın adresi, isteğe bağlı kategori/logo.
-- [ ] Yinelenen kanal kontrolü yapılsın; mevcut çalışan yayın adresi ve alternatifleri sessizce ezilmesin.
-- [ ] Özel kanallar, gizlenen kanallar ve sıralama cihazda kalıcı saklansın.
-- [ ] Ağ hatası veya bozuk M3U durumunda mevcut kanal listesi zarar görmesin.
-- [ ] Telefon, tablet ve Android TV kumandasıyla kullanılabilirlik test edilsin.
+## Öncelik 3 — YouTube uygulama içi oynatma
+- [ ] TLC, DMAX, CNN Türk, Sözcü TV ve YouTube alternatiflerinde siyah ekran/oynatılmıyor sorununu teşhis et.
+- [ ] Harici tarayıcıya veya YouTube uygulamasına yönlendirmeyi çözüm olarak kullanma.
+- [ ] Kullanıcının örnek uygulama adını/Play Store bağlantısını veya APK'sını sağlayınca teknik player yaklaşımını incele.
+- [ ] YouTube embed/oynatıcı koşullarını ve hata callback'lerini doğrula; politika veya erişim kısıtlarını aşmaya çalışma.
+- [ ] Gerçek cihazda görüntü ve ses oynatımını doğrula. Kalite menüsünün görünmesi başarı değildir.
+Detaylı bağlam: CHATGPT_CONTINUITY.md.
 
-Teknik ayrıntı ve kabul testleri: [CHANNEL_MANAGEMENT_SPEC.md](CHANNEL_MANAGEMENT_SPEC.md).
+## Öncelik 4 — Yayın kaynakları ve denetim
+- [ ] Akış denetimi run 52880410215'in güncel durumunu ve artifact'ını kontrol et; varsa raporu indirip özetle.
+- [ ] CNN Türk, Sözcü TV, TLC ve DMAX kaynaklarını yalnızca mevcut/kullanıcı tarafından sağlanan adaylarla incele; FFprobe erişimini cihaz oynatımı olarak etiketleme.
+- [ ] Kullanıcının çalıştığını bildirdiği TRT Belgesel ve TV100 kaynaklarını değiştirme.
+- [ ] Tele1'i tüm listelerden ve denetimlerden hariç tut.
+- [ ] Çalışan 1080p kaynakları ve mevcut 360p/480p/720p/2160p alternatiflerini koru; olmayan kaliteyi uydurma.
+- [ ] NOW HLS ana kaynağı ve YouTube alternatifi ile Kudüs TV'nin kayıtlı resmi/YouTube alternatiflerini koru; canlılıklarını doğrulanmış gibi sunma.
+- [ ] Kanal kaynaklarının durumunu (HTTP erişimi, manifest/FFprobe, Android cihaz oynatımı) ayrı ayrı kaydet.
 
-### 2. APK derlemesini tamamla
-Durum: **Engelli — GitHub-hosted runner hesap/ödeme kısıtlaması nedeniyle job başlatılmıyor.**
+## Öncelik 5 — Arayüz, cihaz desteği ve oynatıcı davranışı
+- [ ] Telefon, tablet ve Android TV Box için portre/yatay yerleşimi kontrol et.
+- [ ] Android TV kumanda odağı ve D-pad ile gezinmeyi kontrol et.
+- [ ] Oynatıcı kontrollerinin görünme/gizlenme, tam ekran ve ekran yönü davranışlarını denetle.
+- [ ] Kullanıcının seçtiği yayın kalitesinin kanal değişiminde ve uygulama yeniden açıldığında korunmasını doğrula.
+- [ ] Kategori menüsü, tüm kanallara dönüş ve alternatif yayınların kanal altında gruplanmasını koru.
+- [ ] EPG/kanal rehberi varsa mevcut davranışını denetle; çalıştığı kanıtlanmayan veriyi vaat etme.
+- [ ] Kullanılmayan/ölü bağlantıları yalnızca aktif işlevi olmadığı ve başka özelliği bozmadığı doğrulanınca kaldır.
 
-- [ ] GitHub Actions kullanım kotası yenilendikten sonra APK workflow'unu tekrar çalıştır.
-- [ ] Runner allocation hatası devam ederse GitHub Billing/Support kısıtlamasını çöz.
-- [ ] Başarılı derlemede package adı `com.canlitv.independent`, sürüm `1.8.34`, versionCode `58` doğrulansın.
-- [ ] APK SHA-256 kaydedilsin ve GitHub Actions artifact olarak yüklensin.
-- [ ] Kaynak ZIP ve APK artifact'ları yeni oturum handoff belgelerine işlensin.
+## Öncelik 6 — Proje bakımı ve oturumlar arası teslim
+- [ ] Her kaynak değişikliğini küçük, açıklayıcı commit ile kaydet.
+- [ ] Her kod değişikliğinde derleme ve uygun otomatik kontrolleri çalıştır; cihaz testini ayrı kaydet.
+- [ ] README, CHATGPT_CONTINUITY, NEXT_SESSION_HANDOFF, SESSION_LOG, PROJECT_STATUS ve DEVELOPMENT_BACKUP_INDEX dosyalarını gerçek sonuçlarla güncel tut.
+- [ ] Repo Private kalmalı; kullanıcı onayı olmadan görünürlük, ödeme veya abonelik değiştirilmemeli.
+- [ ] API anahtarı, token, parola, keystore ve özel erişim bilgilerini commit etme.
 
-**Önemli:** 1.8.34 için doğrulanmış APK henüz yok. Eski APK'lar güncel sürüm yerine sunulmamalı.
+## Korunacak teknik sabitler
+- Package: com.canlitv.independent
+- Kayıtlı sürüm: 1.8.34 / versionCode 58
+- Android proje kökü: independent-player/
+- Ana kaynak: independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java
+- M3U: independent-player/app/src/main/assets/channels-tr.m3u
+- Aktif dal: feature/tivimate-interface-redesign
+- Çalışan yayınlar ve alternatif kaynaklar korunmalı; özel kullanıcı ayarları varsayılan liste yenilemesinden bağımsız olmalı.
 
-### 3. YouTube oynatma sorunu
-Durum: **Açık.**
+## Son doğrulanmış Actions durumu
+- APK run 52890100522: job failed; artifact listesi boş.
+- Runner diagnostic run 52890234577: job failed; artifact listesi boş.
+- Her iki run için job adımları başlamamış. Yeni APK yok.
+- Run 52880410215 akış denetimi bu oturumda henüz doğrulanmadı.
 
-- [ ] TLC, DMAX, CNN Türk, Sözcü TV ve eklenen YouTube alternatiflerinde uygulama içi siyah ekran sorunu çözülmeli.
-- [ ] Kullanıcı harici tarayıcıya veya YouTube uygulamasına yönlendirilmemeli.
-- [ ] Çözüm gerçek cihazda doğrulanmalı; yalnızca kalite seçeneklerinin görünmesi oynatmanın çalıştığı anlamına gelmez.
-
-## Korunacak mevcut kararlar
-
-- Reklamsız bağımsız Android TV uygulaması.
-- Mevcut çalışan HLS kaynakları ve 1080p yayınlar korunacak; daha düşük çözünürlük alternatifleri silinmeyecek.
-- Android tablet ve Android TV Box desteği korunacak.
-- Mevcut kanal kataloğu, kategori yapısı, yayın alternatifleri ve resmi YouTube bağlantıları bozulmayacak.
-- Kanal silme ve sıralama kullanıcı tercihleri varsayılan liste yenilemesinden bağımsız kalıcı olacak.
-- Paket: `com.canlitv.independent`.
-- Kayıtlı sürüm: `1.8.34`, versionCode `58`.
-
-## Yeni oturum başlangıç talimatı
-
-Önce `README.md`, `CHATGPT_CONTINUITY.md`, `NEXT_SESSION_HANDOFF.md`, `SESSION_LOG.md`, `PROJECT_STATUS_AND_BACKUP_2026-12-31.md`, `CHANNEL_MANAGEMENT_SPEC.md` ve bu dosyayı oku. GitHub dalının güncel HEAD'ini ve Actions durumunu doğrula. Önce kanal yönetimi özelliklerini gerçek kaynak koda uygula, derle ve test et; ardından runner engeli çözüldüğünde APK üret. Yapılmamış işlemleri tamamlandı diye raporlama.
+## Devam sırası
+1. Önce gerçek kaynak kodunda kanal yönetimi için mevcut yükleme, model ve SharedPreferences akışını incele.
+2. Özelliği küçük, güvenli kod değişiklikleriyle uygula; çalışan yayınları koru.
+3. Derleme/otomatik kontrolleri çalıştır. Runner engeli nedeniyle yapılamayan testleri açıkça belirt.
+4. YouTube ve akış denetimi sorunlarını ayrı iş olarak sürdür.
+5. Runner engeli çözüldüğünde APK + kaynak ZIP üret, metadata/hash/artifact doğrula.
