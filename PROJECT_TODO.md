@@ -1,10 +1,10 @@
 # UMUT TV — Yapılacaklar Listesi
 
-Son güncelleme: 31.12.2026 (TV kumanda görevleri eklendi)
+Son güncelleme: 31.12.2026 (TV Box kategori kullanım deneyimi netleştirildi)
 Depo: ersindede04-cmyk/canli-tv-apk-recovery
 Çalışma dalı: feature/tivimate-interface-redesign
 
-Bu dosya, açık geliştirme, doğrulama ve teslimat işlerinin tek kayıt noktasıdır. Tamamlanmamış işler tamamlandı olarak işaretlenmemelidir.
+Bu dosya açık geliştirme, doğrulama ve teslimat işlerinin tek kayıt noktasıdır. Tamamlanmamış işler tamamlandı olarak işaretlenmemelidir.
 
 ## Öncelik 1 — Kanal yönetimi (kaynak koduna uygulandı; build/cihaz testi bekliyor)
 - [x] Ana ekrana erişilebilir Kanal Yönetimi girişi eklendi.
@@ -19,17 +19,17 @@ Bu dosya, açık geliştirme, doğrulama ve teslimat işlerinin tek kayıt nokta
 - [ ] TV kumandasında rakam tuşlarıyla doğrudan kanal numarası seçimini doğrula (ör. 1 ardından 2 = listedeki 12. kanal).
 Teknik kabul kriterleri: CHANNEL_MANAGEMENT_SPEC.md. Kod commit'leri: 81f99c6, 27a94be, f32f7c2. Derleme henüz tamamlanmadı; tüm maddeler build ve cihaz testinden sonra ancak doğrulanmış sayılacak.
 
-## Öncelik 2 — APK ve kaynak ZIP teslimatı (yeni build tetiklendi, sonuç bekleniyor)
+## Öncelik 2 — APK ve kaynak ZIP teslimatı
 - [ ] GitHub Actions runner/hesap engelini çözümle; son build run 52931038359 (#285) ve 52931045052 (#286) job adımları başlamadan başarısız oldu; artifact yok.
 - [ ] APK build öncesi `independent-player/app/build.gradle` içindeki versionName değerini 1.8.36'dan 1.8.37'ye düzelt; workflow 1.8.37 bekliyor. Bu uyuşmazlık build doğrulamasını kesin olarak başarısız kılar.
 - [ ] Actions annotation'ındaki recent account payments kısıtlamasını GitHub Billing/Support üzerinden netleştir. $0 billable usage tek başına borç kanıtı değildir; YAML değişikliği hesap kısıtını çözmez.
-- [ ] GitHub Actions ücretsiz kullanım hakkının 1 Ocak 2027'de yenilenmesini bekle; yenilenme doğrulanmadan gereksiz workflow denemesi yapma.
+- [ ] GitHub Actions ücretsiz kullanım hakkının yenilenmesini Billing ekranından doğrula; yenilenme doğrulanmadan gereksiz workflow denemesi yapma.
 - [ ] Runner açıldığında APK workflow'unu çalıştır.
-- [ ] APK package=com.canlitv.independent, versionName=1.8.34, versionCode=58 doğrula.
+- [ ] APK package=com.canlitv.independent, versionName ve versionCode değerlerini güncel kaynak hedefiyle karşılaştırarak doğrula.
 - [ ] APK SHA-256 ve artifact bağlantısını kaydet.
 - [ ] Tam kaynak ZIP artifact'ı üret ve indirilebilirliğini doğrula.
 - [ ] Yeni APK ve kaynak ZIP teslimat bilgilerini handoff, durum ve yedek indeksine ekle.
-Durum: 1.8.34/code58 için doğrulanmış APK veya artifact yok.
+Durum: 1.8.37/code61 için doğrulanmış APK veya artifact yok.
 
 ## Öncelik 3 — YouTube uygulama içi oynatma
 - [ ] TLC, DMAX, CNN Türk, Sözcü TV ve YouTube alternatiflerinde siyah ekran/oynatılmıyor sorununu teşhis et.
@@ -37,7 +37,7 @@ Durum: 1.8.34/code58 için doğrulanmış APK veya artifact yok.
 - [ ] Kullanıcının örnek uygulama adını/Play Store bağlantısını veya APK'sını sağlayınca teknik player yaklaşımını incele.
 - [ ] YouTube embed/oynatıcı koşullarını ve hata callback'lerini doğrula; politika veya erişim kısıtlarını aşmaya çalışma.
 - [ ] Gerçek cihazda görüntü ve ses oynatımını doğrula. Kalite menüsünün görünmesi başarı değildir.
-- [ ] `YOUTUBE.md` dosyasındaki teşhis planını, cihaz/Android WebView matrisi ve her denemenin ses-görüntü sonucuyla güncel tut.
+- [ ] YouTube teşhis sonuçlarını cihaz/Android WebView bilgisi ve her denemenin ayrı ses-görüntü sonucuyla proje günlüğüne kaydet.
 - [ ] Tam ekran kategori navigasyonu ile YouTube oynatma ekranının D-pad/Back davranışlarının çakışmadığını TV Box üzerinde doğrula.
 Detaylı bağlam: CHATGPT_CONTINUITY.md.
 
@@ -80,8 +80,7 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 - Çalışan yayınlar ve alternatif kaynaklar korunmalı; özel kullanıcı ayarları varsayılan liste yenilemesinden bağımsız olmalı.
 
 ## Son doğrulanmış Actions durumu
-- 31.12.2026 07:18 UTC itibarıyla kanal yönetimi kaynak kodu commit edildi; 1.8.35 / versionCode 59 için APK + kaynak ZIP workflow'u güncellendi. Workflow run 52922357009 ilk denemede runner/başlangıç aşamasında başarısız oldu; başarısız job yeniden çalıştırıldı ve 2. deneme şu an queued. Henüz artifact yok.
-
+- 31.12.2026 07:18 UTC itibarıyla kanal yönetimi kaynak kodu commit edildi; 1.8.35 / versionCode 59 için APK + kaynak ZIP workflow'u güncellendi. Workflow run 52922357009 ilk denemede runner/başlangıç aşamasında başarısız oldu; artifact yok.
 - APK run 52890100522: job failed; artifact listesi boş.
 - Runner diagnostic run 52890234577: job failed; artifact listesi boş.
 - Her iki run için job adımları başlamamış. Yeni APK yok.
@@ -94,34 +93,17 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 4. YouTube ve akış denetimi sorunlarını ayrı iş olarak sürdür.
 5. Runner engeli çözüldüğünde APK + kaynak ZIP üret, metadata/hash/artifact doğrula.
 
-
-## YouTube siyah ekran / yalnızca ses hatası (yeni gözlem)
-- [ ] TLC ve DMAX canlı yayınlarında bazı denemelerde ses geliyor ancak görüntü siyah kalıyor. Bu, yayın sayfası/akışının kısmen açıldığını; sorunun video yüzeyi, WebView/Chromium donanım hızlandırması veya codec çözümleme tarafında olabileceğini düşündürüyor.
-- [ ] YouTube hata ayıklamasında ses ve görüntü durumunu ayrı kaydet: WebView console, media playback, render-process, video surface ve cihaz WebView/Android sürümü.
-- [ ] HLS/Media3 oynatımını değiştirmeden YouTube WebView için kontrollü test matrisi oluştur; yalnızca testle doğrulanan değişiklikleri koru.
-- [ ] Gerekirse Umay Multi TV referans APK'sındaki YouTube oynatıcı yaklaşımını incele; mevcut uygulamaya doğrudan kopyalamadan lisans/uyumluluk denetimi yap.
-
-
-## APK derleme engeli: 31.12.2026 07:20 UTC
-- Sürüm hedefi: 1.8.35 / versionCode 59.
-- Build workflow run: https://github.com/ersindede04-cmyk/canli-tv-apk-recovery/actions/runs/52922357009
-- Attempt 1 ve attempt 2 failure; artifact yok. Job `steps: null`, job log endpoint'i 404 döndürüyor. Bu, Gradle/Java derleme adımlarına ulaşılmadan önce runner/Actions tahsis aşamasında kesildiğine işaret ediyor.
-- Aynı dakikada kaynak commitleriyle tetiklenen diğer workflow'lar da hemen failure oldu. Önceki hesap kullanım kontrolünde Free plan included compute $12/$12 görünmüştü; özel depoda aylık dahilî Actions compute sınırının dolması olası engel. Kesin hata mesajı GitHub job loglarında bulunmadığından kök neden kesin olarak doğrulanmış değil.
-- Bu oturumdaki container'da Java 21 var; Gradle ve Android SDK yok. Bu yüzden yerel APK derlemesi de yapılamadı.
-- Çözüm: GitHub Actions included compute yenilenince yeniden derle; veya kullanıcı GitHub Actions budget/paid usage ayarından ek kullanım izni verirse yeniden çalıştır. Depoyu public yapma; kullanıcı izni yok.
-
-
 ## KESİNLİKLE YAPILMASI GEREKENLER — TV kumandası / gerçek kanal deneyimi (31.12.2026)
 Bu bölüm önceki yapılacakların üzerine eklenmiştir; hiçbir eski açık işin yerine geçmez. Maddeler APK ve gerçek cihaz testleriyle doğrulanana kadar açık kalacaktır.
 
 - [x] CH+/CH-, Page Up/Down, medya ileri/geri ve tam ekran TV modunda D-pad yukarı/aşağı ile kanal değiştirme kaynak koduna eklendi (commit 7d57177; sonraki kaynak commitleriyle korunuyor).
 - [x] Sayı tuşları 0-9 ve NUMPAD 0-9 ile kanal numarası girme kaynak koduna eklendi. Örnek: 1 ardından 2, 1,2 saniyelik giriş aralığında 12. kanalı seçer. OK/Enter bekleyen sayıyı anında onaylar (commit b0831af).
-- [ ] Sayısal seçimin kanal sırasıyla doğru eşleştiğini doğrula. Kullanıcıya görünen aktif liste, kategori filtresi, gizlenen kanallar ve özel sıralama dikkate alınmalı; ekrandaki 12 numara gerçekten ekrandaki 12. kanal olmalı. Gerekirse sabit M3U indeksine değil, o anda kullanıcıya gösterilen kanal sırasına bağla.
-- [ ] Kanal numarası + kanal adı içeren kısa OSD bilgi bandı ekle. Kanal değişince görünmeli, birkaç saniye sonra kaybolmalı; yayın görüntüsünü gereksiz kapatmamalı.
-- [ ] Rakam girişinde 1,2 saniyelik çok haneli giriş aralığını TV Box üzerinde test et; kumanda gecikmesine göre gerekirse ayarlanabilir yap. 1 gibi tek haneli kanalların açılması ile 12 gibi çok haneli numaraların girilmesi çakışmamalı.
-- [ ] Rakam girişini kanal listesi/kategori/gizli kanal/özel kanal düzeniyle tutarlı hale getir; geçersiz numara ve boş liste durumlarında uygulama çökmeden anlaşılır geri bildirim ver.
-- [ ] CH+/CH-, D-pad yukarı/aşağı, sayı tuşları ve OK/Enter davranışlarının birbirini bozmadan çalıştığını test et. Kanal çekmecesi açıkken yön tuşlarıyla seçim, kapalıyken hızlı kanal değiştirme davranışı korunmalı.
-- [ ] Gerçek Android TV Box ve fiziksel kumandada tüm tuşları test et; kullanılan cihaz modeli, Android sürümü ve tuş davranışlarını SESSION_LOG.md'ye kaydet.
+- [ ] Sayısal seçimin kanal sırasıyla doğru eşleştiğini doğrula. Kullanıcıya görünen aktif liste, kategori filtresi, gizlenen kanallar ve özel sıralama dikkate alınmalı; ekrandaki 12 numara gerçekten ekrandaki 12. kanal olmalı.
+- [ ] Kanal numarası + kanal adı içeren kısa OSD bilgi bandı ekle/doğrula.
+- [ ] Rakam girişinde 1,2 saniyelik çok haneli giriş aralığını TV Box üzerinde test et.
+- [ ] Rakam girişini kanal listesi/kategori/gizli kanal/özel kanal düzeniyle tutarlı hale getir.
+- [ ] CH+/CH-, D-pad yukarı/aşağı, sayı tuşları ve OK/Enter davranışlarını birbirini bozmadan test et.
+- [ ] Gerçek Android TV Box ve fiziksel kumandada tüm tuşları test et.
 - [ ] Telefon ve tablette mevcut dokunmatik kanal seçimini bozmadığını doğrula.
 - [ ] GitHub Actions ücretsiz kullanım hakkının yenilendiğini Billing ekranından doğrulamadan build denemesi yapma. Yenilenme doğrulanınca önce versionName uyuşmazlığını düzelt, sonra 1.8.37 / versionCode 61 APK ve tam kaynak ZIP üret.
 - [ ] Derleme sonrası package, versionName, versionCode, APK boyutu ve SHA-256 değerini doğrula; artifact indirme bağlantılarını kaydet.
@@ -129,28 +111,19 @@ Bu bölüm önceki yapılacakların üzerine eklenmiştir; hiçbir eski açık i
 
 Güncel kaynak hedefi: **1.8.37 / versionCode 61**. Sayısal kumanda ve kanal geçişi kaynak kodunda bulunuyor; derleme ve fiziksel cihaz doğrulaması henüz yapılmadı.
 
+## Tam ekran kategori menüsü — TV Box kullanım deneyimi için ek gereksinimler (31.12.2026)
+Bu bölüm, kullanıcının son açıklamasını netleştirir: mobilde tam ekran sırasında kategoriler arasında geçiş yapılabiliyor; Android TV Box'ta aynı kullanım deneyimi kumandayla da mümkün olmalıdır.
 
-## Yeni geliştirme — Tam ekranda kategori şeridi (31.12.2026)
-- [x] Tam ekran kanal çekmecesinin açma tutamacı sağ kenardan sol kenara taşındı.
-- [x] Telefon/tablette sol kenar tutamacına sağa kaydırma veya dokunma ile tam ekrandan çıkmadan kategori/kanal panelini açma eklendi.
-- [x] Menü açıldığında kategori akordiyonu otomatik genişletiliyor; Haber, Ulusal, Çizgi Film, Belgesel ve mevcut diğer kategoriler yatay şeritte erişilebilir.
-- [x] Android TV Box'ta DPAD_LEFT ile paneli açma; kategori öğelerine odaklanma ve DPAD_DOWN ile kanal listesine geçme eklendi.
-- [x] Kategori odaktayken OK/Enter tuşunun kanal oynatma kestirmesi tarafından yutulması engellendi; kategori öğesi kendi tıklama davranışını alır.
-- [ ] TV Box fiziksel kumandasında kategori şeridinde sağ/sol, OK, aşağı ve kanal satırında seçim davranışını doğrula.
-- [ ] Telefon/tablette sol kenardan sağa kaydırma hareketini farklı ekran boyutlarında doğrula; player dokunmatik kontrolleriyle çakışma olmadığını test et.
-- [ ] Kategori seçimi sonrası doğru kanal gruplarının geldiğini ve kanal seçildiğinde tam ekranın korunarak yayının değiştiğini cihazda doğrula.
-- [ ] APK derlemesi ve cihaz testi yapılmadan bu özellik tamamlanmış kabul edilmemeli.
+- [ ] TV Box tam ekran oynatıcıda kategori seçimi için kolay bulunur, her zaman erişilebilir bir sol kenar menü/tutamaç tasarla. Kullanıcı kategori değiştirmek için tam ekrandan çıkmak zorunda kalmamalı.
+- [ ] Sol kenar menüsü açıldığında Haber, Ulusal, Çizgi Film, Belgesel ve mevcut tüm kategori gruplarını açık ve okunaklı biçimde göster.
+- [ ] Kumandayla DPAD_LEFT/RIGHT üzerinden kategori şeridinde yatay gezinme, OK/Enter ile kategori seçme ve DPAD_DOWN ile kanal listesine geçme akışını tamamla.
+- [ ] Mobildeki gibi kategoriler arasında yatay kaydırma/geçiş davranışını TV Box'ta kumandaya uyarlanmış şekilde sun; uzaktan kumandası olmayan dokunmatik TV Box cihazlarda swipe hareketini de destekle.
+- [ ] Kategori değiştirildiğinde seçili kategori belirgin olsun, ilgili kanal listesi gecikmeden güncellensin ve tam ekran oynatma durumu korunsun.
+- [ ] Menü açma/kapama, kategori seçimi ve kanal seçimi için odak göstergesi büyük ekranda net, uzaktan okunabilir ve tutarlı olsun.
+- [ ] Back tuşu önce açık kategori panelini kapatsın; panel kapalıysa mevcut oynatıcı/ekran geri davranışını korusun. Bu davranışı gerçek cihazda doğrula.
+- [ ] Kategori paneli YouTube/WebView oynatma ekranı ve normal HLS/Media3 oynatma kontrolleriyle çakışmamalı.
+- [ ] TV Box yatay ekran, farklı çözünürlük/overscan ve farklı D-pad kumanda modellerinde kullanılabilirliği doğrula.
+- [ ] Telefon/tablet dokunmatik kaydırma ve mevcut tam ekran kategori geçişi bozulmamalı.
+- [ ] Bu gereksinimlerin kaynak kodunda bulunması tek başına tamamlanma değildir; APK derlemesi ve fiziksel TV Box testi beklenir.
 
-Kaynak commitleri: `e092f53` (sol kenar swipe + otomatik kategori açılışı), `27376b9` (kategori OK/Enter), `5a6caa6` (D-pad ile kanal listesine geçiş).
-
-## TV Box kategori navigasyonu düzeltmesi (31.12.2026)
-- [x] TV Box cihazı yanlışlıkla telefon/tablet olarak algılansa bile fullscreen D-pad olayından kumanda kullanımını algıla.
-- [x] Tam ekranda DPAD_LEFT ile kategori/kanal panelini açmayı TV UI mode algısından bağımsız hale getir.
-- [x] Kumanda ile açılan panelde kategori öğelerine odak ver; odak yatay şeritte ilerlerken HorizontalScrollView ilgili kategoriyi görünür alana kaydırsın.
-- [x] Kategori chip'leri ve sol kenar açma tutamacı D-pad erişimi için focusable.
-- [x] DPAD_DOWN ile kategori şeridinden ilk kanal satırına geçişi koru.
-- [ ] Farklı Android TV Box modellerinde DPAD_LEFT, DPAD_RIGHT, DPAD_DOWN, OK/Enter ve Back davranışını fiziksel cihazda doğrula.
-- [ ] Bazı kumandalarda DPAD_LEFT yerine MENU/INFO/DPAD_CENTER kullanılıyorsa alternatif açma kısayolu ekleme ihtiyacını cihaz testine göre değerlendir.
-- [ ] APK derlemesi ve fiziksel test yapılmadan tamamlandı kabul etme.
-
-Kaynak commit: `a764962fb35ac8baee1c37b78b9d8166853211f4`.
+Mevcut kaynakta sol kenar paneli ve temel D-pad kategori odağı için önceki değişiklikler bulunuyor (e092f53, 27376b9, 5a6caa6, a764962). Yukarıdaki maddeler, bu tasarımın gerçek TV Box üzerinde kullanılabilir ve tamamlanmış hale getirilmesi için açık kabul kriterleridir.
