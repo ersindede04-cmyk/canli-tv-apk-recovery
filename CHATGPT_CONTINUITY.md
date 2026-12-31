@@ -320,3 +320,7 @@ Kullanıcı, TV Box'ta soldaki kategori menüsünün daha kolay açılmasını v
 - MainActivity.java içindeki applyPreferredDirectSources bu iki kanalı da YouTube canlı sayfasını ana kaynak olarak kullanacak şekilde güncellendi. Mevcut setYouTubeOnlyPrimary davranışı ilgili kanalın eski alternatiflerini temizler.
 - Değişiklik commit: e6b335c93620922cdc5e2d790d902cfe6469896f.
 - Derleme ve fiziksel cihaz testi yapılmadı. Altı kanalın tamamında ses ve görüntü ayrı ayrı doğrulanmalı. YouTube siyah ekran sorunu açık kalıyor.
+
+
+### Kanal listesi güncellemesi
+- 2026-12-31: Disney Channel kullanıcı talebiyle iptal edildi. `channels-tr.m3u` içindeki kanal kaydı ve akış URL'si kaldırıldı. APK derlemesi/cihaz testi henüz yapılmadı.
