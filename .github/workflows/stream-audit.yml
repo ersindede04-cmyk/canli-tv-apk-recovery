@@ -1,4 +1,4 @@
-# 1.8.11 audit: verify public channel sources and discover HLS quality variants.
+# 1.8.25 audit: probe candidate sources while preserving user-confirmed working TRT Belgesel.
 name: Canli TV stream health audit
 on:
   workflow_dispatch:
@@ -38,7 +38,7 @@ jobs:
         env:
           PROBE_TIMEOUT_SECONDS: ${{ github.event.inputs.timeout_seconds || '14' }}
           PROBE_CONCURRENCY: "4"
-          PROBE_CHANNELS: ${{ github.event.inputs.channels || 'TV100,CNN Türk,CNN TÜRK,Sözcü,Sozcu,TRT Belgesel,TRT BELGESEL,DMAX,TLC' }}
+          PROBE_CHANNELS: ${{ github.event.inputs.channels || 'TV100,CNN Türk,CNN TÜRK,Sözcü,Sozcu,DMAX,TLC' }}
         run: node .github/scripts/audit-streams.mjs
       - name: Add summary to workflow
         if: always()
