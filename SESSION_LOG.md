@@ -261,3 +261,11 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 3. Tek APK workflow çalıştırması başlat; job adımları, loglar ve artifact'leri incele.
 4. Başarılıysa package, versionName, versionCode, APK boyutu, SHA-256 ve tam kaynak ZIP'i doğrula.
 5. YouTube ve cihaz testlerini APK build başarısından ayrı doğrula; fiziksel cihaz testi olmadan oynatma/uzaktan kumanda başarısı iddia etme.
+
+## 2026-12-31 — Kullanıcı istekleri ana kaydı
+- Kullanıcının bugüne kadarki talepleri, önceki yanıtın A-I başlık ve madde sırası korunarak `PROJECT_TODO.md` içine tek kapsamlı ana kayıt olarak işlendi.
+- Kaynak kodunda bulunan özellikler ile APK/cihaz testleri ayrı durumlandı.
+- Sonraki oturumun başlangıç noktası ve Actions kota engeli `NEXT_SESSION_HANDOFF.md` dosyasına da eklendi.
+- Ana kayıt commit'i: `1d1e643ebc2a2965182eaa66167d93f8cd186262`.
+- Devamlılık kaydı commit'i: `e8671c5f3217ee323e20dfe0fa914c2ce0261514`.
+- Build başlatılmadı; Actions kotasının yenilendiği doğrulanmış değil.
