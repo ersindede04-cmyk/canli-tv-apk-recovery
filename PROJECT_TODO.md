@@ -140,3 +140,22 @@ Kaynak kodu commit: e6b335c93620922cdc5e2d790d902cfe6469896f. Bu yalnızca kayna
 
 ## Kanal iptali
 - [x] Disney Channel kullanıcı kararıyla iptal edildi ve `channels-tr.m3u` listesinden kaldırıldı. Eski Disney Channel akış URL'si artık aktif kanal listesinde tutulmayacak.
+
+## Yeni istekler / birleştirilmiş kayıt (tek giriş noktası)
+Bu bölüm, kullanıcıdan gelen yeni ihtiyaçların tek birleştirilmiş backlog kaydı olarak tutulması içindir.
+- Yeni talep geldiğinde önce mevcut görevlerde aynı/örtüşen kapsamı ara; varsa yeni madde açmak yerine o göreve birleştir.
+- Bir talep birden fazla bileşeni etkiliyorsa tek ana görev altında alt kabul kriterleri olarak topla.
+- Kodlandı, derlendi, APK'ya girdi ve gerçek cihazda doğrulandı durumlarını ayrı işaretle.
+- Kullanıcı kararı, kanal kaldırma/ekleme, korunan yayınlar ve güvenlik kısıtları açıkça kaydedilsin.
+- Tamamlanmayan işleri kapatma; devamlılık belgelerine yalnızca kısa durum özeti ekle.
+
+### Bu oturumda doğrulanan son değişiklikler
+- [x] Disney Channel ve M3U8 adresi channels-tr.m3u içinden kaldırıldı; başka Disney markalı kanallar otomatik olarak kaldırılmayacak.
+- [ ] Bu değişikliği içeren APK üret ve kurulumda Disney Channel'ın görünmediğini doğrula.
+- [ ] 1.8.37 / code61 için build öncesi versionName uyuşmazlığını düzelt; ancak GitHub Actions kotası yenilendiği Billing ekranından doğrulanmadan workflow tetikleme.
+
+### Canlı Actions engeli
+- En son APK run #292 / 52940757881: failure; job steps/logs null, artifact yok.
+- #291 / 52940426272 ve #290 / 52934586190: failure; steps null, artifact yok.
+- 1.8.37/code61 APK ve tam kaynak ZIP artifact'i yok.
+- Kota yenilenmesi bu oturumda doğrulanamadı; yeni build başlatılmadı.
