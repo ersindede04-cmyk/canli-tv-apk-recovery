@@ -72,18 +72,23 @@ if (fs.existsSync(candidateFile)) {
     }
   }
 }
-// Optional focused pass: PROBE_CHANNELS is a comma-separated channel-name filter.
+// Never probe Tele1 (permanent exclusion) or TRT Belgesel (user-confirmed working source).
+// An empty PROBE_CHANNELS value means a full audit of the remaining channels.
 const normalizeFilter = value => value.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+const excludedFromAudit = item => {
+  const key = normalizeFilter(item.channel).replace(/[^a-z0-9]/g, "");
+  return key.startsWith("tele1") || key.includes("trtbelgesel");
+};
+const eligibleEntries = entries.filter(item => !excludedFromAudit(item));
 const filterTokens = (process.env.PROBE_CHANNELS || "").split(",").map(value => normalizeFilter(value.trim())).filter(Boolean);
 const auditEntries = filterTokens.length
-  ? entries.filter(item => filterTokens.some(token => normalizeFilter(item.channel).includes(token)))
-  : entries;
+  ? eligibleEntries.filter(item => filterTokens.some(token => normalizeFilter(item.channel).includes(token)))
+  : eligibleEntries;
 // Focused news-channel runs keep the CNN Türk, Sözcü TV and EKOTÜRK variant matrix quick to inspect.
 // CNN Türk, Sözcü TV ve Ekotürk için HLS master içindeki gerçek kalite varyantlarını
 // ayrı ayrı çözümleyip FFprobe ile denetle. Ana playlist adresi de ayrıca test edilir.
-const qualityMasterTargets = /cnn\s*türk|cnn\s*turk|sözcü|sozcu|ekotürk|ekoturk/i;
 const masterCandidates = [...new Map(auditEntries
-  .filter(item => qualityMasterTargets.test(item.channel) && /\.m3u8(?:[?#]|$)/i.test(item.url))
+  .filter(item => /\.m3u8(?:[?#]|$)/i.test(item.url))
   .map(item => [item.channel + "\n" + item.url, item])).values()];
 const masterExpansionNotes = [];
 for (const item of masterCandidates) {
