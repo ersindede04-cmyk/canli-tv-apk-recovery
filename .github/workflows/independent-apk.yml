@@ -1,5 +1,5 @@
 name: Build independent APK
-# Version 1.8.30: open YouTube live links in the official app/browser; preserve in-app HLS playback.
+# Version 1.8.31: official YouTube-only playback for CNN Turk, Sozcu TV, TLC and DMAX.
 on:
   workflow_dispatch:
   push:
