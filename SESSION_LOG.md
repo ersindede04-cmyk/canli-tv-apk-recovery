@@ -105,3 +105,11 @@ Bu günlük kronolojik tutulur. Her oturum sonunda yeni bölüm ekle; önceki ka
 3. Build loglarında gerçek hata varsa düzelt.
 4. Artifact, package/version ve SHA-256 doğrulaması yap.
 5. YouTube siyah ekran sorununu ayrı açık iş olarak koru; çözülmüş sayma.
+
+
+## 2026-12-31 — Kanal yönetimi özellik talebi
+Kullanıcı uygulamada kanal sıralamasını yukarı/aşağı değiştirme, kullanılmayan kanalları silme, M3U/M3U8 adresinden kanal listesi ekleme ve tek kanal yayın adresiyle yeni kanal oluşturma istedi.
+- Gereksinim belgesi: `CHANNEL_MANAGEMENT_SPEC.md`.
+- `NEXT_SESSION_HANDOFF.md` ve `CHATGPT_CONTINUITY.md` güncellendi.
+- Bu aşamada kaynak kodu değiştirilmedi; özellik henüz uygulanmadı, derlenmedi veya cihazda test edilmedi.
+- Uygulama sırasında mevcut yayınlar ve alternatif kaynaklar korunmalı; özel sıralama, gizleme/silme ve özel kanal kayıtları uygulama yeniden başlatıldığında ve varsayılan liste yenilendiğinde kalıcı olmalı.
