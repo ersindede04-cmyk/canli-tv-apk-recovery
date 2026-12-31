@@ -1,4 +1,4 @@
-// Build target: 1.8.28, unified in-app YouTube playback and dashboard control polish.
+// Build target: 1.8.30, reliable external YouTube live playback; HLS remains in-app.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,10 +7,8 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 53
-        versionName '1.8.29'
-        buildConfigField "String", "YOUTUBE_API_KEY", "\"AQ.Ab8RN6LiQt1O3B0HG6-yqpHKjfLZSsk2NXzFKWIBZkY47jsYPw\""
-    }
+        versionCode 54
+        versionName '1.8.30'    }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
