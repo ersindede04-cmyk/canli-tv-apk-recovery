@@ -304,3 +304,9 @@ Kullanıcı, TV Box'ta soldaki kategori menüsünün daha kolay açılmasını v
 - Bu nedenle yeni kategori menüsü kodu henüz Gradle tarafından derlenmiş değil. Bu durum kaynak kodunda hata bulunduğunu kanıtlamaz; runner/job başlangıç engeli devam ediyor. Gereksiz yeniden deneme yapılmadı.
 - Canlı branch HEAD dokümantasyon commit'i `0d543fd3bcacce0605648a83a38752462445da06`; depo API yanıtında `private: true`.
 - Build öncesi sürüm uyuşmazlığı `app/build.gradle` versionName 1.8.36 / workflow 1.8.37 olarak açık kalıyor. Kota/runner erişimi doğrulanmadan yeni build tetikleme.
+
+
+### TV Box kategori menüsü kumanda düzeltmesi
+31.12.2026'da kullanıcı, mobilde çalışan tam ekran kategori geçişinin TV Box kumandasında çalışmadığını belirtti. Kaynakta D-pad işlemlerinin yalnızca `tvLayoutActive` koşuluna bağlı olması muhtemel engel olarak bulundu. `remoteNavigationActive` alanı eklendi; gerçek DPAD olayları bu bayrağı etkinleştiriyor. Tam ekranda DPAD_LEFT kategori panelini TV UI mode algısından bağımsız açıyor. Kategori chip'leri ve kenar tutamacı focusable; yatay kategori şeridi odaklanan chip'e kayıyor; DPAD_DOWN kategori şeridinden kanal satırına geçiyor. Commit: `a764962fb35ac8baee1c37b78b9d8166853211f4`.
+
+Önemli: Bu düzeltme kaynak seviyesinde. Android build, emulator veya fiziksel TV Box testi yapılmadı. Sonraki oturumda build runner/kota durumu kontrol edilmeli, ardından gerçek kumanda ile kategori odağı, OK, kanal oynatma, Back ve tam ekran korunumu test edilmeli.
