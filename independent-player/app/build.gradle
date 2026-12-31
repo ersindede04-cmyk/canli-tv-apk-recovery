@@ -1,9 +1,9 @@
-// Build target: 1.8.24, direct HLS sources and channel fallbacks.
+// Build target: 1.8.25, audited direct HLS priorities and preserved TRT Belgesel.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
     compileSdk 35
-    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 48; versionName '1.8.24' }
+    defaultConfig { applicationId 'com.canlitv.independent'; minSdk 23; targetSdk 35; versionCode 49; versionName '1.8.25' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 dependencies {
