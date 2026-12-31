@@ -6,8 +6,8 @@ Son güncelleme: 2026-12-31
 Depo: https://github.com/ersindede04-cmyk/canli-tv-apk-recovery
 Depo gizliliği: Private
 Aktif geliştirme dalı: `feature/tivimate-interface-redesign`
-Son bilinen HEAD (31.12.2026): `b8da27207f06238f8712d067b20f965b380312e8` — yeni oturumda tekrar doğrula.
-Güncel uygulama sürümü: `1.8.34` (versionCode 58)
+Son bilinen HEAD (31.12.2026): güncel branch HEAD'i GitHub'dan yeniden doğrula.
+Güncel kaynak sürümü: `1.8.35` (versionCode 59). APK henüz doğrulanmış değil.
 Önceki 1.8.28 / code 52 kaydı tarihsel durumdur.
 Package: `com.canlitv.independent`
 
@@ -221,3 +221,9 @@ Ayrıntılı teknik gereksinimler: `CHANNEL_MANAGEMENT_SPEC.md`.
 Yeni oturum başlangıç adımları: `NEXT_SESSION_HANDOFF.md`.
 
 **Durum:** Bu özellik henüz kaynak koda uygulanmadı, build edilmedi ve gerçek cihazda test edilmedi. Talep proje hafızasına kaydedildi. Uygularken mevcut çalışan yayınları ve alternatifleri koru; kullanıcı sıralamasını kategori otomatik sıralamasından sonra uygula; silinen kanalları yerel gizleme listesinde tut; M3U içe aktarmayı varsayılan listeyi ezmeden kullanıcı listesine ekle. Kabul testleri spec dosyasındadır.
+
+
+## 2026-12-31 ek devam notu
+- Kanal yönetimi kodu eklendi. Önce PROJECT_TODO.md ve CHANNEL_MANAGEMENT_SPEC.md durumunu oku.
+- Build run 52922357009 queued olarak son görüldü; APK/source ZIP artifact yok. Run durumunu ve artifact'ları kontrol et.
+- TLC/DMAX YouTube bazen ses verip görüntü siyah kalıyor. Kök neden çözülmedi. WebView mevcut; YouTube için ayrı resmi player/embed yaklaşımını araştır, Media3 HLS'ye dokunma.
