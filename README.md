@@ -6,7 +6,7 @@ Bu özel depo iki ayrı işi içerir:
 
 ## Aktif geliştirme durumu
 - Aktif dal: feature/tivimate-interface-redesign
-- Son canlı doğrulanan HEAD (31.12.2026): 5285568684f1d46e9e98db11094092b42adc5476
+- HEAD her oturumda GitHub'dan canlı doğrulanır; son doğrulama ayrıntısı PROJECT_STATUS_AND_BACKUP_2026-12-31.md içindedir.
 - Depo görünürlüğü: **Private**
 - Package: com.canlitv.independent
 - Sürüm hedefi: **1.8.37 / versionCode 61**
