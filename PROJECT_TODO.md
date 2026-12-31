@@ -140,3 +140,15 @@ Güncel kaynak hedefi: **1.8.37 / versionCode 61**. Sayısal kumanda ve kanal ge
 - [ ] APK derlemesi ve cihaz testi yapılmadan bu özellik tamamlanmış kabul edilmemeli.
 
 Kaynak commitleri: `e092f53` (sol kenar swipe + otomatik kategori açılışı), `27376b9` (kategori OK/Enter), `5a6caa6` (D-pad ile kanal listesine geçiş).
+
+## TV Box kategori navigasyonu düzeltmesi (31.12.2026)
+- [x] TV Box cihazı yanlışlıkla telefon/tablet olarak algılansa bile fullscreen D-pad olayından kumanda kullanımını algıla.
+- [x] Tam ekranda DPAD_LEFT ile kategori/kanal panelini açmayı TV UI mode algısından bağımsız hale getir.
+- [x] Kumanda ile açılan panelde kategori öğelerine odak ver; odak yatay şeritte ilerlerken HorizontalScrollView ilgili kategoriyi görünür alana kaydırsın.
+- [x] Kategori chip'leri ve sol kenar açma tutamacı D-pad erişimi için focusable.
+- [x] DPAD_DOWN ile kategori şeridinden ilk kanal satırına geçişi koru.
+- [ ] Farklı Android TV Box modellerinde DPAD_LEFT, DPAD_RIGHT, DPAD_DOWN, OK/Enter ve Back davranışını fiziksel cihazda doğrula.
+- [ ] Bazı kumandalarda DPAD_LEFT yerine MENU/INFO/DPAD_CENTER kullanılıyorsa alternatif açma kısayolu ekleme ihtiyacını cihaz testine göre değerlendir.
+- [ ] APK derlemesi ve fiziksel test yapılmadan tamamlandı kabul etme.
+
+Kaynak commit: `a764962fb35ac8baee1c37b78b9d8166853211f4`.
