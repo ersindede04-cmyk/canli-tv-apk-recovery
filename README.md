@@ -20,11 +20,15 @@ Yeni oturumdaki asistan kullanıcıya projeyi yeniden anlattırmamalı; önce bu
 ## Aktif bağımsız uygulama
 
 - Aktif dal: `feature/tivimate-interface-redesign`
-- Güncel kaynak sürümü: 1.8.35 (versionCode 59). Kanal yönetimi kodu eklendi; APK/cihaz testleri bekliyor.
+- Güncel kaynak hedefi: 1.8.37 (versionCode 61). Kanal yönetimi ve TV kumandası kanal seçimi kaynak koduna eklendi; APK/cihaz testleri bekliyor.
 - Son sürüm için APK henüz başarıyla derlenmedi; ayrıntı için güncel durum belgesine bakın.
 - Package: `com.canlitv.independent`
 - Ana kaynak: `independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java`
 - Kanal listesi: `independent-player/app/src/main/assets/channels-tr.m3u`
+
+- Güncel kaynak hedefi: **1.8.37 / versionCode 61**, package `com.canlitv.independent`. Sayı tuşlarıyla kanal seçimi ve TV kumandası kanal geçişleri kaynak koduna eklendi; APK ve fiziksel kumanda testleri bekliyor.
+- Build workflow son iki denemede runner başlangıç aşamasında başarısız oldu; artifact yok. Ayrıntı ve kritik sürüm uyuşmazlığı için `NEXT_SESSION_HANDOFF.md` ve `PROJECT_STATUS_AND_BACKUP_2026-12-31.md` dosyalarındaki 31.12.2026 canlı doğrulama ekini oku.
+- Önümüzdeki build öncesi `app/build.gradle` içindeki versionName 1.8.36 → 1.8.37 olarak düzeltilmeli; workflow 1.8.37 bekliyor.
 
 ## Güvenlik ve doğrulama
 
