@@ -6,19 +6,19 @@ Depo: ersindede04-cmyk/canli-tv-apk-recovery
 
 Bu dosya, açık geliştirme, doğrulama ve teslimat işlerinin tek kayıt noktasıdır. Tamamlanmamış işler tamamlandı olarak işaretlenmemelidir.
 
-## Öncelik 1 — Kanal yönetimi (kaynak koduna henüz uygulanmadı)
-- [ ] Erişilebilir Kanal Yönetimi ekranı ekle.
-- [ ] Kanalları yukarı/aşağı taşıma ve kullanıcı sırasını kalıcı saklama.
-- [ ] Kanal kaldırma/gizleme; varsayılan veya uzak liste yenilenince geri gelmesini engelleme.
-- [ ] HTTP/HTTPS M3U/M3U8 URL'sini alıp listeyi önizleme ve seçili kanalları içe aktarma.
-- [ ] Tek kanal ekleme: ad, yayın URL'si, isteğe bağlı kategori/logo.
-- [ ] Yinelenen kanal kontrolü; var olan yayın ve alternatiflerini sessizce ezmeme.
-- [ ] Özel kanallar, gizlenen kanallar ve sıra bilgisini cihazda kalıcı tutma.
-- [ ] Hatalı liste/ağ hatasında mevcut kataloğu koruma.
+## Öncelik 1 — Kanal yönetimi (kaynak koduna uygulandı; build/cihaz testi bekliyor)
+- [x] Ana ekrana erişilebilir Kanal Yönetimi girişi eklendi.
+- [x] Aynı kategori içinde kanalları yukarı/aşağı taşıma ve kullanıcı sırasını SharedPreferences ile saklama eklendi.
+- [x] Kanal kaldırma/gizleme; varsayılan veya uzak liste yenilenince geri gelmesini engelleme eklendi.
+- [x] HTTP/HTTPS M3U/M3U8 URL'sini alıp listeyi önizleme ve seçili kanalları içe aktarma eklendi.
+- [x] Tek kanal ekleme: ad, yayın URL'si, isteğe bağlı kategori/logo eklendi.
+- [x] Yinelenen kanal kontrolü ve mevcut ana yayını ezmeden alternatif ekleme eklendi.
+- [x] Özel kanallar, gizlenen kanallar ve sıra bilgisini cihazda kalıcı tutma eklendi.
+- [x] M3U indirme/ayrıştırma hatasında mevcut kataloğu değiştirmeyen önizleme akışı eklendi.
 - [ ] Telefon, tablet ve Android TV kumandası/D-pad ile kullanılabilirlik testi.
-Teknik kabul kriterleri: CHANNEL_MANAGEMENT_SPEC.md.
+Teknik kabul kriterleri: CHANNEL_MANAGEMENT_SPEC.md. Kod commit'leri: 81f99c6, 27a94be, f32f7c2. Derleme henüz tamamlanmadı; tüm maddeler build ve cihaz testinden sonra ancak doğrulanmış sayılacak.
 
-## Öncelik 2 — APK ve kaynak ZIP teslimatı (engelli)
+## Öncelik 2 — APK ve kaynak ZIP teslimatı (yeni build tetiklendi, sonuç bekleniyor)
 - [ ] GitHub Actions runner/hesap engelini çözümle; workflow run 52890100522 ve tanılama run 52890234577 job başlamadan başarısız oldu.
 - [ ] Actions annotation'ındaki recent account payments kısıtlamasını GitHub Billing/Support üzerinden netleştir. $0 billable usage tek başına borç kanıtı değildir; YAML değişikliği hesap kısıtını çözmez.
 - [ ] Runner açıldığında APK workflow'unu çalıştır.
@@ -71,6 +71,8 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 - Çalışan yayınlar ve alternatif kaynaklar korunmalı; özel kullanıcı ayarları varsayılan liste yenilemesinden bağımsız olmalı.
 
 ## Son doğrulanmış Actions durumu
+- 31.12.2026 07:18 UTC itibarıyla kanal yönetimi kaynak kodu commit edildi; 1.8.35 / versionCode 59 için APK + kaynak ZIP workflow'u güncellendi. Yeni workflow run sonucu henüz doğrulanmadı.
+
 - APK run 52890100522: job failed; artifact listesi boş.
 - Runner diagnostic run 52890234577: job failed; artifact listesi boş.
 - Her iki run için job adımları başlamamış. Yeni APK yok.
