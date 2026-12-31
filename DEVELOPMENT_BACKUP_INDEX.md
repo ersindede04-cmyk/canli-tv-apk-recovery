@@ -96,3 +96,13 @@ Bu bölüm, aşağıdaki eski sürüm/commit notlarıyla çelişirse esas alınm
 - YouTube TLC/DMAX ses verip siyah görüntü gösterebiliyor; kök neden çözülmedi. WebView/codec/render teşhisi açık. HLS/Media3 akışlarını değiştirme.
 - Sonraki oturumda önce bu belgeleri oku, branch HEAD ve Actions durumunu canlı doğrula. Kota/runner izin verdiğinde aynı 1.8.35 workflow'unu yeniden çalıştır; başarılıysa APK ve kaynak ZIP artifact'lerini indir, package/version ve SHA-256 doğrula. Build olmadan APK teslim edildi deme.
 - Kullanıcıya geçmişi tekrar anlattırma. Kanal yönetimi kodunu ve tüm commitleri koruyarak buradan devam et.
+
+
+## 2026-12-31 canlı doğrulama — v1.8.37 hedefi
+- Aktif dal: `feature/tivimate-interface-redesign`.
+- Bu kontrolün başındaki HEAD: `f833c4a450a402ad58b697f58453182801e829c0`; doğrulama ve dokümantasyon commitleri sonrasında branch HEAD yeniden kontrol edilmelidir.
+- Kaynak özellik commit'i: `b0831af44d9bcde41cf698057e3d7696bc3f9573`; versionCode 61 commit'i: `e3664a6dcd9875c8616adce1614173ec9fc799c9`; workflow commit'i: `608ee7b4d53bd16b21d32e60cbef9f2058a000f7`.
+- Build run #285 `52931038359` ve #286 `52931045052`: failure; job adımları yok (`steps: null`), log URL yok, artifact listeleri boş.
+- Güncel APK/source ZIP artifact'i bulunmuyor. Önceki sürüm artifact'leri güncel 1.8.37 teslimatı değildir.
+- Build öncesi kritik düzeltme: `app/build.gradle` versionName hâlâ `1.8.36`, workflow ise `1.8.37` doğruluyor. Kota/runner yenilenince ilk iş bunu düzeltmek.
+- GitHub repo API yanıtında `private: true`. Gizlilik korunuyor.
