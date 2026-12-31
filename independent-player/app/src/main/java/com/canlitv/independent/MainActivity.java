@@ -2569,14 +2569,55 @@ public class MainActivity extends Activity {
             settings.setLoadWithOverviewMode(true);
             settings.setUseWideViewPort(true);
             settings.setSupportZoom(false);
-            settings.setJavaScriptCanOpenWindowsAutomatically(true);
-            settings.setMediaPlaybackRequiresUserGesture(false);
+            settings.setJavaScriptCanOpenWindowsAutomatically(false);
+            settings.setSupportMultipleWindows(false);
+            settings.setAllowFileAccess(false);
+            settings.setAllowContentAccess(false);
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            // Bazı Android System WebView sürümleri YouTube'u uygulama içi WebView
+            // olarak tanıyıp video yüzeyini başlatmıyor. WebView işaretlerini kaldır,
+            // cihazın Chrome motoru ve gerçek Android sürümü bilgisi kalsın.
+            String userAgent = settings.getUserAgentString();
+            if (userAgent != null) {
+                userAgent = userAgent.replace("; wv", "").replace("Version/4.0 ", "");
+                settings.setUserAgentString(userAgent);
+            }
             CookieManager cookies = CookieManager.getInstance();
             cookies.setAcceptCookie(true);
             cookies.setAcceptThirdPartyCookies(webView, true);
+            webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
             webView.setBackgroundColor(Color.BLACK);
-            webView.setWebViewClient(new WebViewClient());
-            webView.setWebChromeClient(new WebChromeClient());
+            webView.setWebViewClient(new WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                    // YouTube içi yönlendirmeler aynı uygulama içi oynatıcıda kalsın.
+                    return false;
+                }
+                @Override public void onPageFinished(WebView view, String url) {
+                    super.onPageFinished(view, url);
+                    android.util.Log.i("CanliTV", "YouTube page loaded: " + url);
+                }
+                @Override public void onReceivedError(WebView view, android.webkit.WebResourceRequest request,
+                        android.webkit.WebResourceError error) {
+                    super.onReceivedError(view, request, error);
+                    if (request.isForMainFrame()) {
+                        android.util.Log.e("CanliTV", "YouTube page error: " + error.getDescription());
+                        status.setText("YouTube sayfası yüklenemedi. İnternet veya WebView sürümünü kontrol edin.");
+                    }
+                }
+                @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                    android.util.Log.e("CanliTV", "YouTube WebView renderer exited");
+                    stopYouTubeWebView();
+                    status.setText("YouTube oynatıcı motoru kapandı. Kanalı yeniden açın.");
+                    return true;
+                }
+            });
+            webView.setWebChromeClient(new WebChromeClient() {
+                @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+                    android.util.Log.d("CanliTV-YouTube", message.message() + " @"
+                            + message.sourceId() + ":" + message.lineNumber());
+                    return true;
+                }
+            });
             videoFrame.addView(webView, 0, new FrameLayout.LayoutParams(-1, -1));
             if (playerView != null) playerView.setVisibility(View.GONE);
             webView.loadUrl(liveUrl);
