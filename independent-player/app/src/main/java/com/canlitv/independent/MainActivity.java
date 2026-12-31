@@ -1524,6 +1524,9 @@ public class MainActivity extends Activity {
         addChannelIfMissing(list, "A2 TV", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8", "Ulusal");
         addChannelIfMissing(list, "TV 8.5", "https://tv8.daioncdn.net/tv8bucuk/tv8bucuk_1080p.m3u8?app=tv8bucuk_web&ce=3", "Ulusal");
         addChannelIfMissing(list, "TRT 1", "https://tv-trt1.medya.trt.com.tr/master_720.m3u8", "Ulusal");
+        addChannelIfMissing(list, "TRT 2", "https://tv-trt2.medya.trt.com.tr/master_720.m3u8", "Kültür ve Sanat");
+        addChannelIfMissing(list, "TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8", "Spor");
+        addChannelIfMissing(list, "TRT Spor Yıldız", "https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8", "Spor");
 
         addChannelIfMissing(list, "BRTV", "https://live.artidijitalmedya.com/artidijital_brtv/brtv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "Deniz Postası TV", "https://live.artidijitalmedya.com/artidijital_denizpostasi/denizpostasi/playlist.m3u8", "Yerel");
