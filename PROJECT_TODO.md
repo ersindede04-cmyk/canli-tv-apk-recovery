@@ -428,3 +428,10 @@ Aşağıdaki sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogdaki 
 - Bu kayıt güncellemesinde Java kaynak kodu değiştirilmedi ve APK workflow'u tetiklenmedi.
 - APK workflow'u independent-player/** değişikliklerinde push ile otomatik tetiklendiğinden, kaynak değişikliği öncesi GitHub Actions compute/runner uygunluğu doğrulanmalı. Kota yenilendiği doğrulanmadan kaynak dosyasına push ederek build denemesi başlatma.
 - Bu maddeler kaynak koduna uygulanmış, derlenmiş veya cihazda test edilmiş olarak işaretlenmeyecek.
+
+
+### D — Tam ekranda tablet ve Android TV Box kategori geçişi (kullanıcı deneyimi bildirimi, açık)
+19. [KULLANICI TESTİ / AÇIK SORUN] Kullanıcı, Android TV Box ve tablette yaptığı denemelerde tam ekran oynatma sırasında kategoriler arasında kullanışlı geçiş seçeneği bulamadığını; bu geçişin yalnızca mobil sürümde kullanılabildiğini bildirdi. Kaynakta bir panel/drawer kodunun bulunması, gerçek kullanımda sorunun çözüldüğü anlamına gelmez.
+20. [AÇIK / KODA UYGULANACAK] **Tablet:** Tam ekran video sırasında kolay fark edilen ve kolay açılan kategori menüsü/paneli sağlanmalı. Dokunmatik seçimle kategori değiştirilebilmeli; portre ve yatay yönlerde çalışmalı; kategori değiştirirken video alanı ve tam ekran deneyimi gereksiz yere kapanmamalı.
+21. [AÇIK / İYİLEŞTİRME + GERÇEK CİHAZ TESTİ] **Android TV Box:** Tam ekran sırasında görünür/kolay keşfedilir sol kenar kontrolüyle kategori paneli açılabilmeli. Kumandanın D-pad sol/sağ tuşları kategoriler arasında gezmeli, OK seçmeli, kanal listesine geçiş anlaşılır olmalı; Back önce paneli kapatmalı; odak (focus) görünür ve kararlı olmalı; video tam ekranda kalmalı. Mevcut drawer/D-pad kodu, kullanıcının bildirdiği kullanılabilirlik sorunu giderilip cihazda doğrulanana kadar tamamlanmış sayılmayacak.
+22. [REGRESYON TESTİ] Telefon sürümündeki mevcut kategori geçişi korunmalı; tablet ve TV Box iyileştirmeleri mobil davranışı bozmamalı.
