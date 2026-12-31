@@ -45,6 +45,8 @@ Arayüz ve davranış kararları:
 
 ### Kullanıcının cihazında çalışmadığını bildirdiği kaynaklar
 - CNN Türk: kullanıcı mevcut doğrudan akışın çalışmadığını söyledi.
+- Akit TV: kullanıcı mevcut yayının çalışmadığını bildirdi; resmî YouTube canlı sayfası uygulama içi kaynak olarak eklendi.
+- TVNET: kullanıcı mevcut yayının çalışmadığını bildirdi; resmî YouTube canlı sayfası uygulama içi kaynak olarak eklendi.
 - Sözcü TV: kullanıcı mevcut doğrudan akışın çalışmadığını söyledi.
 - TLC: kullanıcı mevcut doğrudan akışın çalışmadığını söyledi.
 - DMAX: kullanıcı mevcut doğrudan akışın çalışmadığını söyledi.
@@ -146,7 +148,7 @@ Araştırma planı:
 2. 1.8.28 kaynak kodunu ve workflow'u mevcut branch HEAD'den tekrar doğrula.
 3. Kullanıcının örnek uygulama adını veya Play Store linkini iste; sağladığında araştır.
 4. YouTube oynatma hatasının gerçek kaynağını belirle ve örnek uygulamayla karşılaştır.
-5. Çalışan TRT Belgesel ve TV100 kaynaklarını koruyarak; CNN Türk, Sözcü TV, TLC ve DMAX sorunlarını çöz.
+5. Çalışan TRT Belgesel ve TV100 kaynaklarını koruyarak; CNN Türk, Sözcü TV, TLC, DMAX, Akit TV ve TVNET sorunlarını çöz.
 6. UI taleplerini ve kalite tercihi kalıcılığını test et; kullanıcı onayı olmadan çalışan kanalları değiştirme.
 7. Her kod değişikliğinde küçük commit; sonra build; sonra APK hash ve artifact doğrulaması; ardından kullanıcı cihazında test.
 8. Her yeni oturum sonunda bu dosya, `NEXT_SESSION_HANDOFF.md`, `SESSION_LOG.md` ve `DEVELOPMENT_BACKUP_INDEX.md` güncellensin.
@@ -226,7 +228,7 @@ Yeni oturum başlangıç adımları: `NEXT_SESSION_HANDOFF.md`.
 ## 2026-12-31 ek devam notu
 - Kanal yönetimi kodu eklendi. Önce PROJECT_TODO.md ve CHANNEL_MANAGEMENT_SPEC.md durumunu oku.
 - Build run 52922357009 queued olarak son görüldü; APK/source ZIP artifact yok. Run durumunu ve artifact'ları kontrol et.
-- TLC/DMAX YouTube bazen ses verip görüntü siyah kalıyor. Kök neden çözülmedi. WebView mevcut; YouTube için ayrı resmi player/embed yaklaşımını araştır, Media3 HLS'ye dokunma.
+- TLC/DMAX YouTube bazen ses verip görüntü siyah kalıyor. Akit TV ve TVNET de YouTube uygulama içi kaynak kapsamına eklendi; bu iki kanalın cihaz oynatım testi henüz yapılmadı. Kök neden çözülmedi. WebView mevcut; YouTube için ayrı resmi player/embed yaklaşımını araştır, Media3 HLS'ye dokunma.
 
 
 ## DEVAM NOKTASI — 31.12.2026 SON DOĞRULAMA (ÖNCEKİ ÇELİŞKİLİ KAYITLARIN YERİNE)
@@ -310,3 +312,11 @@ Kullanıcı, TV Box'ta soldaki kategori menüsünün daha kolay açılmasını v
 31.12.2026'da kullanıcı, mobilde çalışan tam ekran kategori geçişinin TV Box kumandasında çalışmadığını belirtti. Kaynakta D-pad işlemlerinin yalnızca `tvLayoutActive` koşuluna bağlı olması muhtemel engel olarak bulundu. `remoteNavigationActive` alanı eklendi; gerçek DPAD olayları bu bayrağı etkinleştiriyor. Tam ekranda DPAD_LEFT kategori panelini TV UI mode algısından bağımsız açıyor. Kategori chip'leri ve kenar tutamacı focusable; yatay kategori şeridi odaklanan chip'e kayıyor; DPAD_DOWN kategori şeridinden kanal satırına geçiyor. Commit: `a764962fb35ac8baee1c37b78b9d8166853211f4`.
 
 Önemli: Bu düzeltme kaynak seviyesinde. Android build, emulator veya fiziksel TV Box testi yapılmadı. Sonraki oturumda build runner/kota durumu kontrol edilmeli, ardından gerçek kumanda ile kategori odağı, OK, kanal oynatma, Back ve tam ekran korunumu test edilmeli.
+
+## 31.12.2026 — YouTube kapsamı altı kanala genişletildi
+- Kullanıcının isteğiyle Akit TV ve TVNET, mevcut CNN Türk, Sözcü TV, TLC ve DMAX listesine eklendi.
+- Akit TV resmî YouTube kanal kimliği: UCbaLyHJp6S9Lsj6oT9aJsQw.
+- TVNET resmî YouTube kanal kimliği: UC8rh34IlJTN0lDZlTwzWzjg.
+- MainActivity.java içindeki applyPreferredDirectSources bu iki kanalı da YouTube canlı sayfasını ana kaynak olarak kullanacak şekilde güncellendi. Mevcut setYouTubeOnlyPrimary davranışı ilgili kanalın eski alternatiflerini temizler.
+- Değişiklik commit: e6b335c93620922cdc5e2d790d902cfe6469896f.
+- Derleme ve fiziksel cihaz testi yapılmadı. Altı kanalın tamamında ses ve görüntü ayrı ayrı doğrulanmalı. YouTube siyah ekran sorunu açık kalıyor.
