@@ -37,6 +37,8 @@ Durum: 1.8.34/code58 için doğrulanmış APK veya artifact yok.
 - [ ] Kullanıcının örnek uygulama adını/Play Store bağlantısını veya APK'sını sağlayınca teknik player yaklaşımını incele.
 - [ ] YouTube embed/oynatıcı koşullarını ve hata callback'lerini doğrula; politika veya erişim kısıtlarını aşmaya çalışma.
 - [ ] Gerçek cihazda görüntü ve ses oynatımını doğrula. Kalite menüsünün görünmesi başarı değildir.
+- [ ] `YOUTUBE.md` dosyasındaki teşhis planını, cihaz/Android WebView matrisi ve her denemenin ses-görüntü sonucuyla güncel tut.
+- [ ] Tam ekran kategori navigasyonu ile YouTube oynatma ekranının D-pad/Back davranışlarının çakışmadığını TV Box üzerinde doğrula.
 Detaylı bağlam: CHATGPT_CONTINUITY.md.
 
 ## Öncelik 4 — Yayın kaynakları ve denetim
