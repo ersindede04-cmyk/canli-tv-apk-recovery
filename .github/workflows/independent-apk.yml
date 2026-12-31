@@ -14,10 +14,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: independent-apk-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   build:
     name: Build and verify Android APK
