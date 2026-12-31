@@ -46,7 +46,7 @@ Ardından aktif dalın güncel HEAD commit'ini, `MainActivity.java`, M3U ve Acti
 - M3U: `independent-player/app/src/main/assets/channels-tr.m3u`.
 
 ## Açık ürün konusu
-YouTube canlı yayınlarının uygulama içinde siyah ekranda kalması hâlâ çözülmedi. Harici tarayıcı/YouTube uygulamasına yönlendirmeyi çözüm olarak sunma. Gerçek cihaz testi olmadan oynatma çalışıyor deme. TRT Belgesel ve TV100 gibi kullanıcının çalıştığını bildirdiği kaynakları koru; Tele1'i listelere geri ekleme.
+YouTube canlı yayınlarının uygulama içinde siyah ekranda kalması hâlâ çözülmedi. YouTube desteği artık altı kanalı kapsıyor: TLC, DMAX, CNN Türk, Sözcü TV, Akit TV ve TVNET. Harici tarayıcı/YouTube uygulamasına yönlendirmeyi çözüm olarak sunma. Gerçek cihaz testi olmadan oynatma çalışıyor deme. TRT Belgesel ve TV100 gibi kullanıcının çalıştığını bildirdiği kaynakları koru; Tele1'i listelere geri ekleme.
 
 ## Teslimat kuralı
 APK ancak workflow başarılı olduktan, artifact gerçekten oluşup indirilebilir olduktan ve içindeki package/version bilgisi doğrulandıktan sonra teslim edilir. Build başarısı ile gerçek cihaz testi ayrı raporlanır.
@@ -153,3 +153,9 @@ Son kullanıcı geri bildirimi: Mobilde tam ekran kategori geçişi var, TV Box 
 Commit: `a764962fb35ac8baee1c37b78b9d8166853211f4`.
 
 **Test edilmedi:** APK derlenmedi, gerçek TV Box kumandasında doğrulanmadı. Önce Actions runner/kota engelini kontrol et. Sonra tek derleme al. TV Box testinde fullscreen DPAD_LEFT, kategori DPAD_RIGHT/LEFT, OK, DPAD_DOWN, kanal satırında DPAD_UP/DOWN, OK ile oynatma ve Back sırasını doğrula. TV Box cihazı yine menüyü açmıyorsa kumandanın gönderdiği keycode'ları logcat ile tespit et; varsayımla yeni kısayol ekleme.
+
+## Yeni YouTube kapsamı (31.12.2026)
+- Altı hedef kanal: CNN Türk, Sözcü TV, TLC, DMAX, Akit TV, TVNET.
+- Akit TV kanal ID: UCbaLyHJp6S9Lsj6oT9aJsQw; TVNET kanal ID: UC8rh34IlJTN0lDZlTwzWzjg.
+- Kaynak commit: e6b335c93620922cdc5e2d790d902cfe6469896f.
+- Sonraki oturumda önce bu commit ve dosya değişikliğini doğrula; sonra Actions/derleme engelini kontrol et. APK ve gerçek cihaz testleri olmadan YouTube çalışıyor kabul etme.
