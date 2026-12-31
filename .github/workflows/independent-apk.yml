@@ -1,5 +1,5 @@
 name: Build independent APK
-# Version 1.8.29: YouTube Data API live-video resolution; existing HLS playback preserved.
+# Version 1.8.30: open YouTube live links in the official app/browser; preserve in-app HLS playback.
 on:
   workflow_dispatch:
   push:
