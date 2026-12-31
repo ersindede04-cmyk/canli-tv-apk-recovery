@@ -1469,6 +1469,8 @@ public class MainActivity extends Activity {
         addYouTubeVariant(list, "Bloomberg HT", "https://www.youtube.com/@bloomberght/live");
         addYouTubeVariant(list, "TV100", "https://www.youtube.com/@tv100/live");
         addYouTubeVariant(list, "TV Net", "https://www.youtube.com/@TVNET/live");
+        // NOW resmi hesabı; mevcut HLS ana yayın olarak kalır, YouTube yalnızca alternatif olur.
+        addYouTubeVariant(list, "NOW", "https://www.youtube.com/@nowtvturkiye/live");
     }
 
     private void setYouTubePrimary(ArrayList<Channel> list, String displayName, String youtubeUrl) {
@@ -2518,13 +2520,20 @@ public class MainActivity extends Activity {
         if (youtubeUrl == null || youtubeUrl.trim().isEmpty()) return false;
         try {
             String channelId = youtubeChannelId(channelName, youtubeUrl);
-            if (channelId == null || channelId.isEmpty()) {
-                status.setText("Bu kanalın YouTube kanal kimliği bulunamadı.");
-                return false;
+            String liveUrl;
+            if (channelId != null && !channelId.isEmpty()) {
+                liveUrl = "https://www.youtube.com/channel/"
+                        + android.net.Uri.encode(channelId) + "/live";
+            } else {
+                // Resmî @handle adresleri için kanal kimliği tahmin edilmez; YouTube'un kendi /live yolu kullanılır.
+                Matcher handle = Pattern.compile("youtube\\.com/@([A-Za-z0-9._-]+)").matcher(youtubeUrl);
+                if (!handle.find()) {
+                    status.setText("Bu kanalın YouTube kanal adresi çözümlenemedi.");
+                    return false;
+                }
+                liveUrl = "https://www.youtube.com/@" + handle.group(1) + "/live";
             }
             if (player != null) player.pause();
-            String liveUrl = "https://www.youtube.com/channel/"
-                    + android.net.Uri.encode(channelId) + "/live";
             stopYouTubeWebView();
             final WebView webView = new WebView(this);
             youtubeWebView = webView;
