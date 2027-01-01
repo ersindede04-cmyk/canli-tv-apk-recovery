@@ -108,3 +108,15 @@ Bu görev, yalnızca derleme başarılı olduğunda tamamlanmış sayılmaz. Kay
 - [ ] Katalog yenileme, kategori geçişinden ayrılacak. Açık yenileme eylemi dışında kategori tıklaması kaynak indirme/yeniden ayrıştırma başlatmayacak.
 - [ ] 15'li batch çizimi mevcut özelliktir; tekrar tasarım maddesi değil, ölçümlenecek mevcut davranıştır.
 - [ ] Test: Uygulama açılışı → kategori kartları anında görünür; Haber → Ulusal → Müzik → Çizgi Film geçişlerinde tam katalog yeniden yükleme yapılmaz; kategori sayıları sabit kalır ve yalnızca ilgili kanal satırları gösterilir.
+
+
+## X96 Max Amlogic / Android 9 cihaz profili ve güvenli çizim
+
+- [ ] Hedef profil: X96 Max Amlogic, Android 9 (daha önce bildirilen Slim TV Box ROM); düşük/orta kaynaklı TV Box olarak optimize et.
+- [x] Ana menü açıkken kanal satırlarının gereksiz yere çizilip hemen kaldırılması engellendi.
+- [x] Tüm kategoriler için 15 satırlı artımlı çizim açıldı; büyük listeler tek UI döngüsünde kurulmayacak.
+- [x] Ana menü kategori geçişindeki çift kilit temizleme yarışı giderildi.
+- [ ] Kumanda/air mouse hızlı OK-D-pad tekrarları, odak değişimi ve kategori kuyrukları gerçek cihazda doğrulanacak.
+- [ ] Uygulama kapanma/crash kayıtları, bellek tepe kullanımı ve ana iş parçacığı takılmaları X96 Max üzerinde ölçülecek.
+- [ ] Sabit kategori sayaçları gerçek kanal kataloğundan çıkarılıp derleme zamanı verisi olarak tanımlanacak.
+- [ ] Çizgi Film, Müzik ve Spor çalışan akışları; Haber/Ulusal geçişleri; çözünürlük tercihi ve oynatıcı stabilitesi ayrı ayrı regresyon test edilecek.
