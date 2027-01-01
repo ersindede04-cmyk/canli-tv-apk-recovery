@@ -396,3 +396,5 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Responsive UI: 420dp altı ekranlarda EKRAN/REHBER düğmeleri dikey iki satır; kanal OSD alt sağ tam ekran düğmesinden uzaklaştırıldı.
 - Son commit: `4a115cb7d2279e1e0f6e6bf11da88f925359a4f0`; M3U logosu için `23a07c1f4180572d01420486157ff3eb2c2b64da`.
 - APK build ve cihaz testi henüz yapılmadı.
+
+- Logo loader race fix: aynı URL için tek indirme sonucunu bekleyen tüm ImageView hedeflerine dağıtan waiter listesi eklendi. Commit `af7acd86c8e931dbfc1df6d78b00950e94bd0114`.
