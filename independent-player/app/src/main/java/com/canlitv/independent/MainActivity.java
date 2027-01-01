@@ -2045,15 +2045,22 @@ public class MainActivity extends Activity {
             .replaceAll("\\s+(sd|hd|uhd|1080p|720p|576p|480p|360p)$", "")
             .replaceAll("[^a-z0-9]", "");
         if (value.equals("sozcutelevizyonu") || value.equals("sozcu") || value.equals("szctv")) return "sozcutv";
-        if (value.equals("tv2")) return "teve2";
+        if (value.equals("tv2") || value.equals("teve2") || value.equals("teve")) return "teve2";
         if (value.equals("360tv")) return "360";
         if (value.equals("mavikaradeniz")) return "mavikaradeniztv";
         if (value.equals("htspor")) return "htsportv";
-        if (value.equals("nowtv")) return "now";
+        if (value.equals("nowtv") || value.equals("now")) return "now";
         if (value.equals("powerturk")) return "powerturktv";
-        if (value.equals("benguturktv")) return "benguturk";
-        if (value.equals("haberturktv")) return "haberturk";
+        if (value.equals("benguturktv") || value.equals("benguturk")) return "benguturk";
+        if (value.equals("haberturktv") || value.equals("haberturk")) return "haberturk";
         if (value.equals("trteba")) return "trtebaortaokul";
+        if (value.equals("kanal85") || value.equals("tv85") || value.equals("tv8bucuk")) return "kanal85";
+        if (value.equals("kanal8") || value.equals("tv8")) return "kanal8";
+        if (value.equals("showturk")) return "showturk";
+        if (value.equals("eurod")) return "eurod";
+        if (value.equals("4utv")) return "4utv";
+        if (value.equals("tytturk") || value.equals("tyttv")) return "tytturk";
+        if (value.equals("haber61") || value.equals("haber61tv")) return "haber61tv";
         return value;
     }
 
@@ -2629,13 +2636,55 @@ public class MainActivity extends Activity {
         super.onBackPressed();
     }
 
+    private static final String[] ULUSAL_CHANNEL_ORDER = {
+        "TRT 1","TRT 2","ATV","Kanal D","Star TV","Show TV","Now TV","Kanal 7",
+        "Kanal 8","Kanal 8.5","Teve 2","A2","Show Türk","Beyaz TV","Euro D",
+        "4u TV","Tyt Türk","Sat 7 Türk"
+    };
+    private static final String[] HABER_CHANNEL_ORDER = {
+        "TRT Haber","CNN Türk","Haber Türk","NTV","TV100","Haber Global","Ekol TV",
+        "Koza TV","Sözcü TV","TGRT Haber","A Haber","24 TV","360 TV","Ekotürk",
+        "Flash Haber TV","Finans Türk TV","Bloomberg HT","Türk Haber TV","GZT",
+        "Bengütürk TV","İlke TV","CNBC-e","TVNET","A Para","Akit TV","Haber 61 TV","Olay Türk TV"
+    };
+
+    private int fixedCategoryRank(String category, String channelName) {
+        String key = normalizeChannelName(channelName);
+        String[] names = "Ulusal".equalsIgnoreCase(category) ? ULUSAL_CHANNEL_ORDER
+                : ("Haber".equalsIgnoreCase(category) ? HABER_CHANNEL_ORDER : null);
+        if (names == null) return Integer.MAX_VALUE;
+        for (int i=0;i<names.length;i++) if (key.equals(normalizeChannelName(names[i]))) return i;
+        return Integer.MAX_VALUE;
+    }
+
+    private void auditFixedCategoryOrder(String category) {
+        String[] expected = "Ulusal".equalsIgnoreCase(category) ? ULUSAL_CHANNEL_ORDER : HABER_CHANNEL_ORDER;
+        Set<String> present = new HashSet<>();
+        for (Channel channel : channels) if (belongsToCategory(channel, category)) present.add(normalizeChannelName(channel.name));
+        ArrayList<String> missing = new ArrayList<>();
+        for (String name : expected) if (!present.contains(normalizeChannelName(name))) missing.add(name);
+        if (!missing.isEmpty()) android.util.Log.w("UmutTV-OrderAudit", category + " kategorisinde katalogda bulunmayan kanallar: " + missing);
+        else android.util.Log.i("UmutTV-OrderAudit", category + " kesin sıra denetimi: " + expected.length + " kanal bulundu.");
+    }
+
     private void renderChannels() {
         channelItems.removeAllViews();
         String lastGroup = null;
         int shown = 0;
-        for (int i=0; i<channels.size(); i++) {
-            final int index = i;
-            Channel channel = channels.get(i);
+        ArrayList<Integer> renderOrder = new ArrayList<>();
+        for (int i=0;i<channels.size();i++) renderOrder.add(i);
+        if (!showingFavorites && ("Ulusal".equalsIgnoreCase(selectedHomeCategory) || "Haber".equalsIgnoreCase(selectedHomeCategory))) {
+            final String category = selectedHomeCategory;
+            renderOrder.sort((left,right) -> {
+                int a = fixedCategoryRank(category, channels.get(left).name);
+                int b = fixedCategoryRank(category, channels.get(right).name);
+                return Integer.compare(a,b);
+            });
+            auditFixedCategoryOrder(category);
+        }
+        for (int position=0; position<renderOrder.size(); position++) {
+            final int index = renderOrder.get(position);
+            Channel channel = channels.get(index);
             String favoriteKey = normalizeChannelName(channel.name);
             boolean isFavorite = favorites.contains(favoriteKey);
             if (showingFavorites && !isFavorite) continue;
