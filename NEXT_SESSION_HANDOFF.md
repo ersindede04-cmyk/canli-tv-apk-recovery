@@ -435,3 +435,9 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Tam ekran kontrolü kompakt simgeye dönüştürüldü; çıkış butonunun geniş kırmızı görünümü kaldırıldı. Ana menü/üst çubuk güç simgeleri koyu premium yüzeye alındı.
 - Logo indirme hatalarında üç denemeli retry eklendi. M3U'da 100/100 tvg-logo alanı var; fakat logo URL sağlık/doğruluk denetimi henüz yapılmadı.
 - İlk sonraki adım: commit 79a2cd4 için GitHub Actions APK build sonucunu kontrol et, artifact'i doğrula. Ardından 100 logo URL'si için erişilebilirlik ve görsel eşleşme denetimi tasarla/uygula. Cihaz testi olmadan tamamlandı deme.
+
+
+## Latest continuation — 2027-01-01
+- New source commit: `1b2ae5ed484ba0c569a3da97b4f1c579a8be6844`.
+- YouTube in-app fullscreen now suppresses app-side overlay controls (channel edge handle, EKRAN, REHBER, orientation, quality, channel drawer). WebView is MATCH_PARENT and tapping it reveals only the temporary fullscreen-exit icon.
+- Verify build and test on phone, tablet, Android TV Box. Confirm exit button, Android Back, return to HLS playback, and orientation changes. Do not claim device validation until performed.
