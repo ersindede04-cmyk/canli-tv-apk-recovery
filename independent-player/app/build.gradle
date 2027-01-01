@@ -1,4 +1,4 @@
-// Build target: 1.8.70; fix home-category transition lock and category list leakage.
+// Build target: 1.8.71; fix home-category transition lock and category list leakage.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,7 +7,7 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 94
+        versionCode 95
         versionName '1.8.70'
     }
     buildFeatures { buildConfig true }
