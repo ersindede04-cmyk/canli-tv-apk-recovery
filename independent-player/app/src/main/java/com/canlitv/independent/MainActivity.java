@@ -1324,7 +1324,10 @@ public class MainActivity extends Activity {
                 channelEdgeToggle.bringToFront();
             }
             if (screenModeButton != null) screenModeButton.setVisibility(youtubePlaybackActive ? View.GONE : View.VISIBLE);
-            if (orientationButton != null) orientationButton.setVisibility(youtubePlaybackActive ? View.GONE : View.VISIBLE);
+            // YouTube/official live pages need the native rotation control too;
+            // changing Activity orientation lets WebView relayout the publisher player.
+            if (orientationButton != null) orientationButton.setVisibility(
+                    youtubePlaybackActive && !tvLayoutActive ? View.VISIBLE : View.GONE);
             if (youtubePlaybackActive) {
                 qualityButton.setVisibility(View.GONE);
                 if (epgButton != null) epgButton.setVisibility(View.GONE);
@@ -3440,7 +3443,7 @@ public class MainActivity extends Activity {
     private void hideYouTubeAppChrome() {
         // Reapply after WebView navigation/layout changes so UMUT TV controls never
         // remain layered over the embedded YouTube picture.
-        View[] chrome = { qualityButton, orientationButton, screenModeButton, epgButton,
+        View[] chrome = { qualityButton, screenModeButton, epgButton,
                 channelEdgeToggle, overlayPanel, categoryHorizontalScroll,
                 categoryAccordionHeader, statusView, nowPlayingView, titleView, playlistEntry };
         for (View item : chrome) if (item != null) item.setVisibility(View.GONE);
@@ -3452,6 +3455,7 @@ public class MainActivity extends Activity {
             // YouTube tam ekranda uygulamanın kanal tutamacı ve araç çubukları
             // videonun üstünde kalmasın; yalnızca kısa süreli çıkış simgesi göster.
             hideYouTubeAppChrome();
+            if (orientationButton != null && !tvLayoutActive) orientationButton.setVisibility(View.VISIBLE);
             fullscreenButton.setVisibility(View.VISIBLE);
             fullscreenButton.setAlpha(1f);
             if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
