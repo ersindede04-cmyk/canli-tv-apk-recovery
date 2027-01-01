@@ -454,3 +454,8 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Kaynak kodundaki Java normalizasyon/alias kuralları uygulanarak yapılan statik birleşik katalog testi: Ulusal 18/18 bulundu; Haber 27/27 bulundu; eksik kanal 0.
 - Bu test kaynak tanımlarını simüle eder; gerçek ağ URL'sinin erişilebilirliğini veya yayın oynatımını kanıtlamaz.
 - Ulusal/Haber kategori üyeliği düzeltmesi commit `31a166bb367829bf9b0742afe389112bde69c520` ile eklendi. Sonraki doğrulama: derleme, runtime `UmutTV-OrderAudit` logu ve kategori/favori/arama/gizleme regresyonu.
+
+
+## 2027-01-01 — Premium UI phase 1
+- Source commit `71420797e892c36a830158845baa7c119096d7ab` adds shared `metallicSurface()` and applies chrome/steel gradient surfaces to player top bar, playlist entry, category/channel headers, quick controls, home brand panel, category cards/icons, focus state, refresh and channel-management actions.
+- This is only phase 1, not complete premium UI. Next: style channel rows/selected state and player OSD/bottom controls, then inspect responsive screenshots. Build later after source changes are consolidated.
