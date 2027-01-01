@@ -931,3 +931,5 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Follow-up source commit 939560bf8cef45d548ea7d40ef10cd820d5ac256 resets the idle timer during D-pad navigation.
 - Version target bumped to 1.8.41 / versionCode 65. Build workflow now asserts and names that version. Verify the build and package before sharing.
 - No physical phone/tablet/TV Box test has yet been performed. Specifically test opening the left handle during CNN/Sözcü playback, selecting another channel, and confirming the drawer hides after idle timeout.
+
+- [x] **Six-channel YouTube player parity (1.8.42 / code 66):** CNN Türk, Sözcü TV, TLC, DMAX, Akit TV and TVNET now share the same official `/live` WebView route so the in-app fullscreen sizing and channel drawer/8-second idle auto-hide behavior are consistent. Build and device verification pending.
