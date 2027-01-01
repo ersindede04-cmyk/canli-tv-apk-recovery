@@ -306,6 +306,17 @@ public class MainActivity extends Activity {
                 commitRemoteChannelNumber();
                 return true;
             }
+            // TV Box playback ekranında DPAD_UP/DOWN kanal değiştirir.
+            // Menü, kategori ve kanal çekmecesi odağındayken mevcut yön gezinmesi korunur.
+            if ((key == android.view.KeyEvent.KEYCODE_DPAD_UP || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)
+                    && !channels.isEmpty()
+                    && ((fullscreen && !overlayVisible && !quickChannelHoldTriggered)
+                        || focusedForCategory == playerView)) {
+                android.util.Log.i("CanliTV", "Remote DPAD channel "
+                    + (key == android.view.KeyEvent.KEYCODE_DPAD_UP ? "previous" : "next"));
+                changeChannelByRemote(key == android.view.KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+                return true;
+            }
             // PROGRAM+/PROGRAM- (Android KEYCODE_CHANNEL_UP/DOWN), Page Up/Down ve medya ileri/geri tuşları.
             // Farklı TV Box kumandaları Program+/− tuşlarını farklı Android kodlarıyla gönderebilir.
             // Olası kanal ve medya gezinme kodlarını tek noktada karşıla.
