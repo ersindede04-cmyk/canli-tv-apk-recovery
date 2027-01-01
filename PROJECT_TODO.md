@@ -9,8 +9,7 @@
 - Kaynak commit: `e470040cb92e3c63ee15ebe94a1593b5d78b1b95`; build config: `42dca82ecd153ced3dd2796718f3b0c3b0db26a2`; workflow: `381fe6c08520ad4d4e4cfbf8bd879677160ac9d5`.
 - Henüz build ve gerçek cihaz testi sonucu doğrulanmadı. Telefon, tablet ve Android TV Box'ta her altı kanalda reklam öncesi/sonrası ve canlı tam ekranda panel açma, kategori açma, Haber↔Belgesel geçişi, kanal seçimi, geri tuşu ve tam ekranın korunması test edilmeli.
 
-## 
-Son güncelleme: 31.12.2026 (TV Box kategori kullanım deneyimi netleştirildi)
+Son güncelleme: 01.01.2027 (YouTube tam ekran kategori menüsü düzeltmesi eklendi)
 Depo: ersindede04-cmyk/canli-tv-apk-recovery
 Çalışma dalı: feature/tivimate-interface-redesign
 
@@ -20,7 +19,7 @@ Bu dosya açık geliştirme, doğrulama ve teslimat işlerinin tek kayıt noktas
 - [x] YouTube özel tam ekran görünümü açıldığında sol kanal tutamacı ve kanal çekmecesini Android decor katmanında YouTube görünümünün üzerine taşı.
 - [x] Tam ekrandan çıkışta kontrolleri özgün videoFrame ebeveynine ve layout parametrelerine geri döndür.
 - [x] Ölçeklendirme mantığına ve altı kanalın YouTube adreslerine dokunma.
-- [ ] v1.8.43 / code67 APK derlemesini ve paket sürümünü doğrula.
+- [x] v1.8.44 / code68 APK derlemesini ve paket sürümünü doğrula (Actions run 53097634019).
 - [ ] Telefon, tablet ve Android TV Box üzerinde altı kanalın reklam öncesi/sonrası ve canlı yayında sol menü davranışını test et.
 - [ ] TLC/DMAX görüntü hizalaması için gerçek cihaz testi yap; henüz düzeltilmiş sayma.
 
