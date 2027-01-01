@@ -699,3 +699,11 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - APK build ve artifact doğrulaması bekleniyor.
 - Gerçek telefon, tablet ve Android TV Box testi yapılmadı. Altı kanal için reklam öncesi, reklam sonrası ve canlı yayın aşamalarında menü davranışı doğrulanmalı.
 - TLC/DMAX sol kenar boşluğu ve DMAX merkez hizalama işi açık kalıyor.
+
+
+## 2027-01-01 — Kanal seçimi ripple efekti ve kategori ikonları
+- Kullanıcı, kanal listesinde yukarı/aşağı gezinirken kanala basıldığında şeffaf/koyu bir basılma izi ve profesyonel tuş hissi istedi.
+- Kanal satırları RippleDrawable dokunma efektiyle güncellendi; Android TV kumandası odak durumu farklı ve daha belirgin çerçeve/yükselme efektiyle korundu.
+- Ana menü kategori ikonları metin/emoji karakterlerinden Canvas çizimlerine geçirildi. Ulusal: Türk bayrağı; Spor: futbol topu; Sinema: klaket. Diğer kategoriler için de uygun ikon çizimleri eklendi.
+- Sürüm 1.8.44 / versionCode 68.
+- Build ve gerçek cihaz testleri bekleniyor.
