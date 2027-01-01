@@ -1,4 +1,4 @@
-// Build target: 1.8.61; lighter channel switching and safer TV focus targeting.
+// Build target: 1.8.62; lighter channel switching and safer TV focus targeting.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,7 +7,7 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 85
+        versionCode 86
         versionName '1.8.61'
     }
     buildFeatures { buildConfig true }
