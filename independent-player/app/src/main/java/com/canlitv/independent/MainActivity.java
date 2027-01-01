@@ -142,6 +142,7 @@ public class MainActivity extends Activity {
     private int progressiveRenderPosition = 0;
     private String progressiveLastGroup = null;
     private boolean progressiveRenderEnabled = false;
+    // 1.8.73: category batch rendering is generation-scoped.
     private boolean progressiveBatchPending = false;
     // Invalidates delayed batch/logo callbacks whenever a category is switched.
     private int channelRenderGeneration = 0;
