@@ -120,3 +120,12 @@ Bu görev, yalnızca derleme başarılı olduğunda tamamlanmış sayılmaz. Kay
 - [ ] Uygulama kapanma/crash kayıtları, bellek tepe kullanımı ve ana iş parçacığı takılmaları X96 Max üzerinde ölçülecek.
 - [ ] Sabit kategori sayaçları gerçek kanal kataloğundan çıkarılıp derleme zamanı verisi olarak tanımlanacak.
 - [ ] Çizgi Film, Müzik ve Spor çalışan akışları; Haber/Ulusal geçişleri; çözünürlük tercihi ve oynatıcı stabilitesi ayrı ayrı regresyon test edilecek.
+
+
+## 1.8.76 — kişisel sıralama ve filtreleme ayrımı (2027-01-02)
+
+- [x] Ulusal/Haber özel sıralaması, kategori filtresinden sonra yalnızca ilgili kategori kayıtlarına uygulanır.
+- [x] Kullanıcının kaydettiği kişisel kanal sırası bu iki kategoride varsayılan sabit sıralamadan önce gelir; yeni/kişisel sırada bulunmayan kanallar varsayılan sırayı izler.
+- [x] Sabit sıra rank eşleştirmeleri önceden hazırlanır; karşılaştırma sırasında tekrar tekrar dizi taraması yapılmaz.
+- [x] Render batch'leri önceden filtrelenmiş görünür sıra listesini kullanır; aynı filtreler her satırda tekrar uygulanmaz.
+- [ ] X96 Max üzerinde gerçek cihaz testi bekleniyor; bu yama derleme ve kaynak kodu düzeyinde doğrulanmıştır, cihazda doğrulanmış değildir.
