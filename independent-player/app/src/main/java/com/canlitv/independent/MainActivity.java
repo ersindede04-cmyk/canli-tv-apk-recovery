@@ -68,6 +68,8 @@ public class MainActivity extends Activity {
     private volatile long playbackGeneration = 0L;
     // Son oynatma adımını Java hata kaydına ekle; cihaz uygulamayı ana ekrana atarsa teşhise yardımcı olur.
     private volatile String lastPlaybackAction = "app-start";
+    private volatile long lastPlaybackStartAtMs = 0L;
+    private long lastUnknownRemoteToastAtMs = 0L;
     // Program/Channel +/- tuşlarını kısa aralıkta birleştirerek decoder'a art arda yük bindirme.
     private final Handler remoteChannelSwitchHandler = new Handler();
     private Runnable pendingRemoteChannelSwitch;
@@ -326,6 +328,13 @@ public class MainActivity extends Activity {
                     || key == android.view.KeyEvent.KEYCODE_DPAD_CENTER) {
                 remoteNavigationActive = true;
             }
+            if (tvLayoutActive && isUnmappedRemoteKey(key) && event.getRepeatCount() == 0) {
+                long now = android.os.SystemClock.elapsedRealtime();
+                if (now - lastUnknownRemoteToastAtMs > 900L) {
+                    lastUnknownRemoteToastAtMs = now;
+                    Toast.makeText(this, "Kumanda tuşu: kod " + key + " · scan " + event.getScanCode(), Toast.LENGTH_SHORT).show();
+                }
+            }
             if ((key == android.view.KeyEvent.KEYCODE_DPAD_CENTER || key == android.view.KeyEvent.KEYCODE_ENTER)
                     && remoteChannelDigits.length() > 0) {
                 commitRemoteChannelNumber();
@@ -338,13 +347,12 @@ public class MainActivity extends Activity {
             if ((key == android.view.KeyEvent.KEYCODE_DPAD_CENTER
                     || key == android.view.KeyEvent.KEYCODE_ENTER
                     || key == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
-                    || key == android.view.KeyEvent.KEYCODE_BUTTON_A)
-                    && focusedForCategory != null
-                    && channelItems != null
-                    && focusedForCategory.getParent() == channelItems
-                    && focusedForCategory.getTag() instanceof Integer) {
-                focusedForCategory.performClick();
-                return true;
+                    || key == android.view.KeyEvent.KEYCODE_BUTTON_A)) {
+                View focusedChannelRow = findChannelRowForView(focusedForCategory);
+                if (focusedChannelRow != null) {
+                    focusedChannelRow.performClick();
+                    return true;
+                }
             }
             // Sayı tuşları: 12 girildiğinde 12. kanal açılır. Tek haneli giriş
             // 1,2 saniye sonra tamamlanır; çok haneli girişte süre her basışta yenilenir.
@@ -398,35 +406,25 @@ public class MainActivity extends Activity {
             if (fullscreen && (tvLayoutActive || remoteNavigationActive)
                     && quickChannelHoldTriggered
                     && (key == android.view.KeyEvent.KEYCODE_DPAD_UP || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
-                if (channels.isEmpty()) return true;
                 View focusedForNavigation = getCurrentFocus();
-                if (key == android.view.KeyEvent.KEYCODE_DPAD_DOWN
-                        && focusedForNavigation != null && focusedForNavigation.getParent() == categoryStrip) {
-                    focusFirstChannelRow();
+                int direction = key == android.view.KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1;
+                if (focusedForNavigation == categoryAccordionHeader) {
+                    if (direction > 0) {
+                        if (!categoryAccordionExpanded) {
+                            categoryAccordionExpanded = true;
+                            updateCategoryAccordionVisibility();
+                        }
+                        focusFirstCategoryChip();
+                    }
                     return true;
                 }
-                if (selectedChannel < 0) {
-                    selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP ? channels.size() - 1 : 0;
-                } else {
-                    selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP
-                        ? Math.max(0, selectedChannel - 1) : Math.min(channels.size() - 1, selectedChannel + 1);
+                if (isCategoryChip(focusedForNavigation)) {
+                    if (direction > 0) focusFirstChannelRow();
+                    else if (categoryAccordionHeader != null) categoryAccordionHeader.requestFocus();
+                    return true;
                 }
-                View row = findChannelRow(selectedChannel);
-                if (row != null && channelScroll != null)
-                    channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,row.getTop()-dp(100))));
-                renderQuickSelectionOnly(selectedChannel);
+                moveChannelRowFocus(direction);
                 return true;
-            }
-            if (fullscreen && (tvLayoutActive || remoteNavigationActive) && (key == android.view.KeyEvent.KEYCODE_DPAD_CENTER
-                    || key == android.view.KeyEvent.KEYCODE_ENTER)) {
-                View focusedView = getCurrentFocus();
-                boolean categoryHasFocus = focusedView != null && focusedView.getParent() == categoryStrip;
-                if (quickChannelHoldTriggered && !categoryHasFocus && selectedChannel >= 0 && selectedChannel < channels.size()) {
-                    quickChannelHoldTriggered = false;
-                    hideQuickChannelOverlay();
-                    play(selectedChannel);
-                    return true;
-                }
             }
             if (fullscreen && tvLayoutActive && key == android.view.KeyEvent.KEYCODE_BACK && quickChannelHoldTriggered) {
                 quickChannelHoldTriggered = false;
@@ -459,7 +457,7 @@ public class MainActivity extends Activity {
         // Daha büyük tamponlar 32-bit uygulama heap'ini ve donanım decoder yüzeylerini gereksiz zorlamasın.
         androidx.media3.exoplayer.LoadControl tvBoxLoadControl =
             new androidx.media3.exoplayer.DefaultLoadControl.Builder()
-                .setBufferDurationsMs(10000, 30000, 1500, 3000)
+                .setBufferDurationsMs(8000, 25000, 1000, 2000)
                 .build();
         // Decoder başlangıç hatasında daha düşük öncelikli uyumlu codec'e geçişe izin ver.
         // Bu seçenek çalışma sırasında oluşan native codec çökmelerini tek başına engellemez.
@@ -476,8 +474,10 @@ public class MainActivity extends Activity {
                         + " channel=" + selectedChannel + " action=" + lastPlaybackAction);
             }
             @Override public void onRenderedFirstFrame() {
+                long startupMs = lastPlaybackStartAtMs > 0L
+                        ? android.os.SystemClock.elapsedRealtime() - lastPlaybackStartAtMs : -1L;
                 android.util.Log.i("UmutTV-Playback", "stage=first-frame channel=" + selectedChannel
-                        + " action=" + lastPlaybackAction);
+                        + " startupMs=" + startupMs + " action=" + lastPlaybackAction);
             }
             @Override public void onTracksChanged(Tracks tracks) {
                 runOnUiThread(() -> {
@@ -1214,15 +1214,68 @@ public class MainActivity extends Activity {
         refreshCategoryChipSelection();
     }
 
+    private View findChannelRowForView(View candidate) {
+        View current = candidate;
+        while (current != null && current.getParent() != channelItems) {
+            android.view.ViewParent parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
+        }
+        return current != null && current.getParent() == channelItems
+                && current.getTag() instanceof Integer ? current : null;
+    }
+
     private void focusFirstChannelRow() {
         if (channelItems == null) return;
         for (int i=0;i<channelItems.getChildCount();i++) {
             View candidate = channelItems.getChildAt(i);
-            if (candidate.isFocusable() && candidate.getVisibility() == View.VISIBLE) {
+            if (candidate.getTag() instanceof Integer && candidate.isFocusable()
+                    && candidate.getVisibility() == View.VISIBLE) {
                 candidate.requestFocus();
+                if (channelScroll != null) channelScroll.post(() ->
+                        channelScroll.smoothScrollTo(0, Math.max(0, candidate.getTop() - dp(70))));
                 return;
             }
         }
+    }
+
+    private void moveChannelRowFocus(int direction) {
+        if (channelItems == null) return;
+        View currentRow = findChannelRowForView(getCurrentFocus());
+        ArrayList<Integer> visible = visibleChannelOrder();
+        if (visible.isEmpty()) return;
+        int currentIndex = currentRow != null && currentRow.getTag() instanceof Integer
+                ? (Integer) currentRow.getTag() : selectedChannel;
+        int position = visible.indexOf(currentIndex);
+        int nextPosition = position < 0 ? (direction > 0 ? 0 : visible.size() - 1)
+                : Math.max(0, Math.min(visible.size() - 1, position + direction));
+        View target = findChannelRow(visible.get(nextPosition));
+        if (target != null) {
+            target.requestFocus();
+            if (channelScroll != null) channelScroll.smoothScrollTo(0,
+                    Math.max(0, target.getTop() - dp(90)));
+        }
+    }
+
+    private boolean isUnmappedRemoteKey(int key) {
+        return key != android.view.KeyEvent.KEYCODE_DPAD_UP
+                && key != android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                && key != android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                && key != android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+                && key != android.view.KeyEvent.KEYCODE_DPAD_CENTER
+                && key != android.view.KeyEvent.KEYCODE_ENTER
+                && key != android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
+                && key != android.view.KeyEvent.KEYCODE_BUTTON_A
+                && key != android.view.KeyEvent.KEYCODE_BACK
+                && key != android.view.KeyEvent.KEYCODE_VOLUME_UP
+                && key != android.view.KeyEvent.KEYCODE_VOLUME_DOWN
+                && key != android.view.KeyEvent.KEYCODE_CHANNEL_UP
+                && key != android.view.KeyEvent.KEYCODE_CHANNEL_DOWN
+                && key != android.view.KeyEvent.KEYCODE_PAGE_UP
+                && key != android.view.KeyEvent.KEYCODE_PAGE_DOWN
+                && key != android.view.KeyEvent.KEYCODE_MEDIA_NEXT
+                && key != android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                && key != android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD
+                && key != android.view.KeyEvent.KEYCODE_MEDIA_REWIND;
     }
 
     private void refreshCategoryChipSelection() {
@@ -1340,17 +1393,14 @@ public class MainActivity extends Activity {
         showPlayerOverlays();
         // Kategori şeridi tam ekranda da gizli sekme olarak kalır.
         // Kumandada kullanıcı önce kategori başlığına odaklanıp DOWN ile açar.
-        if ((tvLayoutActive || remoteNavigationActive) && categoryAccordionHeader != null) {
-            categoryAccordionHeader.requestFocus();
-        }
+        // Açık çekmecede başlangıç odağı ilk kanal satırı olsun; kategoriler için UP ile başlığa çıkılır.
+        if (tvLayoutActive || remoteNavigationActive) focusFirstChannelRow();
         if (channelEdgeToggle != null) {
             channelEdgeToggle.setText("‹");
             channelEdgeToggle.setContentDescription("Kanal panelini kapat");
             channelEdgeToggle.bringToFront();
         }
-        if ((tvLayoutActive || remoteNavigationActive) && categoryStrip != null && categoryStrip.getChildCount() > 0) {
-            categoryStrip.getChildAt(0).requestFocus();
-        }
+
         status.setText("KATEGORİ SEÇ  ·  Haber, Ulusal, Çizgi Film veya Belgesel");
     }
 
@@ -3578,6 +3628,7 @@ public class MainActivity extends Activity {
             // Android TV / TV Box: channel rows must be reachable with a D-pad remote.
             tile.setFocusable(true);
             tile.setFocusableInTouchMode(false);
+            tile.setClickable(true);
             tile.setContentDescription(channel.name + " kanalını oynat");
             tile.setOnFocusChangeListener((view, hasFocus) -> {
                 if (hasFocus && youtubePlaybackActive && overlayVisible) scheduleChannelOverlayAutoHide();
@@ -3597,7 +3648,7 @@ public class MainActivity extends Activity {
                 }
                 play(index);
             });
-            star.setFocusable(true);
+            star.setFocusable(false);
             star.setFocusableInTouchMode(false);
             star.setContentDescription(channel.name + " favorilere ekle veya çıkar");
             star.setOnClickListener(v -> {
@@ -4377,6 +4428,7 @@ public class MainActivity extends Activity {
     // oturumunu durdurup medya öğelerini temizle; ardından yeni yayını tek sırada başlat.
     private void startStreamSafely(String channelName, String streamUrl) {
         if (player == null) throw new IllegalStateException("Oynatıcı hazır değil.");
+        lastPlaybackStartAtMs = android.os.SystemClock.elapsedRealtime();
         lastPlaybackAction = "stop-old-player:" + channelName;
         android.util.Log.i("UmutTV-Playback", "stage=stop-old-player channel=" + channelName
                 + " state=" + player.getPlaybackState() + " isPlaying=" + player.isPlaying());
