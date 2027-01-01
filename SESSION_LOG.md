@@ -426,3 +426,19 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - PROJECT_TODO.md içine iki kesin kanal listesi, sıralama kök nedeni ve çözüm şartları; premium arayüz, tablet/TV Box tam ekran kategori şeridi, YouTube siyah ekran, altı kanal HLS build doğrulaması, kanal yönetimi, cihaz regresyonları ve teslimat disiplini eklendi.
 - NEXT_SESSION_HANDOFF.md içine hesap değişiminde kullanılacak eksiksiz devam komutu eklendi.
 - Bu oturumda kaynak kodunda işlevsel değişiklik yapılmadı ve yeni APK build başlatılmadı. Bu commit yalnızca dokümantasyon/iş takibi içindir.
+
+
+## 2027-01-01 — Ulusal ve Haber sabit sıralama düzeltmesi
+- Aktif dalın HEAD'i `318b8886fff30e36acbc9a6eea11d1d0aa2f05ab` olarak doğrulandı. `MainActivity.java` dosyası bu dalın güncel içeriğinden düzenlendi.
+- `normalizeChannelName()` içindeki kanal alias eşlemeleri genişletildi.
+- Ulusal ve Haber kesin sıraları sabit dizilere taşındı; `renderChannels()` yalnız bu kategoriler seçiliyken ayrı indeks listesi sıralıyor. Ana `channels` dizisi değiştirilmedi; genel kanal yönetimi sırası ve kategori dışı sıralama korunuyor.
+- Kategori bazlı eksik kanal denetimi Android loguna rapor yazacak şekilde eklendi.
+- Commit: `57d531acd2dc3d914d60bec4ae5099deaedc0a89`.
+- Derleme, CI sıra testi ve fiziksel cihaz doğrulaması henüz yapılmadı.
+
+### Önceki build/audit kontrolü
+- APK run #305 (53067115288): success; Java değişikliğini içeren commit `8c0f89a`, yani 1.8.38/code62 build.
+- APK run #306 (53067122680): success; commit `ae78afb`, artifact APK 4,609,074 byte ve source ZIP 19,670,103 byte. Artifact'ler 31.01.2027'ye kadar listede mevcut.
+- Stream audit #181 (53067115624): artık completed/success.
+- Stream audit #182 (53067122716): success; rapor CSV/JSON/MD artifact'i indirildi. FFprobe denetimi HTTP/akış erişimi ve codec bilgisi sağlar; Android cihazda görüntü/ses oynatma kanıtı değildir.
+- Bu oturumda yeni APK build başlatılmadı.
