@@ -658,3 +658,5 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 ## 2027-01-01 — Six-channel player parity
 - Extended official `/live` routing from CNN Türk/Sözcü TV/TLC/DMAX to include Akit TV and TVNET. All six now share the same WebView fullscreen and channel drawer behavior.
 - Target build: 1.8.42 / code 66; CI and device verification pending.
+
+- Shared FIT / CROP / STRETCH setting is now exposed for YouTube WebView playback too; the selected mode is applied to the publisher's HTML video element and persisted with the existing screen-mode preference. The same control is available to all six target channels.
