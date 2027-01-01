@@ -494,3 +494,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Tam ekran butonu metinli kırmızı geniş butondan kompakt koyu simge kontrolüne çevrildi; tam ekran durumunda simge/açıklama değişir.
 - Üst çubuk ve ana ekrandaki güç kontrolleri koyu premium yüzey ve turkuaz kenarla sadeleştirildi; çıkış onay diyaloğu korundu.
 - Kaynak commit: 79a2cd4. APK build ve fiziksel cihaz testi henüz doğrulanmadı.
+
+
+## 2027-01-01 — YouTube fullscreen overlay fix
+- Kullanıcının iki ekran görüntüsünde YouTube videosu oynarken uygulamanın sol kanal kenar tutamacı, sağ yön kontrolü ve EKRAN düğmesinin görünür kaldığı doğrulandı.
+- `MainActivity.java` commit `1b2ae5ed484ba0c569a3da97b4f1c579a8be6844`: YouTube oynatma durumu eklendi; YouTube aktifken uygulama overlay kontrolleri gizleniyor, WebView tam videoFrame ölçüsüne yerleştiriliyor ve dokunmada yalnızca kısa süreli çıkış simgesi gösteriliyor.
+- Bu kaynak değişikliği henüz fiziksel cihazda doğrulanmadı. Tablet/TV Box ölçekleme, geri tuşu ve normal HLS'e dönüş testleri açık.
