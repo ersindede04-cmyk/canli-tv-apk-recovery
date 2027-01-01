@@ -1789,6 +1789,8 @@ public class MainActivity extends Activity {
                 // Yerel M3U ayrıştırılır ayrıştırılmaz kategoriler ve kanal sayıları gösterilir;
                 // yavaş ağdaki uzak kaynak yenilemesi arka planda devam eder.
                 if (bundled && !found.isEmpty()) {
+                    addUmayPublicChannels(found);
+                    addGunesPublicChannels(found);
                     normalizeAndGroupChannels(found);
                     applyPreferredDirectSources(found);
                     applyUserChannelPreferences(found);
@@ -1834,19 +1836,26 @@ public class MainActivity extends Activity {
                 }
                 addPublishedQualityVariants(found);
                 addOfficialYouTubeAlternatives(found);
-                if (bundled) {
-                    addUmayPublicChannels(found);
-                    addGunesPublicChannels(found);
-                }
+                // Bundled additions are already present before first paint.
                 normalizeAndGroupChannels(found);
                 applyPreferredDirectSources(found);
                 applyUserChannelPreferences(found);
                 final int updatedCount = refreshedLinks;
                 runOnUiThread(() -> {
                     playlistLoading = false;
+                    String selectedKey = selectedChannel >= 0 && selectedChannel < channels.size()
+                            ? normalizeChannelName(channels.get(selectedChannel).name) : "";
                     channels.clear();
                     channels.addAll(found);
                     selectedChannel = -1;
+                    if (!selectedKey.isEmpty()) {
+                        for (int i = 0; i < channels.size(); i++) {
+                            if (selectedKey.equals(normalizeChannelName(channels.get(i).name))) {
+                                selectedChannel = i;
+                                break;
+                            }
+                        }
+                    }
                     renderChannels();
                     if (homeScreenActive) showHomeDashboard();
                     status.setText(channels.size() + " kanal yüklendi. " +
