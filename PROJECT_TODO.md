@@ -659,3 +659,14 @@ Kullanıcı mevcut görsel çalışmayı yetersiz buldu. Şu ana kadarki değiş
 7. Yalnızca gerekli değişikliklerden sonra tek APK + tam kaynak ZIP üret ve teslimat doğrula.
 
 Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmış sayılmaz.
+
+
+## 2027-01-01 — Ulusal/Haber kategori sıralaması kaynak düzeltmesi
+- [x] `MainActivity.java` içinde Ulusal ve Haber için PROJECT_TODO kesin listeleri ayrı sabit sıralama dizileri olarak eklendi.
+- [x] `renderChannels()` seçilen Ulusal/Haber kategorisinde kanal dizinlerini sabit sıraya göre gösteriyor; global `channel_order` bu iki kategori sırasını ezemiyor.
+- [x] Kanal adı normalizasyonuna Kanal 8/8.5, Teve 2, NOW, Bengü Türk, Haber Türk ve ilgili varyant eşlemeleri eklendi.
+- [x] Katalogda eksik kanal varsa `UmutTV-OrderAudit` etiketiyle Android loguna raporlayan çalışma zamanı denetimi eklendi.
+- Commit: `57d531acd2dc3d914d60bec4ae5099deaedc0a89`.
+- [ ] Kaynak otomatik sıra denetimi CI/derleme üzerinde çalıştırılmalı; eksik kanal raporu gerçek katalogla okunmalı.
+- [ ] Build ve fiziksel cihazda Ulusal/Haber, favori, arama, gizleme, manuel sıralama ve yeniden başlatma regresyonları doğrulanmalı.
+- Not: Bu commit yalnız kaynak kodu değişikliğidir; APK yeniden üretilmedi ve cihaz testi yapılmadı.
