@@ -505,3 +505,10 @@ Aşağıdaki sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogdaki 
 - Kod commit: `42daaf7da6d423659f93039395cf2ad0a449e8c2`.
 - Sürüm: `1.8.38`, versionCode `62`.
 - Durum: kaynak güncellendi; gerçek cihazda altı kanalın görüntü/ses, geri tuşu ve ardışık kanal geçişi testleri henüz yapılmadı. Yeni APK derlemesi bekleniyor.
+
+
+## 2027-01-01 — Güncel teknik durum ve doğrulama notu
+- 1.8.38 / code62 APK build run #302'de Gradle assembleDebug adımı başarılıdır. İş, workflow'un metadata kontrolünde eski 1.8.37/code61 değerleri araması nedeniyle başarısız olmuştur.
+- Workflow beklenen sürüm ve artifact adları 1.8.38/code62 olarak düzeltildi. Düzeltme commit: `4cca0e6ee9d85001a86ebf809d741048debe9fed`. Run #303 (`53066599794`) sonucu bekleniyor.
+- YouTube siyah ekran/ses var sorunu açık. Mevcut WebView donanım hızlandırmalı; Media3 PlayerView WebView yüklenirken GONE yapılıyor. Video katmanı/SurfaceView sıralaması ve canlı yayın kimliğinin çözümü araştırılmadan rastgele rendering ayarı değiştirilmemeli.
+- TLC ve DMAX ilk cihaz kabul testleridir. Görüntü ve sesin birlikte akması, Back temizliği ve ardışık kanal geçişi doğrulanmadan YouTube düzeltmesi tamamlandı sayılmayacak.
