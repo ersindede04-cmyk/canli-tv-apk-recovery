@@ -105,8 +105,11 @@ public class MainActivity extends Activity {
     private boolean homeScreenActive = false;
     private ScrollView channelScroll;
     private LinearLayout categoryStrip;
+    private HorizontalScrollView categoryHorizontalScroll;
+    private LinearLayout categoryAccordionHeader;
     private TextView categoryAccordionArrow;
     private boolean categoryAccordionExpanded = false;
+    private int selectedCategoryChipIndex = -1;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService channelLogoExecutor = Executors.newFixedThreadPool(3);
     private final Map<String, Bitmap> channelLogoCache = Collections.synchronizedMap(new HashMap<>());
@@ -189,6 +192,44 @@ public class MainActivity extends Activity {
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
         if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
             int key = event.getKeyCode();
+            View focusedForCategory = getCurrentFocus();
+            boolean categoryChipFocused = isCategoryChip(focusedForCategory);
+            if (fullscreen && quickChannelHoldTriggered && categoryChipFocused
+                    && (key == android.view.KeyEvent.KEYCODE_DPAD_LEFT || key == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)) {
+                moveCategoryFocus(key == android.view.KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+                return true;
+            }
+            if ((tvLayoutActive || remoteNavigationActive) && categoryChipFocused && !fullscreen
+                    && (key == android.view.KeyEvent.KEYCODE_DPAD_LEFT || key == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)) {
+                moveCategoryFocus(key == android.view.KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+                return true;
+            }
+            if ((tvLayoutActive || remoteNavigationActive) && focusedForCategory == categoryAccordionHeader
+                    && key == android.view.KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (!categoryAccordionExpanded) {
+                    categoryAccordionExpanded = true;
+                    updateCategoryAccordionVisibility();
+                }
+                focusFirstCategoryChip();
+                return true;
+            }
+            if ((tvLayoutActive || remoteNavigationActive) && categoryChipFocused
+                    && key == android.view.KeyEvent.KEYCODE_DPAD_DOWN) {
+                focusFirstChannelRow();
+                return true;
+            }
+            if ((tvLayoutActive || remoteNavigationActive) && categoryChipFocused
+                    && key == android.view.KeyEvent.KEYCODE_DPAD_UP) {
+                if (categoryAccordionHeader != null) categoryAccordionHeader.requestFocus();
+                return true;
+            }
+            if ((tvLayoutActive || remoteNavigationActive) && focusedForCategory != null
+                    && channelItems != null && focusedForCategory.getParent() == channelItems
+                    && key == android.view.KeyEvent.KEYCODE_DPAD_UP && channelItems.getChildCount() > 0
+                    && focusedForCategory == channelItems.getChildAt(0)) {
+                if (categoryAccordionHeader != null) categoryAccordionHeader.requestFocus();
+                return true;
+            }
             if (key == android.view.KeyEvent.KEYCODE_DPAD_LEFT
                     || key == android.view.KeyEvent.KEYCODE_DPAD_RIGHT
                     || key == android.view.KeyEvent.KEYCODE_DPAD_UP
@@ -510,7 +551,7 @@ public class MainActivity extends Activity {
         overlayPanel.setBackground(panelBg);
 
         // Tam ekran kanal çekmecesi için açılır/kapanır kategori akordiyonu.
-        LinearLayout categoryAccordionHeader = new LinearLayout(this);
+        categoryAccordionHeader = new LinearLayout(this);
         categoryAccordionHeader.setOrientation(LinearLayout.HORIZONTAL);
         categoryAccordionHeader.setGravity(Gravity.CENTER_VERTICAL);
         categoryAccordionHeader.setPadding(dp(8),dp(2),dp(8),dp(2));
@@ -533,9 +574,13 @@ public class MainActivity extends Activity {
         categoryAccordionHeader.setFocusableInTouchMode(false);
         categoryAccordionHeader.setOnClickListener(v -> toggleCategoryAccordion());
 
-        HorizontalScrollView categoryHorizontalScroll = new HorizontalScrollView(this);
+        categoryHorizontalScroll = new HorizontalScrollView(this);
         categoryHorizontalScroll.setHorizontalScrollBarEnabled(false);
         categoryHorizontalScroll.setFillViewport(false);
+        categoryHorizontalScroll.setSmoothScrollingEnabled(true);
+        categoryHorizontalScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        categoryHorizontalScroll.setFocusable(false);
+        categoryHorizontalScroll.setContentDescription("Yatay kaydırarak kanal kategorilerini gezin");
         categoryStrip = new LinearLayout(this);
         categoryStrip.setOrientation(LinearLayout.HORIZONTAL);
         categoryStrip.setGravity(Gravity.CENTER_VERTICAL);
@@ -565,9 +610,11 @@ public class MainActivity extends Activity {
                     if (parent instanceof HorizontalScrollView) {
                         ((HorizontalScrollView) parent).smoothScrollTo(Math.max(0, chip.getLeft() - dp(18)), 0);
                     }
+                    selectedCategoryChipIndex = categoryStrip.indexOfChild(chip);
                     chip.setBackground(categoryChipBackground(true));
+                    refreshCategoryChipSelection();
                 } else {
-                    chip.setBackground(categoryChipBackground(false));
+                    chip.setBackground(categoryChipBackground(selectedCategoryChipIndex == categoryStrip.indexOfChild(chip)));
                 }
             });
             chip.setPadding(dp(10),dp(7),dp(10),dp(7));
@@ -576,6 +623,8 @@ public class MainActivity extends Activity {
             chipLp.setMargins(0,0,dp(6),0);
             categoryStrip.addView(chip,chipLp);
             chip.setOnClickListener(v -> {
+                selectedCategoryChipIndex = categoryStrip.indexOfChild(chip);
+                refreshCategoryChipSelection();
                 if ("Ana Menü".equals(categoryName)) {
                     categoryAccordionExpanded = false;
                     updateCategoryAccordionVisibility();
@@ -586,6 +635,13 @@ public class MainActivity extends Activity {
             });
         }
         categoryHorizontalScroll.addView(categoryStrip,new HorizontalScrollView.LayoutParams(-2,-2));
+        categoryHorizontalScroll.setOnTouchListener((v, event) -> {
+            // HorizontalScrollView kendi yatay kaydırmasını işler; dikey panelin hareketi yutmasını önle.
+            if (event.getAction() == MotionEvent.ACTION_DOWN && v.getParent() != null) {
+                v.getParent().requestDisallowInterceptTouchEvent(true);
+            }
+            return false;
+        });
         categoryHorizontalScroll.setVisibility(View.GONE);
         overlayPanel.addView(categoryHorizontalScroll,new LinearLayout.LayoutParams(-1,dp(0)));
         categoryAccordionHeader.setOnClickListener(v -> {
@@ -966,9 +1022,66 @@ public class MainActivity extends Activity {
         return bg;
     }
 
+    private boolean isCategoryChip(View view) {
+        return view != null && categoryStrip != null && view.getParent() == categoryStrip;
+    }
+
+    private void moveCategoryFocus(int direction) {
+        if (categoryStrip == null || categoryStrip.getChildCount() == 0) return;
+        View focused = getCurrentFocus();
+        int index = categoryStrip.indexOfChild(focused);
+        if (index < 0) index = selectedCategoryChipIndex >= 0 ? selectedCategoryChipIndex : 0;
+        int next = Math.max(0, Math.min(categoryStrip.getChildCount() - 1, index + direction));
+        View target = categoryStrip.getChildAt(next);
+        if (target != null) {
+            target.requestFocus();
+            selectedCategoryChipIndex = next;
+            if (categoryHorizontalScroll != null) {
+                int left = target.getLeft() - dp(18);
+                int right = target.getRight() + dp(18);
+                int visibleLeft = categoryHorizontalScroll.getScrollX();
+                int visibleRight = visibleLeft + categoryHorizontalScroll.getWidth();
+                if (left < visibleLeft) categoryHorizontalScroll.smoothScrollTo(Math.max(0, left), 0);
+                else if (right > visibleRight) categoryHorizontalScroll.smoothScrollTo(Math.max(0, right - categoryHorizontalScroll.getWidth()), 0);
+            }
+            refreshCategoryChipSelection();
+        }
+    }
+
+    private void focusFirstCategoryChip() {
+        if (categoryStrip == null || categoryStrip.getChildCount() == 0) return;
+        selectedCategoryChipIndex = 0;
+        View first = categoryStrip.getChildAt(0);
+        if (first != null) first.requestFocus();
+        if (categoryHorizontalScroll != null) categoryHorizontalScroll.smoothScrollTo(0, 0);
+        refreshCategoryChipSelection();
+    }
+
+    private void focusFirstChannelRow() {
+        if (channelItems == null) return;
+        for (int i=0;i<channelItems.getChildCount();i++) {
+            View candidate = channelItems.getChildAt(i);
+            if (candidate.isFocusable() && candidate.getVisibility() == View.VISIBLE) {
+                candidate.requestFocus();
+                return;
+            }
+        }
+    }
+
+    private void refreshCategoryChipSelection() {
+        if (categoryStrip == null) return;
+        for (int i=0;i<categoryStrip.getChildCount();i++) {
+            View child = categoryStrip.getChildAt(i);
+            boolean active = i == selectedCategoryChipIndex || child.hasFocus();
+            child.setBackground(categoryChipBackground(active));
+            if (child instanceof TextView) ((TextView) child).setTextColor(active ? Color.WHITE : 0xFFF2FAFF);
+        }
+    }
+
     private void toggleCategoryAccordion() {
         categoryAccordionExpanded = !categoryAccordionExpanded;
         updateCategoryAccordionVisibility();
+        if (categoryAccordionExpanded && (tvLayoutActive || remoteNavigationActive)) focusFirstCategoryChip();
     }
 
     private void updateCategoryAccordionVisibility() {
@@ -990,6 +1103,20 @@ public class MainActivity extends Activity {
     private void applyOverlayCategory(String category) {
         selectedHomeCategory = ("Tüm Kanallar".equals(category) || "Favoriler".equals(category)) ? "" : category;
         showingFavorites = "Favoriler".equals(category);
+        if (categoryStrip != null) {
+            for (int i=0;i<categoryStrip.getChildCount();i++) {
+                View child = categoryStrip.getChildAt(i);
+                if (child instanceof TextView) {
+                    String label = ((TextView) child).getText().toString();
+                    int split = label.indexOf("  ");
+                    if (category.equals(split >= 0 ? label.substring(split + 2) : label)) {
+                        selectedCategoryChipIndex = i;
+                        break;
+                    }
+                }
+            }
+            refreshCategoryChipSelection();
+        }
         channelSearchQuery = "";
         homeScreenActive = false;
         if (favoriteToggle != null) {
@@ -1018,6 +1145,12 @@ public class MainActivity extends Activity {
         // Tam ekran hızlı menü açıldığında kategori şeridi de görünür olsun.
         categoryAccordionExpanded = true;
         updateCategoryAccordionVisibility();
+        if (categoryStrip != null && categoryStrip.getChildCount() > 0) {
+            if (selectedCategoryChipIndex < 0) selectedCategoryChipIndex = 0;
+            categoryStrip.post(() -> {
+                if (!isCategoryChip(getCurrentFocus())) focusFirstCategoryChip();
+            });
+        }
         if (channelEdgeToggle != null) {
             channelEdgeToggle.setText("‹");
             channelEdgeToggle.setContentDescription("Kanal panelini kapat");
