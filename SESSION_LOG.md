@@ -639,3 +639,11 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Static route assertions passed. Android compile and package/version checks passed in run 53084006872 for source code (version 1.8.39/code63).
 - Bumped build to version 1.8.40/code64. Intended final build run 53084360661 (#348) from commit 922551ce3b8f45db32b8927944be61f62b385fc1.
 - Real device playback still requires user confirmation; do not equate APK build success with CNN/Sözcü stream success.
+
+
+### v1.8.40 APK built and verified
+- GitHub Actions run #348 / ID 53084360661 succeeded.
+- Package verification passed: com.canlitv.independent / 1.8.40 / code64.
+- APK artifact ID 18379393245; size 4,928,947 bytes; SHA-256 ec7b4e6b9f9bb02849b134390d3e069527553459955087645673fa3f41244e75.
+- Static route checks passed; logo audit passed. Stream health audit was still in progress.
+- Device playback is not yet verified. Await user confirmation for CNN Türk and Sözcü TV picture + sound.
