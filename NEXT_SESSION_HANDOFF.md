@@ -473,3 +473,9 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Premium chrome-metal UI source phases 1/2: commits `7142079`, `8184b63`; device visual review remains.
 - Fullscreen category strip code exists with horizontal scroll, focus auto-scroll, D-pad navigation and OK selection; real tablet/TV Box test remains.
 - User-provided screenshots show DMAX and TLC video imagery inside app. This confirms picture is present in those captures only; audio continuity, long-run stability and remaining four channels are unverified.
+
+
+## 2027-01-01 — Fullscreen category strip phase 1
+- Fullscreen mode reparents `categoryHorizontalScroll` from the channel drawer to the top of `videoFrame`; exiting fullscreen returns it to the drawer. Touch horizontal scroll and TV D-pad/OK use the same strip. YouTube playback hides the app strip. The guide control is offset to avoid overlap.
+- Commits: `dbc7f83`, `dd06f71`, `8c382f7`, `a0ae127`.
+- Physical tablet/Android TV Box tests remain mandatory (D-pad, touch swipe, OK, Back, orientation and fullscreen transitions).
