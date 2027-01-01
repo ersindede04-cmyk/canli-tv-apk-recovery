@@ -389,3 +389,23 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kod commit: `42daaf7da6d423659f93039395cf2ad0a449e8c2`.
 - Sürüm: `1.8.38`, versionCode `62`.
 - Durum: kaynak güncellendi; gerçek cihazda altı kanalın görüntü/ses, geri tuşu ve ardışık kanal geçişi testleri henüz yapılmadı. Yeni APK derlemesi bekleniyor.
+
+
+## 2027-01-01 — YouTube siyah ekran teşhisi ve 1.8.38 build doğrulaması
+
+### GitHub kontrolü
+- Branch HEAD önce `38b9fd4429965454f23505e7cdca98dd8705a126` idi; ardından APK workflow düzeltmesi commit edildi.
+- 1.8.38 / versionCode 62 build run #302 (`53066129525`) Gradle derlemesini başarıyla tamamladı. APK metadata doğrulaması adımı, workflow hâlâ 1.8.37 / code61 beklediği için başarısız oldu. Bu bir Java/Gradle derleme hatası değildir.
+- `.github/workflows/independent-apk.yml` içindeki beklenen package/version ve artifact/source ZIP adları 1.8.38 / code62 ile eşitlendi.
+- Workflow düzeltme commit'i: `4cca0e6ee9d85001a86ebf809d741048debe9fed`.
+- Bu commit ile build run #303 (`53066599794`) kuyruğa girdi. Sonuç ve artifact henüz doğrulanmadı.
+- Önceki run #301 (`53066117874`) başarılıdır fakat 1.8.37 / code61 kaynak commit'ine aittir; 1.8.38 teslimatı yerine geçmez.
+
+### YouTube kod incelemesi
+- `playYouTubeInApp` şu anda kanal kimliğiyle `/embed/live_stream?channel=...` URL'sini yüklemektedir.
+- Manifest uygulama düzeyinde hardware acceleration etkin; WebView'e ayrıca HARDWARE layer atanıyor. Bu nedenle rastgele software rendering'e geçilmeyecek.
+- WebView `videoFrame` içine index 0 ile ekleniyor ve Media3 PlayerView GONE yapılıyor. Katman sıralaması, SurfaceView/overlay etkileşimi ve gerçek cihaz davranışı ayrıca incelenmeli.
+- Mevcut WebChromeClient konsol mesajlarını kaydediyor; sayfa hatası ve renderer kapanması callback'leri mevcut. Ancak video frame ilerlemesini doğrulayan IFrame player-state/oynatıcı tanısı henüz yok.
+- Yalnızca URL'yi değiştirmek kök neden çözümü sayılmayacak. Standart video ID embed yolu, canlı yayın ID çözümlemesi, WebView video katmanı ve kanal değişiminde temizlik birlikte değerlendirilecek.
+- TLC ve DMAX ilk kabul testleri olacak. Sesin gelmesi tek başına başarı değildir; hareketli görüntü + ses, Back ile çıkış, eski sesin durması ve sonraki kanala geçiş ayrı ayrı doğrulanmalı.
+- Fiziksel Android cihaz testi yapılmadı; YouTube sorunu çözülmüş değildir.
