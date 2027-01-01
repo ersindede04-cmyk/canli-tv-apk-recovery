@@ -471,3 +471,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - APK artifact ID 18379393245; SHA-256 ec7b4e6b9f9bb02849b134390d3e069527553459955087645673fa3f41244e75; extracted APK is 4,928,947 bytes.
 - Static route checks and logo asset audit passed. Stream audit run 53084006866 was still in progress.
 - Next: user installs this APK and reports whether CNN Türk and Sözcü TV play both picture and sound. Do not claim the bug is resolved until that device test is positive.
+
+
+## 2027-01-01 — YouTube channel drawer behavior update
+- User clarified that the channel menu should open on demand and automatically hide again after a short idle period.
+- The YouTube player now retains a small left-side channel drawer handle while other app chrome remains hidden. Opening it displays the channel list; idle timeout is 8 seconds, reset by touch/scroll and D-pad focus movement. Selecting a channel hides the drawer and switches playback.
+- Source commits: e252ffcae204f105e124a394bb481e6c66bf7969, 939560bf8cef45d548ea7d40ef10cd820d5ac256.
+- Build version is 1.8.41 / code 65. Check GitHub Actions and artifact; device testing remains required.
