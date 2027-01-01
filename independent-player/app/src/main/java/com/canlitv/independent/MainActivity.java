@@ -255,6 +255,21 @@ public class MainActivity extends Activity {
                     || key == android.view.KeyEvent.KEYCODE_DPAD_CENTER) {
                 remoteNavigationActive = true;
             }
+            // Bazı Android TV Box kumandaları OK tuşunu standart View
+            // click mekanizmasına iletmiyor. Odaktaki kanal satırını açıkça
+            // tıklatarak DPAD_CENTER / ENTER / NUMPAD_ENTER / BUTTON_A
+            // tuşlarının kanal açmasını garanti altına al.
+            if ((key == android.view.KeyEvent.KEYCODE_DPAD_CENTER
+                    || key == android.view.KeyEvent.KEYCODE_ENTER
+                    || key == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
+                    || key == android.view.KeyEvent.KEYCODE_BUTTON_A)
+                    && focusedForCategory != null
+                    && channelItems != null
+                    && focusedForCategory.getParent() == channelItems
+                    && focusedForCategory.getTag() instanceof Integer) {
+                focusedForCategory.performClick();
+                return true;
+            }
             // Sayı tuşları: 12 girildiğinde 12. kanal açılır. Tek haneli giriş
             // 1,2 saniye sonra tamamlanır; çok haneli girişte süre her basışta yenilenir.
             if (key >= android.view.KeyEvent.KEYCODE_0 && key <= android.view.KeyEvent.KEYCODE_9) {
