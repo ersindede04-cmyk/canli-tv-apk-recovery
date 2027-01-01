@@ -508,3 +508,9 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 
 
 - Further exact logo sources added for TRT Diyanet Çocuk, Hunat TV, Kay TV and Sun RTV. TJK TV and TJK TV 2 are now separate switch cases so the audit parser can detect both. Deniz Postası TV, ERTV, Ton TV and TV41 remain initials fallback pending verified artwork.
+
+## 2027-01-01 — Fullscreen category drawer regression correction
+- User feedback: the category strip permanently appearing across the top during fullscreen was less suitable than the previous hidden-tab/drawer behavior. Preserve the hidden drawer and adapt it to tablet touch and Android TV Box remote navigation.
+- Source commit `d3eb551336b3f57231ae02e28cd16d78455d30bf`: entering fullscreen now collapses the category accordion; categoryHorizontalScroll stays inside the channel drawer rather than being reparented over videoFrame; categoryAccordionHeader remains available in the drawer. Opening the hidden drawer no longer forces the category strip visible; TV/remote focus starts at the category header so DPAD_DOWN opens it, then LEFT/RIGHT moves across categories and DOWN enters channel rows.
+- This is a source-code correction only. No build or physical-device verification yet. Check touch access to the category header, TV D-pad focus/Back, landscape/tablet and overscan before marking complete.
+- The APK workflow run `53080440323` was triggered for parent source `99a14fa774c99d8db560655555e01b34529bb71e`, so its artifact will NOT contain this correction. Do not present that artifact as containing commit `d3eb551`.
