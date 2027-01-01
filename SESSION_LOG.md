@@ -485,3 +485,12 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - YouTube WebView ana sayfa HTTP hataları ve SSL hataları ayrı ayrı loglanıyor; SSL hatasında bağlantı iptal ediliyor. Bu teşhis desteğidir, oynatma düzeltmesi değildir.
 - Kaynak commit: `bfdc62f0ba44470346fce0fa41a5b24b5ba60e60`.
 - Henüz APK build, otomatik Android compile veya gerçek cihaz testi yok. Altı YouTube kanalında siyah ekran/ses var sorunu çözülmüş sayılmaz.
+
+
+## 2027-01-01 — Logo yükleme ve simge tabanlı kontrol düzenlemesi
+- Kullanıcı video incelemesinde eksik görünen kanal logolarının tamamlanmasını ve kırmızı geniş tam ekran çıkış butonunun profesyonel simgeye dönüştürülmesini onayladı.
+- M3U'da 100 kanalın tamamında tvg-logo alanı bulunduğu doğrulandı. Bu yalnızca alanların varlığını gösterir; URL erişilebilirliği ve logonun doğru kanala ait olması ayrıca doğrulanmalı.
+- MainActivity.java: logo yükleme hatalarında en fazla üç deneme; başarıda önbelleğe alma, kalıcı başarısızlıkta fallback; log kaydı eklendi.
+- Tam ekran butonu metinli kırmızı geniş butondan kompakt koyu simge kontrolüne çevrildi; tam ekran durumunda simge/açıklama değişir.
+- Üst çubuk ve ana ekrandaki güç kontrolleri koyu premium yüzey ve turkuaz kenarla sadeleştirildi; çıkış onay diyaloğu korundu.
+- Kaynak commit: 79a2cd4. APK build ve fiziksel cihaz testi henüz doğrulanmadı.
