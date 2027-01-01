@@ -779,10 +779,10 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 
 
 ## 2027-01-01 — Açılış / karşılama ekranı tasarım düzeltmesi
-- [ ] Uygulama ilk açıldığında görünen UMUT TV karşılama ekranını yeniden tasarla: uygulama simgesi ile UMUT TV logosu/yazısı üst üste binmeyecek; tek, dengeli bir marka kompozisyonu oluşturulacak.
-- [ ] Logo ve uygulama adı için ayrı yerleşim alanı, doğru ölçek/oran, yeterli boşluk ve merkez hizası kullanılacak; küçük telefon, tablet ve Android TV Box ekranlarında taşma/çakışma kontrol edilecek.
-- [ ] Açılış ekranı premium krom-metal arayüz diliyle uyumlu, sade ve profesyonel olacak; mevcut açılış süresi ve uygulama başlatma akışı korunacak.
-- [ ] Uygulama simgesi, splash/launch ekranı ve ilk açılan ana ekranın marka öğeleri ayrı ayrı kontrol edilecek; gerçek cihaz ekran görüntüsüyle doğrulanacak.
+- [x] Uygulama ilk açıldığında görünen UMUT TV karşılama ekranı yeniden tasarlandı: TV/play simgesi ve UMUT TV wordmark ayrı dikey alanlara alındı.
+- [x] Logo ve uygulama adı için ayrı yerleşim alanı, boşluk ve merkez hizası; kısa kenara göre responsive ölçek eklendi. Gerçek cihaz testi ayrıca açık.
+- [x] Açılış ekranı sade premium koyu/metal görünümle yenilendi; 1,7 saniyelik açılış ve mevcut başlatma akışı korundu.
+- [ ] Uygulama simgesi, splash/launch ekranı ve ilk açılan ana ekranın marka öğeleri gerçek cihaz ekran görüntüsüyle doğrulanacak.
 
 
 ## 2027-01-01 — Splash / logo ayrıştırma ve otomatik logo denetimi
@@ -792,3 +792,8 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Kaynak/workflow commit: beklenen.
 - [ ] Workflow sonucu ve logo raporu incelenmeli; URL doğrulaması doğru logo görseli olduğunu tek başına kanıtlamaz.
 - [ ] Gerçek telefon/tablet/Android TV Box ekran görüntüsüyle açılış tasarımı doğrulanmalı.
+
+
+## 2027-01-01 — DMAX / TLC logo tamamlaması
+- [x] YouTube-only olarak eklenen DMAX ve TLC kanallarına da kanal logosu eşleştirmesi eklendi (tv-logo/tv-logos Türkiye varlıkları).
+- [ ] Logo audit raporunda bu iki URL'nin HTTP/MIME/görsel baytlarını doğrula; doğru kanal görselini gözle kontrol et.

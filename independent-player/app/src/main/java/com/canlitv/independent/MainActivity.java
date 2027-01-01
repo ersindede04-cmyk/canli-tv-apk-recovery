@@ -1743,6 +1743,8 @@ public class MainActivity extends Activity {
     private String channelLogoForName(String channelName) {
         String key = normalizeChannelName(channelName);
         switch (key) {
+            case "dmax": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/dmax-tr.png";
+            case "tlc": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/tlc-tr.png";
             case "trt1": return "https://assets.tvcdn.net/1045ea2f-2453-451d-a55f-ba17539641dd.png";
             case "trt2": return "https://assets.tvcdn.net/7bab6062-acec-4452-a419-345ab95f24e9.png";
             case "now": return "https://assets.tvcdn.net/80eb8816-1855-41f5-9002-7a05cc93fe4f.png";

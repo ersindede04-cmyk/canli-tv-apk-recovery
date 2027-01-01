@@ -561,3 +561,8 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - `SplashView` yeniden ölçeklendi: simge ve wordmark artık ayrı dikey bölgelerde; ölçüler kısa ekran kenarına göre ayarlanıyor, slogan ve alt çizgi de buna göre konumlanıyor.
 - `.github/workflows/stream-audit.yml` içine `audit-logos.mjs` çağrısı ve logo raporu artifact yüklemesi eklendi.
 - Gerçek cihaz görsel testi ve audit sonuçları bekleniyor.
+
+
+## 2027-01-01 — DMAX / TLC logo eşleştirmeleri
+- `channelLogoForName()` içine DMAX ve TLC Türkiye logo URL'leri eklendi; YouTube-only kanalların kanal listesi/OSD logo alanı artık boş kalmamalı.
+- Gerçek URL audit ve görsel kimlik kontrolü bekliyor.

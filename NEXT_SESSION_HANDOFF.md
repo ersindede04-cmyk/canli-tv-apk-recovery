@@ -493,3 +493,6 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Stream audit workflow now also executes the logo URL/MIME/image-byte audit and uploads its JSON/CSV/Markdown report.
 - After CI, inspect logo failures and fix remaining mappings; run final APK workflow once after all source changes are settled. Verify package/version, SHA-256 and artifact download.
 - Physical device YouTube six-channel audio/video and remote-control regression testing remains unverified.
+
+
+- DMAX and TLC now have explicit `channelLogoForName()` mappings to Turkey logo assets; logo URL audit still needs to verify availability and visual identity.
