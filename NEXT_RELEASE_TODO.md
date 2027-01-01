@@ -90,3 +90,14 @@
 - [ ] Android 9 üzerinde Activity/Window lifecycle, kumanda tuş tekrarı, heap kullanımı, UI thread süreleri ve ExoPlayer kaynak bırakma davranışı cihaz loglarıyla test edilecek.
 - [ ] Logo indirme ve EPG/ağ işlemleri UI thread dışında kalacak; görünür alan dışındaki logo istekleri sınırlandırılacak.
 - [ ] Gerçek X96 Max cihaz testi yapılmadan kararlılık tamamlandı olarak işaretlenmeyecek.
+
+
+## 1.8.76 — kişisel Haber/Ulusal sıralaması ve hafif kategori filtresi (2027-01-02)
+
+- [x] Ulusal/Haber kanal listesi önce kategori üyeliğine göre filtreleniyor; kategori dışı tüm katalog sıralama karşılaştırmalarına sokulmuyor.
+- [x] Kullanıcının Kanal Yönetimi'nde kaydettiği `channel_order` sırası Ulusal/Haber içinde öncelikli; kişisel sırada bulunmayan yeni kanallar sabit kategori sırasına göre sona ekleniyor.
+- [x] Varsayılan Ulusal/Haber sıra haritaları tek sefer hazırlanıyor; her karşılaştırmada 18/27 kanal adını yeniden normalize etme döngüsü kaldırıldı.
+- [x] Kategori üyeliği ve sıralama birbirinden ayrıldı; filtrelenmiş görünür sıra render batch'lerine tek kaynak olarak veriliyor, batch içinde aynı kategori/favori/arama filtreleri yeniden çalıştırılmıyor.
+- [x] Kategori geçişinde sayaç, render için hazırlanan aynı görünür liste uzunluğunu kullanıyor; gereksiz tekrar liste hesaplaması azaltıldı.
+- [ ] Gerçek X96 Max cihazında Ulusal/Haber açılış, kişisel sıralama, kanal geçişi ve Müzik/Belgesel/Spor/Çizgi Film regresyon testleri yapılacak.
+- [ ] Gerçek cihaz çökme kaydı ve UI takılma süresi görülmeden kök neden kesinleşmiş veya kararlılık tamamlanmış sayılmayacak.
