@@ -1,4 +1,4 @@
-// Build target: 1.8.74; safe progressive category batches and stale render invalidation.
+// Build target: 1.8.75; Android 9 TV Box startup and category rendering stabilization.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,8 +7,8 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 98
-        versionName '1.8.74'
+        versionCode 99
+        versionName '1.8.75'
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
