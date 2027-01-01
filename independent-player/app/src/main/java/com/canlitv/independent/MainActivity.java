@@ -62,6 +62,8 @@ public class MainActivity extends Activity {
     private static final String DEFAULT_PLAYLIST_URL = "builtin://channels-tr.m3u";
     private static final String REMOTE_SOURCE_URL = "https://raw.githubusercontent.com/alpayaydemir-ui/tv-kanal-listesi/main/turkiye-ucretsiz.m3u";
     private boolean repairingPlayback = false;
+    // Art arda kanal geçişlerinde eski yayınların hata/kurtarma callback'lerini geçersiz kılar.
+    private long playbackGeneration = 0L;
     private final Handler controlsHandler = new Handler();
     private Runnable hidePlayerOverlays;
 
@@ -2429,56 +2431,68 @@ public class MainActivity extends Activity {
 
     private void repairCurrentChannel() {
         if (repairingPlayback || selectedChannel < 0 || selectedChannel >= channels.size()) return;
+        final long generation = playbackGeneration;
         final int index = selectedChannel;
         final Channel current = channels.get(index);
         final StreamVariant[] youtubeFallback = new StreamVariant[1];
+        // Bu kurtarma denemesinin URL geçmişi, kullanıcı yeni kanala geçtiğinde temizlenen
+        // ortak kümeye bağlı olmamalı; her deneme kendi yerel kümesini kullanır.
+        final Set<String> attemptedForRepair = new HashSet<>();
+        if (current.url != null) attemptedForRepair.add(current.url);
         repairingPlayback = true;
-        runOnUiThread(() -> status.setText(current.name + " yayını açılamadı. Kayıtlı alternatifler deneniyor..."));
+        status.setText(current.name + " yayını açılamadı. Kayıtlı alternatifler deneniyor...");
         io.execute(() -> {
             String replacement = null;
-            // Önce aynı kanala ait HLS/CDN alternatiflerini sırayla dene.
             for (StreamVariant variant : current.variants) {
+                if (generation != playbackGeneration) return;
                 if (variant == null || variant.url == null || variant.url.isEmpty()) continue;
                 if (variant.youtube) {
                     if (youtubeFallback[0] == null) youtubeFallback[0] = variant;
                     continue;
                 }
-                if (attemptedPlaybackUrls.add(variant.url)) {
+                if (attemptedForRepair.add(variant.url)) {
                     replacement = variant.url;
                     break;
                 }
             }
-            // Yerel alternatif kalmadıysa uzaktaki açık kaynak listesini kontrol et.
-            if (replacement == null) {
+            if (replacement == null && generation == playbackGeneration) {
                 try {
                     String key = normalizeChannelName(current.name);
                     for (Channel candidate : fetchRemoteCandidates()) {
+                        if (generation != playbackGeneration) return;
                         if (key.equals(normalizeChannelName(candidate.name))
                                 && candidate.url != null && !candidate.url.isEmpty()
-                                && attemptedPlaybackUrls.add(candidate.url)) {
+                                && attemptedForRepair.add(candidate.url)) {
                             replacement = candidate.url;
                             break;
                         }
                     }
-                } catch (Exception ignored) { }
+                } catch (Exception error) {
+                    android.util.Log.w("CanliTV", "Alternative stream lookup failed", error);
+                }
             }
             final String newUrl = replacement;
             runOnUiThread(() -> {
+                // Eski kanalın gecikmiş kurtarma işlemi yeni seçilen kanala dokunamaz.
+                if (generation != playbackGeneration || isFinishing() || isDestroyed()) return;
                 repairingPlayback = false;
+                if (player == null) return;
                 if (newUrl != null && index < channels.size() && channels.get(index) == current) {
                     current.url = newUrl;
+                    attemptedPlaybackUrls.add(newUrl);
                     prefs.edit().putString("link_" + normalizeChannelName(current.name), newUrl).apply();
                     status.setText(current.name + " için alternatif bulundu, tekrar deneniyor...");
                     player.setMediaItem(MediaItem.fromUri(newUrl));
                     player.prepare();
                     player.play();
-                } else if (youtubeFallback[0] != null) {
+                } else if (youtubeFallback[0] != null && index == selectedChannel && channels.get(index) == current) {
                     StreamVariant fallback = youtubeFallback[0];
                     status.setText(current.name + " için HLS alternatifi bulunamadı; resmî YouTube yayını hazır.");
                     new AlertDialog.Builder(this)
                         .setTitle(current.name + " · alternatif yayın")
                         .setMessage("Doğrudan oynatılabilir başka bir M3U/HLS adresi bulunamadı. Resmî YouTube canlı yayınına geçmek ister misiniz?")
                         .setPositiveButton("Uygulama içinde aç", (dialog, which) -> {
+                            if (generation != playbackGeneration) return;
                             if (!playYouTubeInApp(current.name, fallback.url)) {
                                 status.setText("YouTube yayını uygulama içinde başlatılamadı.");
                             }
@@ -4117,6 +4131,9 @@ public class MainActivity extends Activity {
     private void play(int index) {
         if (index < 0 || index >= channels.size()) return;
         Channel channel = channels.get(index);
+        // Her kumanda geçişi yeni bir oynatma oturumu başlatır; önceki hata kurtarma
+        // işlemlerinin geç gelen sonuçları bu oturumu değiştiremez.
+        playbackGeneration++;
         selectedChannel = index;
         repairingPlayback = false;
         attemptedPlaybackUrls.clear();
@@ -4138,15 +4155,10 @@ public class MainActivity extends Activity {
         stopYouTubeWebView();
         try {
             if (player == null) throw new IllegalStateException("Oynatıcı hazır değil.");
-            player.stop();
-            player.clearMediaItems();
-            player.setTrackSelectionParameters(
-                player.getTrackSelectionParameters().buildUpon()
-                    .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
-                    .setMaxVideoSize(Integer.MAX_VALUE, Integer.MAX_VALUE)
-                    .build());
-            qualityButton.setText("⚙  " + qualityName(preferredVideoHeight()));
+            // setMediaItem mevcut öğeyi tek işlemde değiştirir. Ayrı stop/clear çağrıları
+            // hızlı D-pad geçişlerinde gereksiz oynatıcı durum geçişleri oluşturuyordu.
             player.setMediaItem(MediaItem.fromUri(channel.url));
+            qualityButton.setText("⚙  " + qualityName(preferredVideoHeight()));
             player.prepare();
             player.play();
             showPlayerOverlays();
