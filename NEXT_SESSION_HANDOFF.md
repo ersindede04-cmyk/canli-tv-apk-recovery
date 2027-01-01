@@ -538,3 +538,9 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - User retested the two channels shown in the latest screenshots: tapping the player causes the device/player to rotate to landscape and both channels otherwise work. Therefore do NOT classify these channels as playback failures or broken sources.
 - Remaining issue is minor fullscreen/video scaling or aspect-fit behavior after rotation. Keep the focus on sizing/layout in landscape, not replacing the stream source or changing channel routing unless later evidence requires it.
 - Rotation control is now reported as working on tap for these two channels; earlier observation that rotation buttons did not work should be treated as superseded for this retest. Still verify app orientation buttons and WebView layout across phone/tablet/TV Box separately.
+
+## 2027-01-01 — Scope narrowed to CNN Türk and Sözcü TV
+- User confirmed remaining playback failures are only CNN Türk and Sözcü TV. TVNET and likely Akit TV work and rotate to landscape; their only remaining issue is minor scaling. TLC and DMAX also work; retain their existing playback route.
+- Current `MainActivity.java` already routes Sözcü TV to `https://www.szctv.com.tr/canli-yayin-izle` and CNN Türk to `https://video.cnnturk.com/canli-yayin` (source commit `e72ceea`). Sözcü's official page is confirmed to contain a YouTube player; its current page exposes an embed link. Do not replace this with a guessed static video ID because live video IDs can change. CNN direct page was not accessible to the web inspection tool; keep the official URL as an unverified route until on-device testing.
+- Immediate work scope: diagnose/fix only CNN Türk and Sözcü TV playback; do not disturb working DMAX, TLC, TVNET, Akit TV. After they play, return to the separate minor landscape scaling work.
+- No new APK has yet been built from current HEAD. Physical-device confirmation remains outstanding.
