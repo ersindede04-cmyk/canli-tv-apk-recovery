@@ -1371,6 +1371,7 @@ public class MainActivity extends Activity {
     }
 
     private void renderQuickSelectionOnly(int index) {
+        if (channelItems == null) return;
         for (int i=0;i<channelItems.getChildCount();i++) {
             View v=channelItems.getChildAt(i);
             if (!(v instanceof LinearLayout) || !(v.getTag() instanceof Integer)) continue;
@@ -1572,14 +1573,16 @@ public class MainActivity extends Activity {
             overlayPanel.setFocusable(false);
             channelScroll.setFocusable(false);
             if (channelItems.getChildCount() > 0) {
-                channelItems.getChildAt(0).post(() -> {
-                    if (selectedChannel >= 0 && selectedChannel < channelItems.getChildCount()) {
-                        channelItems.getChildAt(selectedChannel).requestFocus();
-                    } else {
-                        for (int i=0;i<channelItems.getChildCount();i++) {
-                            View item=channelItems.getChildAt(i);
-                            if (item.isFocusable()) { item.requestFocus(); break; }
-                        }
+                channelItems.post(() -> {
+                    // selectedChannel, kanallar dizisinin indeksidir; başlık
+                    // satırları nedeniyle channelItems çocuk indeksiyle aynı değildir.
+                    View selectedRow = findChannelRow(selectedChannel);
+                    if (selectedRow != null && selectedRow.isShown() && selectedRow.isFocusable()
+                            && selectedRow.requestFocus()) return;
+                    for (int i=0;i<channelItems.getChildCount();i++) {
+                        View item=channelItems.getChildAt(i);
+                        if (item.getTag() instanceof Integer && item.isShown() && item.isFocusable()
+                                && item.requestFocus()) break;
                     }
                 });
             }
@@ -4343,7 +4346,10 @@ public class MainActivity extends Activity {
         repairingPlayback = false;
         attemptedPlaybackUrls.clear();
         if (channel.url != null) attemptedPlaybackUrls.add(channel.url);
-        renderChannels();
+        // Kanal geçişinde 100+ satırı ve logoları yeniden üretme; yalnızca
+        // mevcut satırların seçili durumunu güncelle. Bu, özellikle düşük
+        // güçlü Android TV kutularında ana iş parçacığı yükünü azaltır.
+        renderQuickSelectionOnly(index);
         updateNowPlayingForChannel(channel);
         showChannelLogoOverlay(channel);
         status.setText("Yayın açılıyor...");
