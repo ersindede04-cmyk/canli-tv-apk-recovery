@@ -418,3 +418,11 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Başka kanalların kaynakları değiştirilmedi. YouTube kanal kimlikleri, YouTube WebView oynatma akışı ve diğer altı kanal dışı YouTube alternatifleri korunuyor.
 - Commit: `8c0f89a` (Java) ve `ae78afb` (M3U).
 - Henüz APK derlenmedi ve cihazda test edilmedi. Altı kanal YouTube-only kabulü ve gerçek oynatma ayrı doğrulanacak.
+
+
+## 2027-01-01 — Eksiklerin toplu kaydı ve hesap değişiminde devam noktası
+- Kullanıcının geri bildirimi: Ulusal ve Haber kanal sıralamaları hâlâ istenen sırada değil; premium krom-metal arayüz hedefi karşılanmadı; önceki görsel değişiklikler küçük rötuş düzeyinde kaldı.
+- MainActivity.java incelendi. applyUserChannelPreferences() genel kategori grubu sırası ve genel channel_order kaydını kullanıyor; renderChannels() kategori filtresini daha sonra uygulıyor. Ulusal/Haber için bağımsız kesin sıralama karşılaştırıcısı bulunmadığından kaydedilmiş sıra kullanıcı talebini garanti etmiyor.
+- PROJECT_TODO.md içine iki kesin kanal listesi, sıralama kök nedeni ve çözüm şartları; premium arayüz, tablet/TV Box tam ekran kategori şeridi, YouTube siyah ekran, altı kanal HLS build doğrulaması, kanal yönetimi, cihaz regresyonları ve teslimat disiplini eklendi.
+- NEXT_SESSION_HANDOFF.md içine hesap değişiminde kullanılacak eksiksiz devam komutu eklendi.
+- Bu oturumda kaynak kodunda işlevsel değişiklik yapılmadı ve yeni APK build başlatılmadı. Bu commit yalnızca dokümantasyon/iş takibi içindir.
