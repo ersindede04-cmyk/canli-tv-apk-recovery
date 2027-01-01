@@ -739,3 +739,12 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Kaynak commit: `71420797e892c36a830158845baa7c119096d7ab`.
 - [ ] Ana ekran/oynatıcı gerçek ekran görüntüsü karşılaştırması, küçük ekran taşma testi ve tablet/TV Box odak görünümü.
 - [ ] Kanal satırları, seçili kanal çerçevesi, oynatıcı alt kontrolleri ve tam ekran OSD'yi aynı krom-metal tasarım sistemine dahil et. Mevcut faz yalnız ilk tutarlı yüzey grubudur; premium arayüz tamamlanmadı.
+
+
+## 2027-01-01 — Premium krom-metal arayüz fazı 2
+- [x] Çözünürlük ve tam ekran kontrolleri ortak metalik yüzey sistemine geçirildi.
+- [x] Şimdi yayında şeridi ve kanal değişim OSD kartı metalik yüzeyle birleştirildi.
+- [x] Kanal satırları dört tonlu çelik/lacivert geçişe, seçili satırlar turkuaz-metal kenar vurgusuna geçirildi; logo plakaları da aynı yüzey dilini kullanıyor.
+- Kaynak commit: `8184b6306b81f04656cdd00df04d8e27a5810705`.
+- [ ] Ana ekranın tablet/TV Box geniş görünümünde kart ölçüleri, satır boşlukları ve kontrast gözle kontrol edilmeli.
+- [ ] Oynatıcı katmanları ve tam ekran OSD'si gerçek cihazda doğrulanmalı; premium tasarım tamamlandı işareti için ekran görüntüsü incelemesi gerekiyor.
