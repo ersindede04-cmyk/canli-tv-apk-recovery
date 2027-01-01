@@ -459,20 +459,18 @@ public class MainActivity extends Activity {
         fullscreenButton.setOnClickListener(v -> { showPlayerOverlays(); toggleFullscreen(); });
 
         orientationButton = new TextView(this);
-        orientationButton.setText("⤢");
-        orientationButton.setContentDescription("Ekranı döndür");
-        orientationButton.setTextColor(Color.WHITE);
-        orientationButton.setTextSize(11);
-        orientationButton.setTypeface(Typeface.DEFAULT_BOLD);
+        orientationButton.setText("▭");
+        orientationButton.setContentDescription("Yatay ekrana geç");
+        orientationButton.setTextColor(0xFFF2FBFF);
+        orientationButton.setTextSize(23);
+        orientationButton.setTypeface(Typeface.create("sans-serif-medium",Typeface.BOLD));
         orientationButton.setGravity(Gravity.CENTER);
-        orientationButton.setPadding(dp(8),dp(6),dp(8),dp(6));
-        GradientDrawable orientationBg = new GradientDrawable();
-        orientationBg.setColor(0xB826384D);
-        orientationBg.setCornerRadius(dp(10));
-        orientationBg.setStroke(dp(1),0xAA65DAD2);
-        orientationButton.setBackground(orientationBg);
-        FrameLayout.LayoutParams orientationLp = new FrameLayout.LayoutParams(-2,dp(40),Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        orientationLp.setMargins(0,0,dp(8),0);
+        orientationButton.setPadding(dp(7),dp(5),dp(7),dp(5));
+        orientationButton.setBackground(createPremiumEdgeControlBackground(false));
+        orientationButton.setElevation(dp(10));
+        orientationButton.setMinWidth(dp(52));
+        FrameLayout.LayoutParams orientationLp = new FrameLayout.LayoutParams(dp(52),dp(66),Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        orientationLp.setMargins(0,0,dp(7),0);
         orientationButton.setFocusable(true);
         orientationButton.setFocusableInTouchMode(false);
         videoFrame.addView(orientationButton,orientationLp);
@@ -483,7 +481,10 @@ public class MainActivity extends Activity {
             int requested = manualLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
             setRequestedOrientation(requested);
-            orientationButton.setText(manualLandscape ? "⤡" : "⤢");
+            orientationButton.setText(manualLandscape ? "▯" : "▭");
+            orientationButton.setContentDescription(manualLandscape ? "Dikey ekrana geç" : "Yatay ekrana geç");
+            orientationButton.animate().scaleX(0.92f).scaleY(0.92f).setDuration(75)
+                .withEndAction(() -> orientationButton.animate().scaleX(1f).scaleY(1f).setDuration(110).start()).start();
         });
 
         overlayPanel = new LinearLayout(this);
@@ -691,16 +692,17 @@ public class MainActivity extends Activity {
 
         // Yatay player görünümünde kanal panelini gizleyen, kenardan tekrar açan tutamak.
         channelEdgeToggle = new TextView(this);
-        channelEdgeToggle.setText("☰");
-        channelEdgeToggle.setTextColor(Color.WHITE);
-        channelEdgeToggle.setTextSize(19);
+        channelEdgeToggle.setText("▤");
+        channelEdgeToggle.setTextColor(0xFFF3FCFF);
+        channelEdgeToggle.setTextSize(22);
+        channelEdgeToggle.setTypeface(Typeface.create("sans-serif-medium",Typeface.BOLD));
         channelEdgeToggle.setGravity(Gravity.CENTER);
-        channelEdgeToggle.setBackground(rounded(0xCC087F8C,dp(12)));
-        channelEdgeToggle.setElevation(dp(8));
-        FrameLayout.LayoutParams edgeLp = new FrameLayout.LayoutParams(dp(46),dp(112),Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        channelEdgeToggle.setBackground(createPremiumEdgeControlBackground(true));
+        channelEdgeToggle.setElevation(dp(10));
+        FrameLayout.LayoutParams edgeLp = new FrameLayout.LayoutParams(dp(54),dp(124),Gravity.LEFT | Gravity.CENTER_VERTICAL);
         edgeLp.setMargins(0,0,0,0);
         videoFrame.addView(channelEdgeToggle,edgeLp);
-        channelEdgeToggle.setContentDescription("Kategorileri açmak için sol kenar menüsünü aç");
+        channelEdgeToggle.setContentDescription("Tam ekran kanal listesini aç");
         channelEdgeToggle.setFocusable(true);
         channelEdgeToggle.setFocusableInTouchMode(false);
         channelEdgeToggle.setOnTouchListener((v, event) -> {
@@ -732,14 +734,16 @@ public class MainActivity extends Activity {
                     quickChannelHoldTriggered = true;
                     showQuickChannelOverlay();
                 }
-                channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
+                channelEdgeToggle.setText(overlayVisible ? "‹" : "▤");
+            channelEdgeToggle.setContentDescription(overlayVisible ? "Kanal panelini kapat" : "Kanal panelini aç");
                 channelEdgeToggle.bringToFront();
                 return;
             }
             overlayVisible = !overlayVisible;
             overlayPanel.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
             channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
-            channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
+            channelEdgeToggle.setText(overlayVisible ? "‹" : "▤");
+            channelEdgeToggle.setContentDescription(overlayVisible ? "Kanal panelini kapat" : "Kanal panelini aç");
         });
 
         contentLayout = new LinearLayout(this);
@@ -923,10 +927,12 @@ public class MainActivity extends Activity {
             c.drawText("TV",brandLeft+p.measureText("UMUT "),textY,p); p.setShader(null);
             p.clearShadowLayer();
             p.setTextAlign(Paint.Align.CENTER);
-            p.setTextSize(w*.025f); p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));
-            p.setColor(0xFFB8C5D1); c.drawText("TÜRKİYE’NİN DİJİTAL EKRANI",cx,textY+h*.035f,p);
-            p.setStrokeWidth(w*.004f); p.setShader(new LinearGradient(w*.20f,0,w*.80f,0,new int[]{0x0038E5F0,0xFF49E8F0,0x0038E5F0},null,Shader.TileMode.CLAMP));
-            c.drawLine(w*.20f,textY+h*.055f,w*.80f,textY+h*.055f,p); p.setShader(null);
+            p.setTextSize(w*.034f); p.setTypeface(Typeface.create("sans-serif-medium",Typeface.BOLD));
+            p.setShadowLayer(w*.012f,0,w*.003f,0x8840D9F0);
+            p.setColor(0xFFE5F3FA); c.drawText("TÜRKİYE’NİN DİJİTAL EKRANI",cx,textY+h*.035f,p);
+            p.clearShadowLayer();
+            p.setStrokeWidth(w*.005f); p.setShader(new LinearGradient(w*.16f,0,w*.84f,0,new int[]{0x0038E5F0,0xFF4DEBF2,0xFFB8F8FF,0xFF4DEBF2,0x0038E5F0},null,Shader.TileMode.CLAMP));
+            c.drawLine(w*.16f,textY+h*.055f,w*.84f,textY+h*.055f,p); p.setShader(null);
             // Alt kenar ışık şeridi
             Path lower=new Path(); lower.moveTo(0,h*.94f); lower.cubicTo(w*.32f,h*.88f,w*.65f,h*.98f,w,h*.90f); lower.lineTo(w,h); lower.lineTo(0,h); lower.close();
             p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0,h*.9f,w,h,0x00005BFF,0xFF06347D,Shader.TileMode.CLAMP)); c.drawPath(lower,p); p.setShader(null);
@@ -996,6 +1002,7 @@ public class MainActivity extends Activity {
         updateCategoryAccordionVisibility();
         if (channelEdgeToggle != null) {
             channelEdgeToggle.setText("‹");
+            channelEdgeToggle.setContentDescription("Kanal panelini kapat");
             channelEdgeToggle.bringToFront();
         }
         if ((tvLayoutActive || remoteNavigationActive) && categoryStrip != null && categoryStrip.getChildCount() > 0) {
@@ -1059,7 +1066,10 @@ public class MainActivity extends Activity {
         }
         overlayVisible=false;
         quickChannelHoldTriggered = false;
-        if (channelEdgeToggle != null) channelEdgeToggle.setText("☰");
+        if (channelEdgeToggle != null) {
+            channelEdgeToggle.setText("▤");
+            channelEdgeToggle.setContentDescription("Kanal panelini aç");
+        }
     }
 
     private void toggleFullscreen() {
@@ -1125,7 +1135,8 @@ public class MainActivity extends Activity {
             quickChannelHoldTriggered = false;
             if (channelEdgeToggle != null) {
                 channelEdgeToggle.setVisibility(View.VISIBLE);
-                channelEdgeToggle.setText("☰");
+                channelEdgeToggle.setText("▤");
+                channelEdgeToggle.setContentDescription("Tam ekran kanal listesini aç");
                 FrameLayout.LayoutParams edge = (FrameLayout.LayoutParams) channelEdgeToggle.getLayoutParams();
                 edge.gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
                 edge.setMargins(0,0,0,0);
@@ -1222,7 +1233,8 @@ public class MainActivity extends Activity {
             channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
             if (channelEdgeToggle != null) {
                 channelEdgeToggle.setVisibility(View.VISIBLE);
-                channelEdgeToggle.setText(overlayVisible ? "‹" : "☰");
+                channelEdgeToggle.setText(overlayVisible ? "‹" : "▤");
+            channelEdgeToggle.setContentDescription(overlayVisible ? "Kanal panelini kapat" : "Kanal panelini aç");
                 FrameLayout.LayoutParams edge = (FrameLayout.LayoutParams) channelEdgeToggle.getLayoutParams();
                 edge.gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
                 edge.setMargins(0,0,dp(8),0);
@@ -1250,6 +1262,29 @@ public class MainActivity extends Activity {
     @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         contentLayout.post(this::adaptResponsiveLayout);
+    }
+
+    private android.graphics.drawable.Drawable createPremiumEdgeControlBackground(boolean channelControl) {
+        android.graphics.drawable.GradientDrawable normal = new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            channelControl ? new int[]{0xE61A5266,0xD90B263A} : new int[]{0xE62B4055,0xD9112234});
+        normal.setCornerRadius(dp(15));
+        normal.setStroke(dp(1), channelControl ? 0xAA62E8F0 : 0x9976C9E2);
+        android.graphics.drawable.GradientDrawable pressed = new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{0xF02B91A5,0xE91B4D70});
+        pressed.setCornerRadius(dp(15));
+        pressed.setStroke(dp(2),0xFF9AF7FF);
+        android.graphics.drawable.GradientDrawable focused = new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{0xEF246D82,0xE51B3C59});
+        focused.setCornerRadius(dp(15));
+        focused.setStroke(dp(2),0xFFB2F8FF);
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed},pressed);
+        states.addState(new int[]{android.R.attr.state_focused},focused);
+        states.addState(new int[]{},normal);
+        return states;
     }
 
     private GradientDrawable rounded(int color, int radiusDp) {
