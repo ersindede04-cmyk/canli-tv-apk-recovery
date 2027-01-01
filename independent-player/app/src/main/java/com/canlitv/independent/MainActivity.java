@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
     private DefaultTrackSelector trackSelector;
     private PlayerView playerView;
     private WebView youtubeWebView;
+    private boolean youtubePlaybackActive = false;
     private LinearLayout channelItems, overlayPanel, rootLayout, contentLayout;
     private FrameLayout videoFrame;
     private View titleView, playlistEntry, statusView, nowPlayingView;
@@ -1305,8 +1306,15 @@ public class MainActivity extends Activity {
                 channelEdgeToggle.setLayoutParams(edge);
                 channelEdgeToggle.bringToFront();
             }
-            if (screenModeButton != null) screenModeButton.setVisibility(View.VISIBLE);
-            if (orientationButton != null) orientationButton.setVisibility(View.VISIBLE);
+            if (screenModeButton != null) screenModeButton.setVisibility(youtubePlaybackActive ? View.GONE : View.VISIBLE);
+            if (orientationButton != null) orientationButton.setVisibility(youtubePlaybackActive ? View.GONE : View.VISIBLE);
+            if (youtubePlaybackActive) {
+                qualityButton.setVisibility(View.GONE);
+                if (epgButton != null) epgButton.setVisibility(View.GONE);
+                if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
+                if (overlayPanel != null) overlayPanel.setVisibility(View.GONE);
+                fullscreenButton.setVisibility(View.GONE);
+            }
             return;
         }
 
@@ -3336,6 +3344,24 @@ public class MainActivity extends Activity {
 
     private void showPlayerOverlays() {
         if (qualityButton == null || fullscreenButton == null) return;
+        if (youtubePlaybackActive) {
+            // YouTube tam ekranda uygulamanın kanal tutamacı ve araç çubukları
+            // videonun üstünde kalmasın; yalnızca kısa süreli çıkış simgesi göster.
+            qualityButton.setVisibility(View.GONE);
+            if (orientationButton != null) orientationButton.setVisibility(View.GONE);
+            if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
+            if (epgButton != null) epgButton.setVisibility(View.GONE);
+            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
+            if (overlayPanel != null) overlayPanel.setVisibility(View.GONE);
+            fullscreenButton.setVisibility(View.VISIBLE);
+            fullscreenButton.setAlpha(1f);
+            if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
+            hidePlayerOverlays = () -> {
+                if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
+            };
+            controlsHandler.postDelayed(hidePlayerOverlays, 3500);
+            return;
+        }
         qualityButton.setVisibility(View.VISIBLE);
         fullscreenButton.setVisibility(View.VISIBLE);
         if (orientationButton != null) orientationButton.setVisibility(View.VISIBLE);
@@ -3552,8 +3578,15 @@ public class MainActivity extends Activity {
                     return true;
                 }
             });
-            videoFrame.addView(webView, 0, new FrameLayout.LayoutParams(-1, -1));
+            youtubePlaybackActive = true;
+            videoFrame.addView(webView, 0, new FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT));
             if (playerView != null) playerView.setVisibility(View.GONE);
+            webView.setOnTouchListener((view, event) -> {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) showPlayerOverlays();
+                return false;
+            });
             loadYouTubeUrl(webView, liveUrl);
             showPlayerOverlays();
             status.setText("YouTube canlı yayını uygulama içinde açılıyor: " + channelName);
@@ -3606,6 +3639,7 @@ public class MainActivity extends Activity {
     }
 
     private void stopYouTubeWebView() {
+        youtubePlaybackActive = false;
         if (youtubeWebView == null) return;
         try {
             youtubeWebView.stopLoading();
