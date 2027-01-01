@@ -101,3 +101,42 @@
 - [x] Kategori geçişinde sayaç, render için hazırlanan aynı görünür liste uzunluğunu kullanıyor; gereksiz tekrar liste hesaplaması azaltıldı.
 - [ ] Gerçek X96 Max cihazında Ulusal/Haber açılış, kişisel sıralama, kanal geçişi ve Müzik/Belgesel/Spor/Çizgi Film regresyon testleri yapılacak.
 - [ ] Gerçek cihaz çökme kaydı ve UI takılma süresi görülmeden kök neden kesinleşmiş veya kararlılık tamamlanmış sayılmayacak.
+
+## KALICI MİMARİ KURALI — Kategori üyeliği ile kişisel sıralama kesin olarak ayrıdır (2027-01-02)
+
+> **Bu kural Umut TV'nin kategori sistemi için bağlayıcıdır.** Yeni oturumlarda ve sonraki sürümlerde bu bölüm, kategori filtreleme/sıralama değişikliklerinden önce okunmalıdır.
+
+### Sahada doğrulanmış kök neden ve sonuç
+- [x] Kullanıcının X96 Max Amlogic / Android 9 cihazında Ulusal ve Haber kategorilerinin açılış/yayın akışı sorunları araştırılırken, bu iki kategoriye özgü özel kanal sıralaması ile kategori belirleme/filtreleme yolunun birbirine karıştığı şüphesi ortaya kondu.
+- [x] Kullanıcı, diğer kategorilere müdahale etmediği halde onların sorunsuz çalışmasını; Ulusal ve Haber'de özel sıralama değişiklikleri yapıldıktan sonra sorun görülmesini önemli karşılaştırmalı kanıt olarak belirtti.
+- [x] Düzeltme sonrasında kullanıcı cihazında **Ulusal ve Haber kategorilerinin de diğer üç kategori gibi sorunsuz yayın akışına başladığını** teyit etti.
+- [x] Bu saha sonucu, özel kanal sıralaması ile kategori filtreleme mantığı arasındaki çakışma hipotezini güçlü biçimde doğruladı. Bu bulgu artık yalnızca varsayım olarak değil, kullanıcı cihazında düzeltme öncesi/sonrası gözlemle desteklenen kök neden olarak ele alınacak. Bununla birlikte, test edilmeyen tüm cihazlar için mutlak garanti anlamına gelmez.
+
+### Değiştirilemez tasarım ilkesi
+1. **Önce kategori üyeliği:** Kanal kataloğundan seçilen kategoriye gerçekten ait kanallar belirlenir. Kategori üyeliği; kişisel sıralamadan, favorilerden, ekrandaki eski listeden ve render sırasından bağımsız, tek ve güvenilir bir kuralla hesaplanır.
+2. **Sonra kişisel sıralama:** Yalnızca kategori filtresinden geçmiş liste, kullanıcının `channel_order` / özel sıralama tercihine göre sıralanır.
+3. **Sıralama kategori üyeliğini değiştiremez:** Sıralama fonksiyonu kanal ekleyemez, çıkaramaz, başka kategoriye taşıyamaz ve kategori kararını etkileyemez. Sadece mevcut listenin sırasını değiştirebilir.
+4. **Yeni kanallar korunur:** Kişisel sıralamada henüz bulunmayan ama kategoriye ait olan kanallar kaybolmaz; tanımlı sabit kategori sırasına göre sona eklenir.
+5. **Tek görünür liste kaynağı:** Sayaç, satır çizimi, kanal gezinmesi ve kategori görünümü aynı filtrelenmiş/sıralanmış görünür listeyi kullanır. Her aşamada farklı filtre veya sıralama uygulanmaz.
+6. **Ön hesaplama:** Ad normalizasyonu ve sıra indeksleri mümkünse liste hazırlanırken bir kez hesaplanır; her karşılaştırmada tüm katalog taranmaz.
+7. **Çalışan kategorilere dokunma:** Bir kategoriye özgü hata düzeltilirken diğer kategorilerin basit ve çalışan filtreleme davranışı gereksiz yere özel mantığa taşınmaz.
+
+### Zorunlu regresyon ve kabul testleri
+- [x] Kullanıcı cihazında Ulusal ve Haber kategorileri düzeltme sonrasında yayın akışına başladı.
+- [ ] Ulusal içinde kanal değiştirme ve Haber içinde kanal değiştirme ayrı ayrı doğrulanacak.
+- [ ] Ulusal → Haber → Ulusal ve Haber → Ulusal → Haber geçişleri art arda tekrarlanacak.
+- [ ] Kişisel sıralama değiştirilecek; kategori kanal sayısı ve kategoriye ait kanal kümesi değişmeden yalnızca sıra değiştiği doğrulanacak.
+- [ ] Kişisel sıralamada bulunmayan yeni bir kategori kanalı listede kalmalı ve sona eklenmeli.
+- [ ] Müzik, Çizgi Film, Belgesel ve daha önce çalışan diğer kategoriler için açılış, kanal değiştirme ve kategoriler arası geçiş regresyon testi yapılacak.
+- [ ] Ana menü sayaçları, kategori içi sayaç, görünür satırlar ve kanal gezinmesi aynı kanal kümesiyle tutarlı olmalı.
+- [ ] Testler en az hedef X96 Max Android 9 cihazında yapılmalı; farklı Android TV/TV Box modelleri ayrıca uyumluluk testi gerektirir.
+
+### Gelecekteki geliştirmelerde hata önleme protokolü
+- Kategori sistemi, kanal sıralaması, kanal yönetimi veya katalog normalizasyonu değiştirilecekse önce bu kural ve mevcut uygulama kodu okunacak.
+- Sorun yalnızca belirli kategorilerdeyse ilk şüphe, o kategorilere özgü özel filtre/sıralama/normalizasyon yoludur. Yayın URL'leri, ExoPlayer veya cihaz donanımı ilk varsayılan suçlu ilan edilmeyecek; önce çalışan ve bozuk kategorilerin kod yolları karşılaştırılacak.
+- Bir değişiklikten sonra birden fazla kategori aynı anda bozulursa yeni değişiklik geri alınmadan önce ortak listeleme/filtreleme/sıralama katmanı incelenecek.
+- Sorun giderilirken kanal kaynakları veya alternatif yayınlar topluca silinerek belirti gizlenmeyecek.
+- Kaynak kodu incelemesi, CI derlemesi ve gerçek cihaz testi ayrı kanıt türleridir. “Çalışıyor” kabulü yalnızca ilgili cihaz testi kullanıcı tarafından doğrulandığında verilecek.
+- Bu ayrım, ileride kategori sayısı, kanal sayısı veya özel sıralama büyüse de korunacak; performans optimizasyonu kategori doğruluğunu değiştirmeyecek.
+
+**Yeni oturum başlangıç notu:** Umut TV'de Ulusal/Haber kategori sorununun temel dersi, kategori üyeliği belirleme ile kişisel kanal sıralamasının aynı işlemde karıştırılmamasıdır. Kullanıcı, bu ayrım gözetilerek yapılan düzeltme sonrasında Ulusal ve Haber'in cihazında yayına sorunsuz başladığını teyit etmiştir. Yeni geliştirme bu doğrulanmış davranışı korumalıdır.
