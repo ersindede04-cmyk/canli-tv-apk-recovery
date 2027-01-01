@@ -537,10 +537,12 @@ public class MainActivity extends Activity {
             final String categoryName = item[0];
             TextView chip = new TextView(this);
             chip.setText(item[1] + "  " + categoryName);
-            chip.setTextColor(Color.WHITE);
+            chip.setTextColor(0xFFF2FAFF);
             chip.setTextSize(10);
+            chip.setTypeface(Typeface.DEFAULT_BOLD);
             chip.setGravity(Gravity.CENTER);
             chip.setSingleLine(true);
+            chip.setElevation(dp(2));
             chip.setFocusable(true);
             chip.setFocusableInTouchMode(false);
             chip.setOnFocusChangeListener((view, hasFocus) -> {
@@ -549,9 +551,9 @@ public class MainActivity extends Activity {
                     if (parent instanceof HorizontalScrollView) {
                         ((HorizontalScrollView) parent).smoothScrollTo(Math.max(0, chip.getLeft() - dp(18)), 0);
                     }
-                    chip.setBackground(rounded(0xFF176B78,dp(10)));
+                    chip.setBackground(categoryChipBackground(true));
                 } else {
-                    chip.setBackground(rounded(0xFF26384D,dp(10)));
+                    chip.setBackground(categoryChipBackground(false));
                 }
             });
             chip.setPadding(dp(10),dp(7),dp(10),dp(7));
@@ -929,6 +931,15 @@ public class MainActivity extends Activity {
             Path lower=new Path(); lower.moveTo(0,h*.94f); lower.cubicTo(w*.32f,h*.88f,w*.65f,h*.98f,w,h*.90f); lower.lineTo(w,h); lower.lineTo(0,h); lower.close();
             p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0,h*.9f,w,h,0x00005BFF,0xFF06347D,Shader.TileMode.CLAMP)); c.drawPath(lower,p); p.setShader(null);
         }
+    }
+
+    private android.graphics.drawable.Drawable categoryChipBackground(boolean focused) {
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                focused ? new int[]{0xFF16798A,0xFF174A68} : new int[]{0xFF1D344A,0xFF14283C});
+        bg.setCornerRadius(dp(11));
+        bg.setStroke(dp(1), focused ? 0xFF58D9E8 : 0xFF36536A);
+        return bg;
     }
 
     private void toggleCategoryAccordion() {
@@ -2072,13 +2083,9 @@ public class MainActivity extends Activity {
                     new AlertDialog.Builder(this)
                         .setTitle(current.name + " · alternatif yayın")
                         .setMessage("Doğrudan oynatılabilir başka bir M3U/HLS adresi bulunamadı. Resmî YouTube canlı yayınına geçmek ister misiniz?")
-                        .setPositiveButton("YouTube'da aç", (dialog, which) -> {
-                            try {
-                                if (player != null) player.pause();
-                                startActivity(new android.content.Intent(
-                                    android.content.Intent.ACTION_VIEW, android.net.Uri.parse(fallback.url)));
-                            } catch (Exception ex) {
-                                status.setText("YouTube açılamadı. Cihazda YouTube uygulamasını veya uyumlu tarayıcıyı kontrol edin.");
+                        .setPositiveButton("Uygulama içinde aç", (dialog, which) -> {
+                            if (!playYouTubeInApp(current.name, fallback.url)) {
+                                status.setText("YouTube yayını uygulama içinde başlatılamadı.");
                             }
                         })
                         .setNegativeButton("Kapat", null)
@@ -2465,10 +2472,17 @@ public class MainActivity extends Activity {
                 card.setFocusableInTouchMode(false);
                 TextView icon = new TextView(this);
                 icon.setText(categories[j][1]);
-                icon.setTextColor(0xFF72E2D5);
-                icon.setTextSize(25);
+                icon.setTextColor(0xFFE8FBFF);
+                icon.setTextSize(22);
+                icon.setTypeface(Typeface.DEFAULT_BOLD);
                 icon.setGravity(Gravity.CENTER);
-                card.addView(icon,new LinearLayout.LayoutParams(dp(38),dp(36)));
+                android.graphics.drawable.GradientDrawable iconPlate = new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                        new int[]{0xFF24516A,0xFF102B43});
+                iconPlate.setCornerRadius(dp(12));
+                iconPlate.setStroke(dp(1),0xFF397B91);
+                icon.setBackground(iconPlate);
+                card.addView(icon,new LinearLayout.LayoutParams(dp(42),dp(40)));
                 TextView label = new TextView(this);
                 label.setText(category);
                 label.setTextColor(Color.WHITE);
@@ -3026,14 +3040,8 @@ public class MainActivity extends Activity {
             settings.setAllowFileAccess(false);
             settings.setAllowContentAccess(false);
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-            // Bazı Android System WebView sürümleri YouTube'u uygulama içi WebView
-            // olarak tanıyıp video yüzeyini başlatmıyor. WebView işaretlerini kaldır,
-            // cihazın Chrome motoru ve gerçek Android sürümü bilgisi kalsın.
-            String userAgent = settings.getUserAgentString();
-            if (userAgent != null) {
-                userAgent = userAgent.replace("; wv", "").replace("Version/4.0 ", "");
-                settings.setUserAgentString(userAgent);
-            }
+            // WebView'in standart kullanıcı aracısını koru. Kimlik taklidi yapmadan
+            // resmî gömülü oynatıcı koşullarında çalış.
             CookieManager cookies = CookieManager.getInstance();
             cookies.setAcceptCookie(true);
             cookies.setAcceptThirdPartyCookies(webView, true);
@@ -3099,8 +3107,8 @@ public class MainActivity extends Activity {
                     || host.equals("youtube.com")) && path.equals("/watch")) {
                 String videoId = uri.getQueryParameter("v");
                 if (videoId != null && videoId.matches("[A-Za-z0-9_-]{11}")) {
-                    String embedUrl = "https://www.youtube-nocookie.com/embed/" + videoId
-                            + "?autoplay=1&playsinline=1&controls=1&rel=0&modestbranding=1";
+                    String embedUrl = "https://www.youtube.com/embed/" + videoId
+                            + "?autoplay=1&playsinline=1&controls=1&rel=0&enablejsapi=1";
                     view.loadUrl(embedUrl);
                     return true;
                 }
