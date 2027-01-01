@@ -654,3 +654,7 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Touch/scroll and D-pad focus reset the timeout; selecting a channel closes the drawer and switches channels.
 - Commits: e252ffcae204f105e124a394bb481e6c66bf7969 and 939560bf8cef45d548ea7d40ef10cd820d5ac256.
 - Version bumped to 1.8.41/code65; build pending verification.
+
+## 2027-01-01 — Six-channel player parity
+- Extended official `/live` routing from CNN Türk/Sözcü TV/TLC/DMAX to include Akit TV and TVNET. All six now share the same WebView fullscreen and channel drawer behavior.
+- Target build: 1.8.42 / code 66; CI and device verification pending.
