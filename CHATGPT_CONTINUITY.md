@@ -463,3 +463,11 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Static source assertions passed and first build run 53084006872 succeeded for the code fix (but still version 1.8.39/code63).
 - Build version was then bumped to 1.8.40/code64. Intended current build: run 53084360661 (#348), head commit 922551ce3b8f45db32b8927944be61f62b385fc1. Inspect completion and download its artifact.
 - Do not claim the channels are fixed until user tests actual audio/video on device. Do not revert to embed/live_stream?channel= for CNN/Sözcü or hardcode stale video IDs. User wants playback inside app, not publisher website redirection.
+
+
+### v1.8.40 APK build result
+- Intended build run #348 / ID 53084360661 completed successfully from commit 922551ce3b8f45db32b8927944be61f62b385fc1.
+- Package verification passed: com.canlitv.independent, version 1.8.40, code 64.
+- APK artifact ID 18379393245; SHA-256 ec7b4e6b9f9bb02849b134390d3e069527553459955087645673fa3f41244e75; extracted APK is 4,928,947 bytes.
+- Static route checks and logo asset audit passed. Stream audit run 53084006866 was still in progress.
+- Next: user installs this APK and reports whether CNN Türk and Sözcü TV play both picture and sound. Do not claim the bug is resolved until that device test is positive.
