@@ -71,6 +71,9 @@ public class MainActivity extends Activity {
     private Runnable pendingRemoteChannelSwitch;
     private int pendingRemoteChannelIndex = -1;
     private static final long REMOTE_CHANNEL_SWITCH_DEBOUNCE_MS = 120L;
+    // Basılı tutulan kanal tuşlarının Android repeat olaylarını kontrollü işle.
+    private long lastRemoteRepeatAtMs = 0L;
+    private static final long REMOTE_REPEAT_INTERVAL_MS = 170L;
     private final Handler controlsHandler = new Handler();
     private Runnable hidePlayerOverlays;
 
@@ -234,6 +237,30 @@ public class MainActivity extends Activity {
             android.util.Log.i("CanliTV-REMOTE", "keyCode=" + event.getKeyCode()
                 + " scanCode=" + event.getScanCode() + " deviceId=" + event.getDeviceId()
                 + " repeat=" + event.getRepeatCount());
+        }
+        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() > 0) {
+            int key = event.getKeyCode();
+            int repeatDirection = 0;
+            if (fullscreen && !quickChannelHoldTriggered) {
+                if (key == android.view.KeyEvent.KEYCODE_DPAD_UP) repeatDirection = 1;
+                else if (key == android.view.KeyEvent.KEYCODE_DPAD_DOWN) repeatDirection = -1;
+            }
+            if (key == android.view.KeyEvent.KEYCODE_CHANNEL_UP
+                    || key == android.view.KeyEvent.KEYCODE_PAGE_UP
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_NEXT
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) repeatDirection = 1;
+            if (key == android.view.KeyEvent.KEYCODE_CHANNEL_DOWN
+                    || key == android.view.KeyEvent.KEYCODE_PAGE_DOWN
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_REWIND) repeatDirection = -1;
+            if (repeatDirection != 0) {
+                long eventTime = event.getEventTime();
+                if (eventTime - lastRemoteRepeatAtMs >= REMOTE_REPEAT_INTERVAL_MS) {
+                    lastRemoteRepeatAtMs = eventTime;
+                    changeChannelByRemote(repeatDirection);
+                }
+                return true;
+            }
         }
         if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
             int key = event.getKeyCode();
