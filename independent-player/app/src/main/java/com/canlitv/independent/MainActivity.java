@@ -23,6 +23,8 @@ import android.graphics.LinearGradient;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.os.Handler;
+import android.util.LruCache;
+import androidx.media3.exoplayer.DefaultRenderersFactory;
 import android.graphics.drawable.GradientDrawable;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.RippleDrawable;
@@ -131,7 +133,12 @@ public class MainActivity extends Activity {
     private int selectedCategoryChipIndex = -1;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService channelLogoExecutor = Executors.newFixedThreadPool(3);
-    private final Map<String, Bitmap> channelLogoCache = Collections.synchronizedMap(new HashMap<>());
+    // Düşük RAM'li Android TV Box cihazlarında logo bitmap'lerinin belleği sınırsız büyütmesini önle.
+    private final LruCache<String, Bitmap> channelLogoCache = new LruCache<String, Bitmap>(2 * 1024 * 1024) {
+        @Override protected int sizeOf(String key, Bitmap value) {
+            return value == null || value.isRecycled() ? 0 : Math.max(1, value.getByteCount());
+        }
+    };
     private final Set<String> channelLogoFailures = Collections.synchronizedSet(new HashSet<>());
     private final Map<String, Integer> channelLogoRetryCounts = Collections.synchronizedMap(new HashMap<>());
     private final Map<String, ArrayList<LogoTarget>> channelLogoWaiters = Collections.synchronizedMap(new HashMap<>());
@@ -391,6 +398,7 @@ public class MainActivity extends Activity {
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setStatusBarColor(Color.rgb(10,15,23));
         getWindow().setNavigationBarColor(Color.BLACK);
+        installCrashReporter();
         prefs = getSharedPreferences("canlitv_settings", MODE_PRIVATE);
         favorites.addAll(prefs.getStringSet("favorite_channels", new HashSet<>()));
         trackSelector = new DefaultTrackSelector(this);
@@ -398,9 +406,14 @@ public class MainActivity extends Activity {
         // daha dengeli başlangıç/bellek kullanımı. Donanım decoder seçimini Media3 otomatik yapar.
         androidx.media3.exoplayer.LoadControl tvBoxLoadControl =
             new androidx.media3.exoplayer.DefaultLoadControl.Builder()
-                .setBufferDurationsMs(12000, 45000, 1500, 3000)
+                .setBufferDurationsMs(8000, 20000, 1000, 2000)
                 .build();
+        // Bazı Amlogic Android 9 firmware'lerinde ilk donanım codec'i kararsız olabilir.
+        // Media3, decoder başlatma hatasında desteklenen alternatif codec'i deneyebilsin.
+        DefaultRenderersFactory renderersFactory = new DefaultRenderersFactory(this)
+            .setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this)
+            .setRenderersFactory(renderersFactory)
             .setTrackSelector(trackSelector)
             .setLoadControl(tvBoxLoadControl)
             .build();
@@ -918,6 +931,7 @@ public class MainActivity extends Activity {
         });
 
         showSplashThenOpenPlayer();
+        showPreviousCrashReport();
         load.setOnClickListener(v -> {
             String value = playlistUrl.getText().toString().trim();
             loadPlaylist("Yerleşik Türkiye kanal listesi".equals(value) ? DEFAULT_PLAYLIST_URL : value);
@@ -4263,6 +4277,67 @@ public class MainActivity extends Activity {
                 + (ex.getMessage() == null ? "" : " · " + ex.getMessage()));
             Toast.makeText(this, "Yayın başlatılamadı. Başka bir kanal deneyin.", Toast.LENGTH_LONG).show();
         }
+    }
+
+    // Java tarafında beklenmedik kapanma olursa bir sonraki açılışta nedeni göstermek için kayıt tut.
+    private void installCrashReporter() {
+        final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            try {
+                java.io.File report = new java.io.File(getFilesDir(), "umut-tv-crash.txt");
+                try (java.io.PrintWriter out = new java.io.PrintWriter(
+                        new java.io.OutputStreamWriter(new java.io.FileOutputStream(report, false),
+                                java.nio.charset.StandardCharsets.UTF_8))) {
+                    out.println("Umut TV beklenmedik kapanma kaydı");
+                    out.println("Saat: " + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
+                            .format(new java.util.Date()));
+                    out.println("Android: " + android.os.Build.VERSION.RELEASE
+                            + " / SDK " + android.os.Build.VERSION.SDK_INT);
+                    out.println("Cihaz: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
+                    android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
+                    ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(memory);
+                    out.println("Sistem boş RAM: " + (memory.availMem / (1024 * 1024)) + " MB"
+                            + " / düşük bellek: " + memory.lowMemory);
+                    out.println("Thread: " + thread.getName());
+                    error.printStackTrace(out);
+                }
+            } catch (Throwable ignored) { }
+            if (previous != null) previous.uncaughtException(thread, error);
+            else android.os.Process.killProcess(android.os.Process.myPid());
+        });
+    }
+
+    private void showPreviousCrashReport() {
+        java.io.File report = new java.io.File(getFilesDir(), "umut-tv-crash.txt");
+        if (!report.isFile()) return;
+        try {
+            byte[] bytes = java.nio.file.Files.readAllBytes(report.toPath());
+            String details = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+            if (details.length() > 7000) details = details.substring(0, 7000);
+            final String reportText = details;
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("Önceki kapanma kaydı")
+                .setMessage("Umut TV beklenmedik şekilde kapanmış. Bu kayıt sorunun kaynağını bulmamıza yardımcı olacak.\n\n"
+                        + reportText)
+                .setPositiveButton("Kaydı kopyala", (dialog, which) -> {
+                    android.content.ClipboardManager clipboard =
+                        (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Umut TV hata kaydı", reportText));
+                    Toast.makeText(this, "Hata kaydı panoya kopyalandı.", Toast.LENGTH_LONG).show();
+                })
+                .setNegativeButton("Kapat", null)
+                .show();
+        } catch (Exception ex) {
+            android.util.Log.e("UmutTV-CrashReport", "Önceki kapanma kaydı okunamadı", ex);
+        }
+    }
+
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        android.util.Log.w("UmutTV-Memory", "onTrimMemory level=" + level
+                + ", logoCache=" + channelLogoCache.size() + " bytes");
+        if (level >= TRIM_MEMORY_RUNNING_LOW) channelLogoCache.trimToSize(1024 * 1024);
+        if (level >= TRIM_MEMORY_BACKGROUND) channelLogoCache.evictAll();
     }
 
     @Override protected void onStop() {
