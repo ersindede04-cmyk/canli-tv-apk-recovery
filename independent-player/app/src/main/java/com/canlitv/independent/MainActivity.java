@@ -1363,8 +1363,9 @@ public class MainActivity extends Activity {
             if (youtubePlaybackActive) {
                 qualityButton.setVisibility(View.GONE);
                 if (epgButton != null) epgButton.setVisibility(View.GONE);
-                if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
-                if (overlayPanel != null) overlayPanel.setVisibility(View.GONE);
+                // hideYouTubeAppChrome kanal tutamacını erişilebilir bırakır;
+                // YouTube oynatımı sırasında yalnızca yayın kontrolleri gizlenir.
+                if (overlayPanel != null) overlayPanel.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
                 fullscreenButton.setVisibility(View.GONE);
                 hideYouTubeAppChrome();
             }
@@ -3492,8 +3493,8 @@ public class MainActivity extends Activity {
     private void showPlayerOverlays() {
         if (qualityButton == null || fullscreenButton == null) return;
         if (youtubePlaybackActive) {
-            // YouTube tam ekranda uygulamanın kanal tutamacı ve araç çubukları
-            // videonun üstünde kalmasın; yalnızca kısa süreli çıkış simgesi göster.
+            // YouTube kontrollerini gizle; kanal tutamacı gerektiğinde açılabilsin
+            // ve çekmece tüm resmî canlı kanallarda aynı şekilde otomatik kapansın.
             hideYouTubeAppChrome();
             if (orientationButton != null && !tvLayoutActive) orientationButton.setVisibility(View.VISIBLE);
             fullscreenButton.setVisibility(View.VISIBLE);
@@ -3626,12 +3627,13 @@ public class MainActivity extends Activity {
             String channelKey = normalizeChannelName(channelName);
             if (youtubeUrl.contains("kudustv.com.tr/canli-yayin")) {
                 liveUrl = "https://www.kudustv.com.tr/canli-yayin";
-            } else if ((channelKey.equals("cnnturk") || channelKey.equals("sozcutv"))
+            } else if ((channelKey.equals("cnnturk") || channelKey.equals("sozcutv")
+                    || channelKey.equals("tlc") || channelKey.equals("dmax"))
                     && youtubeUrl.contains("youtube.com/")
                     && youtubeUrl.contains("/live")) {
-                // CNN Türk ve Sözcü TV için yayıncının resmî /live rotasını aynen kullan.
-                // Kanal kimliğinden live_stream?channel= üretmek aktif yayın kimliğini
-                // garanti etmez ve "Bu kanal kullanılamıyor" hatasına yol açabilir.
+                // CNN Türk, Sözcü TV, TLC ve DMAX aynı resmî /live WebView yolunu kullanır.
+                // Böylece dört kanalda da aynı ekran ölçekleme ve uygulama içi kanal çekmecesi
+                // davranışı korunur; live_stream?channel= ile yayın kimliği tahmin edilmez.
                 liveUrl = youtubeUrl;
             } else {
                 // Diğer çalışan kanalların mevcut YouTube oynatma yolu korunur.
