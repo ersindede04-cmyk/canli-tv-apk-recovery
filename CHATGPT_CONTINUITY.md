@@ -398,3 +398,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - APK build ve cihaz testi henüz yapılmadı.
 
 - Logo loader race fix: aynı URL için tek indirme sonucunu bekleyen tüm ImageView hedeflerine dağıtan waiter listesi eklendi. Commit `af7acd86c8e931dbfc1df6d78b00950e94bd0114`.
+
+
+
+## 2027-01-01 — Son kaynak iyileştirmesi
+- `bfdc62f0ba44470346fce0fa41a5b24b5ba60e60`: player kontrol yerleşimi videoFrame genişliğine göre dinamikleştirildi; kanal OSD taşma/alt kontrol çakışması azaltıldı; YouTube WebView HTTP/SSL ana çerçeve hata teşhisi eklendi.
+- Bu commit APK'ya henüz alınmadı; build ve gerçek cihaz testi yapılmadı. Altı YouTube-only kanalın siyah ekran sorunu çözülmüş değildir.
