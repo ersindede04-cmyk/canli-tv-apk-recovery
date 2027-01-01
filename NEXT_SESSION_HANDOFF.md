@@ -447,3 +447,10 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Latest source commit: `31a166bb367829bf9b0742afe389112bde69c520`.
 - `belongsToCategory()` Ulusal/Haber'de sabit sıralı listelere göre üyelik kontrol ediyor; M3U `group-title` yanlış/Genel olsa da kanal kategoriye dahil olur. Bu kategorilerde başlık etiketi seçili kategoriye göre gösterilir.
 - M3U 100 kayıt. Kesin listelerin bir kısmı birebir katalogda yok; URL/kanal uydurma. Next: inspect all aliases, determine truly absent channels, and add only verified sources; then add automated order test. Existing build run 53077236104 was triggered before this commit and does not include it.
+
+
+## 2027-01-01 — Ulusal/Haber tam katalog doğrulaması düzeltmesi
+- Önceki M3U-only sayımı yanıltıcıydı: 100 kayıtlı yerleşik M3U, çalışma anında `addUmayPublicChannels()` ve `setYouTubeOnlyPrimary()` ile 43 dinamik kanal eklemesiyle genişletiliyor.
+- Kaynak kodundaki Java normalizasyon/alias kuralları uygulanarak yapılan statik birleşik katalog testi: Ulusal 18/18 bulundu; Haber 27/27 bulundu; eksik kanal 0.
+- Bu test kaynak tanımlarını simüle eder; gerçek ağ URL'sinin erişilebilirliğini veya yayın oynatımını kanıtlamaz.
+- Ulusal/Haber kategori üyeliği düzeltmesi commit `31a166bb367829bf9b0742afe389112bde69c520` ile eklendi. Sonraki doğrulama: derleme, runtime `UmutTV-OrderAudit` logu ve kategori/favori/arama/gizleme regresyonu.
