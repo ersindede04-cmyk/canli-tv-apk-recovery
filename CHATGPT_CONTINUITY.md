@@ -1,5 +1,15 @@
 # CHATGPT_CONTINUITY.md — CANLI TV proje hafızası
 
+## 2027-01-01 — YouTube tam ekran kategori menüsü son rötuşu (v1.8.45 / code69)
+
+- YouTube tabanlı altı kanalda (CNN Türk, Sözcü TV, TLC, DMAX, Akit TV, TVNET) tam ekran sol kanal çekmecesi açıkken kategori başlığı artık gizlenmeyecek.
+- `hideYouTubeAppChrome()` önce `categoryAccordionHeader` ve `categoryHorizontalScroll` öğelerini koşulsuz `GONE` yapıyordu. Bu yüzden panel açılıyor olsa bile Haber/Belgesel/Spor gibi kategori seçimi kullanılamıyordu.
+- Düzeltme: çekmece açıkken kategori başlığı görünür; kategori akordiyonu açılmışsa yatay kategori şeridi görünür. Çekmece kapalıyken ikisi de gizli kalır. Kategori seçimi mevcut `applyOverlayCategory()` ve `renderChannels()` akışını kullanır; YouTube yayın URL'leri, WebView oynatımı ve Media3/HLS tarafı değiştirilmedi.
+- Sürüm hedefi 1.8.45 / versionCode 69. APK workflow doğrulaması ve artifact adları buna eşitlendi.
+- Kaynak commit: `e470040cb92e3c63ee15ebe94a1593b5d78b1b95`; build config: `42dca82ecd153ced3dd2796718f3b0c3b0db26a2`; workflow: `381fe6c08520ad4d4e4cfbf8bd879677160ac9d5`.
+- Henüz build ve gerçek cihaz testi sonucu doğrulanmadı. Telefon, tablet ve Android TV Box'ta her altı kanalda reklam öncesi/sonrası ve canlı tam ekranda panel açma, kategori açma, Haber↔Belgesel geçişi, kanal seçimi, geri tuşu ve tam ekranın korunması test edilmeli.
+
+
 > **Bu dosya, yeni bir ChatGPT hesabında projeyi devralmak için hazırlanmıştır.** Yeni oturumdaki asistan önce bu dosyanın tamamını, sonra `NEXT_SESSION_HANDOFF.md` ve `SESSION_LOG.md` dosyalarını okumalıdır. Ardından GitHub'daki güncel dalı/commit'i ve Actions sonuçlarını yeniden doğrulamalıdır. Buradaki eski kayıtlar kanıt yerine geçmez; tarihsel bağlam ve kullanıcı kararlarıdır.
 
 ## 2027-01-01 — En güncel devam notu
