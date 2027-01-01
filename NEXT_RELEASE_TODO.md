@@ -42,3 +42,17 @@
 - [x] Müzik kategorisi açılıyor ve kullanıcı bu geçişte sorun yaşamıyor.
 - [ ] Bu çalışan akışlar 1.8.75 değişikliklerinde regresyon testleri olarak korunacak. Çizgi Film ve Müzik kategorilerinin çalışan geçiş/kanal gezinme davranışına gereksiz müdahale edilmeyecek.
 - [ ] Dream Türk'ün çıkarılması yalnızca ilgili kanal kaydını/alternatiflerini etkilemeli; Müzik kategorisinin geri kalan listeleme ve gezinme davranışı korunmalı.
+
+
+## Ek kullanıcı testi — kategori geçişleri ve kumanda çökmesi (2027-01-02)
+
+- [x] Kullanıcı, Spor, Çizgi Film ve Müzik kategorileri arasında bazı geçişlerin sorunsuz çalıştığını teyit etti; bu akışlar regresyon kapsamına alındı.
+- [ ] Müzik → Haber ve Müzik → Ulusal geçişlerinde donma/kategorinin aktifleşmemesi giderilecek.
+- [ ] Kumanda girdisi sonrasında uygulamanın tamamen kapanması yeniden üretilebilirlik ve çökme kaydı üzerinden incelenecek. Hızlı/tekrarlı OK-D-pad olayları ile devam eden kategori/UI işleri arasındaki olası çakışma kontrol edilecek.
+- [ ] Spor/Çizgi Film/Müzik çalışan akışları korunacak; düzeltme bu kategorilerin listeleme ve kanal gezinmesini bozmamalı.
+- [ ] Haber ve Ulusal geçişleri düzelmeden oynatıcı veya yayın kaynağı tarafında ilgisiz değişiklik yapılmayacak.
+
+## Sayaç kod incelemesi
+
+- [x] Kod incelemesinde visibleChannelOrder().size() sayacının filtrelenmiş Channel kayıtlarını saydığı; normalizeAndGroupChannels() işleminin aynı kanal adına ait farklı URL'leri Channel.variants altında birleştirdiği görüldü. Dolayısıyla 143 sayısı çözünürlük varyantlarının toplamı olarak hesaplanmıyor.
+- [ ] Ulusal seçildiğinde 143 görünmeye devam ediyorsa kategori filtresi uygulanmıyor veya UI eski liste/sayaç durumunu koruyor; cihaz loglarıyla geçiş zinciri doğrulanacak.
