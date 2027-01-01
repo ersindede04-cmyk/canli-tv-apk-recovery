@@ -1355,7 +1355,11 @@ public class MainActivity extends Activity {
                 channelEdgeToggle.setLayoutParams(edge);
                 channelEdgeToggle.bringToFront();
             }
-            if (screenModeButton != null) screenModeButton.setVisibility(youtubePlaybackActive ? View.GONE : View.VISIBLE);
+            if (screenModeButton != null) {
+                // TV Box'ta ekran modu kumandayla her zaman erişilebilir kalır.
+                screenModeButton.setVisibility((youtubePlaybackActive && !tvLayoutActive) ? View.GONE : View.VISIBLE);
+                if (tvLayoutActive) { screenModeButton.setFocusable(true); screenModeButton.setFocusableInTouchMode(false); }
+            }
             // YouTube/official live pages need the native rotation control too;
             // changing Activity orientation lets WebView relayout the publisher player.
             if (orientationButton != null) orientationButton.setVisibility(
@@ -3532,7 +3536,12 @@ public class MainActivity extends Activity {
             if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
             hidePlayerOverlays = () -> {
                 if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
-                if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
+                if (screenModeButton != null && !tvLayoutActive) screenModeButton.setVisibility(View.GONE);
+                if (screenModeButton != null && tvLayoutActive) {
+                    screenModeButton.setVisibility(View.VISIBLE);
+                    screenModeButton.setFocusable(true);
+                    screenModeButton.setFocusableInTouchMode(false);
+                }
             };
             controlsHandler.postDelayed(hidePlayerOverlays, 3500);
             return;
@@ -3725,8 +3734,12 @@ public class MainActivity extends Activity {
                         if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
                         if (screenModeButton != null) {
                             // TV Box'ta uzaktan kumandayla FIT/CROP/STRETCH erişimi korunur.
-                            screenModeButton.setVisibility(tvLayoutActive ? View.VISIBLE : View.GONE);
-                            if (tvLayoutActive) screenModeButton.bringToFront();
+                            screenModeButton.setVisibility(tvLayoutActive || !fullscreen ? View.VISIBLE : View.GONE);
+                            if (tvLayoutActive) {
+                                screenModeButton.setFocusable(true);
+                                screenModeButton.setFocusableInTouchMode(false);
+                                screenModeButton.bringToFront();
+                            }
                         }
                     }
                 }
