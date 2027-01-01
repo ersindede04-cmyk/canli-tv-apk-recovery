@@ -618,3 +618,10 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Fix commit 4c14bf5321dcd586f0a4d1bd5e4ce6ce41e737c6: TV Box'ta YouTube oynatımında ekran modu kontrolü otomatik kontrol gizleme zamanlayıcısından sonra da görünür ve odaklanabilir kalır; tam ekran yerleşimi ve sayfa yüklenmesi sırasında TV modunda gizlenmez.
 - Telefon davranışı korunur: YouTube oynatımında uygulama kontrolleri gerektiğinde gizlenir; TV Box için kalıcı erişim istisnası uygulanır.
 - Bu kaynak değişikliği henüz derleme ve cihaz testiyle doğrulanmadı. Yeni ücretsiz Actions APK derlemesi bekleniyor. Gerçek TV kumandasıyla odak geçişi/OK/geri ve tablet/telefon yerleşimi ayrıca denenmeli.
+
+
+## 2027-01-01 — En son arayüz geliştirmesi
+- Kanal listesi satırlarında RippleDrawable ile belirgin dokunma izi eklendi. TV D-pad odak vurgusu ayrı tutuldu; odaklanan satır hafif yükseltiliyor.
+- Ana kategorilerde Canvas tabanlı konu ikonları var: Ulusal/Türk bayrağı, Spor/futbol topu, Sinema/klaket ve diğer kategorilere uygun çizimler.
+- Sürüm: 1.8.44 / code68. Build ve APK artifact doğrulanmalı.
+- Gerçek telefon/tablet/TV Box denemesi olmadan davranış tamamlandı sayılmamalı.
