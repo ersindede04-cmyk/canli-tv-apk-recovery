@@ -57,7 +57,7 @@ jobs:
           APK="independent-player/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee apk-badging.txt
-          grep -F "package: name='com.canlitv.independent' versionCode='75' versionName='1.8.52'" apk-badging.txt
+          grep -F "package: name='com.canlitv.independent' versionCode='76' versionName='1.8.52'" apk-badging.txt
 
       - name: Create full source archive
         run: |
