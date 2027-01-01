@@ -1235,6 +1235,7 @@ public class MainActivity extends Activity {
             channelEdgeToggle.setText("▤");
             channelEdgeToggle.setContentDescription("Kanal panelini aç");
         }
+        if (fullscreen && !youtubePlaybackActive) showPlayerOverlays();
     }
 
     private void toggleFullscreen() {
