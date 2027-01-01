@@ -1058,12 +1058,14 @@ public class MainActivity extends Activity {
             p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));
             p.setTextAlign(Paint.Align.CENTER);
             p.setTextSize(unit*(landscape?.105f:.088f));
+            final float brandWidth=p.measureText("UMUT TV");
+            final float brandLeft=textCx-brandWidth*.5f;
             p.setShader(new LinearGradient(0,titleY-unit*.10f,0,titleY+unit*.015f,
                 new int[]{0xFFFFFFFF,0xFFDDEAF2},null,Shader.TileMode.CLAMP));
-            c.drawText("UMUT",textCx-p.measureText(" TV")*.5f,titleY,p);
+            c.drawText("UMUT",brandLeft,titleY,p);
             p.setShader(null);
             p.setColor(0xFF42D5E8);
-            c.drawText("TV",textCx+(p.measureText("UMUT")-p.measureText("TV"))*.5f,titleY,p);
+            c.drawText("TV",brandLeft+p.measureText("UMUT "),titleY,p);
             p.setTextAlign(Paint.Align.CENTER);
             p.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
             p.setTextSize(unit*(landscape?.026f:.023f));
