@@ -1,8 +1,21 @@
 # Umut TV — Stabilizasyon görev listesi
 
-**Hedef sürüm:** 1.8.69 (düzeltme ve teşhis sürümü)  
+**Hedef sürüm:** 1.8.70 (kategori geçiş kilidi düzeltmesi)  
 **Mevcut temel:** 1.8.68 / versionCode 92 — GitHub Actions derlemesi başarılı  
 **Branch:** `feature/tivimate-interface-redesign`
+
+## A. 1.8.69 doğrulaması
+
+- [x] 1.8.69 / versionCode 93 derlemesi ve APK artifact'i doğrulandı.
+- [x] Kullanıcı TV Box testinde Ulusal kategorisinde Haber kanallarının görünmesi ve kategori geçişinde çökme tekrarlandı.
+
+## B. Kategori filtreleme ve geçiş düzeltmesi
+
+- [x] Ana menü kategori kartı tıklamasında `categoryTransitionInProgress` kilidinin hem çağıran hem `applyOverlayCategory` tarafından tutulduğu, bu nedenle kategori uygulamasının erken döndüğü tespit edildi.
+- [x] 1.8.70'te ana menü tıklaması için ayrı `homeCategoryTransitionPending` kilidi kullan; `applyOverlayCategory` kendi kilidini yönetsin.
+- [ ] Ulusal/Haber filtrelerinin X96 Max Plus üzerinde birbirinden ayrıldığını doğrula.
+- [ ] Ana menü → Ulusal → Haber → Ulusal ve kategori şeridi üzerinden geçişleri tekrarla; çökme olmadığını doğrula.
+- [ ] Kanal listesi ve kategori değişiminde D-pad odak, logo işleri ve gecikmiş callback'leri regresyon testine al.
 
 ## A. 1.8.68 doğrulaması
 
@@ -44,7 +57,7 @@
 
 - [ ] ATV, spor, müzik ve yoğun Haber/Ulusal listelerinde tekrar test.
 - [ ] Uygulama açılış süresi ve ilk kanal görüntü süresini ölç.
-- [ ] Gradle derlemesi, APK paket adı, versionCode 93 / versionName 1.8.69 ve artifact bütünlüğünü doğrula.
+- [ ] Gradle derlemesi, APK paket adı, versionCode 94 / versionName 1.8.70 ve artifact bütünlüğünü doğrula.
 - [ ] Fiziksel cihaz testi tamamlanmadan “sorun çözüldü” deme.
 
 ## F. Kullanıcının son seçtiği görüntü kalitesini koruma
