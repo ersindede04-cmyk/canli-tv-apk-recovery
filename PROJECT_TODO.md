@@ -708,3 +708,10 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [ ] 100 kanalın logo URL'leri tek tek HTTP ve görsel içeriği açısından doğrulanmalı; M3U'da 100/100 kanalın tvg-logo alanı var olması, URL'lerin çalıştığını veya doğru logo olduğunu kanıtlamaz.
 - [ ] Yeni APK telefonda ve TV Box'ta test edilmeli; logoların tamamının yüklenmesi, tam ekran simgesinin davranışı ve güç simgesinin çıkış onayı kontrol edilmeli.
 - Kaynak commit: 79a2cd4 (build doğrulaması bekleniyor).
+
+
+## 2027-01-01 — YouTube tam ekran katman düzeltmesi
+- [x] Uygulama içi YouTube oynatımı aktifken kanal kenar tutamacı, EKRAN/REHBER, çözünürlük ve kanal paneli katmanlarını gizle.
+- [x] YouTube video WebView'ini videoFrame'in tam ölçüsüne yerleştir; dokunulduğunda kısa süreli tam ekran çıkış simgesini göster.
+- [ ] Android telefon, tablet ve Android TV Box üzerinde yatay/dikey ölçeklendirme ve kumanda geri tuşu testi.
+- [ ] YouTube tam ekrandan çıkış ve normal HLS kanalına dönüşte katman/oynatıcı yaşam döngüsü testi.
