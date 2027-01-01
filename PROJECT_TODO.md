@@ -831,3 +831,13 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 ## 2027-01-01 — Son üç dinamik logo eşleştirmesi
 - [x] Deniz Postası TV, ERTV ve TV 41 için kanalla eşleşen logo dosyaları bulundu ve haritaya eklendi. Böylece runtime statik katalog kontrolünde 141/141 kanala logo atanması bekleniyor.
 - [ ] Logo URL denetimi bu üç yeni adresi doğrulamalı; doğru marka görseli son kontrolü yapılmalı.
+
+
+## 2027-01-01 — Kullanıcı ekran görüntüsü geri bildirimi: YouTube ölçek ve kategori paneli
+- [ ] Tam ekran oynatıcıya sonradan eklenen sürekli üst kategori şeridini varsayılan görünümden kaldır; önceki gizli/açılır kategori paneli yaklaşımını koru. Kategori paneli yalnız kullanıcı istediğinde açılsın ve video alanını sürekli daraltmasın.
+- [ ] Gizli kategori panelinin TV Box D-pad/OK gezinmesini ve tablet yatay dokunma-kaydırma davranışını koru; telefon düzeninde regresyon oluşturma.
+- [ ] Kullanıcının TLC ve DMAX ekran görüntülerinde uygulama kenar ikonlarının gizlenmesi olumlu; ancak YouTube oynatıcı görüntüsü ekran alanına tam oturmuyor ve YouTube başlık/kontrol katmanı görünüyor. WebChromeClient tam ekran custom-view yaşam döngüsünü, WebView ölçülerini, viewport ve orientation geçişini incele. Görüntüyü esnetme/kırpma yerine doğru aspect ratio ile ölçekle.
+- [ ] YouTube tam ekran aç/kapat, Back, yeniden kanal seçimi ve HLS'e dönüş durumlarını telefon/tablet/TV Box ekran oranlarında doğrula. TLC ve DMAX ekran görüntüsü yalnız görüntünün başladığını kanıtlar; tam ekran ölçek ve ses sürekliliğini kanıtlamaz.
+- [ ] Ana ekrandaki sağ üst çıkış düğmesi ekranda boş daire olarak görünüyor; mevcut Unicode güç karakteri cihaz fontunda çizilmiyor olabilir. Fonttan bağımsız vektör/Canvas güç simgesi kullan ve tıklama/çıkış onayını koru.
+- [ ] Kullanıcının ana ekran görüntüsünde alt kategori kartları ekranın altına doğru kesiliyor; ScrollView/alt gezinme/ekran inset ölçülerini telefon portre, tablet ve TV Box'ta kontrol et.
+- Not: Bu kayıt yalnızca ekran görüntülerinden saptanan açık sorunları ve kabul kriterlerini listeler; henüz kod düzeltmesi veya fiziksel cihaz doğrulaması yapılmış sayılmaz.
