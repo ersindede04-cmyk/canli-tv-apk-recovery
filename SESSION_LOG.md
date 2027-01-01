@@ -528,3 +528,13 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Seçili kanal satırı çelik gradient + turkuaz-metal stroke kullanıyor; diğer satırlar koyu çelik geçişle tutarlı.
 - Commit `8184b6306b81f04656cdd00df04d8e27a5810705`.
 - Cihaz ekran görüntüsü, responsive layout ve TV kumanda focus testi yapılmadı; UI fazı açık.
+
+
+## 2027-01-01 — Aşama 1–5 ilerleme kontrolü
+- Ulusal/Haber sabit sıra üyeliği `31a166b` ile düzeltildi; birleşik katalog simülasyonu 18/18 ve 27/27 eşleşti.
+- Altı YouTube-only kanalın kaynak fonksiyonu incelendi: `setYouTubeOnlyPrimary()` YouTube URL'sini tek kaynak yapıyor ve `variants.clear()` ile HLS/alternatifleri temizliyor.
+- APK build run `53077236104` başarılı; fakat commit `1b2ae5e` kaynak HEAD'inde ve `31a166b` + premium UI değişikliklerinden önce. Artifact mevcut ancak güncel APK olarak kullanılmayacak.
+- Stream audit run `53077236111` hâlâ in progress.
+- Premium UI faz 1 ve 2 tamamlandı (kaynakta): `7142079`, `8184b63`. Cihaz görüntüsü doğrulaması açık.
+- Tablet/TV Box kategori şeridi kodu incelendi: yatay scroll, odak kaydırma, D-pad ve OK akışı mevcut; gerçek cihaz testi açık.
+- Kullanıcının son ekran görüntüleri DMAX ve TLC için uygulama içi video görüntüsünün geldiğini gösteriyor. Ses/kararlılık ve kalan dört kanal test edilmedi.
