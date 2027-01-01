@@ -566,3 +566,12 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Static route assertions passed; compile run 53084006872 succeeded on the code commit (version 1.8.39/code63).
 - Current release target is 1.8.40 / versionCode 64. Intended build run #348 / ID 53084360661, commit 922551ce3b8f45db32b8927944be61f62b385fc1. Wait for success, verify package/version, download APK artifact, extract it, compute SHA-256, and share only the exact verified path.
 - User must test CNN Türk and Sözcü TV in the app. Build success is not a playback guarantee. No device test has been performed here. Do not alter the working channels.
+
+
+### Latest APK — ready for user playback test
+- Version 1.8.40 / versionCode 64.
+- Successful build run #348 / ID 53084360661; package verification passed.
+- Artifact ID 18379393245. APK SHA-256: ec7b4e6b9f9bb02849b134390d3e069527553459955087645673fa3f41244e75.
+- Static route checks passed; logo audit passed; HLS stream audit was still running.
+- User-facing APK is at /mnt/data/umut_tv_v1_8_40_cnn_sozcu_fix/app-debug.apk in the current session. Never reuse this path in a different session unless re-verified.
+- Next required step is user's on-device playback confirmation for CNN Türk and Sözcü TV. Build success does not establish that the live stream is playable.
