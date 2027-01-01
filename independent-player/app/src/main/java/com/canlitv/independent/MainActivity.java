@@ -132,6 +132,7 @@ public class MainActivity extends Activity {
     private String channelSearchQuery = "";
     private String selectedHomeCategory = "";
     private boolean homeScreenActive = false;
+    private boolean homeDashboardPending = false;
     private boolean categoryTransitionInProgress = false;
     private boolean homeCategoryTransitionPending = false;
     // A category tap received during another transition must not be lost after its chip highlight changes.
@@ -1132,6 +1133,7 @@ public class MainActivity extends Activity {
 
     // 1.6.6: Tam ekran açılış: CANLI TV marka işareti, yayın açılırken kısa süre gösterilir.
     private void showSplashThenOpenPlayer() {
+        homeDashboardPending = true;
         final int immersive = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
@@ -1141,7 +1143,8 @@ public class MainActivity extends Activity {
         new Handler().postDelayed(() -> {
             if (isFinishing() || isDestroyed()) return;
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-            showHomeDashboard();
+            homeDashboardPending = false;
+            if (!homeScreenActive) showHomeDashboard();
         }, 1700L);
     }
 
@@ -1960,7 +1963,7 @@ public class MainActivity extends Activity {
             channels.clear();
             channels.addAll(cached);
             selectedChannel = -1;
-            if (!homeScreenActive) renderChannels();
+            if (!homeScreenActive && !homeDashboardPending) renderChannels();
             status.setText(channels.size() + " kanal hazır · liste arka planda güncelleniyor...");
             android.util.Log.i("UmutTV-Startup", "Channel snapshot restored instantly: " + channels.size());
             return true;
@@ -2046,8 +2049,10 @@ public class MainActivity extends Activity {
                         channels.clear();
                         channels.addAll(firstPaint);
                         selectedChannel = -1;
-                        if (homeScreenActive) showHomeDashboard();
-                        else renderChannels();
+                        if (homeScreenActive || homeDashboardPending) {
+                            homeDashboardPending = false;
+                            showHomeDashboard();
+                        } else renderChannels();
                         status.setText(channels.size() + " kanal hazır · yayın adresleri güncelleniyor...");
                     });
                 }
@@ -2098,8 +2103,10 @@ public class MainActivity extends Activity {
                             }
                         }
                     }
-                    if (homeScreenActive) showHomeDashboard();
-                    else renderChannels();
+                    if (homeScreenActive || homeDashboardPending) {
+                        homeDashboardPending = false;
+                        showHomeDashboard();
+                    } else renderChannels();
                     status.setText(channels.size() + " kanal yüklendi. " +
                         (updatedCount > 0 ? updatedCount + " yayın adresi yenilendi." : "Adres güncellemesi kontrol edildi."));
                     loadEpg();
@@ -2108,8 +2115,10 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     playlistLoading = false;
                     status.setText("Liste yüklenemedi: " + e.getMessage());
-                    if (homeScreenActive) showHomeDashboard();
-                    else renderChannels();
+                    if (homeScreenActive || homeDashboardPending) {
+                        homeDashboardPending = false;
+                        showHomeDashboard();
+                    } else renderChannels();
                 });
             } finally {
                 if (connection != null) connection.disconnect();
