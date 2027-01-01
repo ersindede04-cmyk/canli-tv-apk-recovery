@@ -56,3 +56,12 @@
 
 - [x] Kod incelemesinde visibleChannelOrder().size() sayacının filtrelenmiş Channel kayıtlarını saydığı; normalizeAndGroupChannels() işleminin aynı kanal adına ait farklı URL'leri Channel.variants altında birleştirdiği görüldü. Dolayısıyla 143 sayısı çözünürlük varyantlarının toplamı olarak hesaplanmıyor.
 - [ ] Ulusal seçildiğinde 143 görünmeye devam ediyorsa kategori filtresi uygulanmıyor veya UI eski liste/sayaç durumunu koruyor; cihaz loglarıyla geçiş zinciri doğrulanacak.
+
+
+## Kanal kaynaklarını koruyarak kararlılık ilkesi (2027-01-02)
+
+- [ ] Tüm M3U/stream alternatiflerini topluca silme veya sadeleştirme yapılmayacak; kanal çeşitliliği ve çalışan yedek yayınlar korunacak.
+- [ ] Aynı kanalın farklı çözünürlükteki (360p/480p/720p/1080p/2160p) ve farklı sağlayıcılardaki alternatifleri, doğrulanmadan kaldırılmayacak.
+- [ ] Bozuk/pasif/tekrarlı olduğu düşünülen bağlantılar önce kaynak kodu ve mümkün olan güvenilir testlerle tespit edilecek; yalnızca kesinleşen gereksiz kayıtlar temizlenecek.
+- [ ] Haber ve Ulusal kategorilerinin yüksek kanal adedinin liste oluşturma/UI yüküne etkisi ölçülecek; gerekirse küçük parçalar halinde render ve eski callback iptali uygulanacak. Kategori kanal sayısı veya çeşitliliği azaltılarak sorun gizlenmeyecek.
+- [ ] Çalışan Spor, Çizgi Film ve Müzik akışları korunacak; Dream Türk yalnızca kullanıcının açık talebi doğrultusunda Müzik kataloğundan kaldırılacak.
