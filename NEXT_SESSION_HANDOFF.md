@@ -391,3 +391,11 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Kanal adları normalizasyonuna ilave alias'lar eklendi; eksik katalog üyeleri Android loguna raporlanıyor.
 - Henüz build, CI otomatik test veya fiziksel cihaz testi yapılmadı. Sonraki adım bu sıralamanın gerçek katalogda raporunu kontrol etmek ve kategori/favori/arama/gizleme/manuel sıra regresyonlarını doğrulamaktır.
 - Önceki #305/#306 APK build'leri ve #181/#182 stream audit'leri tamamlandı; #306 artifact'leri listeleniyor. Yeni build için kota kontrolü yapılmadan tetikleme.
+
+
+## 2027-01-01 — Kanal logo arayüzü güncellemesi
+
+- Son kaynak değişikliği: `c04a71bd2700643285c992010231726d05c5bf06` (kanal logo görselleri ve kanal değişim OSD'si).
+- Yerleşik M3U gerçek sayımı 100 kanal; 67 tvg-logo URL'si mevcut, 33 logo eşleştirmesi eksik. Başlıktaki 125 sayısı güncel değil.
+- MainActivity kanal listesi logoları URL'den asenkron yükler ve bellekte URL bazında önbelleğe alır; URL yoksa harfli fallback gösterir. Kanal değişiminde logo+ad bandı 2,8 sn görünür.
+- Build ve cihaz testi yapılmadı. 33 logo kaynağını doğrulama, ikon çakışması/responsive test ve OSD davranışı testleri açık.
