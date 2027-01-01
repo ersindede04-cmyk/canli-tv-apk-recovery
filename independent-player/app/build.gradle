@@ -1,4 +1,4 @@
-// Build target: 1.8.42; unified official live player and channel drawer behavior.
+// Build target: 1.8.42; six-channel live player, shared video scaling and channel drawer behavior.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
