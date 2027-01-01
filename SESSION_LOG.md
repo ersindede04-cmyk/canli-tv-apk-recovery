@@ -521,3 +521,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Oynatıcı üst barı, liste URL giriş paneli, kategori/kanal panel başlıkları, favori/arama/rehber/ayar ve ekran modu kontrolleri; ana ekran marka paneli/kategori kartları/simge plakaları/yenile/yönetim düğmeleri bu sisteme taşındı.
 - Commit `71420797e892c36a830158845baa7c119096d7ab`.
 - Bu yalnız ilk tasarım fazıdır. Kanal satırları ve oynatıcı OSD/alt kontrolleri, ayrıca gerçek cihaz görüntü doğrulaması hâlâ açık.
+
+
+## 2027-01-01 — Premium krom-metal arayüz fazı 2
+- Çözünürlük/tam ekran kontrolleri, şimdi yayında şeridi, kanal değişim OSD kartı, OSD logo plakası, kanal satırları ve seçili kanal logo plakaları metalik yüzey sistemine geçirildi.
+- Seçili kanal satırı çelik gradient + turkuaz-metal stroke kullanıyor; diğer satırlar koyu çelik geçişle tutarlı.
+- Commit `8184b6306b81f04656cdd00df04d8e27a5810705`.
+- Cihaz ekran görüntüsü, responsive layout ve TV kumanda focus testi yapılmadı; UI fazı açık.
