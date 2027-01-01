@@ -2056,6 +2056,9 @@ public class MainActivity extends Activity {
         if (value.equals("trteba")) return "trtebaortaokul";
         if (value.equals("kanal85") || value.equals("tv85") || value.equals("tv8bucuk")) return "kanal85";
         if (value.equals("kanal8") || value.equals("tv8")) return "kanal8";
+        if (value.equals("a2tv")) return "a2";
+        if (value.equals("kozatvsd")) return "kozatv";
+        if (value.equals("turkhabertv")) return "turkhaber";
         if (value.equals("showturk")) return "showturk";
         if (value.equals("eurod")) return "eurod";
         if (value.equals("4utv")) return "4utv";
