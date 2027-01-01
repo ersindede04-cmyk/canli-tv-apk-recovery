@@ -1415,8 +1415,8 @@ public class MainActivity extends Activity {
         overlayVisible = true;
         if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
         if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
-        int actualCount = visibleChannelOrder().size();
-        updateChannelCountHeader();
+        int actualCount = progressiveRenderOrder.size();
+        updateChannelCountHeader(actualCount);
         android.util.Log.i("UmutTV-Category", "filterApplied=" + appliedCategory
                 + ", listChildren=" + (channelItems == null ? -1 : channelItems.getChildCount())
                 + ", visibleCount=" + actualCount + ", totalChannels=" + channels.size());
@@ -3410,7 +3410,8 @@ public class MainActivity extends Activity {
                             if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
                             if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
                             overlayVisible = true;
-                            int actualCount = visibleChannelOrder().size();
+                            int actualCount = progressiveRenderOrder.size();
+                            updateChannelCountHeader(actualCount);
                             android.util.Log.i("UmutTV-Category", "homeTapDone=" + category
                                     + ", cardCount=" + categoryCount + ", renderedCount=" + actualCount
                                     + ", childCount=" + (channelItems == null ? -1 : channelItems.getChildCount()));
@@ -3532,13 +3533,30 @@ public class MainActivity extends Activity {
         "Bengütürk TV","İlke TV","CNBC-e","TVNET","A Para","Akit TV","Haber 61 TV","Olay Türk TV"
     };
 
+    // Sabit kategori sırası yalnızca kişisel sıralaması bulunmayan kanallar için
+    // yedek düzendir. Her karşılaştırmada 18/27 ismi tekrar normalize etmek yerine
+    // haritalar bir kez hazırlanır.
+    private static Map<String,Integer> buildCategoryRankMap(String[] names) {
+        Map<String,Integer> ranks = new HashMap<>();
+        for (int i=0;i<names.length;i++) {
+            String key = names[i].toLowerCase(Locale.forLanguageTag("tr-TR"))
+                    .replace('ı','i').replace('ğ','g').replace('ü','u')
+                    .replace('ş','s').replace('ö','o').replace('ç','c')
+                    .replaceAll("\\s*\\([^)]*\\)", "")
+                    .replaceAll("\\s+(sd|hd|uhd|1080p|720p|576p|480p|360p)$", "")
+                    .replaceAll("[^a-z0-9]", "");
+            ranks.put(key, i);
+        }
+        return Collections.unmodifiableMap(ranks);
+    }
+    private static final Map<String,Integer> ULUSAL_CATEGORY_RANKS = buildCategoryRankMap(ULUSAL_CHANNEL_ORDER);
+    private static final Map<String,Integer> HABER_CATEGORY_RANKS = buildCategoryRankMap(HABER_CHANNEL_ORDER);
+
     private int fixedCategoryRank(String category, String channelName) {
         String key = normalizeChannelName(channelName);
-        String[] names = "Ulusal".equalsIgnoreCase(category) ? ULUSAL_CHANNEL_ORDER
-                : ("Haber".equalsIgnoreCase(category) ? HABER_CHANNEL_ORDER : null);
-        if (names == null) return Integer.MAX_VALUE;
-        for (int i=0;i<names.length;i++) if (key.equals(normalizeChannelName(names[i]))) return i;
-        return Integer.MAX_VALUE;
+        Map<String,Integer> ranks = "Ulusal".equalsIgnoreCase(category) ? ULUSAL_CATEGORY_RANKS
+                : ("Haber".equalsIgnoreCase(category) ? HABER_CATEGORY_RANKS : null);
+        return ranks == null ? Integer.MAX_VALUE : ranks.getOrDefault(key, Integer.MAX_VALUE);
     }
 
     private void auditFixedCategoryOrder(String category) {
@@ -3770,23 +3788,39 @@ public class MainActivity extends Activity {
 
     // Single source of truth for the visible list and remote channel stepping.
     private ArrayList<Integer> visibleChannelOrder() {
-        ArrayList<Integer> renderOrder = new ArrayList<>();
-        for (int i=0;i<channels.size();i++) renderOrder.add(i);
-        if (!showingFavorites && ("Ulusal".equalsIgnoreCase(selectedHomeCategory) || "Haber".equalsIgnoreCase(selectedHomeCategory))) {
-            final String category = selectedHomeCategory;
-            renderOrder.sort((left,right) -> {
-                int a = fixedCategoryRank(category, channels.get(left).name);
-                int b = fixedCategoryRank(category, channels.get(right).name);
-                return Integer.compare(a,b);
-            });
-        }
         ArrayList<Integer> visible = new ArrayList<>();
-        for (int index : renderOrder) {
+        final String category = selectedHomeCategory;
+        final boolean personalOrderCategory = !showingFavorites
+                && ("Ulusal".equalsIgnoreCase(category) || "Haber".equalsIgnoreCase(category));
+        final Map<String,Integer> savedOrder = new HashMap<>();
+        if (personalOrderCategory && prefs != null) {
+            String[] saved = prefs.getString("channel_order", "").split("\\n");
+            for (int i=0;i<saved.length;i++) if (!saved[i].isEmpty()) savedOrder.put(saved[i], i);
+        }
+        final Map<Integer,Integer> sortRanks = personalOrderCategory ? new HashMap<>() : null;
+        final String search = channelSearchQuery.toLowerCase(Locale.forLanguageTag("tr-TR"));
+
+        // Önce kategori üyeliğini belirle. Ulusal/Haber dışındaki kanallar
+        // hiçbir sıralama işlemine sokulmaz; yalnızca ilgili kategori dizilir.
+        for (int index=0;index<channels.size();index++) {
             Channel channel = channels.get(index);
-            if (showingFavorites && !favorites.contains(normalizeChannelName(channel.name))) continue;
-            if (!selectedHomeCategory.isEmpty() && !belongsToCategory(channel, selectedHomeCategory)) continue;
-            if (!channelSearchQuery.isEmpty() && !channel.name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(channelSearchQuery.toLowerCase(Locale.forLanguageTag("tr-TR")))) continue;
+            String key = normalizeChannelName(channel.name);
+            if (showingFavorites && !favorites.contains(key)) continue;
+            if (!category.isEmpty() && !belongsToCategory(channel, category)) continue;
+            if (!search.isEmpty() && !channel.name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(search)) continue;
             visible.add(index);
+            if (personalOrderCategory) {
+                int fallbackRank = fixedCategoryRank(category, channel.name);
+                sortRanks.put(index, savedOrder.getOrDefault(key, fallbackRank));
+            }
+        }
+
+        // Kullanıcının Kanal Yönetimi'nde kaydettiği sıra önceliklidir.
+        // Kişisel sırada bulunmayan yeni kanallar sabit varsayılan sırayı izler.
+        // Collections/TimSort kararlı olduğundan eşit sıralar mevcut katalog
+        // sırasını korur; kategori dışındaki kayıtlar karşılaştırılmaz.
+        if (personalOrderCategory) {
+            visible.sort((left,right) -> Integer.compare(sortRanks.get(left), sortRanks.get(right)));
         }
         return visible;
     }
@@ -3798,8 +3832,11 @@ public class MainActivity extends Activity {
     // One source of truth for the count shown in the channel drawer.
     // It reflects the active category/favorites/search filter, not the raw playlist size.
     private void updateChannelCountHeader() {
+        updateChannelCountHeader(visibleChannelOrder().size());
+    }
+
+    private void updateChannelCountHeader(int count) {
         if (overlayToggle == null) return;
-        int count = visibleChannelOrder().size();
         overlayToggle.setText("▤  " + count);
         overlayToggle.setContentDescription(count + " kanal gösteriliyor");
     }
@@ -3871,9 +3908,8 @@ public class MainActivity extends Activity {
             Channel channel = channels.get(index);
             String favoriteKey = normalizeChannelName(channel.name);
             boolean isFavorite = favorites.contains(favoriteKey);
-            if (showingFavorites && !isFavorite) continue;
-            if (!selectedHomeCategory.isEmpty() && !belongsToCategory(channel, selectedHomeCategory)) continue;
-            if (!channelSearchQuery.isEmpty() && !channel.name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(channelSearchQuery.toLowerCase(Locale.forLanguageTag("tr-TR")))) continue;
+            // progressiveRenderOrder zaten aktif kategori/favori/arama filtresinden
+            // geçmiş sabit bir anlık görüntüdür; her batch satırını yeniden filtreleme.
             String group = ("Ulusal".equalsIgnoreCase(selectedHomeCategory) || "Haber".equalsIgnoreCase(selectedHomeCategory))
                     ? selectedHomeCategory : (channel.group == null ? "" : channel.group.trim());
             if (!showingFavorites && !group.isEmpty() && !group.equals(lastGroup)) {
