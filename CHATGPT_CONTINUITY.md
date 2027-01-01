@@ -478,3 +478,7 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - The YouTube player now retains a small left-side channel drawer handle while other app chrome remains hidden. Opening it displays the channel list; idle timeout is 8 seconds, reset by touch/scroll and D-pad focus movement. Selecting a channel hides the drawer and switches playback.
 - Source commits: e252ffcae204f105e124a394bb481e6c66bf7969, 939560bf8cef45d548ea7d40ef10cd820d5ac256.
 - Build version is 1.8.41 / code 65. Check GitHub Actions and artifact; device testing remains required.
+
+### 2027-01-01 — Six-channel player behavior
+- Unified official YouTube `/live` routing for CNN Türk, Sözcü TV, TLC, DMAX, Akit TV and TVNET. This avoids using the generic `embed/live_stream?channel=` path for these six channels.
+- All six share the existing WebView fullscreen layout and persistent channel drawer handle with 8-second idle auto-hide. Version target 1.8.42 / code 66; CI/device verification pending.
