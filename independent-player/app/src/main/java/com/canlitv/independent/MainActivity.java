@@ -807,7 +807,12 @@ public class MainActivity extends Activity {
         epgButton.setFocusable(true);
         epgButton.setFocusableInTouchMode(false);
         FrameLayout.LayoutParams epgLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.LEFT);
-        epgLp.setMargins(dp(112),dp(8),0,0);
+        // Dar telefon ekranlarında üst sol EKRAN ve REHBER kontrolleri aynı satırda
+        // sağdaki çözünürlük düğmesiyle çakışmasın; REHBER'i ikinci satıra al.
+        float viewportWidthDp = getResources().getDisplayMetrics().widthPixels
+                / getResources().getDisplayMetrics().density;
+        if (viewportWidthDp < 420f) epgLp.setMargins(dp(8),dp(52),0,0);
+        else epgLp.setMargins(dp(112),dp(8),0,0);
         videoFrame.addView(epgButton,epgLp);
         epgButton.setOnClickListener(v -> {
             showPlayerOverlays();
@@ -2783,7 +2788,9 @@ public class MainActivity extends Activity {
         name.setPadding(dp(13),0,0,0);
         card.addView(name,new LinearLayout.LayoutParams(-2,dp(42)));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2,dp(62),Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
-        lp.setMargins(dp(16),0,dp(16),dp(24));
+        // Alt sağdaki tam ekran kontrolüyle çakışmaması için kanal bandını
+        // kontrol satırının bir üstünde tut.
+        lp.setMargins(dp(16),0,dp(72),dp(66));
         videoFrame.addView(card,lp);
         channelLogoOverlay=card;
         card.setAlpha(0f);
