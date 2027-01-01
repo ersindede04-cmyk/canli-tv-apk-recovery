@@ -2704,9 +2704,26 @@ public class MainActivity extends Activity {
                 connection.setRequestProperty("User-Agent", "UmutTV/1.8 Android");
                 connection.connect();
                 if (connection.getResponseCode() >= 200 && connection.getResponseCode() < 300) {
-                    android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
-                    options.inPreferredConfig = Bitmap.Config.RGB_565;
-                    decoded = BitmapFactory.decodeStream(connection.getInputStream(), null, options);
+                    try (java.io.InputStream input = connection.getInputStream();
+                         java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
+                        byte[] buffer = new byte[8192];
+                        int read;
+                        int total = 0;
+                        while ((read = input.read(buffer)) != -1 && total < 2 * 1024 * 1024) {
+                            output.write(buffer, 0, read);
+                            total += read;
+                        }
+                        byte[] bytes = output.toByteArray();
+                        android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+                        bounds.inJustDecodeBounds = true;
+                        BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+                        int sample = 1;
+                        while (bounds.outWidth / sample > 216 || bounds.outHeight / sample > 168) sample *= 2;
+                        android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
+                        options.inSampleSize = sample;
+                        options.inPreferredConfig = Bitmap.Config.RGB_565;
+                        decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
+                    }
                 }
             } catch (Exception ignored) {
             } finally {
