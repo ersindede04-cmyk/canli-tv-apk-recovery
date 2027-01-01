@@ -576,3 +576,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 
 ## 2027-01-01 — Ek dinamik logolar
 - tv-logo/tv-logos Türkiye kataloğunda karşılığı bulunan 15 dinamik kanal daha logo eşleştirmesi aldı. ERTV, Deniz Postası, Hunat, Kay, Sun RTV, Ton TV, TV41 ve TRT Diyanet Çocuk gibi katalogda net eşleşmesi bulunmayanlar yanlış logo atanmaması için fallback'te bırakıldı.
+
+
+## 2027-01-01 — Logo kaynaklarının genişletilmesi
+- TRT Diyanet Çocuk için Wikimedia Commons; Hunat TV için açık M3U katalog varlığı; Kay TV ve Sun RTV için yayın kataloglarında listelenen logo dosyaları eklendi.
+- TJK TV/TJK TV 2 switch etiketleri ayrı satırlara bölündü; audit parser artık ikisini de okuyabilir.
+- Deniz Postası TV, ERTV, Ton TV ve TV41 için doğrulanmış dosya URL'si bulunmadığından rastgele logo atanmıyor.

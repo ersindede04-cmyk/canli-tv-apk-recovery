@@ -505,3 +505,6 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 
 
 - Additional dynamic logo mappings added for TRT Spor, TRT Spor Yıldız, TJK TV/2, Minika GO, TRT EBA Lise, BRTV, Kanal 15/26/58/Fırat/V, Kent Türk, Mavi Karadeniz, Mercan TV and TRT Arabi. Remaining local channels without a verified catalog match remain on initials fallback rather than receiving a wrong logo.
+
+
+- Further exact logo sources added for TRT Diyanet Çocuk, Hunat TV, Kay TV and Sun RTV. TJK TV and TJK TV 2 are now separate switch cases so the audit parser can detect both. Deniz Postası TV, ERTV, Ton TV and TV41 remain initials fallback pending verified artwork.

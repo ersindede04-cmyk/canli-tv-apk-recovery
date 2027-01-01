@@ -810,3 +810,9 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 ## 2027-01-01 — Ek dinamik logo eşleştirmeleri
 - [x] TRT Spor, TRT Spor Yıldız, TJK TV/2, Minika GO, TRT EBA Lise, BRTV, Kanal 15/26/58/Fırat/V, Kent Türk, Mavi Karadeniz, Mercan TV ve TRT Arabi için katalog eşleştirmeleri eklendi.
 - [ ] Logo denetim raporunda kalan eksikler ve URL hataları incelenmeli; yerel kanal logolarında doğru marka eşleşmesi görsel olarak doğrulanmalı.
+
+
+## 2027-01-01 — Ek doğrulanmış logo kaynakları
+- [x] TJK TV/TJK TV 2 eşleştirmeleri audit aracının da okuyabileceği ayrı switch case satırlarına ayrıldı.
+- [x] TRT Diyanet Çocuk, Hunat TV, Kay TV ve Sun RTV için bulunan açık logo kaynakları eklendi.
+- [ ] Kalan Deniz Postası TV, ERTV, Ton TV ve TV41 için yanlış marka kullanmamak adına logo kaynağı doğrulanana kadar harfli fallback korunuyor.
