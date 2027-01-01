@@ -2,6 +2,16 @@
 
 > **Bu dosya, yeni bir ChatGPT hesabında projeyi devralmak için hazırlanmıştır.** Yeni oturumdaki asistan önce bu dosyanın tamamını, sonra `NEXT_SESSION_HANDOFF.md` ve `SESSION_LOG.md` dosyalarını okumalıdır. Ardından GitHub'daki güncel dalı/commit'i ve Actions sonuçlarını yeniden doğrulamalıdır. Buradaki eski kayıtlar kanıt yerine geçmez; tarihsel bağlam ve kullanıcı kararlarıdır.
 
+## 2027-01-01 — En güncel devam notu
+- Aktif dal: feature/tivimate-interface-redesign.
+- YouTube altı kanal grubu: CNN Türk, Sözcü TV, TLC, DMAX, Akit TV, TVNET. Kullanıcı, TLC/DMAX'ta reklam sonrası canlı yayında sol menü tutamacının erişilebilir kaldığını; diğer dört kanalda YouTube sayfası açılınca tutamacın görünmediğini bildirdi.
+- Kaynak incelemesinde YouTube onShowCustomView() özel tam ekran görünümünün Android decor üzerine eklendiği; sol kanal tutamacı/çekmecesinin videoFrame içinde kaldığı görüldü. Bu, yerel menünün YouTube katmanının arkasında kalmasını açıklayan kuvvetli teknik neden.
+- MainActivity.java güncellendi: özel tam ekran açılırken kanal tutamacı ve çekmece decor üzerine taşınıyor; çıkışta özgün ebeveyn ve layout parametrelerine geri alınıyor. Yayın URL'leri ve FIT/CROP/STRETCH mantığı değiştirilmedi.
+- Kaynak sürümü 1.8.43, versionCode 67 olarak artırıldı. APK build sonucu ve artifact henüz doğrulanmalı.
+- Bu kod davranışı cihazda kanıtlanmış değildir. Telefon/tablet/TV Box üzerinde altı kanalın reklam öncesi, reklam sonrası ve canlı yayındaki menü testi gereklidir.
+- TLC/DMAX sol kenar boşluğu ve DMAX merkez hizası ayrı açık iş olarak kalır.
+
+
 Son güncelleme: 2026-12-31
 Depo: https://github.com/ersindede04-cmyk/canli-tv-apk-recovery
 Depo gizliliği: Private
