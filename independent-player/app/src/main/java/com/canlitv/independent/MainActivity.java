@@ -1785,9 +1785,6 @@ public class MainActivity extends Activity {
         addChannelIfMissing(list, "TRT Spor", "https://tv-trtspor1.medya.trt.com.tr/master_720.m3u8", "Spor");
         addChannelIfMissing(list, "TRT Spor Yıldız", "https://tv-trtspor2.medya.trt.com.tr/master_720.m3u8", "Spor");
         // İlave eksik ulusal, haber, spor ve çocuk kanalları; yayın adaylarıdır, cihazda oynatma testi gerekir.
-        addChannelIfMissing(list, "TVNET", "https://tvnet-live.lg.mncdn.com/tvnet/tvnet/playlist.m3u8", "Haber");
-        addVariant(list, "TVNET", "MNCDN alternatif", "https://mn-nl.mncdn.com/tvnet/tvnet/playlist.m3u8");
-        addChannelIfMissing(list, "Akit TV", "https://akittv-live.ercdn.net/akittv/akittv_720p.m3u8", "Haber");
         addChannelIfMissing(list, "TJK TV", "https://tjktv-live.tjk.org/tjktv.m3u8", "Spor");
         addChannelIfMissing(list, "TJK TV 2", "https://tjktv-live.tjk.org/tjktv2/tjktv2.m3u8", "Spor");
         addChannelIfMissing(list, "Minika GO", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago.m3u8", "Çizgi Film");
@@ -1797,9 +1794,6 @@ public class MainActivity extends Activity {
 
         addChannelIfMissing(list, "BRTV", "https://live.artidijitalmedya.com/artidijital_brtv/brtv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "Deniz Postası TV", "https://live.artidijitalmedya.com/artidijital_denizpostasi/denizpostasi/playlist.m3u8", "Yerel");
-        addChannelIfMissing(list, "DMAX", "https://dogus.daioncdn.net/dmax/dmax.m3u8?ce=3&app=5a02c599-d17e-4982-9b04-090934d51af7", "Belgesel");
-        // Alternatif DMAX yayıncı CDN yolları. Denetim raporunda erişilebilirliği
-        // görülene kadar mevcut ana akışın yerine geçirilmez.
         addChannelIfMissing(list, "ERTV", "https://live.artidijitalmedya.com/artidijital_ertv_new/ertv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "Haber61 TV", "https://cdn-haber61tv.yayin.com.tr/haber61tv/smil:haber61tv.smil/index.m3u8", "Haber");
         addChannelIfMissing(list, "Hunat TV", "https://live.artidijitalmedya.com/artidijital_hunattv/hunattv/playlist.m3u8", "Yerel");
@@ -1814,8 +1808,6 @@ public class MainActivity extends Activity {
         addChannelIfMissing(list, "Mercan TV", "https://live.artidijitalmedya.com/artidijital_mercantv/mercantv/playlist.m3u8", "Yerel");
         addChannelIfMissing(list, "Olay Türk TV", "https://live.artidijitalmedya.com/artidijital_olayturk/olayturk/playlist.m3u8", "Haber");
         addChannelIfMissing(list, "Sun RTV", "https://live.artidijitalmedya.com/artidijital_sunrtv/sunrtv/playlist.m3u8", "Yerel");
-        addChannelIfMissing(list, "TLC", "https://dogus.daioncdn.net/tlc/tlc.m3u8?ce=3&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469", "Belgesel");
-        // TLC alternatif yayıncı CDN yolları.
         addChannelIfMissing(list, "TRT Belgesel", "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8", "Belgesel");
         addVariant(list, "TRT Belgesel", "TRT DAI yedek", "https://tv-trtbelgesel-dai.medya.trt.com.tr/master.m3u8");
         addVariant(list, "TRT Belgesel", "TRT 720p yedek", "https://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8");
@@ -1969,7 +1961,6 @@ public class MainActivity extends Activity {
         addGunesChannel(list, "TRT MÜZİK", "https://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8", "Müzik");
         addGunesChannel(list, "TRT TÜRK", "https://tv-trtturk.medya.trt.com.tr/master_720.m3u8", "Ulusal");
         addGunesChannel(list, "TRT ÇOCUK", "https://tv-trtcocuk.medya.trt.com.tr/master_720.m3u8", "Çocuk");
-        addGunesChannel(list, "DMAX", "https://dogus.daioncdn.net/dmax/dmax_720p.m3u8?token=djBLVDVJSVNjRjNmaGgxMUpCNjVaU1VwSk9IZ3ZuVUU1eENNTHYyTWVmTT0=&sid=798epwgsdsxe&app=5a02c599-d17e-4982-9b04-090934d51af7&ce=3", "Ulusal");
         addGunesChannel(list, "EKOL TV", "https://ekoltv-live.ercdn.net/ekoltv/ekoltv_1080p.m3u8", "Ulusal");
         addGunesChannel(list, "HABERTÜRK", "https://ciner.daioncdn.net/haberturktv/haberturktv_1080p.m3u8?sid=798fdlc3d64d&app=c98ab0b0-50cc-495b-bb37-778e91f5ff5b&ce=3", "Haber");
         addGunesChannel(list, "MAVİ KARADENİZ", "https://live.artidijitalmedya.com/artidijital_mavikaradeniz/mavikaradeniz/playlist.m3u8", "Ulusal");
@@ -1981,7 +1972,6 @@ public class MainActivity extends Activity {
         addGunesChannel(list, "POWERTÜRK SLOW", "https://listen.powerapp.com.tr/pturkslow/slow.smil/playlist.m3u8", "Müzik");
         addGunesChannel(list, "POWERTÜRK", "https://livetv.powerapp.com.tr/powerturkTV/powerturkhd.smil/playlists.m3u8", "Müzik");
         addGunesChannel(list, "POWERTÜRK TAPTAZE", "https://listen.powerapp.com.tr/pturktaptaze/taptaze.smil/playlist.m3u8", "Müzik");
-        addGunesChannel(list, "TLC", "https://dogus.daioncdn.net/tlc/tlc_720p.m3u8?token=Sk5QZ1Y0VG1YMmJBa082all3VkdBcCtDUDI5T2VOT29MZitvUHhQbVRxZz0=&sid=7991xi7llbrw&app=1aca0aa1-06e3-41ff-a8e5-38d7df475469&ce=3", "Ulusal");
         addGunesChannel(list, "TEVE 2", "https://demiroren.daioncdn.net/teve2/teve2_1080p.m3u8?&sid=79g13gdxxsc7&app=6aab838a-437e-4a1b-bbd0-e30f79cdbbbd&ce=3", "Ulusal");
         addGunesChannel(list, "HT SPOR", "https://ciner-live.ercdn.net/htspor/htspor.m3u8", "Spor");
         addGunesChannel(list, "TRT GENÇ", "https://tv-trtgenc.medya.trt.com.tr/master.m3u8", "Ulusal");
