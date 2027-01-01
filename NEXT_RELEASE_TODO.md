@@ -33,3 +33,12 @@
 - [ ] **Dream Türk:** Çalışmadığı kullanıcı tarafından teyit edildi. Müzik kategorisinden ve varsa alternatif yayın varyantlarıyla birlikte kanal kataloğundan tamamen çıkarılacak; Müzik kategori sayısı yeniden hesaplanacak.
 - [ ] Ulusal → Haber → Ulusal geçişleri, açılış sonrası tekrar giriş ve uygulamanın kapanmaması TV Box üzerinde ayrı ayrı test edilecek.
 - [ ] Kategori sistemi doğrulanmadan kanal değiştirme/oynatma testine geçilmeyecek.
+
+
+## Kullanıcının teyit ettiği çalışan akışlar (2027-01-02)
+
+- [x] Uygulama açıldıktan sonra **Çizgi Film** kategorisine giriş ve bu kategori içinde kanal değiştirme sorunsuz çalışıyor.
+- [x] **Çizgi Film → Müzik** kategori geçişi sorunsuz çalışıyor.
+- [x] Müzik kategorisi açılıyor ve kullanıcı bu geçişte sorun yaşamıyor.
+- [ ] Bu çalışan akışlar 1.8.75 değişikliklerinde regresyon testleri olarak korunacak. Çizgi Film ve Müzik kategorilerinin çalışan geçiş/kanal gezinme davranışına gereksiz müdahale edilmeyecek.
+- [ ] Dream Türk'ün çıkarılması yalnızca ilgili kanal kaydını/alternatiflerini etkilemeli; Müzik kategorisinin geri kalan listeleme ve gezinme davranışı korunmalı.
