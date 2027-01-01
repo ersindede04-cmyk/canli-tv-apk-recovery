@@ -514,3 +514,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kaynak kodundaki Java normalizasyon/alias kuralları uygulanarak yapılan statik birleşik katalog testi: Ulusal 18/18 bulundu; Haber 27/27 bulundu; eksik kanal 0.
 - Bu test kaynak tanımlarını simüle eder; gerçek ağ URL'sinin erişilebilirliğini veya yayın oynatımını kanıtlamaz.
 - Ulusal/Haber kategori üyeliği düzeltmesi commit `31a166bb367829bf9b0742afe389112bde69c520` ile eklendi. Sonraki doğrulama: derleme, runtime `UmutTV-OrderAudit` logu ve kategori/favori/arama/gizleme regresyonu.
+
+
+## 2027-01-01 — Premium krom-metal arayüz fazı 1
+- Ortak `metallicSurface()` GradientDrawable helper eklendi; çelik/gümüş üst highlight, koyu mavi metal alt katman, ince metal çerçeve ve odak halinde turkuaz vurgulu görünüm sağlıyor.
+- Oynatıcı üst barı, liste URL giriş paneli, kategori/kanal panel başlıkları, favori/arama/rehber/ayar ve ekran modu kontrolleri; ana ekran marka paneli/kategori kartları/simge plakaları/yenile/yönetim düğmeleri bu sisteme taşındı.
+- Commit `71420797e892c36a830158845baa7c119096d7ab`.
+- Bu yalnız ilk tasarım fazıdır. Kanal satırları ve oynatıcı OSD/alt kontrolleri, ayrıca gerçek cihaz görüntü doğrulaması hâlâ açık.
