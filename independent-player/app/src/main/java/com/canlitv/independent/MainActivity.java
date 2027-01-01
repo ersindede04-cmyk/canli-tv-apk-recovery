@@ -1399,7 +1399,13 @@ public class MainActivity extends Activity {
             status.setTextSize(11);
             if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
             if (orientationButton != null) orientationButton.setVisibility(View.GONE);
-            if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
+            if (screenModeButton != null) {
+                // TV Box kumandasıyla görüntü modu video alanından erişilebilir kalmalı.
+                screenModeButton.setVisibility(View.VISIBLE);
+                screenModeButton.setFocusable(true);
+                screenModeButton.setFocusableInTouchMode(false);
+                screenModeButton.bringToFront();
+            }
             // TV kumandasıyla kanal listesi başlığı ve oynatıcı kontrolleri de odak alabilir.
             View header = overlayPanel.getChildAt(0);
             if (header instanceof android.view.ViewGroup) {
@@ -3717,7 +3723,11 @@ public class MainActivity extends Activity {
                         applyYouTubeVideoScale();
                         hideYouTubeAppChrome();
                         if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
-                        if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
+                        if (screenModeButton != null) {
+                            // TV Box'ta uzaktan kumandayla FIT/CROP/STRETCH erişimi korunur.
+                            screenModeButton.setVisibility(tvLayoutActive ? View.VISIBLE : View.GONE);
+                            if (tvLayoutActive) screenModeButton.bringToFront();
+                        }
                     }
                 }
                 @Override public void onReceivedHttpError(WebView view, android.webkit.WebResourceRequest request,
