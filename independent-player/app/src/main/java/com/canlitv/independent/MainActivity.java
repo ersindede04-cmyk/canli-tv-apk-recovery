@@ -110,6 +110,8 @@ public class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService channelLogoExecutor = Executors.newFixedThreadPool(3);
     private final Map<String, Bitmap> channelLogoCache = Collections.synchronizedMap(new HashMap<>());
+    private final Set<String> channelLogoLoading = Collections.synchronizedSet(new HashSet<>());
+    private final Set<String> channelLogoFailures = Collections.synchronizedSet(new HashSet<>());
     private final Handler channelLogoHandler = new Handler();
     private View channelLogoOverlay;
     private Runnable hideChannelLogoOverlay;
@@ -2693,6 +2695,7 @@ public class MainActivity extends Activity {
             return;
         }
         target.setVisibility(View.GONE);
+        if (channelLogoFailures.contains(logoUrl) || !channelLogoLoading.add(logoUrl)) return;
         channelLogoExecutor.execute(() -> {
             Bitmap decoded = null;
             HttpURLConnection connection = null;
@@ -2729,6 +2732,7 @@ public class MainActivity extends Activity {
             } finally {
                 if (connection != null) connection.disconnect();
             }
+            channelLogoLoading.remove(logoUrl);
             if (decoded != null) {
                 channelLogoCache.put(logoUrl, decoded);
                 Bitmap result = decoded;
@@ -2739,6 +2743,8 @@ public class MainActivity extends Activity {
                         fallback.setVisibility(View.GONE);
                     }
                 });
+            } else {
+                channelLogoFailures.add(logoUrl);
             }
         });
     }
