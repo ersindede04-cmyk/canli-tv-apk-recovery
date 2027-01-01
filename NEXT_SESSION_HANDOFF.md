@@ -459,3 +459,8 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 ## 2027-01-01 — Premium UI phase 1
 - Source commit `71420797e892c36a830158845baa7c119096d7ab` adds shared `metallicSurface()` and applies chrome/steel gradient surfaces to player top bar, playlist entry, category/channel headers, quick controls, home brand panel, category cards/icons, focus state, refresh and channel-management actions.
 - This is only phase 1, not complete premium UI. Next: style channel rows/selected state and player OSD/bottom controls, then inspect responsive screenshots. Build later after source changes are consolidated.
+
+
+## 2027-01-01 — Premium UI phase 2
+- Commit `8184b6306b81f04656cdd00df04d8e27a5810705`: metallic chrome treatment extended to quality/fullscreen controls, now-playing strip, channel-change OSD card/logo plate, channel rows and selected-channel logo plate.
+- Remaining: visual screenshot review on phone/tablet/TV Box, tune spacing/contrast and verify focus/overlay behavior. Not complete until device review.
