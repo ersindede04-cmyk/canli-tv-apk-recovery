@@ -144,7 +144,7 @@ async function expandMasterWorker() {
       if (!response.ok) throw new Error("HTTP " + response.status);
       const body = (await response.text()).slice(0, 1000000);
       if (!body.includes("#EXTM3U")) throw new Error("HLS manifest değil");
-      const rows = body.split(/\\r?\\n/);
+      const rows = body.split(/\r?\n/);
       for (let i = 0; i < rows.length; i++) {
         const line = rows[i].trim();
         if (!line.startsWith("#EXT-X-STREAM-INF:")) continue;
@@ -154,7 +154,7 @@ async function expandMasterWorker() {
           if (candidate && !candidate.startsWith("#")) { uri = candidate; break; }
         }
         if (!uri) continue;
-        const height = Number((line.match(/RESOLUTION=\\d+x(\\d+)/i) || [])[1] || 0);
+        const height = Number((line.match(/RESOLUTION=\d+x(\d+)/i) || [])[1] || 0);
         const quality = height ? height + "p" : "HLS varyantı";
         const variantUrl = new URL(uri, item.url).toString();
         auditEntries.push({
