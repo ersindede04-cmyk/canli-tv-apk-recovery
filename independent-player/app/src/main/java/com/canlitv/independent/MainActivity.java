@@ -947,7 +947,10 @@ public class MainActivity extends Activity {
         SplashView() { super(MainActivity.this); setLayerType(View.LAYER_TYPE_SOFTWARE, null); }
         @Override protected void onDraw(Canvas c) {
             super.onDraw(c);
-            float w=getWidth(), h=getHeight(), cx=w*.5f, cy=h*.435f;
+            float w=getWidth(), h=getHeight(), cx=w*.5f, cy=h*.39f;
+            // Logo kompozisyonunu ekranın kısa kenarına göre ölçekle: yatay TV Box/tablet
+            // görünümünde TV simgesi ve marka yazısı birbirine girmez veya ekran dışına taşmaz.
+            float unit=Math.min(w,h);
             // Premium siyah zemin, yumuşak merkez ışığı ve ince teknoloji ızgarası.
             c.drawColor(Color.BLACK);
             p.setStyle(Paint.Style.FILL);
@@ -963,8 +966,8 @@ public class MainActivity extends Activity {
             for(int i=0;i<8;i++){ float px=(i%2==0?w*.08f:w*.92f), py=h*(.20f+i*.085f); c.drawCircle(px,py,Math.max(1.5f,w*.003f),p); }
             Path ribbon=new Path(); ribbon.moveTo(0,h*.06f); ribbon.cubicTo(w*.28f,h*.02f,w*.48f,h*.20f,w*.78f,h*.10f); ribbon.cubicTo(w*.91f,h*.06f,w*.96f,h*.02f,w,h*.01f); ribbon.lineTo(w,0); ribbon.lineTo(0,0); ribbon.close();
             p.setShader(new LinearGradient(0,0,w*.8f,h*.2f,0xFF252D37,0xFF087F91,Shader.TileMode.CLAMP)); c.drawPath(ribbon,p); p.setShader(null);
-            // Dijital küre
-            float globeR=w*.43f;
+            // Dijital küre — dekoratif arka plan, marka işaretinin alanına taşmaz.
+            float globeR=Math.min(w*.43f,h*.30f);
             p.setColor(0x553B9CFF); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f);
             c.drawCircle(cx,cy,globeR,p);
             for(int row=-6;row<=6;row++){
@@ -975,7 +978,7 @@ public class MainActivity extends Activity {
                 }
             }
             // Retro TV simgesi ve anten
-            float tvW=w*.53f, tvH=tvW*.48f, top=cy-tvH*.12f, left=cx-tvW*.5f;
+            float tvW=Math.min(w*.46f,h*.30f), tvH=tvW*.48f, top=cy-tvH*.5f, left=cx-tvW*.5f;
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(5,w*.012f)); p.setStrokeCap(Paint.Cap.ROUND);
             p.setColor(0xFFEAF7FF); c.drawLine(cx-w*.10f,top+2,cx-w*.20f,top-tvH*.34f,p); c.drawLine(cx+w*.10f,top+2,cx+w*.20f,top-tvH*.34f,p);
             p.setStyle(Paint.Style.FILL); p.setColor(0xFFEAF7FF); c.drawCircle(cx-w*.20f,top-tvH*.34f,w*.018f,p); c.drawCircle(cx+w*.20f,top-tvH*.34f,w*.018f,p);
@@ -997,8 +1000,9 @@ public class MainActivity extends Activity {
             Path orbit=new Path(); orbit.moveTo(cx-w*.38f,cy+tvH*.28f); orbit.cubicTo(cx-w*.20f,cy+tvH*.92f,cx+w*.23f,cy+tvH*.73f,cx+w*.37f,cy+tvH*.05f);
             p.setStrokeWidth(w*.035f); p.setColor(0xFF00DDEB); c.drawPath(orbit,p);
             // Marka yazısı
-            float textY=cy+tvH*.98f;
-            p.setStyle(Paint.Style.FILL); p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD)); p.setTextAlign(Paint.Align.LEFT); p.setTextSize(w*.105f);
+            // Marka adı TV simgesinden ayrı, kendine ait boşlukta ve tek satırda çizilir.
+            float textY=top+tvH+unit*.17f;
+            p.setStyle(Paint.Style.FILL); p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD)); p.setTextAlign(Paint.Align.LEFT); p.setTextSize(unit*.078f);
             String brandText = "UMUT TV";
             float brandLeft = cx - p.measureText(brandText) / 2f;
             // Krom metalik yazı: gölge, parlak kenar ve gümüş geçiş.
@@ -1009,12 +1013,12 @@ public class MainActivity extends Activity {
             c.drawText("TV",brandLeft+p.measureText("UMUT "),textY,p); p.setShader(null);
             p.clearShadowLayer();
             p.setTextAlign(Paint.Align.CENTER);
-            p.setTextSize(w*.034f); p.setTypeface(Typeface.create("sans-serif-medium",Typeface.BOLD));
+            p.setTextSize(unit*.026f); p.setTypeface(Typeface.create("sans-serif-medium",Typeface.BOLD));
             p.setShadowLayer(w*.012f,0,w*.003f,0x8840D9F0);
-            p.setColor(0xFFE5F3FA); c.drawText("TÜRKİYE’NİN DİJİTAL EKRANI",cx,textY+h*.035f,p);
+            p.setColor(0xFFE5F3FA); c.drawText("TÜRKİYE’NİN DİJİTAL EKRANI",cx,textY+unit*.065f,p);
             p.clearShadowLayer();
-            p.setStrokeWidth(w*.005f); p.setShader(new LinearGradient(w*.16f,0,w*.84f,0,new int[]{0x0038E5F0,0xFF4DEBF2,0xFFB8F8FF,0xFF4DEBF2,0x0038E5F0},null,Shader.TileMode.CLAMP));
-            c.drawLine(w*.16f,textY+h*.055f,w*.84f,textY+h*.055f,p); p.setShader(null);
+            p.setStrokeWidth(unit*.003f); p.setShader(new LinearGradient(cx-unit*.30f,0,cx+unit*.30f,0,new int[]{0x0038E5F0,0xFF4DEBF2,0xFFB8F8FF,0xFF4DEBF2,0x0038E5F0},null,Shader.TileMode.CLAMP));
+            c.drawLine(cx-unit*.30f,textY+unit*.095f,cx+unit*.30f,textY+unit*.095f,p); p.setShader(null);
             // Alt kenar ışık şeridi
             Path lower=new Path(); lower.moveTo(0,h*.94f); lower.cubicTo(w*.32f,h*.88f,w*.65f,h*.98f,w,h*.90f); lower.lineTo(w,h); lower.lineTo(0,h); lower.close();
             p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(0,h*.9f,w,h,0x00005BFF,0xFF06347D,Shader.TileMode.CLAMP)); c.drawPath(lower,p); p.setShader(null);

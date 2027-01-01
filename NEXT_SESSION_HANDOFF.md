@@ -486,3 +486,10 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - `channelLogoForName()` now maps 15 dynamic National/News channel logos (TRT1/2, NOW, Kanal7, TV8/8.5, Teve2, A2, Show Türk, CNN Türk, Sözcü TV, TVNET, Akit TV, Haber61, Olay Türk). Source commit `9915569`.
 - New `.github/scripts/audit-logos.mjs` combines M3U and Java runtime additions, finds missing logos and validates URL status/MIME/image bytes. Commit `c27acc7`. Not yet wired into workflow or run.
 - DMAX/TLC map entries still to add. Wait for existing Actions builds/audits to finish before another MainActivity commit; multiple builds were triggered by source commits and no more should be launched intentionally.
+
+
+## 2027-01-01 — Remaining delivery work
+- Splash screen logo and wordmark separated; responsive sizing uses the display's shorter dimension. Need screenshot review on phone/tablet/Android TV Box.
+- Stream audit workflow now also executes the logo URL/MIME/image-byte audit and uploads its JSON/CSV/Markdown report.
+- After CI, inspect logo failures and fix remaining mappings; run final APK workflow once after all source changes are settled. Verify package/version, SHA-256 and artifact download.
+- Physical device YouTube six-channel audio/video and remote-control regression testing remains unverified.

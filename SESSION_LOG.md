@@ -555,3 +555,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Commit `99155692f3d9bbdffc1556f896a50800e939d666`.
 - `.github/scripts/audit-logos.mjs` oluşturuldu: runtime M3U + Java dinamik kanal tanımlarını birleştirir, logo eksiklerini bulur, URL'leri GET/Range ile sınar, MIME ve dosya imzası kontrol eder, JSON/CSV/Markdown rapor yazar. Commit `c27acc7f06269cf2c6f0971d2ef5db097f4a494f`.
 - Script henüz workflow'a bağlanmadı/çalıştırılmadı. Önce mevcut Actions run'ları tamamlanmalı.
+
+
+## 2027-01-01 — Splash ekranı ve logo denetimi
+- `SplashView` yeniden ölçeklendi: simge ve wordmark artık ayrı dikey bölgelerde; ölçüler kısa ekran kenarına göre ayarlanıyor, slogan ve alt çizgi de buna göre konumlanıyor.
+- `.github/workflows/stream-audit.yml` içine `audit-logos.mjs` çağrısı ve logo raporu artifact yüklemesi eklendi.
+- Gerçek cihaz görsel testi ve audit sonuçları bekleniyor.

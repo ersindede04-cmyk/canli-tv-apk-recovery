@@ -783,3 +783,12 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [ ] Logo ve uygulama adı için ayrı yerleşim alanı, doğru ölçek/oran, yeterli boşluk ve merkez hizası kullanılacak; küçük telefon, tablet ve Android TV Box ekranlarında taşma/çakışma kontrol edilecek.
 - [ ] Açılış ekranı premium krom-metal arayüz diliyle uyumlu, sade ve profesyonel olacak; mevcut açılış süresi ve uygulama başlatma akışı korunacak.
 - [ ] Uygulama simgesi, splash/launch ekranı ve ilk açılan ana ekranın marka öğeleri ayrı ayrı kontrol edilecek; gerçek cihaz ekran görüntüsüyle doğrulanacak.
+
+
+## 2027-01-01 — Splash / logo ayrıştırma ve otomatik logo denetimi
+- [x] Açılış ekranındaki özel `SplashView` marka kompozisyonu yeniden düzenlendi: TV/play simgesi ve UMUT TV wordmark ayrı dikey alanlara alındı; ölçüler ekranın kısa kenarına göre ölçekleniyor.
+- [x] Logo adı ve slogan için aralıklar ayrıldı; yatay TV Box/tablet görünümünde taşma/çakışmayı azaltan responsive ölçü sistemi eklendi.
+- [x] Stream audit workflow'una logo URL + MIME + image-byte denetimi eklendi; raporlar aynı artifact altında JSON/CSV/Markdown olarak saklanacak.
+- Kaynak/workflow commit: beklenen.
+- [ ] Workflow sonucu ve logo raporu incelenmeli; URL doğrulaması doğru logo görseli olduğunu tek başına kanıtlamaz.
+- [ ] Gerçek telefon/tablet/Android TV Box ekran görüntüsüyle açılış tasarımı doğrulanmalı.

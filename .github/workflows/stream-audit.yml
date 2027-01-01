@@ -40,16 +40,24 @@ jobs:
           PROBE_CONCURRENCY: "4"
           PROBE_CHANNELS: ${{ github.event.inputs.channels || '' }}
         run: node .github/scripts/audit-streams.mjs
+      - name: Audit channel logo URLs and image bytes
+        if: always()
+        run: node .github/scripts/audit-logos.mjs
       - name: Add summary to workflow
         if: always()
         run: |
           if [ -f stream-audit-results/report.md ]; then
             cat stream-audit-results/report.md >> "$GITHUB_STEP_SUMMARY"
           fi
+          if [ -f logo-audit-results/report.md ]; then
+            cat logo-audit-results/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Upload audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: CANLI-TV-stream-audit
-          path: stream-audit-results/
+          path: |
+            stream-audit-results/
+            logo-audit-results/
           retention-days: 30
