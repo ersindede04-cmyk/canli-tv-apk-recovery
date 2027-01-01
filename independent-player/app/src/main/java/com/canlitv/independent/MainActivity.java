@@ -138,6 +138,9 @@ public class MainActivity extends Activity {
     private float quickChannelDownX = 0f;
     private float quickChannelDownY = 0f;
     private final Handler quickChannelHandler = new Handler();
+    private final Handler channelOverlayAutoHideHandler = new Handler();
+    private Runnable channelOverlayAutoHideRunnable;
+    private static final long CHANNEL_OVERLAY_AUTO_HIDE_MS = 8000L;
     private Runnable quickChannelHoldRunnable;
     private float edgeSwipeStartX = 0f;
     private boolean edgeSwipeOpened = false;
@@ -1154,6 +1157,14 @@ public class MainActivity extends Activity {
             if (target != null) channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,target.getTop()-dp(110))));
         }
         quickChannelHoldTriggered = true;
+        scheduleChannelOverlayAutoHide();
+        // Kullanıcı listede gezinirken süre son dokunuştan itibaren yeniden başlasın.
+        channelScroll.setOnTouchListener((view, event) -> {
+            if (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_MOVE) {
+                scheduleChannelOverlayAutoHide();
+            }
+            return false;
+        });
         // Kategori şeridi kanal çekmecesi açıldığında otomatik genişletilmez.
         // Kullanıcı kategori başlığına basarsa açılır; video alanı korunur.
         categoryAccordionExpanded = false;
@@ -1173,6 +1184,20 @@ public class MainActivity extends Activity {
             categoryStrip.getChildAt(0).requestFocus();
         }
         status.setText("KATEGORİ SEÇ  ·  Haber, Ulusal, Çizgi Film veya Belgesel");
+    }
+
+    private void scheduleChannelOverlayAutoHide() {
+        if (channelOverlayAutoHideRunnable != null) channelOverlayAutoHideHandler.removeCallbacks(channelOverlayAutoHideRunnable);
+        if (!youtubePlaybackActive || !fullscreen || !overlayVisible) return;
+        channelOverlayAutoHideRunnable = () -> {
+            if (youtubePlaybackActive && fullscreen && overlayVisible) hideQuickChannelOverlay();
+        };
+        channelOverlayAutoHideHandler.postDelayed(channelOverlayAutoHideRunnable, CHANNEL_OVERLAY_AUTO_HIDE_MS);
+    }
+
+    private void cancelChannelOverlayAutoHide() {
+        if (channelOverlayAutoHideRunnable != null) channelOverlayAutoHideHandler.removeCallbacks(channelOverlayAutoHideRunnable);
+        channelOverlayAutoHideRunnable = null;
     }
 
     private View findChannelRow(int channelIndex) {
@@ -1223,6 +1248,7 @@ public class MainActivity extends Activity {
     }
 
     private void hideQuickChannelOverlay() {
+        cancelChannelOverlayAutoHide();
         if (overlayPanel!=null) {
             overlayPanel.animate().cancel();
             overlayPanel.setAlpha(1f);
@@ -1233,6 +1259,12 @@ public class MainActivity extends Activity {
         if (channelEdgeToggle != null) {
             channelEdgeToggle.setText("▤");
             channelEdgeToggle.setContentDescription("Kanal panelini aç");
+        }
+        if (youtubePlaybackActive && channelEdgeToggle != null) {
+            channelEdgeToggle.setVisibility(View.VISIBLE);
+            channelEdgeToggle.setText("▤");
+            channelEdgeToggle.setContentDescription("Kanal panelini aç");
+            channelEdgeToggle.bringToFront();
         }
         if (fullscreen && !youtubePlaybackActive) showPlayerOverlays();
     }
@@ -3441,12 +3473,19 @@ public class MainActivity extends Activity {
     }
 
     private void hideYouTubeAppChrome() {
-        // Reapply after WebView navigation/layout changes so UMUT TV controls never
-        // remain layered over the embedded YouTube picture.
+        // YouTube araç çubukları videonun üstünde kalmasın; ancak kanal çekmecesi
+        // tutamacı daima erişilebilir olsun. Çekmece yalnızca açıldığında görünür.
         View[] chrome = { qualityButton, screenModeButton, epgButton,
-                channelEdgeToggle, overlayPanel, categoryHorizontalScroll,
-                categoryAccordionHeader, statusView, nowPlayingView, titleView, playlistEntry };
+                categoryHorizontalScroll, categoryAccordionHeader,
+                statusView, nowPlayingView, titleView, playlistEntry };
         for (View item : chrome) if (item != null) item.setVisibility(View.GONE);
+        if (channelEdgeToggle != null) {
+            channelEdgeToggle.setVisibility(View.VISIBLE);
+            channelEdgeToggle.setText(overlayVisible ? "‹" : "▤");
+            channelEdgeToggle.setContentDescription(overlayVisible ? "Kanal panelini kapat" : "Kanal panelini aç");
+            channelEdgeToggle.bringToFront();
+        }
+        if (overlayPanel != null) overlayPanel.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
     }
 
     private void showPlayerOverlays() {
@@ -3808,6 +3847,7 @@ public class MainActivity extends Activity {
 
     private void stopYouTubeWebView() {
         exitYouTubeCustomFullscreen();
+        cancelChannelOverlayAutoHide();
         youtubePlaybackActive = false;
         if (youtubeWebView == null) return;
         try {
@@ -3902,6 +3942,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         super.onDestroy();
+        cancelChannelOverlayAutoHide();
         stopYouTubeWebView();
         if (player != null) player.release();
         io.shutdownNow();
