@@ -70,13 +70,13 @@ jobs:
 
       - name: Create full source archive
         run: |
-          git archive --format=zip --output=UMUT-TV-source-v1.8.62-code85.zip HEAD
-          test -s UMUT-TV-source-v1.8.62-code85.zip
+          git archive --format=zip --output=UMUT-TV-source-v1.8.62-code86.zip HEAD
+          test -s UMUT-TV-source-v1.8.62-code86.zip
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UMUT-TV-debug-APK-v1.8.62-code85
+          name: UMUT-TV-debug-APK-v1.8.62-code86
           path: independent-player/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -84,7 +84,7 @@ jobs:
       - name: Upload source ZIP artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UMUT-TV-source-v1.8.62-code85
-          path: UMUT-TV-source-v1.8.62-code85.zip
+          name: UMUT-TV-source-v1.8.62-code86
+          path: UMUT-TV-source-v1.8.62-code86.zip
           if-no-files-found: error
           retention-days: 30
