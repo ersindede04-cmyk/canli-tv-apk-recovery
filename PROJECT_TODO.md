@@ -699,3 +699,12 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [ ] Bu yerleşim değişikliği telefon/tablet/TV Box ekranlarında APK ve fiziksel cihaz üzerinde doğrulanmalı.
 - [ ] YouTube siyah ekran sorunu çözülmüş değildir. Altı kanalın görüntü/ses oynatımı hâlâ cihazda ayrı ayrı doğrulanmalı; yeni HTTP/SSL loglarıyla kök neden kaydedilmeli.
 - [ ] Yeni APK build başlatılmadı; önceki stream audit çalışması sürerken Actions kotası/build durumu korunmalı.
+
+
+## 2027-01-01 — Logo yükleme ve simge tabanlı kontrol iyileştirmesi
+- [x] Tam ekran kontrolündeki geniş kırmızı metin butonu küçük, koyu/yarı saydam simge kontrolüne dönüştürüldü; tam ekran durumuna göre simge ve erişilebilir açıklama değişiyor.
+- [x] Üst çubuk ve ana ekrandaki çıkış kontrollerinin kırmızı dolu görünümü koyu premium yüzey + ince turkuaz kenar + kırmızı güç simgesi olarak sadeleştirildi.
+- [x] Kanal logosu yüklemesinde geçici ağ/HTTP hatalarına karşı üç denemeli yeniden yükleme eklendi; başarılı logolar önbellekte tutuluyor.
+- [ ] 100 kanalın logo URL'leri tek tek HTTP ve görsel içeriği açısından doğrulanmalı; M3U'da 100/100 kanalın tvg-logo alanı var olması, URL'lerin çalıştığını veya doğru logo olduğunu kanıtlamaz.
+- [ ] Yeni APK telefonda ve TV Box'ta test edilmeli; logoların tamamının yüklenmesi, tam ekran simgesinin davranışı ve güç simgesinin çıkış onayı kontrol edilmeli.
+- Kaynak commit: 79a2cd4 (build doğrulaması bekleniyor).
