@@ -418,3 +418,13 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Tablet/touch TV Box yatay kategori swipe akışı native HorizontalScrollView ile korundu; parent intercept engellendi.
 - Seçili/odaklı kategori görseli refreshCategoryChipSelection() ile güncelleniyor.
 - Gerçek cihaz doğrulaması henüz yok. Sonraki adım: kaynak kontrolü/derleme; tek ücretsiz APK build'i ancak başka build çalışmıyorsa başlat; APK'yı fiziksel Android TV Box ve tablette test et.
+
+
+
+## 2027-01-01 — Son devam noktası: oynatıcı yerleşimi / YouTube teşhisi
+- Son kaynak commit: `bfdc62f0ba44470346fce0fa41a5b24b5ba60e60`.
+- Oynatıcı üst kontrolleri artık videoFrame'in gerçek genişliğine göre yerleşir: EKRAN ve REHBER aynı satıra sığmıyorsa REHBER ikinci satıra alınır; sağ üst çözünürlük kontrolü için boşluk korunur.
+- Kanal değişim OSD metni dar video alanında taşmayı azaltacak şekilde sınırlandı ve alt tam ekran kontrolünden dinamik boşlukla ayrıldı.
+- YouTube WebView ana çerçeve HTTP ve SSL hata callback'leri eklendi. Bu yalnızca teşhis/raporlama iyileştirmesidir; CNN Türk, Sözcü TV, TLC, DMAX, Akit TV ve TVNET'in oynadığı anlamına gelmez.
+- Önce değişiklikleri compile/static kontrol et; aktif stream-audit workflow'u bitmeden yeni APK build başlatma. Sonra HTTP/SSL logları ve altı kanalın embed/live akışlarını ayrı ayrı incele. Harici uygulama/tarayıcı yönlendirmesi kullanma.
+- Fiziksel telefon/tablet/TV Box testi yok; UI çakışmasının çözüldüğü ve YouTube görüntü/sesinin çalıştığı iddia edilmemeli.
