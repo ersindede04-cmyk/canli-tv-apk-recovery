@@ -582,3 +582,8 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Selecting a channel closes the drawer and switches channel.
 - Source commits: e252ffcae204f105e124a394bb481e6c66bf7969, 939560bf8cef45d548ea7d40ef10cd820d5ac256.
 - Build target: 1.8.41 / versionCode 65. Wait for successful CI, verify package/version and artifact before sharing. User must test on device.
+
+## Current change — six-channel player parity (2027-01-01)
+- Branch: `feature/tivimate-interface-redesign`.
+- All six target channels (CNN Türk, Sözcü TV, TLC, DMAX, Akit TV, TVNET) use the official `/live` WebView path and share the app's channel drawer auto-hide behavior.
+- Version target: 1.8.42 / versionCode 66. Check latest GitHub Actions runs and verify APK package/version before sharing. Physical playback/menu tests still required on phone, tablet and TV Box.
