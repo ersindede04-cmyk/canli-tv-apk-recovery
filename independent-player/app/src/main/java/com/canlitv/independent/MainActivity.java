@@ -2345,6 +2345,11 @@ public class MainActivity extends Activity {
 
     private boolean belongsToCategory(Channel channel, String category) {
         if (channel == null || category == null) return false;
+        // Ulusal/Haber üyeliği yalnızca M3U group-title alanına bağlı olmamalı:
+        // bazı doğru kanallar kaynak listede Genel veya başka grupta etiketlenmiş.
+        if ("Ulusal".equalsIgnoreCase(category) || "Haber".equalsIgnoreCase(category)) {
+            return fixedCategoryRank(category, channel.name) != Integer.MAX_VALUE;
+        }
         return category.equals(groupForChannel(channel))
             || ("Ekonomi".equals(category) && isEconomyChannel(channel));
     }
@@ -3060,7 +3065,8 @@ public class MainActivity extends Activity {
             if (showingFavorites && !isFavorite) continue;
             if (!selectedHomeCategory.isEmpty() && !belongsToCategory(channel, selectedHomeCategory)) continue;
             if (!channelSearchQuery.isEmpty() && !channel.name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(channelSearchQuery.toLowerCase(Locale.forLanguageTag("tr-TR")))) continue;
-            String group = channel.group == null ? "" : channel.group.trim();
+            String group = ("Ulusal".equalsIgnoreCase(selectedHomeCategory) || "Haber".equalsIgnoreCase(selectedHomeCategory))
+                    ? selectedHomeCategory : (channel.group == null ? "" : channel.group.trim());
             if (!showingFavorites && !group.isEmpty() && !group.equals(lastGroup)) {
                 TextView heading = new TextView(this);
                 heading.setText(group.toUpperCase(Locale.forLanguageTag("tr-TR")));
