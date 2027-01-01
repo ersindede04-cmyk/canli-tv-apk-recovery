@@ -647,3 +647,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - APK artifact ID 18379393245; size 4,928,947 bytes; SHA-256 ec7b4e6b9f9bb02849b134390d3e069527553459955087645673fa3f41244e75.
 - Static route checks passed; logo audit passed. Stream health audit was still in progress.
 - Device playback is not yet verified. Await user confirmation for CNN Türk and Sözcü TV picture + sound.
+
+
+## 2027-01-01 — YouTube channel menu accessibility
+- Implemented persistent left channel handle during YouTube playback; channel drawer auto-hides after 8 seconds of inactivity.
+- Touch/scroll and D-pad focus reset the timeout; selecting a channel closes the drawer and switches channels.
+- Commits: e252ffcae204f105e124a394bb481e6c66bf7969 and 939560bf8cef45d548ea7d40ef10cd820d5ac256.
+- Version bumped to 1.8.41/code65; build pending verification.
