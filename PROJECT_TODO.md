@@ -915,3 +915,11 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Version bumped to 1.8.40 / versionCode 64 in independent-player/app/build.gradle; workflow package/version assertion and artifact names updated. Workflow run 53084360661 (run #348, commit 922551ce3b8f45db32b8927944be61f62b385fc1) is the intended v1.8.40 build.
 - Build success does not prove live video playback. No physical Android phone/tablet/TV Box playback test was possible here; user must verify CNN Türk and Sözcü TV after installing v1.8.40. Preserve working TLC/DMAX/TVNET/Akit TV routes.
 - Stream health audit run 53084006866 was still in progress at the time of this note; inspect its report for official HLS candidates before considering any HLS source integration. Unverified community relays/proxies must not be shipped.
+
+
+### Build result — v1.8.40
+- <DONE> Android debug APK build succeeded in GitHub Actions run 53084360661 (run #348), head commit 922551ce3b8f45db32b8927944be61f62b385fc1.
+- <DONE> Package/version verification passed: com.canlitv.independent, versionName 1.8.40, versionCode 64.
+- APK artifact ID: 18379393245; extracted APK size 4,928,947 bytes; SHA-256 ec7b4e6b9f9bb02849b134390d3e069527553459955087645673fa3f41244e75.
+- Static route assertions and build checks passed. Logo asset audit passed. Stream HLS audit run 53084006866 was still running when recorded.
+- Remaining acceptance test: install v1.8.40 and confirm live audio/video for CNN Türk and Sözcü TV on the user's phone; then separately check tablet/Android TV Box behavior if needed. Build success alone is not proof of playback.
