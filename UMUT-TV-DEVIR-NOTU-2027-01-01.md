@@ -74,3 +74,9 @@ Bu dosya, UMUT TV Android uygulaması geliştirmesine başka bir ChatGPT hesabı
 
 ## Devam ederken önemli kural
 Önce Codemagic ekranındaki mevcut adımı kullanıcı ekran görüntüsünden tespit et. Kullanıcıya tek seferde yalnızca o ekranda yapması gereken işlemi söyle. Derleme başarılı olmadan APK indirme bağlantısı verme.
+
+## Ek — X96 Plus / Amlogic TV Box geri bildirimi ve kaynak düzeltmeleri
+- Kullanıcı X96 Plus (Amlogic) üzerinde kanal geçişlerinde çökme ve Program +/- ile görünür liste sırasından sapma bildirdi.
+- Kaynakta görünür liste kategori sıralaması ile ham kanal dizisi farklıydı. Kumanda geçişi artık görünür sıralama, kategori, favoriler ve arama filtresiyle aynı listeyi kullanır. Kanal + sonraki, kanal - önceki; medya ileri/geri de aynı yönde eşlendi.
+- WebView renderer sonlanmasında eski/yok olmuş oynatıcıyı yeniden kullanmamak ve yerel oynatıcı görünürlüğünü geri yüklemek için koruma eklendi. Bu, çökme nedeninin kesin teşhisi veya çözümünün doğrulanması değildir.
+- Değişiklikler 1.8.53 / 77 hedef dalında. Henüz derlenmedi, X96 Plus üzerinde test edilmedi. Codemagic ile derleme ve cihaz testi bekleniyor. Çökme sürerse cihaz hata kaydı veya kullanıcı gözlemiyle araştırılmalı.
