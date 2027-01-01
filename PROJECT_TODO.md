@@ -715,3 +715,11 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [x] YouTube video WebView'ini videoFrame'in tam ölçüsüne yerleştir; dokunulduğunda kısa süreli tam ekran çıkış simgesini göster.
 - [ ] Android telefon, tablet ve Android TV Box üzerinde yatay/dikey ölçeklendirme ve kumanda geri tuşu testi.
 - [ ] YouTube tam ekrandan çıkış ve normal HLS kanalına dönüşte katman/oynatıcı yaşam döngüsü testi.
+
+
+## 2027-01-01 — Ulusal/Haber kategori üyeliği düzeltmesi (kısmi)
+- [x] `belongsToCategory()` artık Ulusal/Haber için M3U `group-title` alanına tek başına güvenmiyor; kesin kanal listesinde bulunan kanalı ilgili kategoriye alıyor. Böylece NTV, Habertürk, Bengü Türk, GZT ve TYT Türk gibi yanlışlıkla Genel grubuna konmuş kanallar kategori görünümünden düşmüyor.
+- [x] Ulusal/Haber kategori görünümünde kanalın hatalı kaynak grup adı yerine seçilen kategori başlığı kullanılıyor.
+- Kaynak commit: `31a166bb367829bf9b0742afe389112bde69c520`.
+- [ ] Yerleşik M3U kataloğunda kesin listeden bulunmayan kanallar ayrı raporlanmalı ve yalnızca doğrulanmış kaynakları bulunursa eklenmeli. Mevcut 100 kayıtlık M3U'da Ulusal listesinden 9, Haber listesinden 9 isim doğrudan bulunmuyor; bazıları alias/isim varyantı olabilir, kalanları gerçekten eksik olabilir.
+- [ ] Sıralama otomatik testi, build ve cihaz regresyonları açık. Mevcut çalışan build `31a166b` commit'ini içermiyor.
