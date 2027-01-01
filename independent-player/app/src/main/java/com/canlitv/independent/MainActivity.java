@@ -3586,9 +3586,15 @@ public class MainActivity extends Activity {
             String channelKey = normalizeChannelName(channelName);
             if (youtubeUrl.contains("kudustv.com.tr/canli-yayin")) {
                 liveUrl = "https://www.kudustv.com.tr/canli-yayin";
+            } else if ((channelKey.equals("cnnturk") || channelKey.equals("sozcutv"))
+                    && youtubeUrl.contains("youtube.com/")
+                    && youtubeUrl.contains("/live")) {
+                // CNN Türk ve Sözcü TV için yayıncının resmî /live rotasını aynen kullan.
+                // Kanal kimliğinden live_stream?channel= üretmek aktif yayın kimliğini
+                // garanti etmez ve "Bu kanal kullanılamıyor" hatasına yol açabilir.
+                liveUrl = youtubeUrl;
             } else {
-                // CNN Türk ve Sözcü TV de TLC/DMAX ile aynı resmî YouTube
-                // IFrame canlı yayın yolunu kullanır. Yayıncı sitelerine yönlendirme yok.
+                // Diğer çalışan kanalların mevcut YouTube oynatma yolu korunur.
                 String channelId = youtubeChannelId(channelName, youtubeUrl);
                 if (channelId != null && !channelId.isEmpty()) {
                     // Kanalın normal YouTube sayfasını açıp yönlendirmeye güvenmek yerine
@@ -3770,9 +3776,14 @@ public class MainActivity extends Activity {
             android.net.Uri uri = android.net.Uri.parse(url);
             String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
             String path = uri.getPath() == null ? "" : uri.getPath();
-            if ((host.equals("www.youtube.com") || host.equals("m.youtube.com")
-                    || host.equals("youtube.com")) && path.equals("/watch")) {
-                String videoId = uri.getQueryParameter("v");
+            if (host.equals("www.youtube.com") || host.equals("m.youtube.com")
+                    || host.equals("youtube.com")) {
+                String videoId = null;
+                if (path.equals("/watch")) {
+                    videoId = uri.getQueryParameter("v");
+                } else if (path.matches("/live/[A-Za-z0-9_-]{11}")) {
+                    videoId = path.substring("/live/".length());
+                }
                 if (videoId != null && videoId.matches("[A-Za-z0-9_-]{11}")) {
                     String embedUrl = "https://www.youtube.com/embed/" + videoId
                             + "?autoplay=1&playsinline=1&controls=1&rel=0&enablejsapi=1";
@@ -3780,8 +3791,12 @@ public class MainActivity extends Activity {
                     return true;
                 }
             }
-            // YouTube'un ana sayfa/arama/öneri sayfalarına geçişi engelle.
-            if (host.endsWith("youtube.com") && !path.startsWith("/embed/")) {
+            // Resmî kanal /live giriş sayfası JS yönlendirmesi yapabilsin; diğer
+            // YouTube ana sayfa/arama/öneri sayfalarına geçişi engelle.
+            boolean officialLiveLanding = path.matches("/@[^/]+/live")
+                    || path.matches("/channel/UC[A-Za-z0-9_-]{20,}/live");
+            if (host.endsWith("youtube.com") && !path.startsWith("/embed/")
+                    && !officialLiveLanding) {
                 return true;
             }
         } catch (Exception error) {
