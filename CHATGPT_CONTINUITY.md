@@ -378,3 +378,12 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Tablet/TV Box tam ekran kategori şeridi, altı YouTube-only kanalın siyah ekran sorunu, kanal yönetimi ve fiziksel cihaz regresyonları açık kalır.
 - Altı kanal HLS kaldırma değişikliği kaynakta yapılmıştır ancak ilgili Actions build/audit ve gerçek cihaz testi doğrulanmadan teslim edilmiş sayılmaz.
 - Hesap değişiminde başlangıç adımları ve kopyalanabilir devam komutu NEXT_SESSION_HANDOFF.md içindedir.
+
+
+## 2027-01-01 — Kanal logo arayüzü
+
+- Kanal listesi ve kanal değişim OSD'si için son kaynak değişikliği: `1c19749ab86297121597e25a3e5d7ad45b913451` (logo indirme boyutu sınırı + küçültülmüş bitmap önbelleği).
+- Önceki UI commit'i: `c04a71bd2700643285c992010231726d05c5bf06`.
+- Yerleşik M3U: 100 gerçek kanal kaydı; 67 tvg-logo URL'si mevcut, 33 kanalın logosu eksik.
+- Liste satırlarında kanal logosu, logo bulunamazsa baş harf fallback'i; kanal değişiminde 2,8 sn logo + ad OSD'si var.
+- 2 MB indirme sınırı ve 216x168 hedefe göre bitmap downsample eklendi. Henüz APK build veya cihaz testi yapılmadı. Eksik 33 logoyu doğrulama ve ikon çakışmalarını test etme açık.
