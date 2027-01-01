@@ -47,6 +47,18 @@
 - [ ] Gradle derlemesi, APK paket adı, versionCode 93 / versionName 1.8.69 ve artifact bütünlüğünü doğrula.
 - [ ] Fiziksel cihaz testi tamamlanmadan “sorun çözüldü” deme.
 
+## F. Kullanıcının son seçtiği görüntü kalitesini koruma
+
+- [x] Kaynak kodda `preferred_video_height` tercihi SharedPreferences içine kalıcı kaydediliyor.
+- [x] Tercih kanal değişimlerinde aynı uygulama ayarından okunuyor; uygulama yeniden açılsa da korunuyor.
+- [x] Yeni kanalın video izleri geldiğinde `onTracksChanged` üzerinden tercih yeniden uygulanıyor.
+- [x] İstenen kalite yoksa mevcut desteklenen izler içinden en yüksek daha düşük çözünürlük seçiliyor.
+- [x] Kalite menüsünde seçilen değer tüm kanallar için genel tercih olarak kaydediliyor.
+- [ ] TV Box üzerinde 360p → farklı kanal → uygulamayı kapat/aç → 360p tercihi testi.
+- [ ] 360p bulunmayan kanalda 240p/480p gibi mevcut daha düşük izlerin doğru seçildiğini doğrula.
+- [ ] 720p, 1080p ve 2160p tercihlerini farklı yayın profillerinde dene.
+- [ ] Hedef kalitenin bulunmadığı ve daha düşük izin de olmadığı kanalda oynatmanın otomatik/uygun kaliteyle devam ettiğini doğrula.
+
 ## Uygulama sınırları
 
 - ATV için 1080p adresinin sabitlenmesi, adresin çalıştığının kanıtı değildir; yalnızca otomatik yanlış adres değişimini önler.
