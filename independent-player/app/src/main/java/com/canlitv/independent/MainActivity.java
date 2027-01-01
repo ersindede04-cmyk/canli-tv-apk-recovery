@@ -1020,10 +1020,12 @@ public class MainActivity extends Activity {
 
     private android.graphics.drawable.Drawable categoryChipBackground(boolean focused) {
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                focused ? new int[]{0xFF16798A,0xFF174A68} : new int[]{0xFF1D344A,0xFF14283C});
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                focused
+                    ? new int[]{0xFF9BDDE0,0xFF477B89,0xFF24495D,0xFF132B3A}
+                    : new int[]{0xFF718895,0xFF3B5364,0xFF1A2A3B,0xFF101923});
         bg.setCornerRadius(dp(11));
-        bg.setStroke(dp(1), focused ? 0xFF58D9E8 : 0xFF36536A);
+        bg.setStroke(dp(focused ? 2 : 1), focused ? 0xFF91F0E8 : 0xFF526D7D);
         return bg;
     }
 
@@ -2676,7 +2678,6 @@ public class MainActivity extends Activity {
             {"Spor","◎","Spor yayınları"},
             {"Favoriler","★","Kaydettiğin kanallar"},
             {"Sinema","▰","Film kanalları"},
-            {"Belgesel","◉","Belgesel ve keşif"},
             {"Yerel","⌖","Şehir ve bölge kanalları"},
             {"Kültür ve Sanat","✧","Kültür, sanat ve yaşam"},
             {"Ekonomi","₺","Ekonomi ve finans"},
