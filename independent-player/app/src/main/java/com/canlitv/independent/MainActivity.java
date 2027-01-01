@@ -12,6 +12,8 @@ import android.webkit.WebSettings;
 import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -106,6 +108,11 @@ public class MainActivity extends Activity {
     private TextView categoryAccordionArrow;
     private boolean categoryAccordionExpanded = false;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final ExecutorService channelLogoExecutor = Executors.newFixedThreadPool(3);
+    private final Map<String, Bitmap> channelLogoCache = Collections.synchronizedMap(new HashMap<>());
+    private final Handler channelLogoHandler = new Handler();
+    private View channelLogoOverlay;
+    private Runnable hideChannelLogoOverlay;
     private int selectedChannel = -1;
     private boolean overlayVisible = true;
     private boolean tvLayoutActive = false;
@@ -2670,6 +2677,115 @@ public class MainActivity extends Activity {
         else android.util.Log.i("UmutTV-OrderAudit", category + " kesin sıra denetimi: " + expected.length + " kanal bulundu.");
     }
 
+    private void loadChannelLogo(ImageView target, TextView fallback, Channel channel) {
+        String logoUrl = channel == null || channel.logo == null ? "" : channel.logo.trim();
+        fallback.setVisibility(View.VISIBLE);
+        if (logoUrl.isEmpty() || !(logoUrl.startsWith("https://") || logoUrl.startsWith("http://"))) {
+            target.setVisibility(View.GONE);
+            return;
+        }
+        target.setTag(logoUrl);
+        Bitmap cached = channelLogoCache.get(logoUrl);
+        if (cached != null && !cached.isRecycled()) {
+            target.setImageBitmap(cached);
+            target.setVisibility(View.VISIBLE);
+            fallback.setVisibility(View.GONE);
+            return;
+        }
+        target.setVisibility(View.GONE);
+        channelLogoExecutor.execute(() -> {
+            Bitmap decoded = null;
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(logoUrl).openConnection();
+                connection.setConnectTimeout(4500);
+                connection.setReadTimeout(5500);
+                connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty("User-Agent", "UmutTV/1.8 Android");
+                connection.connect();
+                if (connection.getResponseCode() >= 200 && connection.getResponseCode() < 300) {
+                    android.graphics.BitmapFactory.Options options = new android.graphics.BitmapFactory.Options();
+                    options.inPreferredConfig = Bitmap.Config.RGB_565;
+                    decoded = BitmapFactory.decodeStream(connection.getInputStream(), null, options);
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+            if (decoded != null) {
+                channelLogoCache.put(logoUrl, decoded);
+                Bitmap result = decoded;
+                runOnUiThread(() -> {
+                    if (logoUrl.equals(target.getTag())) {
+                        target.setImageBitmap(result);
+                        target.setVisibility(View.VISIBLE);
+                        fallback.setVisibility(View.GONE);
+                    }
+                });
+            }
+        });
+    }
+
+    private void showChannelLogoOverlay(Channel channel) {
+        if (videoFrame == null || channel == null) return;
+        if (channelLogoOverlay != null) videoFrame.removeView(channelLogoOverlay);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(14),dp(9),dp(18),dp(9));
+        card.setBackground(rounded(0xE6111C2B,dp(15)));
+        card.setElevation(dp(14));
+        FrameLayout logoFrame = new FrameLayout(this);
+        logoFrame.setBackground(rounded(0xFF26384D,dp(9)));
+        TextView fallback = new TextView(this);
+        fallback.setText(channelInitials(channel.name));
+        fallback.setTextColor(Color.WHITE);
+        fallback.setTextSize(12);
+        fallback.setTypeface(Typeface.DEFAULT_BOLD);
+        fallback.setGravity(Gravity.CENTER);
+        logoFrame.addView(fallback,new FrameLayout.LayoutParams(dp(54),dp(42)));
+        ImageView image = new ImageView(this);
+        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        image.setPadding(dp(3),dp(3),dp(3),dp(3));
+        logoFrame.addView(image,new FrameLayout.LayoutParams(dp(54),dp(42)));
+        loadChannelLogo(image,fallback,channel);
+        card.addView(logoFrame,new LinearLayout.LayoutParams(dp(54),dp(42)));
+        TextView name = new TextView(this);
+        name.setText(channel.name);
+        name.setTextColor(Color.WHITE);
+        name.setTextSize(17);
+        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setMaxLines(1);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setPadding(dp(13),0,0,0);
+        card.addView(name,new LinearLayout.LayoutParams(-2,dp(42)));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2,dp(62),Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+        lp.setMargins(dp(16),0,dp(16),dp(24));
+        videoFrame.addView(card,lp);
+        channelLogoOverlay=card;
+        card.setAlpha(0f);
+        card.setTranslationY(dp(12));
+        card.animate().alpha(1f).translationY(0f).setDuration(220).start();
+        if (hideChannelLogoOverlay != null) channelLogoHandler.removeCallbacks(hideChannelLogoOverlay);
+        hideChannelLogoOverlay = () -> {
+            if (channelLogoOverlay == card) {
+                card.animate().alpha(0f).translationY(dp(8)).setDuration(220).withEndAction(() -> {
+                    if (videoFrame != null && card.getParent() == videoFrame) videoFrame.removeView(card);
+                    if (channelLogoOverlay == card) channelLogoOverlay=null;
+                }).start();
+            }
+        };
+        channelLogoHandler.postDelayed(hideChannelLogoOverlay,2800);
+    }
+
+    private String channelInitials(String name) {
+        if (name == null || name.trim().isEmpty()) return "TV";
+        String[] words=name.trim().split("\\s+");
+        String value=words.length>1 ? words[0].substring(0,1)+words[1].substring(0,1)
+                : name.trim().substring(0,Math.min(2,name.trim().length()));
+        return value.toUpperCase(Locale.forLanguageTag("tr-TR"));
+    }
+
     private void renderChannels() {
         channelItems.removeAllViews();
         String lastGroup = null;
@@ -2714,17 +2830,21 @@ public class MainActivity extends Activity {
             tileBg.setStroke(dp(1), index == selectedChannel ? 0xFF65E8DC : 0x334DD8D0);
             tile.setBackground(tileBg);
             tile.setTag(index);
-            TextView logo = new TextView(this);
-            String shortName = channel.name == null ? "TV" : channel.name.trim();
-            String[] words = shortName.split("\\s+");
-            String initials = words.length > 1 ? (words[0].substring(0,1) + words[1].substring(0,1)) : shortName.substring(0,Math.min(2,shortName.length()));
-            logo.setText(initials.toUpperCase(Locale.forLanguageTag("tr-TR")));
-            logo.setTextColor(index == selectedChannel ? 0xFF062D36 : 0xFFB8F4EE);
-            logo.setTextSize(tvLayoutActive ? 12 : 10);
-            logo.setTypeface(Typeface.DEFAULT_BOLD);
-            logo.setGravity(Gravity.CENTER);
-            logo.setBackground(rounded(index == selectedChannel ? 0xFF8DF1E5 : 0xFF36566A,dp(10)));
-            tile.addView(logo,new LinearLayout.LayoutParams(dp(34),dp(34)));
+            FrameLayout logoFrame = new FrameLayout(this);
+            logoFrame.setBackground(rounded(index == selectedChannel ? 0xFF8DF1E5 : 0xFF36566A,dp(9)));
+            TextView logoFallback = new TextView(this);
+            logoFallback.setText(channelInitials(channel.name));
+            logoFallback.setTextColor(index == selectedChannel ? 0xFF062D36 : 0xFFB8F4EE);
+            logoFallback.setTextSize(tvLayoutActive ? 12 : 10);
+            logoFallback.setTypeface(Typeface.DEFAULT_BOLD);
+            logoFallback.setGravity(Gravity.CENTER);
+            logoFrame.addView(logoFallback,new FrameLayout.LayoutParams(-1,-1));
+            ImageView logo = new ImageView(this);
+            logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            logo.setPadding(dp(3),dp(3),dp(3),dp(3));
+            logoFrame.addView(logo,new FrameLayout.LayoutParams(-1,-1));
+            loadChannelLogo(logo,logoFallback,channel);
+            tile.addView(logoFrame,new LinearLayout.LayoutParams(dp(42),dp(38)));
             TextView name = new TextView(this);
             name.setText(channel.name);
             name.setTextColor(Color.WHITE);
@@ -3253,6 +3373,7 @@ public class MainActivity extends Activity {
         if (channel.url != null) attemptedPlaybackUrls.add(channel.url);
         renderChannels();
         updateNowPlayingForChannel(channel);
+        showChannelLogoOverlay(channel);
         status.setText("Yayın açılıyor...");
         if (channel.url != null && (channel.url.contains("youtube.com/") || channel.url.contains("youtu.be/") || channel.url.contains("kudustv.com.tr/canli-yayin"))) {
             if (player != null) player.pause();
@@ -3300,5 +3421,6 @@ public class MainActivity extends Activity {
         stopYouTubeWebView();
         if (player != null) player.release();
         io.shutdownNow();
+        channelLogoExecutor.shutdownNow();
     }
 }
