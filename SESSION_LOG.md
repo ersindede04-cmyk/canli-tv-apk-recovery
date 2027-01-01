@@ -476,3 +476,12 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kategori odağı ve seçili kategori görsel vurgusu güncelleniyor.
 - Tablet/dokunmatik TV Box için native yatay swipe korunup parent touch interception engellendi.
 - Fiziksel cihaz testi henüz yapılmadı; gerçek TV Box ve tablet kabul kriterleri açık kalıyor.
+
+
+
+## 2027-01-01 — Oynatıcı üst üste binme önlemleri ve YouTube teşhis kayıtları
+- `MainActivity.java` içinde EKRAN/REHBER kontrolleri gerçek videoFrame genişliğine göre konumlandırılıyor. İki kontrol ve sağdaki çözünürlük düğmesi aynı satıra sığmıyorsa REHBER ikinci satıra taşınıyor.
+- Kanal değişim logo/ad OSD metni video genişliğine göre kısıtlandı; tam ekran kontrolü görünürken OSD'nin alt boşluğu kontrol yüksekliğine göre hesaplanıyor.
+- YouTube WebView ana sayfa HTTP hataları ve SSL hataları ayrı ayrı loglanıyor; SSL hatasında bağlantı iptal ediliyor. Bu teşhis desteğidir, oynatma düzeltmesi değildir.
+- Kaynak commit: `bfdc62f0ba44470346fce0fa41a5b24b5ba60e60`.
+- Henüz APK build, otomatik Android compile veya gerçek cihaz testi yok. Altı YouTube kanalında siyah ekran/ses var sorunu çözülmüş sayılmaz.
