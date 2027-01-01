@@ -469,3 +469,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 ### Logo yükleyici yarış durumu düzeltmesi
 - Aynı logo URL'sini bekleyen farklı ImageView'lar (kanal satırı + kanal değişim OSD'si) için tek indirme sonucunu tüm bekleyen görünümlere dağıtan waiter listesi eklendi. Böylece ilk görünüm indirmeyi başlattığında OSD'nin aynı URL için sessizce harfli fallback'te kalması engellendi.
 - Kaynak commit: `af7acd86c8e931dbfc1df6d78b00950e94bd0114`.
+
+
+## 2027-01-01 — Tam ekran kategori şeridi ve TV kumanda gezinmesi
+- `MainActivity.java`: kategori HorizontalScrollView Activity alanına alındı; D-pad LEFT/RIGHT odak geçişi, otomatik yatay scroll, OK/Enter seçim, DOWN kanal listesine ve UP kategori başlığına/geri dönüş davranışları eklendi.
+- Kategori odağı ve seçili kategori görsel vurgusu güncelleniyor.
+- Tablet/dokunmatik TV Box için native yatay swipe korunup parent touch interception engellendi.
+- Fiziksel cihaz testi henüz yapılmadı; gerçek TV Box ve tablet kabul kriterleri açık kalıyor.
