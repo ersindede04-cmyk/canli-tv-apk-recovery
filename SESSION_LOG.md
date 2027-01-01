@@ -325,3 +325,22 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - CNBC-e, Bloomberg HT, Ekotürk, Finans Türk TV ve A Para mevcut Haber kategorilerinden çıkarılmadan Ekonomi kategorisinde de listelenecek şekilde çoklu kategori eşlemesi eklendi.
 - Ana ekrana dinamik sürüm numarası gösteren Hakkında alanı ve Umut TV Tüm Hakları Saklıdır © 2027 telif satırı eklendi.
 - app/build.gradle versionName 1.8.37 olarak düzeltildi; versionCode 61 korundu. APK derlemesi ve cihaz doğrulaması henüz yapılmadı.
+
+
+## 2027-01-01 — Umut TV marka ve ikon yenilemesi / YouTube uygulama içi yönlendirme
+### Kullanıcı kararları
+- Açılış sloganı: “TÜRKİYE’NİN DİJİTAL EKRANI”.
+- Uygulamanın mevcut kategori ve gezinme yapısı korunacak; ikonlar modernleştirilecek.
+- YouTube yayınları uygulama dışına değil uygulama içindeki oynatma alanına yönlendirilecek.
+### Kod ve commit
+- 152d0c8: açılış sloganı, RadialGradient import ve LinearGradient constructor derleme düzeltmeleri.
+- 930d051: kategori kartı/şerit ikon stilleri güncellendi; HLS alternatifi sonrası YouTube harici ACTION_VIEW kaldırılıp playYouTubeInApp çağrıldı; WebView UA taklidi kaldırıldı; resmi embed URL standarda alındı.
+- 167abb7: launcher icon siyah/krom/camgöbeği kimliğiyle yenilendi.
+### Test durumu
+- Kod değişiklikleri GitHub'a commit edildi.
+- APK derlemesi ve fiziksel cihaz testi henüz doğrulanmadı.
+- YouTube siyah ekran/ses var sorunu açık. Embed izni, canlı yayın durumu, WebView/codec davranışı altı kanalda ayrı ayrı test edilmeli.
+### Sıradaki adım
+- Güncel Actions sonuçlarını kontrol et, build başarısızsa gerçek compiler/log hatasını düzelt.
+- APK başarılı olursa package/version/artifact/hash doğrula.
+- Gerçek cihazda ikon, açılış sloganı, kategori ikonları ve YouTube CNN Türk, Sözcü TV, TLC, DMAX, Akit TV, TVNET testlerini yap.
