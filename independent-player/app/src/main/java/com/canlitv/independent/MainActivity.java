@@ -1730,7 +1730,32 @@ public class MainActivity extends Activity {
         target.name = displayName;
         target.url = youtubeUrl;
         target.group = group;
+        if (target.logo == null || target.logo.isEmpty()) target.logo = channelLogoForName(displayName);
         target.variants.clear();
+    }
+
+    // Yerleşik M3U dışında çalışma anında eklenen ulusal/haber kanalları için logo eşleştirmeleri.
+    // Kaynaklar: yayıncı/kurumsal logo varlıkları, Wikimedia Commons ve kamuya açık kanal logo katalogları.
+    private String channelLogoForName(String channelName) {
+        String key = normalizeChannelName(channelName);
+        switch (key) {
+            case "trt1": return "https://assets.tvcdn.net/1045ea2f-2453-451d-a55f-ba17539641dd.png";
+            case "trt2": return "https://assets.tvcdn.net/7bab6062-acec-4452-a419-345ab95f24e9.png";
+            case "now": return "https://assets.tvcdn.net/80eb8816-1855-41f5-9002-7a05cc93fe4f.png";
+            case "kanal7": return "https://assets.tvcdn.net/1125734c-3525-4390-b8ed-c50380c70e4d.png";
+            case "kanal8": return "https://assets.tvcdn.net/f91342d2-bcae-4ee0-a6f8-76a8d32b891b.png";
+            case "kanal85": return "https://assets.tvcdn.net/be26f47c-18d7-4447-971c-ca4ba60ffb4c.png";
+            case "teve2": return "https://assets.tvcdn.net/4cad68c0-fa2c-4b84-a1c2-1f0704eca7a4.png";
+            case "a2": return "https://assets.tvcdn.net/9db055df-4bc8-4a68-b0fd-766a5a3113bc.png";
+            case "showturk": return "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Show_Turk_logo.svg/498px-Show_Turk_logo.svg.png";
+            case "cnnturk": return "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/CNN_T%C3%BCrk_201x_logo.svg/955px-CNN_T%C3%BCrk_201x_logo.svg.png";
+            case "sozcutv": return "https://assets.tvcdn.net/491384df-7154-4404-8f97-2e7847655441.png";
+            case "tvnet": return "https://upload.wikimedia.org/wikipedia/commons/b/be/Tvnet_logo.png";
+            case "akittv": return "https://assets.tvcdn.net/bf736fbe-8a9d-4444-adfd-99f3e7593ef9.png";
+            case "haber61tv": return "https://i.imgur.com/2a2XUKl.png";
+            case "olayturktv": return "https://i.imgur.com/e9ca6gc.png";
+            default: return "";
+        }
     }
 
     private void addDirectBackup(Channel c, String label, String url) {
@@ -1992,11 +2017,12 @@ public class MainActivity extends Activity {
         String key = normalizeChannelName(name);
         for (Channel channel : list) {
             if (key.equals(normalizeChannelName(channel.name))) {
+                if (channel.logo == null || channel.logo.isEmpty()) channel.logo = channelLogoForName(name);
                 addVariant(list, name, "Umay alternatif", url);
                 return;
             }
         }
-        list.add(new Channel(name, url, group, ""));
+        list.add(new Channel(name, url, group, channelLogoForName(name)));
     }
 
     // Umay APK's checked Turkish list and its public backup URL map.
