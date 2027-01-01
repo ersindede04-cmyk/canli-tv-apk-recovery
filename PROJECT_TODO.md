@@ -447,3 +447,10 @@ Aşağıdaki sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogdaki 
 - Ekonomi kategorisinde CNBC-e, Bloomberg HT, Ekotürk, Finans Türk ve A Para bulunmalı.
 - Bu kanallar Haber kategorisindeki mevcut sıralarından çıkarılmayacak; ilgili kanallar hem Haber hem Ekonomi kategorisinde gösterilecek.
 - Ekonomi kategorisi diğer ekonomi odaklı kanallarla da katalog kontrolü yapılarak tamamlanmalı. Mevcut Haber sıralaması değiştirilmeyecek.
+
+
+## 2027-01-01 uygulanan kaynak güncellemeleri
+- Ana ekran ilk altı kategori kullanıcının belirttiği sıraya alındı: Ulusal, Haber, Belgesel, Çizgi Film, Müzik, Spor. Favoriler bu altılıdan sonra gösterilir.
+- CNBC-e, Bloomberg HT, Ekotürk, Finans Türk TV ve A Para mevcut Haber kategorilerinden çıkarılmadan Ekonomi kategorisinde de listelenecek şekilde çoklu kategori eşlemesi eklendi.
+- Ana ekrana dinamik sürüm numarası gösteren Hakkında alanı ve Umut TV Tüm Hakları Saklıdır © 2027 telif satırı eklendi.
+- app/build.gradle versionName 1.8.37 olarak düzeltildi; versionCode 61 korundu. APK derlemesi ve cihaz doğrulaması henüz yapılmadı.

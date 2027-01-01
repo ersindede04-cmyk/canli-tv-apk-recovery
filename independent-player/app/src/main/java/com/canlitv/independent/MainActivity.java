@@ -2079,6 +2079,21 @@ public class MainActivity extends Activity {
         return channel == null || channel.group == null ? "" : channel.group.trim();
     }
 
+    // Finans yayınları Haber kategorisinde kalırken Ekonomi altında da görünür.
+    private boolean isEconomyChannel(Channel channel) {
+        if (channel == null || channel.name == null) return false;
+        String name = normalizeChannelName(channel.name);
+        return name.equals("cnbce") || name.equals("bloomberght")
+            || name.equals("ekoturk") || name.equals("finansturktv")
+            || name.equals("apara");
+    }
+
+    private boolean belongsToCategory(Channel channel, String category) {
+        if (channel == null || category == null) return false;
+        return category.equals(groupForChannel(channel))
+            || ("Ekonomi".equals(category) && isEconomyChannel(channel));
+    }
+
 
     private boolean validHttpUrl(String value) {
         if (value == null) return false;
@@ -2387,12 +2402,13 @@ public class MainActivity extends Activity {
         content.setPadding(dp(14),dp(2),dp(14),dp(22));
 
         String[][] categories = {
-            {"Favoriler","★","Kaydettiğin kanallar"},
-            {"Haber","▤","Haber ve gündem"},
-            {"Müzik","♫","Müzik kanalları"},
-            {"Çizgi Film","▶","Çocuk ve çizgi film"},
             {"Ulusal","▣","Ulusal televizyon kanalları"},
+            {"Haber","▤","Haber ve gündem"},
+            {"Belgesel","◉","Belgesel ve keşif"},
+            {"Çizgi Film","▶","Çocuk ve çizgi film"},
+            {"Müzik","♫","Müzik kanalları"},
             {"Spor","◎","Spor yayınları"},
+            {"Favoriler","★","Kaydettiğin kanallar"},
             {"Sinema","▰","Film kanalları"},
             {"Belgesel","◉","Belgesel ve keşif"},
             {"Yerel","⌖","Şehir ve bölge kanalları"},
@@ -2416,7 +2432,7 @@ public class MainActivity extends Activity {
                 else if ("Favoriler".equals(category)) {
                     for (Channel c : channels) if (favorites.contains(normalizeChannelName(c.name))) count++;
                 } else {
-                    for (Channel c : channels) if (category.equals(groupForChannel(c))) count++;
+                    for (Channel c : channels) if (belongsToCategory(c, category)) count++;
                 }
                 final int categoryCount = count;
                 LinearLayout card = new LinearLayout(this);
@@ -2502,12 +2518,27 @@ public class MainActivity extends Activity {
         scroll.addView(content,new ScrollView.LayoutParams(-1,-2));
         page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         TextView footer = new TextView(this);
-        footer.setText(channels.size() + " kanal · Ücretsiz yayınlar");
+        footer.setText("Umut TV Tüm Hakları Saklıdır © 2027");
         footer.setTextColor(0xFF71869B);
         footer.setTextSize(10);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(dp(8),dp(10),dp(8),dp(12));
         page.addView(footer);
+        TextView about = new TextView(this);
+        about.setText("ⓘ  Hakkında · Sürüm " + BuildConfig.VERSION_NAME);
+        about.setTextColor(0xFF9FB3C7);
+        about.setTextSize(11);
+        about.setGravity(Gravity.CENTER);
+        about.setPadding(dp(12),dp(10),dp(12),dp(14));
+        about.setFocusable(true);
+        about.setOnClickListener(v -> new AlertDialog.Builder(this)
+            .setTitle("Umut TV")
+            .setMessage("Sürüm: " + BuildConfig.VERSION_NAME
+                + "\\nPaket: " + getPackageName()
+                + "\\nUmut TV Tüm Hakları Saklıdır © 2027")
+            .setPositiveButton("Kapat", null)
+            .show());
+        page.addView(about);
         return page;
     }
 
@@ -2540,7 +2571,7 @@ public class MainActivity extends Activity {
             String favoriteKey = normalizeChannelName(channel.name);
             boolean isFavorite = favorites.contains(favoriteKey);
             if (showingFavorites && !isFavorite) continue;
-            if (!selectedHomeCategory.isEmpty() && !selectedHomeCategory.equals(groupForChannel(channel))) continue;
+            if (!selectedHomeCategory.isEmpty() && !belongsToCategory(channel, selectedHomeCategory)) continue;
             if (!channelSearchQuery.isEmpty() && !channel.name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(channelSearchQuery.toLowerCase(Locale.forLanguageTag("tr-TR")))) continue;
             String group = channel.group == null ? "" : channel.group.trim();
             if (!showingFavorites && !group.isEmpty() && !group.equals(lastGroup)) {

@@ -261,3 +261,10 @@ Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT h
 - Bu kanallar Haber kategorisindeki mevcut yerlerinde kalacak; çoklu kategori kuralı gereği Ekonomi kategorisinde de gösterilecek.
 - Haber sıralaması korunacak. Ekonomi kategorisinin geri kalan eksikleri kaynak katalogla karşılaştırılarak tamamlanacak.
 - Henüz kaynak koda uygulanmadı.
+
+
+## 2027-01-01 uygulanan kaynak güncellemeleri
+- Ana ekran ilk altı kategori kullanıcının belirttiği sıraya alındı: Ulusal, Haber, Belgesel, Çizgi Film, Müzik, Spor. Favoriler bu altılıdan sonra gösterilir.
+- CNBC-e, Bloomberg HT, Ekotürk, Finans Türk TV ve A Para mevcut Haber kategorilerinden çıkarılmadan Ekonomi kategorisinde de listelenecek şekilde çoklu kategori eşlemesi eklendi.
+- Ana ekrana dinamik sürüm numarası gösteren Hakkında alanı ve Umut TV Tüm Hakları Saklıdır © 2027 telif satırı eklendi.
+- app/build.gradle versionName 1.8.37 olarak düzeltildi; versionCode 61 korundu. APK derlemesi ve cihaz doğrulaması henüz yapılmadı.
