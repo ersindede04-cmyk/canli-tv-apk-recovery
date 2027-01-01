@@ -84,3 +84,14 @@ Bu görev, yalnızca derleme başarılı olduğunda tamamlanmış sayılmaz. Kay
 - [ ] Ulusal seçildiğinde panelde **143** sayısı kalıyor. Bu sayının benzersiz kanal sayısı mı yoksa alternatif çözünürlük/stream varyantları dahil bir kayıt sayısı mı olduğu kod üzerinden ayrıştırılacak. Kullanıcıya gösterilen kanal sayısı benzersiz kanal adlarını saymalı; 360p/480p/720p/1080p/2160p gibi varyantlar ayrı kanal sayılmamalı.
 - [ ] Kategori kartına/renkli seçeneğe basıldığında görsel vurgu pasif kalıyor; seçili animasyon/odak görünümü tek başına kategori değişikliği sayılmamalı. Tıklama/OK işlemi gerçekten filtrelenmiş listeyi açmalı, sayaç ve başlık değişmeli.
 - [ ] Ulusal → Haber → Ulusal testinde her seçimde doğru liste, doğru sayaç ve gerçek kategori geçişi doğrulanmalı; yalnızca renk veya vurgu değişmesi başarısız test sayılmalı.
+
+
+## 9. Sonraki testte teyit edilen ek davranışlar (2027-01-02)
+
+- [x] Spor, Çizgi Film ve Müzik arasında bazı kategori geçişleri kullanıcı tarafından sorunsuz olarak doğrulandı.
+- [ ] Müzik → Haber geçişinde donma ve Haber kategorisinin aktifleşmemesi giderilecek.
+- [ ] Müzik → Ulusal geçişinde donma ve Ulusal kategorisinin aktifleşmemesi giderilecek.
+- [ ] Kumanda girdisinden sonra uygulamanın tamamen kapanması araştırılacak; ardışık/tekrarlı tuş olayları, odak değişimi, render ve kategori geçişi kuyrukları birlikte incelenecek.
+- [ ] Çalışan Spor/Çizgi Film/Müzik akışları her yamadan sonra regresyon testinden geçirilecek.
+- [x] Kaynak kodu incelemesi: görünür sayaç visibleChannelOrder().size() ile kanal kayıtlarını sayıyor; aynı kanalın farklı URL'leri variants listesinde tutuluyor. Bu nedenle 143, çözünürlük alternatiflerinin toplamı değil; kategori filtresi uygulanmadığında görünen toplam kanal kaydı sayısı.
+- [ ] 143 sayısının Ulusal filtresi sonrasında değişmesi ve Ulusal kanal listesiyle eşleşmesi cihazda doğrulanacak.
