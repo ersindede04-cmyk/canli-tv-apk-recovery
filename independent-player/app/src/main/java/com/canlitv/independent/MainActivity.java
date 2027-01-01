@@ -1943,7 +1943,8 @@ public class MainActivity extends Activity {
                 if (item == null) continue;
                 String name = item.optString("name", "");
                 String url = item.optString("url", "");
-                if (name.isEmpty() || !(url.startsWith("http://") || url.startsWith("https://"))) continue;
+                if (name.isEmpty() || isExcludedChannelName(name)
+                        || !(url.startsWith("http://") || url.startsWith("https://"))) continue;
                 Channel channel = new Channel(name, url, item.optString("group", ""), item.optString("logo", ""));
                 org.json.JSONArray variants = item.optJSONArray("variants");
                 if (variants != null) {
