@@ -1,4 +1,4 @@
-// Build target: 1.8.37; TV remote channel zapping controls.
+// Build target: 1.8.38; embedded YouTube live playback improvements.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,8 +7,8 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 61
-        versionName '1.8.37'
+        versionCode 62
+        versionName '1.8.38'
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
