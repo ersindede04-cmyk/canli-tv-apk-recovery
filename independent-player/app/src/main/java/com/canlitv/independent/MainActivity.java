@@ -1663,6 +1663,31 @@ public class MainActivity extends Activity {
                     }
                 }
                 reader.close();
+
+                // İlk ekranı uzak yayın adresi kontrolünden bağımsız hazırla.
+                // Yerel M3U ayrıştırılır ayrıştırılmaz kategoriler ve kanal sayıları gösterilir;
+                // yavaş ağdaki uzak kaynak yenilemesi arka planda devam eder.
+                if (bundled && !found.isEmpty()) {
+                    normalizeAndGroupChannels(found);
+                    applyPreferredDirectSources(found);
+                    applyUserChannelPreferences(found);
+                    ArrayList<Channel> firstPaint = new ArrayList<>(found.size());
+                    for (Channel source : found) {
+                        Channel copy = new Channel(source.name, source.url, source.group, source.logo);
+                        copy.variants.addAll(source.variants);
+                        firstPaint.add(copy);
+                    }
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        channels.clear();
+                        channels.addAll(firstPaint);
+                        selectedChannel = -1;
+                        renderChannels();
+                        if (homeScreenActive) showHomeDashboard();
+                        status.setText(channels.size() + " kanal hazır · yayın adresleri güncelleniyor...");
+                    });
+                }
+
                 int refreshedLinks = 0;
                 if (bundled) {
                     // Önce daha önce başarıyla alınmış adresleri uygula; internet yoksa bunlar çevrimdışı önbellek görevi görür.
