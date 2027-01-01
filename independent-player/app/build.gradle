@@ -1,4 +1,4 @@
-// Build target: 1.8.73; safe progressive category batches and stale render invalidation.
+// Build target: 1.8.74; safe progressive category batches and stale render invalidation.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,7 +7,7 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 97
+        versionCode 98
         versionName '1.8.73'
     }
     buildFeatures { buildConfig true }
