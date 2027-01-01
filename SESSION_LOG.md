@@ -538,3 +538,12 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Premium UI faz 1 ve 2 tamamlandı (kaynakta): `7142079`, `8184b63`. Cihaz görüntüsü doğrulaması açık.
 - Tablet/TV Box kategori şeridi kodu incelendi: yatay scroll, odak kaydırma, D-pad ve OK akışı mevcut; gerçek cihaz testi açık.
 - Kullanıcının son ekran görüntüleri DMAX ve TLC için uygulama içi video görüntüsünün geldiğini gösteriyor. Ses/kararlılık ve kalan dört kanal test edilmedi.
+
+
+## 2027-01-01 — Tam ekran üst kategori şeridi fazı 1
+- `categoryHorizontalScroll` fullscreen modda `overlayPanel` içinden çıkarılıp `videoFrame` üstüne yatay bar olarak taşınıyor; fullscreen kapanınca tekrar overlayPanel'e geri ekleniyor.
+- Şerit top controls altına yerleştirildi; dar ekranlarda REHBER kontrolü şeridin altına taşınıyor. Gizlenince REHBER kontrolü eski konumuna dönüyor.
+- Drawer açılıp kapanırken kontrol zamanlayıcısı yenileniyor; YouTube aktifken uygulama kategori barı gizli tutuluyor.
+- Kategori chip'leri metalik gradient ve focus stroke kullanıyor; ana ekrandaki yinelenen Belgesel kartı kaldırıldı.
+- Commits: `dbc7f83`, `dd06f71`, `8c382f7`, `a0ae127`.
+- Cihaz doğrulaması bekliyor.
