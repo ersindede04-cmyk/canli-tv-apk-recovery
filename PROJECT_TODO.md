@@ -521,3 +521,141 @@ Aşağıdaki sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogdaki 
 - `setYouTubeOnlyPrimary` her altı kanalda eski kaynak/variant listesini temizleyerek YouTube URL'sini tek kaynak olarak atamaya devam ediyor. YouTube ID eşlemeleri ve uygulama içi WebView oynatma yolu korundu.
 - Diğer kanalların HLS kaynaklarına dokunulmadı. Bu değişiklik henüz APK/cihaz testinden geçmedi; sonraki build'de altı kanalın kaynak listesinde HLS kalmadığı ve YouTube açılışı kontrol edilmeli.
 - Kaynak commit'leri: `8c0f89a`, `ae78afb`.
+
+
+## 2027-01-01 — Kullanıcının bildirdiği tamamlanmamış işler: zorunlu devam listesi
+
+Bu bölüm, konuşulmuş fakat üründe henüz doğru uygulanmamış veya gerçek cihazda doğrulanmamış işleri tek yerde toplar. Kaynakta kısmi kod bulunması, işin tamamlandığı anlamına gelmez.
+
+### A. Ulusal ve Haber kanal sıralaması — YÜKSEK ÖNCELİK / KAYNAKTA HATALI
+
+**Ulusal kategorisinin kesin sırası:**
+1. TRT 1
+2. TRT 2
+3. ATV
+4. Kanal D
+5. Star TV
+6. Show TV
+7. Now TV
+8. Kanal 7
+9. Kanal 8
+10. Kanal 8.5
+11. Teve 2
+12. A2
+13. Show Türk
+14. Beyaz TV
+15. Euro D
+16. 4u TV
+17. Tyt Türk
+18. Sat 7 Türk
+
+**Haber kategorisinin kesin sırası:**
+1. TRT Haber
+2. CNN Türk
+3. Haber Türk
+4. NTV
+5. TV100
+6. Haber Global
+7. Ekol TV
+8. Koza TV
+9. Sözcü TV
+10. TGRT Haber
+11. A Haber
+12. 24 TV
+13. 360 TV
+14. Ekotürk
+15. Flash Haber TV
+16. Finans Türk TV
+17. Bloomberg HT
+18. Türk Haber TV
+19. GZT
+20. Bengütürk TV
+21. İlke TV
+22. CNBC-e
+23. TVNET
+24. A Para
+25. Akit TV
+26. Haber 61 TV
+27. Olay Türk TV
+
+**Teknik bulgu:** MainActivity.java içindeki applyUserChannelPreferences() ilk görülen kategori gruplarını ve genel channel_order tercihini sıralıyor. Kategori filtresi daha sonra renderChannels() içinde uygulanıyor. Ulusal/Haber için bağımsız sabit sıra karşılaştırıcısı yok. Bu nedenle önceden kaydedilmiş genel sıra, kullanıcının kategoriye özel kesin sırasını bozabiliyor. Bu kök neden giderilmeli.
+
+**Uygulama şartları:**
+- Kategoriye özel sabit sıralama, kullanıcı genel sıralama tercihlerinden bağımsız çalışmalı.
+- Kanal adları normalize edilerek varyantları eşleştirilmeli (ör. 360 / 360 TV, Now / NOW TV, Teve 2 / TV2, Türkçe karakterler ve yazım farkları).
+- Bulunmayan kanal sessizce uydurulmamalı; eksik kanal katalogda yoksa raporlanmalı.
+- CNBC-e, Bloomberg HT, Ekotürk, Finans Türk TV ve A Para Haber kategorisinde yukarıdaki sıralarında kalmalı ve ayrıca Ekonomi kategorisinde görünmeli.
+- Kategori filtresi, favoriler, arama, gizlenen kanallar, kişisel kanallar ve manuel sıralama işlevleri regresyona uğramamalı.
+- Uygulama yeniden başlatıldıktan sonra da iki kesin sıra korunmalı.
+- Kod değişikliğinden sonra kaynak üzerinde otomatik sıra testi/denetimi yapılmalı; APK ve gerçek cihaz doğrulaması ayrıca kaydedilmeli.
+
+### B. Premium krom-metal arayüz — YÜKSEK ÖNCELİK / HEDEF KARŞILANMADI
+
+Kullanıcı mevcut görsel çalışmayı yetersiz buldu. Şu ana kadarki değişiklikler küçük ikon/renk rötuşlarıdır; kararlaştırılan bütünlüklü premium görünüm ortaya çıkmadı. Tamamlandı olarak işaretlenmeyecek.
+
+İstenen tasarım dili:
+- Gerçekçi krom/gümüş metal yüzeyler: belirgin metalik ton geçişleri, kenar parlamaları ve kontrollü yansımalar.
+- Siyah/antrasit ana zemin; camgöbeği/mavi ışık vurguları ölçülü kullanılmalı.
+- Katman, kabartma, kenar ışığı ve derinlik hissi; düz renkli kutularla yetinilmemeli.
+- Açılış/splash, marka logosu, ana ekran, kategori kartları, kanal listesi, oynatıcı kontrolleri ve tam ekran paneli aynı tasarım sistemine ait görünmeli.
+- Mevcut oynatma, panel saydamlığı, kaydırma, kanal değiştirme ve gezinme davranışları korunmalı.
+- Telefon, tablet ve TV Box çözünürlüklerinde responsive görünüm; TV Box'ta belirgin D-pad odak/selected durumları.
+- Önce gerçek mevcut ekran görüntüleri üzerinden ana ekran + oynatıcı için somut tasarım hedefi oluşturulmalı; sonra kaynakta uygulanmalı. Yalnız splash/logo iyileştirmesi tam arayüz yenilemesi sayılmaz.
+- APK üzerinde gerçek ekran görüntüsü ve cihaz kontrolü olmadan görsel iş tamamlandı denmemeli.
+
+### C. Tam ekran kategori şeridi: tablet ve TV Box — AÇIK
+- Mobildeki gibi tam ekran oynatıcı üst kısmında yatay kategori şeridiyle kategoriler arasında geçiş sağlanmalı.
+- Tablet: dokunmatik kaydırma ve dokunma; portre/yatay yön değişiminde doğru yerleşim.
+- TV Box: D-pad ile yatay kategori gezinme, OK ile kategori seçme, sonra kanal listesine doğal geçiş; Back önce panel/şeridi kapatmalı ve oynatmayı korumalı.
+- Mevcut tam ekran oynatıcı düzeni ve mobil davranış bozulmamalı.
+- Daha önceki kaynak girişimleri kullanıcı tarafından yeterli bulunmadı; gerçek tablet ve TV Box testi olmadan tamamlanmış sayılmayacak.
+
+### D. YouTube uygulama içi oynatım: siyah ekran / ses var görüntü yok — AÇIK
+- Kapsam: CNN Türk, Sözcü TV, TLC, DMAX, Akit TV, TVNET.
+- Bu altı kanalın HLS kaynakları Java ve M3U kaynaklarından kaldırıldı; YouTube-only kaynak kararı kaynakta uygulandı (MainActivity commitleri 8c0f89a ve ae78afb).
+- Ancak YouTube WebView'de siyah/boş/donmuş görüntü ve ses sorunu çözülmüş değildir.
+- Harici tarayıcı veya YouTube uygulamasına yönlendirme çözüm olarak kabul edilmeyecek; uygulama içi oynatım korunacak.
+- YouTube canlı yayın ID çözümleme ve standart embed yolu, WebView/Media3 SurfaceView katman sırası, donanım hızlandırma, WebChromeClient tam ekran/video callback'leri, renderer/page hataları ve kanal değişiminde WebView temizliği kök neden olarak incelenmeli.
+- YouTube reklamlarını engelleme veya her yayının embed iznine sahip olacağı garanti edilmemeli.
+- İlk kabul testi TLC ve DMAX: hareketli görüntü + ses, Back ile çıkış, eski sesin durması, başka kanala geçiş ve tekrar dönüş.
+- Altı kanalın tamamı fiziksel Android cihazda ayrı ayrı test edilmeli. Build başarısı veya ses gelmesi tek başına görüntü başarısı değildir.
+
+### E. Altı kanal HLS kaldırma değişikliğinin build doğrulaması — BEKLEMEDE
+- CNN Türk, Sözcü TV, TLC, DMAX, Akit TV ve TVNET HLS kaynaklarının kaldırılması kaynakta yapıldı.
+- Başka kanalların HLS kaynakları değiştirilmedi.
+- En kapsamlı ilgili build run #306 / ID 53067122680 (commit ae78afb) ve stream audit #182 / ID 53067122716 durumları kontrol edilmeli. Run #305 yalnız Java değişikliğini içerir.
+- Build/audit sonucu, artifact ve kaynak taraması doğrulanmadan bu değişiklik APK'ya girdi denmemeli.
+- Daha önce #304'te üretilen APK, altı kanalın HLS kaldırma değişikliklerini içermez; güncel APK diye sunulmamalı.
+- Gereksiz yeni/parallel build tetiklenmemeli. Önce mevcut run'lar, Actions kotası ve ücretsiz kullanım durumu kontrol edilmeli. Ücretli kullanım, ödeme veya repo görünürlüğü değişikliği yapılmamalı.
+
+### F. Kanal listesi ve yönetim regresyonları — AÇIK / TEST GEREKİYOR
+- Kanal sıralama, gizleme, favoriler, kişisel kanal ekleme, M3U/M3U8 içe aktarma ve alternatif yayın ekleme davranışları korunmalı.
+- Kategori sırası ile kanal sırası birbirine karıştırılmamalı; bir kanala çoklu kategori üyeliği verilebilmeli.
+- .m3u8 URL son eki/sorgu parametresi ayrıştırma sorunu ve toplu içe aktarma sonrası liste yenileme/bildirim sorunu ayrıca test edilmeli.
+- Kanal limitleri ve ağ zaman aşımı korumaları (2 MB / 1000 kanal, 12 sn bağlantı, 20 sn okuma) korunmalı.
+- Yayın kaynağı değişikliği, kullanıcı onayı olmadan başka kanallara yayılmamalı.
+
+### G. Tablet / TV Box / telefon uyumluluğu — AÇIK / FİZİKSEL TEST GEREKİYOR
+- Portre/yatay düzen geçişi, tablet yerleşimi, TV Box D-pad odak sırası ve seçili durumları doğrulanmalı.
+- TV kumandası Back, OK, yön tuşları, CH+/CH- ve sayı tuşları ile OSD davranışları mevcut gereksinimlere göre test edilmeli.
+- Tam ekran kategori şeridi, sol kanal çekmecesi ve sağ yön kontrolü farklı ekran boyutlarında test edilmeli.
+- Telefon davranışında gerileme olmamalı.
+
+### H. APK ve teslimat disiplini — HER OTURUMDA ZORUNLU
+- Kaynak branch/HEAD ve GitHub Actions durumunu canlı doğrula.
+- Tek seferde tek gerekli APK build'i; paralel/tekrarlı build yok.
+- APK ve tam kaynak ZIP artifact'leri oluşmalı; package com.canlitv.independent, versionName/versionCode, boyut ve SHA-256 doğrulanmalı.
+- APK build başarısı fiziksel cihaz testinin yerine geçmez.
+- Kullanıcıya yalnızca erişilebilir ve doğrulanmış indirme bağlantısı verilmeli. Private GitHub artifact URL'sinin oturum açmadan 401 dönebileceği dikkate alınmalı.
+- Depo Private kalmalı; ücretli Actions kullanımı/ödeme/abonelik açılmamalı.
+
+### Öncelik sırası
+1. Ulusal ve Haber kesin kanal sıralamasını kaynakta düzelt ve otomatik denetle.
+2. Mevcut Actions #305/#306 ve audit #181/#182 sonuçlarını/artifact'lerini kontrol et; altı kanal HLS kaldırma değişikliğini doğrula.
+3. Premium krom-metal arayüz için somut ana ekran + oynatıcı tasarımını oluştur ve uygula.
+4. Tablet/TV Box tam ekran kategori şeridini tamamla.
+5. YouTube siyah ekran sorununu kök neden odaklı çöz ve altı kanalda fiziksel cihaz testi yap.
+6. Kanal yönetimi, tablet/TV Box ve telefon regresyon testlerini tamamla.
+7. Yalnızca gerekli değişikliklerden sonra tek APK + tam kaynak ZIP üret ve teslimat doğrula.
+
+Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmış sayılmaz.
