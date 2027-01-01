@@ -3103,12 +3103,14 @@ public class MainActivity extends Activity {
                     v.setScaleX(focused ? 1.025f : 1f); v.setScaleY(focused ? 1.025f : 1f); v.setElevation(dp(focused ? 12 : 4));
                 });
                 card.setOnClickListener(v -> {
-                    // Önce doğru oynatıcı görünümünü bağla, sonra kategori filtresini
-                    // uygula. Böylece eski ekrandaki kanal listesi yeniden kullanılmaz.
+                    // Önce ekranın gerçek yerleşimini kur. adaptResponsiveLayout()
+                    // tam ekran/TV modunda panel görünürlüğünü değiştirebildiğinden,
+                    // kategori filtresi bundan sonra uygulanmalı ve liste son kez
+                    // seçilen kategoriye göre çizilmelidir.
                     setContentView(rootLayout);
                     homeScreenActive = false;
-                    applyOverlayCategory(category);
                     adaptResponsiveLayout();
+                    applyOverlayCategory(category);
                     if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
                     if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
                     overlayVisible = true;
