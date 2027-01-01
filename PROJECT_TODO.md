@@ -756,3 +756,13 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - **3 / Premium UI:** Faz 1 ve 2 kaynakta uygulandı; commitler `7142079`, `8184b63`. Gerçek ekran görüntüsü/cihaz doğrulaması bekliyor.
 - **4 / Tablet-TV Box kategori şeridi:** Yatay scroll, chip odak geçişi, D-pad LEFT/RIGHT/UP/DOWN/OK ve kanal listesine geçiş kodu mevcut. Tam ekran panelinde kategori şeridi akordiyon olarak açılıyor. Fiziksel tablet/TV Box testleri açık.
 - **5 / YouTube video:** Kullanıcının 2027-01-01 gönderdiği ekran görüntülerinde DMAX ve TLC yayınlarının görüntüsü uygulama içinde görünür durumda. Bu iki kanal için görüntü başlangıcı olumlu kanıt; ses sürekliliği, uzun süreli oynatma ve kalan dört kanal henüz ayrı ayrı doğrulanmadı.
+
+
+## 2027-01-01 — Tam ekran üst kategori şeridi fazı 1
+- [x] Tam ekrana girildiğinde yatay kategori şeridi artık kanal çekmecesinin içinden ayrılıp video alanının üst kısmına taşınıyor.
+- [x] Kategori şeridi telefon/tablet dokunmatik kaydırmasını ve TV Box D-pad odak/OK seçimini aynı HorizontalScrollView üzerinden kullanıyor.
+- [x] YouTube oynatımında uygulama kategori şeridi gizli kalıyor; YouTube içeriğinin üstüne uygulama menüsü bindirilmiyor.
+- [x] Tam ekrandan çıkarken kategori şeridi tekrar kanal paneline yerleştiriliyor; rehber kontrolü şeritle çakışmayacak şekilde aşağı taşınıyor.
+- [x] Şerit ve kategori odakları krom-metal görünüme geçirildi; yinelenen Belgesel ana ekran kartı kaldırıldı.
+- Kaynak commitler: `dbc7f83`, `dd06f71`, `8c382f7`, `a0ae127`.
+- [ ] Fiziksel tablet ve Android TV Box üzerinde kategori şeridinin D-pad, dokunmatik kaydırma, OK, Back ve tam ekran geçiş testleri.
