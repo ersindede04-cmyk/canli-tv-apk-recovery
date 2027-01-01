@@ -401,12 +401,7 @@ public class MainActivity extends Activity {
         liveBadge.setPadding(dp(12),dp(7),dp(12),dp(7));
         liveBadge.setBackground(rounded(0xFFE94F64,dp(18)));
         topBar.addView(liveBadge);
-        TextView exitButton = new TextView(this);
-        exitButton.setText("⏻");
-        exitButton.setTextColor(0xFFFF7D86);
-        exitButton.setTextSize(22);
-        exitButton.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
-        exitButton.setGravity(Gravity.CENTER);
+        View exitButton = new PowerIconView();
         GradientDrawable exitBg = new GradientDrawable();
         exitBg.setShape(GradientDrawable.OVAL);
         exitBg.setColor(0xFF17283B);
@@ -1156,8 +1151,9 @@ public class MainActivity extends Activity {
             if (target != null) channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,target.getTop()-dp(110))));
         }
         quickChannelHoldTriggered = true;
-        // Tam ekran hızlı menü açıldığında kategori şeridi de görünür olsun.
-        categoryAccordionExpanded = true;
+        // Kategori şeridi kanal çekmecesi açıldığında otomatik genişletilmez.
+        // Kullanıcı kategori başlığına basarsa açılır; video alanı korunur.
+        categoryAccordionExpanded = false;
         updateCategoryAccordionVisibility();
         if (categoryHorizontalScroll != null && categoryHorizontalScroll.getParent() == videoFrame) {
             categoryHorizontalScroll.setVisibility(View.VISIBLE);
@@ -2710,12 +2706,7 @@ public class MainActivity extends Activity {
         headerTop.setOrientation(LinearLayout.HORIZONTAL);
         headerTop.setGravity(Gravity.CENTER_VERTICAL);
         headerTop.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView homeExitButton = new TextView(this);
-        homeExitButton.setText("⏻");
-        homeExitButton.setTextColor(0xFFFF7D86);
-        homeExitButton.setTextSize(21);
-        homeExitButton.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
-        homeExitButton.setGravity(Gravity.CENTER);
+        View homeExitButton = new PowerIconView();
         homeExitButton.setContentDescription("Uygulamadan çıkış");
         GradientDrawable homeExitBg = new GradientDrawable();
         homeExitBg.setShape(GradientDrawable.OVAL);
@@ -3859,5 +3850,22 @@ public class MainActivity extends Activity {
         if (player != null) player.release();
         io.shutdownNow();
         channelLogoExecutor.shutdownNow();
+    }
+
+    // Unicode güç glifi bazı cihaz fontlarında görünmediğinden simgeyi Canvas ile çiz.
+    private final class PowerIconView extends View {
+        private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        PowerIconView() { super(MainActivity.this); }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float cx=getWidth()*0.5f, cy=getHeight()*0.5f;
+            float radius=Math.min(getWidth(),getHeight())*0.235f;
+            iconPaint.setStyle(Paint.Style.STROKE);
+            iconPaint.setStrokeWidth(dp(2.2f));
+            iconPaint.setStrokeCap(Paint.Cap.ROUND);
+            iconPaint.setColor(0xFFFF8B91);
+            canvas.drawArc(new RectF(cx-radius,cy-radius,cx+radius,cy+radius),135f,270f,false,iconPaint);
+            canvas.drawLine(cx,cy-radius-dp(5),cx,cy+dp(1),iconPaint);
+        }
     }
 }
