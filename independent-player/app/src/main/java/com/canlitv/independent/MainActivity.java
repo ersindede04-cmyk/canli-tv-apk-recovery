@@ -361,6 +361,12 @@ public class MainActivity extends Activity {
                     || key == android.view.KeyEvent.KEYCODE_ENTER
                     || key == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
                     || key == android.view.KeyEvent.KEYCODE_BUTTON_A)) {
+                // Some Android 9 TV-box remotes do not dispatch the normal click
+                // callback for category chips. Commit the focused chip explicitly.
+                if (categoryChipFocused) {
+                    focusedForCategory.performClick();
+                    return true;
+                }
                 View focusedChannelRow = findChannelRowForView(focusedForCategory);
                 if (focusedChannelRow != null) {
                     focusedChannelRow.performClick();
@@ -795,7 +801,7 @@ public class MainActivity extends Activity {
                     if (parent instanceof HorizontalScrollView) {
                         ((HorizontalScrollView) parent).smoothScrollTo(Math.max(0, chip.getLeft() - dp(18)), 0);
                     }
-                    selectedCategoryChipIndex = categoryStrip.indexOfChild(chip);
+                    // Focus is navigation only. It must not change the active category.
                     chip.setBackground(categoryChipBackground(true));
                     refreshCategoryChipSelection();
                 } else {
@@ -1095,7 +1101,8 @@ public class MainActivity extends Activity {
         overlayToggle.setOnClickListener(v -> {
             overlayVisible = !overlayVisible;
             channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
-            overlayToggle.setText(overlayVisible ? "▤  " + visibleChannelOrder().size() : "▤");
+            if (overlayVisible) updateChannelCountHeader();
+            else overlayToggle.setText("▤");
         });
         favoriteToggle.setOnClickListener(v -> {
             showingFavorites = !showingFavorites;
@@ -1226,7 +1233,7 @@ public class MainActivity extends Activity {
         View target = categoryStrip.getChildAt(next);
         if (target != null) {
             target.requestFocus();
-            selectedCategoryChipIndex = next;
+            // Keep the active category index unchanged until OK/Enter confirms the chip.
             if (categoryHorizontalScroll != null) {
                 int left = target.getLeft() - dp(18);
                 int right = target.getRight() + dp(18);
@@ -1241,7 +1248,6 @@ public class MainActivity extends Activity {
 
     private void focusFirstCategoryChip() {
         if (categoryStrip == null || categoryStrip.getChildCount() == 0) return;
-        selectedCategoryChipIndex = 0;
         View first = categoryStrip.getChildAt(0);
         if (first != null) first.requestFocus();
         if (categoryHorizontalScroll != null) categoryHorizontalScroll.smoothScrollTo(0, 0);
@@ -1398,6 +1404,7 @@ public class MainActivity extends Activity {
         if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
         if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
         int actualCount = visibleChannelOrder().size();
+        updateChannelCountHeader();
         android.util.Log.i("UmutTV-Category", "filterApplied=" + appliedCategory
                 + ", listChildren=" + (channelItems == null ? -1 : channelItems.getChildCount())
                 + ", visibleCount=" + actualCount + ", totalChannels=" + channels.size());
@@ -3762,6 +3769,15 @@ public class MainActivity extends Activity {
         renderChannelBatch(true, 0);
     }
 
+    // One source of truth for the count shown in the channel drawer.
+    // It reflects the active category/favorites/search filter, not the raw playlist size.
+    private void updateChannelCountHeader() {
+        if (overlayToggle == null) return;
+        int count = visibleChannelOrder().size();
+        overlayToggle.setText("▤  " + count);
+        overlayToggle.setContentDescription(count + " kanal gösteriliyor");
+    }
+
     private void appendNextChannelBatch() {
         if (!progressiveRenderEnabled || progressiveBatchPending
                 || progressiveRenderPosition >= progressiveRenderOrder.size()
@@ -3952,6 +3968,7 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        updateChannelCountHeader();
         channelItems.post(() -> {
             if (!isFinishing() && !isDestroyed()) {
                 scheduleVisibleChannelLogos();
