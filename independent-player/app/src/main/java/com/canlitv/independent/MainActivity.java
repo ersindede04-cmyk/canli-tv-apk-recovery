@@ -24,6 +24,8 @@ import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.os.Handler;
 import android.graphics.drawable.GradientDrawable;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.Gravity;
@@ -2736,6 +2738,56 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
     }
 
+    // Dokunma ve kumanda seçimi için kabartmalı yüzey + ripple efekti.
+    private RippleDrawable createPressableSurface(int radius, boolean highlighted) {
+        int[] colors = highlighted ? new int[]{0xFF397F8A,0xFF24596B,0xFF15394B} : new int[]{0xFF40596B,0xFF263B4E,0xFF152434};
+        GradientDrawable surface = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors);
+        surface.setCornerRadius(dp(radius));
+        surface.setStroke(dp(highlighted ? 2 : 1), highlighted ? 0xFF8BEDE5 : 0x665D8295);
+        GradientDrawable mask = new GradientDrawable(); mask.setColor(Color.WHITE); mask.setCornerRadius(dp(radius));
+        return new RippleDrawable(ColorStateList.valueOf(0x66E8FFFF), surface, mask);
+    }
+
+    // Kategori simgeleri emoji yerine Canvas ile çizilir; çözünürlükten bağımsız nettir.
+    private final class CategoryIconView extends View {
+        private final String category; private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int ink = 0xFFF2FBFF;
+        CategoryIconView(String category) { super(MainActivity.this); this.category=category; setContentDescription(category + " simgesi"); }
+        private void line(Canvas c,float x1,float y1,float x2,float y2,float w) { paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(w); paint.setStrokeCap(Paint.Cap.ROUND); c.drawLine(x1,y1,x2,y2,paint); paint.setStyle(Paint.Style.FILL); }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas); float sc=Math.min(getWidth(),getHeight())/48f; canvas.save(); canvas.translate((getWidth()-48*sc)/2f,(getHeight()-48*sc)/2f); canvas.scale(sc,sc); paint.setColor(ink);
+            if ("Ulusal".equals(category)) {
+                paint.setColor(0xFFE5394B); canvas.drawRoundRect(5,11,43,37,3,3,paint); paint.setColor(Color.WHITE); canvas.drawCircle(20,24,8,paint); paint.setColor(0xFFE5394B); canvas.drawCircle(23,22,7,paint);
+                Path st=new Path(); for(int i=0;i<10;i++){double a=-Math.PI/2+i*Math.PI/5;float r=i%2==0?5.2f:2.3f;float x=33+(float)Math.cos(a)*r,y=24+(float)Math.sin(a)*r;if(i==0)st.moveTo(x,y);else st.lineTo(x,y);} st.close(); paint.setColor(Color.WHITE); canvas.drawPath(st,paint);
+            } else if ("Spor".equals(category)) {
+                paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(2.2f); canvas.drawCircle(24,24,17,paint); paint.setStyle(Paint.Style.FILL); Path p=new Path(); for(int i=0;i<5;i++){double a=-Math.PI/2+i*2*Math.PI/5;float x=24+(float)Math.cos(a)*7,y=24+(float)Math.sin(a)*7;if(i==0)p.moveTo(x,y);else p.lineTo(x,y);} p.close(); canvas.drawPath(p,paint);
+                for(int i=0;i<5;i++){double a=-Math.PI/2+i*2*Math.PI/5;line(canvas,24+(float)Math.cos(a)*7,24+(float)Math.sin(a)*7,24+(float)Math.cos(a)*16,24+(float)Math.sin(a)*16,1.8f);}
+            } else if ("Sinema".equals(category)) {
+                Path p=new Path(); p.moveTo(7,16);p.lineTo(41,16);p.lineTo(45,8);p.lineTo(11,8);p.close();canvas.drawPath(p,paint); line(canvas,7,18,41,18,2.2f);line(canvas,9,19,9,39,2.2f);line(canvas,9,39,41,39,2.2f);line(canvas,41,19,41,39,2.2f);line(canvas,17,9,13,16,2);line(canvas,29,9,25,16,2);line(canvas,41,9,37,16,2);
+            } else if ("Haber".equals(category)) {
+                canvas.drawRoundRect(9,7,39,41,3,3,paint);line(canvas,15,15,33,15,2.2f);line(canvas,15,21,33,21,2.2f);line(canvas,15,27,33,27,2.2f);line(canvas,15,33,27,33,2.2f);
+            } else if ("Belgesel".equals(category)) {
+                paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3);canvas.drawCircle(22,22,13,paint);paint.setStyle(Paint.Style.FILL);canvas.drawCircle(22,22,4,paint);line(canvas,32,32,41,41,3);
+            } else if ("Çizgi Film".equals(category)) {
+                Path p=new Path();p.moveTo(15,9);p.lineTo(39,24);p.lineTo(15,39);p.close();canvas.drawPath(p,paint);
+            } else if ("Müzik".equals(category)) {
+                Path p=new Path();p.moveTo(28,10);p.lineTo(28,32);p.cubicTo(28,42,12,42,14,33);p.cubicTo(15,27,22,27,25,30);p.lineTo(25,13);p.lineTo(39,10);p.lineTo(39,15);p.close();canvas.drawPath(p,paint);
+            } else if ("Favoriler".equals(category) || "Kültür ve Sanat".equals(category) || "Eğlence".equals(category)) {
+                Path p=new Path();for(int i=0;i<10;i++){double a=-Math.PI/2+i*Math.PI/5;float r=i%2==0?18:8;float x=24+(float)Math.cos(a)*r,y=24+(float)Math.sin(a)*r;if(i==0)p.moveTo(x,y);else p.lineTo(x,y);}p.close();canvas.drawPath(p,paint);
+            } else if ("Yerel".equals(category)) {
+                paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(3);canvas.drawCircle(24,20,12,paint);paint.setStyle(Paint.Style.FILL);canvas.drawCircle(24,20,4,paint);Path p=new Path();p.moveTo(14,28);p.lineTo(24,43);p.lineTo(34,28);canvas.drawPath(p,paint);
+            } else if ("Ekonomi".equals(category)) {
+                paint.setTextSize(34);paint.setTypeface(Typeface.DEFAULT_BOLD);canvas.drawText("₺",12,36,paint);
+            } else if ("Eğitim ve Kamu".equals(category)) {
+                Path p=new Path();p.moveTo(6,17);p.lineTo(24,7);p.lineTo(42,17);p.close();canvas.drawPath(p,paint);line(canvas,9,20,39,20,2.5f);for(int x=13;x<=35;x+=11)line(canvas,x,22,x,37,3);line(canvas,7,40,41,40,2.5f);
+            } else if ("Yaşam".equals(category)) {
+                Path p=new Path();p.moveTo(6,22);p.lineTo(24,7);p.lineTo(42,22);p.lineTo(37,22);p.lineTo(37,40);p.lineTo(11,40);p.lineTo(11,22);p.close();canvas.drawPath(p,paint);line(canvas,24,40,24,28,2.5f);
+            } else if ("Dini".equals(category)) {
+                paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(4);canvas.drawCircle(24,23,15,paint);paint.setStyle(Paint.Style.FILL);paint.setColor(0xFF25485B);canvas.drawCircle(31,17,13,paint);
+            } else { line(canvas,8,14,40,14,2.5f);line(canvas,8,24,40,24,2.5f);line(canvas,8,34,40,34,2.5f); }
+            canvas.restore();
+        }
+    }
     private View buildHomeDashboard() {
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
@@ -2800,22 +2852,22 @@ public class MainActivity extends Activity {
         content.setPadding(dp(14),dp(2),dp(14),dp(22));
 
         String[][] categories = {
-            {"Ulusal","▣","Ulusal televizyon kanalları"},
-            {"Haber","▤","Haber ve gündem"},
-            {"Belgesel","◉","Belgesel ve keşif"},
-            {"Çizgi Film","▶","Çocuk ve çizgi film"},
-            {"Müzik","♫","Müzik kanalları"},
-            {"Spor","◎","Spor yayınları"},
-            {"Favoriler","★","Kaydettiğin kanallar"},
-            {"Sinema","▰","Film kanalları"},
-            {"Yerel","⌖","Şehir ve bölge kanalları"},
-            {"Kültür ve Sanat","✧","Kültür, sanat ve yaşam"},
-            {"Ekonomi","₺","Ekonomi ve finans"},
-            {"Eğlence","✦","Eğlence kanalları"},
-            {"Eğitim ve Kamu","▥","Eğitim ve kamu yayınları"},
-            {"Yaşam","⌂","Yaşam ve hobi"},
-            {"Dini","☾","Dini yayınlar"},
-            {"Tüm Kanallar","▦","Bütün yayınlar"}
+            {"Ulusal","","Ulusal televizyon kanalları"},
+            {"Haber","","Haber ve gündem"},
+            {"Belgesel","","Belgesel ve keşif"},
+            {"Çizgi Film","","Çocuk ve çizgi film"},
+            {"Müzik","","Müzik kanalları"},
+            {"Spor","","Spor yayınları"},
+            {"Favoriler","","Kaydettiğin kanallar"},
+            {"Sinema","","Film kanalları"},
+            {"Yerel","","Şehir ve bölge kanalları"},
+            {"Kültür ve Sanat","","Kültür, sanat ve yaşam"},
+            {"Ekonomi","","Ekonomi ve finans"},
+            {"Eğlence","","Eğlence kanalları"},
+            {"Eğitim ve Kamu","","Eğitim ve kamu yayınları"},
+            {"Yaşam","","Yaşam ve hobi"},
+            {"Dini","","Dini yayınlar"},
+            {"Tüm Kanallar","","Bütün yayınlar"}
         };
         int columns = getResources().getConfiguration().screenWidthDp >= 900 ? 4 : getResources().getConfiguration().screenWidthDp >= 600 ? 3 : 2;
         for (int i=0;i<categories.length;i+=columns) {
@@ -2836,15 +2888,10 @@ public class MainActivity extends Activity {
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setGravity(Gravity.CENTER_VERTICAL);
                 card.setPadding(dp(14),dp(13),dp(10),dp(13));
-                card.setBackground(metallicSurface(15, false));
+                card.setBackground(createPressableSurface(15, false));
                 card.setFocusable(true);
                 card.setFocusableInTouchMode(false);
-                TextView icon = new TextView(this);
-                icon.setText(categories[j][1]);
-                icon.setTextColor(0xFFE8FBFF);
-                icon.setTextSize(22);
-                icon.setTypeface(Typeface.DEFAULT_BOLD);
-                icon.setGravity(Gravity.CENTER);
+                CategoryIconView icon = new CategoryIconView(category);
                 android.graphics.drawable.GradientDrawable iconPlate = new android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
                         new int[]{0xFFD4E0E5,0xFF718B9A,0xFF25485B,0xFF102538});
@@ -2868,7 +2915,8 @@ public class MainActivity extends Activity {
                 descLp.topMargin = dp(3);
                 card.addView(description,descLp);
                 card.setOnFocusChangeListener((v,focused) -> {
-                    v.setBackground(metallicSurface(15, focused));
+                    v.setBackground(createPressableSurface(15, focused));
+                    v.setScaleX(focused ? 1.025f : 1f); v.setScaleY(focused ? 1.025f : 1f); v.setElevation(dp(focused ? 12 : 4));
                 });
                 card.setOnClickListener(v -> {
                     applyOverlayCategory(category);
@@ -3226,7 +3274,8 @@ public class MainActivity extends Activity {
             tileBg.setCornerRadius(dp(13));
             tileBg.setStroke(dp(index == selectedChannel ? 2 : 1),
                     index == selectedChannel ? 0xFF91F0E8 : 0xFF526D7D);
-            tile.setBackground(tileBg);
+            GradientDrawable tileMask = new GradientDrawable(); tileMask.setColor(Color.WHITE); tileMask.setCornerRadius(dp(13));
+            tile.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66E8FFFF), tileBg, tileMask));
             tile.setTag(index);
             FrameLayout logoFrame = new FrameLayout(this);
             logoFrame.setBackground(metallicSurface(9, index == selectedChannel));
@@ -3267,11 +3316,13 @@ public class MainActivity extends Activity {
             tile.setContentDescription(channel.name + " kanalını oynat");
             tile.setOnFocusChangeListener((view, hasFocus) -> {
                 if (hasFocus && youtubePlaybackActive && overlayVisible) scheduleChannelOverlayAutoHide();
-                GradientDrawable focusedBg = new GradientDrawable();
-                focusedBg.setColor(hasFocus ? 0xFF176B78 : (index == selectedChannel ? 0xEE087F8C : 0xCC26384D));
+                GradientDrawable focusedBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                        hasFocus ? new int[]{0xFF478F99,0xFF24596B,0xFF15394B} : (index == selectedChannel ? new int[]{0xFF8AC8CE,0xFF356C7C,0xFF1C4053} : new int[]{0xFF40596B,0xFF263B4E,0xFF152434}));
                 focusedBg.setCornerRadius(dp(13));
-                focusedBg.setStroke(dp(hasFocus ? 3 : 1), hasFocus ? 0xFFFFD36A : (index == selectedChannel ? 0xFF65E8DC : 0x334DD8D0));
-                view.setBackground(focusedBg);
+                focusedBg.setStroke(dp(hasFocus ? 3 : 1), hasFocus ? 0xFFFFD36A : (index == selectedChannel ? 0xFF65E8DC : 0x665D8295));
+                GradientDrawable focusMask = new GradientDrawable(); focusMask.setColor(Color.WHITE); focusMask.setCornerRadius(dp(13));
+                view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66E8FFFF), focusedBg, focusMask));
+                view.setScaleX(hasFocus ? 1.015f : 1f); view.setScaleY(hasFocus ? 1.015f : 1f); view.setElevation(dp(hasFocus ? 12 : 3));
                 if (hasFocus) channelScroll.smoothScrollTo(0, Math.max(0, tile.getTop() - dp(70)));
             });
             tile.setOnClickListener(v -> {
