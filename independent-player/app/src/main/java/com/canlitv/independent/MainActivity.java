@@ -90,6 +90,11 @@ public class MainActivity extends Activity {
     private boolean youtubePlaybackActive = false;
     private View youtubeCustomFullscreenView;
     private WebChromeClient.CustomViewCallback youtubeCustomViewCallback;
+    // YouTube kendi tam ekran video katmanını decor üzerine eklediğinde,
+    // kanal çekmecesi ve sol kenar tutamacı da bu katmanın üzerinde kalmalıdır.
+    private ViewGroup youtubeOverlayOriginalParent;
+    private ViewGroup.LayoutParams youtubeOverlayOriginalPanelParams;
+    private ViewGroup.LayoutParams youtubeOverlayOriginalEdgeParams;
     private int youtubePreviousSystemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE;
     private LinearLayout channelItems, overlayPanel, rootLayout, contentLayout;
     private FrameLayout videoFrame;
@@ -3789,6 +3794,8 @@ public class MainActivity extends Activity {
                             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                             android.view.ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
                     view.setKeepScreenOn(true);
+                    // YouTube özel tam ekran görünümü yerel kanal kontrollerini örtmesin.
+                    attachChannelControlsAboveYouTubeFullscreen(decor);
                     decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                             | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
@@ -3843,12 +3850,80 @@ public class MainActivity extends Activity {
         FrameLayout decor = (FrameLayout) getWindow().getDecorView();
         try { decor.removeView(youtubeCustomFullscreenView); } catch (Exception ignored) { }
         youtubeCustomFullscreenView = null;
+        restoreChannelControlsAfterYouTubeFullscreen(decor);
         if (youtubeCustomViewCallback != null) {
             try { youtubeCustomViewCallback.onCustomViewHidden(); } catch (Exception ignored) { }
             youtubeCustomViewCallback = null;
         }
         decor.setSystemUiVisibility(youtubePreviousSystemUiVisibility);
         if (youtubePlaybackActive) hideYouTubeAppChrome();
+    }
+
+    private void attachChannelControlsAboveYouTubeFullscreen(FrameLayout decor) {
+        if (decor == null || videoFrame == null) return;
+        if (youtubeOverlayOriginalParent == null) {
+            if (overlayPanel != null && overlayPanel.getParent() instanceof ViewGroup) {
+                youtubeOverlayOriginalParent = (ViewGroup) overlayPanel.getParent();
+                youtubeOverlayOriginalPanelParams = overlayPanel.getLayoutParams();
+            } else if (channelEdgeToggle != null
+                    && channelEdgeToggle.getParent() instanceof ViewGroup) {
+                youtubeOverlayOriginalParent = (ViewGroup) channelEdgeToggle.getParent();
+            }
+            if (channelEdgeToggle != null && channelEdgeToggle.getParent() instanceof ViewGroup) {
+                youtubeOverlayOriginalEdgeParams = channelEdgeToggle.getLayoutParams();
+            }
+        }
+        if (overlayPanel != null && overlayPanel.getParent() == videoFrame) {
+            android.view.ViewGroup.LayoutParams source = overlayPanel.getLayoutParams();
+            FrameLayout.LayoutParams target = source instanceof FrameLayout.LayoutParams
+                    ? new FrameLayout.LayoutParams((FrameLayout.LayoutParams) source)
+                    : new FrameLayout.LayoutParams(dp(tabletLike ? 320 : 236),
+                            ViewGroup.LayoutParams.MATCH_PARENT, Gravity.LEFT | Gravity.CENTER_VERTICAL);
+            videoFrame.removeView(overlayPanel);
+            decor.addView(overlayPanel, target);
+        }
+        if (channelEdgeToggle != null && channelEdgeToggle.getParent() == videoFrame) {
+            android.view.ViewGroup.LayoutParams source = channelEdgeToggle.getLayoutParams();
+            FrameLayout.LayoutParams target = source instanceof FrameLayout.LayoutParams
+                    ? new FrameLayout.LayoutParams((FrameLayout.LayoutParams) source)
+                    : new FrameLayout.LayoutParams(dp(54), dp(124), Gravity.LEFT | Gravity.CENTER_VERTICAL);
+            videoFrame.removeView(channelEdgeToggle);
+            decor.addView(channelEdgeToggle, target);
+        }
+        if (overlayPanel != null) {
+            overlayPanel.setElevation(dp(30));
+            overlayPanel.bringToFront();
+        }
+        if (channelEdgeToggle != null) {
+            channelEdgeToggle.setElevation(dp(32));
+            channelEdgeToggle.bringToFront();
+            channelEdgeToggle.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void restoreChannelControlsAfterYouTubeFullscreen(FrameLayout decor) {
+        if (youtubeOverlayOriginalParent == null) return;
+        if (overlayPanel != null && overlayPanel.getParent() == decor) {
+            decor.removeView(overlayPanel);
+            if (youtubeOverlayOriginalPanelParams != null) {
+                youtubeOverlayOriginalParent.addView(overlayPanel, youtubeOverlayOriginalPanelParams);
+            } else {
+                youtubeOverlayOriginalParent.addView(overlayPanel);
+            }
+        }
+        if (channelEdgeToggle != null && channelEdgeToggle.getParent() == decor) {
+            decor.removeView(channelEdgeToggle);
+            if (youtubeOverlayOriginalEdgeParams != null) {
+                youtubeOverlayOriginalParent.addView(channelEdgeToggle, youtubeOverlayOriginalEdgeParams);
+            } else {
+                youtubeOverlayOriginalParent.addView(channelEdgeToggle);
+            }
+        }
+        if (overlayPanel != null) overlayPanel.setElevation(dp(8));
+        if (channelEdgeToggle != null) channelEdgeToggle.setElevation(dp(10));
+        youtubeOverlayOriginalParent = null;
+        youtubeOverlayOriginalPanelParams = null;
+        youtubeOverlayOriginalEdgeParams = null;
     }
 
     // Android WebView varsayılan olarak HTTP Referer göndermez. YouTube'un
