@@ -1894,7 +1894,7 @@ public class MainActivity extends Activity {
     // Kalıcı kanal kara listesi: Tele1 yayını sona erdiği için hiçbir M3U/uzak/yedek kaynaktan alınmaz.
     private boolean isExcludedChannelName(String name) {
         String key = normalizeChannelName(name == null ? "" : name);
-        return key.equals("tele1") || key.startsWith("tele1");
+        return key.equals("tele1") || key.startsWith("tele1") || key.equals("dreamturk") || key.equals("dreamturktv");
     }
 
     // Son başarılı kanal kataloğunu cihazda sakla; sonraki açılışta ağ beklemeden anında göster.
@@ -1960,7 +1960,7 @@ public class MainActivity extends Activity {
             channels.clear();
             channels.addAll(cached);
             selectedChannel = -1;
-            renderChannels();
+            if (!homeScreenActive) renderChannels();
             status.setText(channels.size() + " kanal hazır · liste arka planda güncelleniyor...");
             android.util.Log.i("UmutTV-Startup", "Channel snapshot restored instantly: " + channels.size());
             return true;
@@ -2046,8 +2046,8 @@ public class MainActivity extends Activity {
                         channels.clear();
                         channels.addAll(firstPaint);
                         selectedChannel = -1;
-                        renderChannels();
                         if (homeScreenActive) showHomeDashboard();
+                        else renderChannels();
                         status.setText(channels.size() + " kanal hazır · yayın adresleri güncelleniyor...");
                     });
                 }
@@ -2098,8 +2098,8 @@ public class MainActivity extends Activity {
                             }
                         }
                     }
-                    renderChannels();
                     if (homeScreenActive) showHomeDashboard();
+                    else renderChannels();
                     status.setText(channels.size() + " kanal yüklendi. " +
                         (updatedCount > 0 ? updatedCount + " yayın adresi yenilendi." : "Adres güncellemesi kontrol edildi."));
                     loadEpg();
@@ -2108,8 +2108,8 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> {
                     playlistLoading = false;
                     status.setText("Liste yüklenemedi: " + e.getMessage());
-                    renderChannels();
                     if (homeScreenActive) showHomeDashboard();
+                    else renderChannels();
                 });
             } finally {
                 if (connection != null) connection.disconnect();
@@ -3411,8 +3411,9 @@ public class MainActivity extends Activity {
                             Toast.makeText(MainActivity.this,
                                     "Kategori açılamadı. Hata kaydı oluşturuldu.", Toast.LENGTH_LONG).show();
                         } finally {
+                            // Kategori geçiş kilidinin tek sahibi applyOverlayCategory'dir.
+                            // Burada tekrar temizlemek, bekleyen geçişi yarış durumuna sokuyordu.
                             homeCategoryTransitionPending = false;
-                            categoryTransitionInProgress = false;
                         }
                     });
                 });
@@ -3833,9 +3834,10 @@ public class MainActivity extends Activity {
             progressiveRenderOrder = visibleChannelOrder();
             progressiveRenderPosition = 0;
             progressiveLastGroup = null;
-            progressiveRenderEnabled = ("Ulusal".equalsIgnoreCase(selectedHomeCategory)
-                    || "Haber".equalsIgnoreCase(selectedHomeCategory))
-                    && !showingFavorites && channelSearchQuery.isEmpty();
+            // X96 Max / Android 9 TV Box'larda hiçbir kategori onlarca satırı
+            // tek UI döngüsünde oluşturmamalı. Tüm listeler aynı küçük batch
+            // mekanizmasını kullanır; katalog verisi yeniden yüklenmez.
+            progressiveRenderEnabled = true;
         }
         String lastGroup = progressiveLastGroup;
         int shown = 0;
