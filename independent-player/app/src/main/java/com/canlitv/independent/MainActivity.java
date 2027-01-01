@@ -636,12 +636,15 @@ public class MainActivity extends Activity {
         }
         categoryHorizontalScroll.addView(categoryStrip,new HorizontalScrollView.LayoutParams(-2,-2));
         categoryHorizontalScroll.setOnTouchListener((v, event) -> {
-            // HorizontalScrollView kendi yatay kaydırmasını işler; dikey panelin hareketi yutmasını önle.
-            if (event.getAction() == MotionEvent.ACTION_DOWN && v.getParent() != null) {
-                v.getParent().requestDisallowInterceptTouchEvent(true);
+            // Yatay kaydırma kategori şeridinde kalır; dokunma oynatıcı kontrollerinin zaman aşımını yeniler.
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                showPlayerOverlays();
+                if (v.getParent() != null) v.getParent().requestDisallowInterceptTouchEvent(true);
             }
             return false;
         });
+        categoryHorizontalScroll.setBackground(metallicSurface(10, false));
+        categoryHorizontalScroll.setPadding(dp(5),dp(3),dp(5),dp(3));
         categoryHorizontalScroll.setVisibility(View.GONE);
         overlayPanel.addView(categoryHorizontalScroll,new LinearLayout.LayoutParams(-1,dp(0)));
         categoryAccordionHeader.setOnClickListener(v -> {
@@ -1152,6 +1155,10 @@ public class MainActivity extends Activity {
         // Tam ekran hızlı menü açıldığında kategori şeridi de görünür olsun.
         categoryAccordionExpanded = true;
         updateCategoryAccordionVisibility();
+        if (categoryHorizontalScroll != null && categoryHorizontalScroll.getParent() == videoFrame) {
+            categoryHorizontalScroll.setVisibility(View.VISIBLE);
+        }
+        showPlayerOverlays();
         if (categoryStrip != null && categoryStrip.getChildCount() > 0) {
             if (selectedCategoryChipIndex < 0) selectedCategoryChipIndex = 0;
             categoryStrip.post(() -> {
@@ -1232,6 +1239,7 @@ public class MainActivity extends Activity {
 
     private void toggleFullscreen() {
         fullscreen = !fullscreen;
+        categoryAccordionExpanded = fullscreen && !youtubePlaybackActive;
         int immersiveFlags = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             | View.SYSTEM_UI_FLAG_FULLSCREEN
             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -1281,6 +1289,16 @@ public class MainActivity extends Activity {
         // Fullscreen must bypass the TV/tablet sidebar and use the entire window.
         if (fullscreen) {
             contentLayout.setOrientation(LinearLayout.HORIZONTAL);
+            // Tam ekranda yatay kategori şeridini sol çekmeceden ayırıp video alanının üstüne taşı.
+            if (categoryHorizontalScroll != null) {
+                if (categoryHorizontalScroll.getParent() instanceof android.view.ViewGroup) {
+                    ((android.view.ViewGroup) categoryHorizontalScroll.getParent()).removeView(categoryHorizontalScroll);
+                }
+                videoFrame.addView(categoryHorizontalScroll, new FrameLayout.LayoutParams(
+                        -1, dp(46), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+                categoryHorizontalScroll.setVisibility(!youtubePlaybackActive && categoryAccordionExpanded ? View.VISIBLE : View.GONE);
+            }
+            if (categoryAccordionHeader != null) categoryAccordionHeader.setVisibility(View.GONE);
             contentLayout.addView(videoFrame, new LinearLayout.LayoutParams(-1, -1));
             // Tam ekranda kanal çekmecesi gizli başlar; sol kenardaki tek dokunuş tutamacı açar.
             overlayPanel.setPadding(dp(10),dp(10),dp(10),dp(10));
@@ -1313,6 +1331,13 @@ public class MainActivity extends Activity {
             }
             return;
         }
+
+        if (categoryHorizontalScroll != null && categoryHorizontalScroll.getParent() == videoFrame) {
+            videoFrame.removeView(categoryHorizontalScroll);
+            overlayPanel.addView(categoryHorizontalScroll, 1, new LinearLayout.LayoutParams(-1, dp(0)));
+        }
+        if (categoryAccordionHeader != null) categoryAccordionHeader.setVisibility(View.VISIBLE);
+        updateCategoryAccordionVisibility();
 
         if (tvLayoutActive) {
             // Android TV / TV Box: solda sabit kanal rehberi, sağda geniş yayın alanı.
@@ -3391,9 +3416,13 @@ public class MainActivity extends Activity {
         if (screenModeButton != null) screenModeButton.setAlpha(1f);
         if (epgButton != null) epgButton.setAlpha(1f);
         if (channelEdgeToggle != null) channelEdgeToggle.setAlpha(1f);
+        if (fullscreen && !youtubePlaybackActive && categoryHorizontalScroll != null && categoryAccordionExpanded) {
+            categoryHorizontalScroll.setVisibility(View.VISIBLE);
+        }
         if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
         hidePlayerOverlays = () -> {
             if (qualityButton != null) qualityButton.setVisibility(View.GONE);
+            if (categoryHorizontalScroll != null && !overlayVisible) categoryHorizontalScroll.setVisibility(View.GONE);
             if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
             if (orientationButton != null) orientationButton.setVisibility(View.GONE);
             if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
