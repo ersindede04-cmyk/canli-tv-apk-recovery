@@ -3583,7 +3583,7 @@ public class MainActivity extends Activity {
         if (youtubeUrl == null || youtubeUrl.trim().isEmpty()) return false;
         try {
             String liveUrl;
-            String channelKey = normalize(channelName);
+            String channelKey = normalizeChannelName(channelName);
             if (youtubeUrl.contains("kudustv.com.tr/canli-yayin")) {
                 liveUrl = "https://www.kudustv.com.tr/canli-yayin";
             } else if (channelKey.equals("sozcutv") || channelKey.equals("sozcutelevizyonu")) {
