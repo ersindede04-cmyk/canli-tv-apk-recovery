@@ -235,6 +235,15 @@ public class MainActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        // MX3 ve benzeri HID kumandalarda basili tutulan onay tusunu tekrar isleme.
+        // Yon tuslarinin tekrar davranisi korunur.
+        int inputKey = event.getKeyCode();
+        boolean confirmKey = inputKey == android.view.KeyEvent.KEYCODE_DPAD_CENTER
+                || inputKey == android.view.KeyEvent.KEYCODE_ENTER
+                || inputKey == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
+                || inputKey == android.view.KeyEvent.KEYCODE_BUTTON_A;
+        if (confirmKey && event.getAction() == android.view.KeyEvent.ACTION_DOWN
+                && event.getRepeatCount() > 0) return true;
         if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
             android.util.Log.i("CanliTV-REMOTE", "keyCode=" + event.getKeyCode()
                 + " scanCode=" + event.getScanCode() + " deviceId=" + event.getDeviceId()
@@ -315,6 +324,11 @@ public class MainActivity extends Activity {
                     || key == android.view.KeyEvent.KEYCODE_DPAD_CENTER) {
                 remoteNavigationActive = true;
             }
+            if ((key == android.view.KeyEvent.KEYCODE_DPAD_CENTER || key == android.view.KeyEvent.KEYCODE_ENTER)
+                    && remoteChannelDigits.length() > 0) {
+                commitRemoteChannelNumber();
+                return true;
+            }
             // Bazı Android TV Box kumandaları OK tuşunu standart View
             // click mekanizmasına iletmiyor. Odaktaki kanal satırını açıkça
             // tıklatarak DPAD_CENTER / ENTER / NUMPAD_ENTER / BUTTON_A
@@ -338,11 +352,6 @@ public class MainActivity extends Activity {
             }
             if (key >= android.view.KeyEvent.KEYCODE_NUMPAD_0 && key <= android.view.KeyEvent.KEYCODE_NUMPAD_9) {
                 queueRemoteChannelDigit(key - android.view.KeyEvent.KEYCODE_NUMPAD_0);
-                return true;
-            }
-            if ((key == android.view.KeyEvent.KEYCODE_DPAD_CENTER || key == android.view.KeyEvent.KEYCODE_ENTER)
-                    && remoteChannelDigits.length() > 0) {
-                commitRemoteChannelNumber();
                 return true;
             }
             // TV Box playback ekranında DPAD_UP/DOWN kanal değiştirir.
