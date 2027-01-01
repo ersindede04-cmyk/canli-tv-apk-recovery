@@ -500,3 +500,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kullanıcının iki ekran görüntüsünde YouTube videosu oynarken uygulamanın sol kanal kenar tutamacı, sağ yön kontrolü ve EKRAN düğmesinin görünür kaldığı doğrulandı.
 - `MainActivity.java` commit `1b2ae5ed484ba0c569a3da97b4f1c579a8be6844`: YouTube oynatma durumu eklendi; YouTube aktifken uygulama overlay kontrolleri gizleniyor, WebView tam videoFrame ölçüsüne yerleştiriliyor ve dokunmada yalnızca kısa süreli çıkış simgesi gösteriliyor.
 - Bu kaynak değişikliği henüz fiziksel cihazda doğrulanmadı. Tablet/TV Box ölçekleme, geri tuşu ve normal HLS'e dönüş testleri açık.
+
+
+## 2027-01-01 — Ulusal/Haber kategori üyeliği düzeltmesi
+- İnceleme, `fixedCategoryRank()` ile sıralama tanımlı olmasına rağmen `belongsToCategory()` fonksiyonunun yalnızca M3U `group-title` değerini esas aldığını gösterdi. Örneğin M3U'da Genel olarak etiketlenmiş NTV/Bengü Türk/GZT/TYT Türk gibi kanallar Haber/Ulusal görünümüne giremiyordu.
+- `belongsToCategory()` Ulusal/Haber'de sabit listedeki normalize kanal adını kategori üyeliği için esas alacak şekilde düzeltildi. Kategori görünümünde grup başlığı da seçilen kategori adını kullanıyor.
+- Commit: `31a166bb367829bf9b0742afe389112bde69c520`.
+- M3U statik karşılaştırması 100 kayıt içeriyor; iki kesin listenin bazı adları yerleşik katalogda birebir yok. Bunlar için yayın URL'si uydurulmayacak. Otomatik test/build/device verification pending.
