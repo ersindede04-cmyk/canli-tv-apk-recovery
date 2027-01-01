@@ -1041,7 +1041,7 @@ public class MainActivity extends Activity {
         overlayToggle.setOnClickListener(v -> {
             overlayVisible = !overlayVisible;
             channelScroll.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
-            overlayToggle.setText(overlayVisible ? "▤  " + channels.size() : "▤");
+            overlayToggle.setText(overlayVisible ? "▤  " + visibleChannelOrder().size() : "▤");
         });
         favoriteToggle.setOnClickListener(v -> {
             showingFavorites = !showingFavorites;
@@ -1260,11 +1260,17 @@ public class MainActivity extends Activity {
             favoriteToggle.setText(showingFavorites ? "★" : "☆");
             favoriteToggle.setTextColor(showingFavorites ? 0xFFFFD36A : Color.WHITE);
         }
+        // Kategori seçimi tek kaynak: önce filtre durumunu belirle, sonra listeyi
+        // bu filtreye göre yeniden çiz. Eski kategoriye ait satırlar ekranda kalmasın.
+        final String appliedCategory = selectedHomeCategory;
         renderChannels();
         overlayVisible = true;
         if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
         if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
         int actualCount = visibleChannelOrder().size();
+        android.util.Log.i("UmutTV-Category", "filterApplied=" + appliedCategory
+                + ", listChildren=" + (channelItems == null ? -1 : channelItems.getChildCount())
+                + ", visibleCount=" + actualCount + ", totalChannels=" + channels.size());
         if (status != null) status.setText(category + " · " + actualCount + " kanal");
         updateCategoryNowPlaying();
         android.util.Log.i("UmutTV-Category", "overlayCategory=" + category
@@ -1583,7 +1589,7 @@ public class MainActivity extends Activity {
             overlayPanel.setBackground(rounded(0xA8111C2B,dp(14)));
             contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(dp(270),-1));
             contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(0,-1,1));
-            overlayToggle.setText("▤  " + channels.size());
+            overlayToggle.setText("▤  " + visibleChannelOrder().size());
             playlistEntry.setVisibility(View.VISIBLE);
             if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
         } else if (tabletLike) {
