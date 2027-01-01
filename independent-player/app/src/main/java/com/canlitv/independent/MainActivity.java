@@ -4175,7 +4175,10 @@ public class MainActivity extends Activity {
         }
         updateCategoryAccordionVisibility();
 
-        if (youtubeWebView == null) return;
+        if (youtubeWebView == null) {
+            if (playerView != null) playerView.setVisibility(View.VISIBLE);
+            return;
+        }
         try {
             youtubeWebView.stopLoading();
             youtubeWebView.loadUrl("about:blank");
