@@ -17,7 +17,7 @@ permissions:
 jobs:
   build:
     name: Build and verify Android APK
-    runs-on: ubuntu-24.04
+    runs-on: macos-14
     timeout-minutes: 35
     env:
       GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx3g
