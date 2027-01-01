@@ -1232,7 +1232,21 @@ public class MainActivity extends Activity {
         overlayVisible = true;
         if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
         if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
-        if (status != null) status.setText(category + " · kategori kanalları");
+        int actualCount = visibleChannelOrder().size();
+        if (status != null) status.setText(category + " · " + actualCount + " kanal");
+        updateCategoryNowPlaying();
+        android.util.Log.i("UmutTV-Category", "overlayCategory=" + category
+                + ", visibleCount=" + actualCount + ", totalChannels=" + channels.size());
+    }
+
+    private void updateCategoryNowPlaying() {
+        if (nowPlaying == null || selectedChannel >= 0 && selectedChannel < channels.size()) return;
+        if (!selectedHomeCategory.isEmpty()) {
+            nowPlaying.setText("●  " + selectedHomeCategory.toUpperCase(Locale.forLanguageTag("tr-TR"))
+                    + "   " + visibleChannelOrder().size() + " kanal · Kanal seçin");
+        } else if (homeScreenActive) {
+            nowPlaying.setText("●  PROGRAM REHBERİ   EPG hazır · Kategori seçin");
+        }
     }
 
     private void showQuickChannelOverlay() {
@@ -3045,14 +3059,20 @@ public class MainActivity extends Activity {
                     v.setScaleX(focused ? 1.025f : 1f); v.setScaleY(focused ? 1.025f : 1f); v.setElevation(dp(focused ? 12 : 4));
                 });
                 card.setOnClickListener(v -> {
-                    applyOverlayCategory(category);
-                    homeScreenActive = false;
+                    // Önce doğru oynatıcı görünümünü bağla, sonra kategori filtresini
+                    // uygula. Böylece eski ekrandaki kanal listesi yeniden kullanılmaz.
                     setContentView(rootLayout);
+                    homeScreenActive = false;
+                    applyOverlayCategory(category);
                     adaptResponsiveLayout();
                     if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
                     if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
                     overlayVisible = true;
-                    if (status != null) status.setText(category + " · " + categoryCount + " kanal");
+                    int actualCount = visibleChannelOrder().size();
+                    android.util.Log.i("UmutTV-Category", "homeTap=" + category
+                            + ", cardCount=" + categoryCount + ", renderedCount=" + actualCount);
+                    if (status != null) status.setText(category + " · " + actualCount + " kanal");
+                    updateCategoryNowPlaying();
                 });
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(0,dp(116),1);
                 cardLp.setMargins(dp(4),0,dp(4),dp(9));
@@ -3799,8 +3819,10 @@ public class MainActivity extends Activity {
                     epgLoading = false;
                     if (selectedChannel >= 0 && selectedChannel < channels.size()) {
                         updateNowPlayingForChannel(channels.get(selectedChannel));
+                    } else if (!selectedHomeCategory.isEmpty()) {
+                        updateCategoryNowPlaying();
                     } else {
-                        nowPlaying.setText("●  PROGRAM REHBERİ   EPG hazır · Kanal seçin");
+                        nowPlaying.setText("●  PROGRAM REHBERİ   EPG hazır · Kategori seçin");
                     }
                 });
             } catch (Exception error) {
@@ -3809,6 +3831,8 @@ public class MainActivity extends Activity {
                     epgLoading = false;
                     if (selectedChannel >= 0 && selectedChannel < channels.size()) {
                         updateNowPlayingForChannel(channels.get(selectedChannel));
+                    } else if (!selectedHomeCategory.isEmpty()) {
+                        updateCategoryNowPlaying();
                     } else {
                         nowPlaying.setText("●  PROGRAM REHBERİ   Rehber şu anda alınamadı");
                     }
@@ -4378,7 +4402,12 @@ public class MainActivity extends Activity {
 
     @Override protected void onStop() {
         super.onStop();
-        if (player != null) player.pause();
+        if (player != null) {
+            android.util.Log.i("UmutTV-Lifecycle", "onStop: playback paused, channel="
+                    + selectedChannel + ", state=" + player.getPlaybackState()
+                    + ", isPlaying=" + player.isPlaying());
+            player.pause();
+        }
     }
 
     @Override protected void onDestroy() {
@@ -4388,7 +4417,11 @@ public class MainActivity extends Activity {
         pendingRemoteChannelSwitch = null;
         pendingRemoteChannelIndex = -1;
         stopYouTubeWebView();
-        if (player != null) player.release();
+        if (player != null) {
+            android.util.Log.i("UmutTV-Lifecycle", "onDestroy: releasing player");
+            player.release();
+            player = null;
+        }
         io.shutdownNow();
         channelLogoExecutor.shutdownNow();
     }
