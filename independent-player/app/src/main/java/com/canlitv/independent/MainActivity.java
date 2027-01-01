@@ -134,6 +134,7 @@ public class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService channelLogoExecutor = Executors.newFixedThreadPool(3);
     // Düşük RAM'li Android TV Box cihazlarında logo bitmap'lerinin belleği sınırsız büyütmesini önle.
+    private int logoCacheBudgetBytes = 2 * 1024 * 1024;
     private final LruCache<String, Bitmap> channelLogoCache = new LruCache<String, Bitmap>(2 * 1024 * 1024) {
         @Override protected int sizeOf(String key, Bitmap value) {
             return value == null || value.isRecycled() ? 0 : Math.max(1, value.getByteCount());
@@ -402,14 +403,22 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("canlitv_settings", MODE_PRIVATE);
         favorites.addAll(prefs.getStringSet("favorite_channels", new HashSet<>()));
         trackSelector = new DefaultTrackSelector(this);
-        // Android 9 tabanlı Amlogic TV Box cihazlarında aşırı büyük varsayılan tamponlar yerine
-        // daha dengeli başlangıç/bellek kullanımı. Donanım decoder seçimini Media3 otomatik yapar.
+        // X96 Max+ Android 9 cihazları çoğunlukla 32-bit Android çalıştırır.
+        // Fiziksel RAM 4 GB olsa bile uygulamanın kullanılabilir Java heap'i daha düşüktür;
+        // logo önbelleğini cihaz RAM'ine değil gerçek uygulama heap sınırına göre ayarla.
+        long appHeapBytes = Runtime.getRuntime().maxMemory();
+        logoCacheBudgetBytes = (int) Math.max(2L * 1024 * 1024,
+                Math.min(8L * 1024 * 1024, appHeapBytes / 32L));
+        channelLogoCache.resize(logoCacheBudgetBytes);
+        logDeviceProfile();
+        // Android 9 / Amlogic S905X3 için kontrollü tampon: 10 sn başlangıç, 30 sn üst sınır.
+        // Daha büyük tamponlar 32-bit uygulama heap'ini ve donanım decoder yüzeylerini gereksiz zorlamasın.
         androidx.media3.exoplayer.LoadControl tvBoxLoadControl =
             new androidx.media3.exoplayer.DefaultLoadControl.Builder()
-                .setBufferDurationsMs(8000, 20000, 1000, 2000)
+                .setBufferDurationsMs(10000, 30000, 1500, 3000)
                 .build();
-        // Bazı Amlogic Android 9 firmware'lerinde ilk donanım codec'i kararsız olabilir.
-        // Media3, decoder başlatma hatasında desteklenen alternatif codec'i deneyebilsin.
+        // Decoder başlangıç hatasında daha düşük öncelikli uyumlu codec'e geçişe izin ver.
+        // Bu seçenek çalışma sırasında oluşan native codec çökmelerini tek başına engellemez.
         DefaultRenderersFactory renderersFactory = new DefaultRenderersFactory(this)
             .setEnableDecoderFallback(true);
         player = new ExoPlayer.Builder(this)
@@ -4279,6 +4288,28 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void logDeviceProfile() {
+        try {
+            android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
+            ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(memory);
+            android.util.Log.i("UmutTV-Hardware",
+                    "model=" + android.os.Build.MODEL
+                    + ", manufacturer=" + android.os.Build.MANUFACTURER
+                    + ", hardware=" + android.os.Build.HARDWARE
+                    + ", device=" + android.os.Build.DEVICE
+                    + ", product=" + android.os.Build.PRODUCT
+                    + ", android=" + android.os.Build.VERSION.RELEASE
+                    + ", sdk=" + android.os.Build.VERSION.SDK_INT
+                    + ", abis=" + java.util.Arrays.toString(android.os.Build.SUPPORTED_ABIS)
+                    + ", totalRamMB=" + (memory.totalMem / (1024 * 1024))
+                    + ", freeRamMB=" + (memory.availMem / (1024 * 1024))
+                    + ", appMaxHeapMB=" + (Runtime.getRuntime().maxMemory() / (1024 * 1024))
+                    + ", logoCacheMB=" + (logoCacheBudgetBytes / (1024 * 1024)));
+        } catch (Exception ex) {
+            android.util.Log.w("UmutTV-Hardware", "Device profile could not be read", ex);
+        }
+    }
+
     // Java tarafında beklenmedik kapanma olursa bir sonraki açılışta nedeni göstermek için kayıt tut.
     private void installCrashReporter() {
         final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
@@ -4294,6 +4325,10 @@ public class MainActivity extends Activity {
                     out.println("Android: " + android.os.Build.VERSION.RELEASE
                             + " / SDK " + android.os.Build.VERSION.SDK_INT);
                     out.println("Cihaz: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
+                    out.println("Donanım: " + android.os.Build.HARDWARE + " / " + android.os.Build.DEVICE
+                            + " / " + android.os.Build.PRODUCT);
+                    out.println("ABI: " + java.util.Arrays.toString(android.os.Build.SUPPORTED_ABIS));
+                    out.println("Uygulama azami heap: " + (Runtime.getRuntime().maxMemory() / (1024 * 1024)) + " MB");
                     android.app.ActivityManager.MemoryInfo memory = new android.app.ActivityManager.MemoryInfo();
                     ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(memory);
                     out.println("Sistem boş RAM: " + (memory.availMem / (1024 * 1024)) + " MB"
@@ -4336,7 +4371,8 @@ public class MainActivity extends Activity {
         super.onTrimMemory(level);
         android.util.Log.w("UmutTV-Memory", "onTrimMemory level=" + level
                 + ", logoCache=" + channelLogoCache.size() + " bytes");
-        if (level >= TRIM_MEMORY_RUNNING_LOW) channelLogoCache.trimToSize(1024 * 1024);
+        if (level >= TRIM_MEMORY_RUNNING_LOW)
+            channelLogoCache.trimToSize(Math.max(1024 * 1024, logoCacheBudgetBytes / 2));
         if (level >= TRIM_MEMORY_BACKGROUND) channelLogoCache.evictAll();
     }
 
