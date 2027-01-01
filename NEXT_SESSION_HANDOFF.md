@@ -644,3 +644,10 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Ana kategorilerde Canvas tabanlı konu ikonları var: Ulusal/Türk bayrağı, Spor/futbol topu, Sinema/klaket ve diğer kategorilere uygun çizimler.
 - Sürüm: 1.8.44 / code68. Build ve APK artifact doğrulanmalı.
 - Gerçek telefon/tablet/TV Box denemesi olmadan davranış tamamlandı sayılmamalı.
+
+
+## 2027-01-01 — En son TV Box hata düzeltmeleri
+- Kullanıcı bildirimi: kategori ekranına girildiğinde kanal sayısı geçici 0; kanallar geç yükleniyor; OK ile kanal açılmıyor; EPG 'Kanal seçin' yazıyor.
+- Commit 998598f3c550955a7770fa55ba60fbf291fbcb14: TV UI mode algılanmasa da D-pad algılandıktan sonra remoteNavigationActive ile ilk kanal satırına odak ver; playlist yüklenirken yanlış boş/favori mesajı yerine yükleme durumunu göster; hata durumunda kanal görünümünü yenile.
+- Commit 0c7b9ba76050d152179a7b2671a51c430225d0e8: odaktaki kanal satırına OK/Enter tuşlarını açık yönlendir.
+- Hedef 1.8.47 / code71. En son Actions run'larını kontrol et, başarılı APK'yı doğrula ve sun. Gerçek TV Box kumandasında odak+OK, kanal açılışı ve EPG kanal adının güncellenmesini test ettir.
