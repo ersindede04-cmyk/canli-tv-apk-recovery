@@ -4,6 +4,14 @@ Son güncelleme: 2026-12-31
 Depo: https://github.com/ersindede04-cmyk/canli-tv-apk-recovery
 Aktif dal: `feature/tivimate-interface-redesign`
 
+## 2027-01-01 — En güncel devam noktası
+- Aktif dal: feature/tivimate-interface-redesign.
+- Yeni kaynak sürümü: 1.8.43 / versionCode 67; package com.canlitv.independent.
+- YouTube altı kanal grubunda diğer dört kanalda kaybolan sol kanal menüsü için MainActivity.java güncellendi. YouTube onShowCustomView() özel tam ekran katmanı açıldığında sol tutamaç ve kanal çekmecesi decor üzerine taşınıyor; özel tam ekrandan çıkışta özgün videoFrame ebeveynine geri alınıyor.
+- Yayın URL'leri ve ölçeklendirme modları değiştirilmedi.
+- En güncel APK build run ve artifact, GitHub Actions'tan doğrulanmalı; build başarılı olmadan APK teslim edilmiş sayılmaz.
+- Gerçek cihaz testi gerekli: altı kanalın reklam öncesi/sonrası ve canlı yayında menü tutamacı; telefon/tablet/TV Box. TLC/DMAX hizalama işi açık.
+
 ## Yeni oturumda ilk talimat
 
 **Kullanıcıya geçmişi tekrar anlattırma.** Önce şu dosyaları GitHub'dan oku:
