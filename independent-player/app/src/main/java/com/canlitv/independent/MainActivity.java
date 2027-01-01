@@ -363,7 +363,7 @@ public class MainActivity extends Activity {
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
         topBar.setPadding(dp(16),dp(5),dp(16),dp(5));
-        topBar.setBackgroundColor(0xFF111C2B);
+        topBar.setBackground(metallicSurface(14, false));
         LinearLayout brand = new LinearLayout(this);
         brand.setOrientation(LinearLayout.VERTICAL);
         brand.setGravity(Gravity.CENTER_VERTICAL);
@@ -435,7 +435,7 @@ public class MainActivity extends Activity {
         LinearLayout entry = new LinearLayout(this);
         entry.setGravity(Gravity.CENTER_VERTICAL);
         entry.setPadding(dp(10),dp(5),dp(10),dp(5));
-        entry.setBackgroundColor(0xFF111C2B);
+        entry.setBackground(metallicSurface(12, false));
         playlistUrl = new EditText(this);
         playlistUrl.setSingleLine(true);
         playlistUrl.setTextColor(Color.WHITE);
@@ -561,7 +561,7 @@ public class MainActivity extends Activity {
         categoryAccordionHeader.setOrientation(LinearLayout.HORIZONTAL);
         categoryAccordionHeader.setGravity(Gravity.CENTER_VERTICAL);
         categoryAccordionHeader.setPadding(dp(8),dp(2),dp(8),dp(2));
-        categoryAccordionHeader.setBackground(rounded(0xFF20364A,dp(9)));
+        categoryAccordionHeader.setBackground(metallicSurface(9, false));
         TextView categoryAccordionTitle = new TextView(this);
         categoryAccordionTitle.setText("KANAL KATEGORİLERİ");
         categoryAccordionTitle.setTextColor(0xFFEAF6FF);
@@ -664,7 +664,7 @@ public class MainActivity extends Activity {
         overlayToggle.setTextSize(12);
         overlayToggle.setTypeface(Typeface.DEFAULT_BOLD);
         overlayToggle.setGravity(Gravity.CENTER);
-        overlayToggle.setBackground(rounded(0xFF20364A,dp(10)));
+        overlayToggle.setBackground(metallicSurface(10, false));
         overlayToggle.setFocusable(true);
         overlayToggle.setFocusableInTouchMode(false);
         channelHeader.addView(overlayToggle,new LinearLayout.LayoutParams(0,dp(40),1));
@@ -673,7 +673,7 @@ public class MainActivity extends Activity {
         favoriteToggle.setTextColor(0xFFFFD36A);
         favoriteToggle.setTextSize(19);
         favoriteToggle.setGravity(Gravity.CENTER);
-        favoriteToggle.setBackground(rounded(0xFF26364A,dp(10)));
+        favoriteToggle.setBackground(metallicSurface(10, false));
         LinearLayout.LayoutParams favHeadLp = new LinearLayout.LayoutParams(dp(42),dp(40));
         favHeadLp.setMargins(dp(5),0,0,0);
         favoriteToggle.setFocusable(true);
@@ -684,7 +684,7 @@ public class MainActivity extends Activity {
         searchHead.setTextColor(Color.WHITE);
         searchHead.setTextSize(21);
         searchHead.setGravity(Gravity.CENTER);
-        searchHead.setBackground(rounded(0xFF26364A,dp(10)));
+        searchHead.setBackground(metallicSurface(10, false));
         LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(dp(40),dp(40));
         searchLp.setMargins(dp(5),0,0,0);
         searchHead.setFocusable(true);
@@ -715,7 +715,7 @@ public class MainActivity extends Activity {
         guideHead.setTextSize(18);
         guideHead.setGravity(Gravity.CENTER);
         guideHead.setContentDescription("Program rehberi");
-        guideHead.setBackground(rounded(0xFF26364A,dp(10)));
+        guideHead.setBackground(metallicSurface(10, false));
         LinearLayout.LayoutParams guideLp = new LinearLayout.LayoutParams(dp(36),dp(40));
         guideLp.setMargins(dp(4),0,0,0);
         guideHead.setFocusable(true);
@@ -732,7 +732,7 @@ public class MainActivity extends Activity {
         settingsHead.setTextSize(18);
         settingsHead.setGravity(Gravity.CENTER);
         settingsHead.setContentDescription("Oynatıcı ayarları");
-        settingsHead.setBackground(rounded(0xFF26364A,dp(10)));
+        settingsHead.setBackground(metallicSurface(10, false));
         LinearLayout.LayoutParams settingsLp = new LinearLayout.LayoutParams(dp(36),dp(40));
         settingsLp.setMargins(dp(4),0,0,0);
         settingsHead.setFocusable(true);
@@ -854,7 +854,7 @@ public class MainActivity extends Activity {
         screenModeButton.setTypeface(Typeface.DEFAULT_BOLD);
         screenModeButton.setGravity(Gravity.CENTER);
         screenModeButton.setPadding(dp(10),dp(7),dp(10),dp(7));
-        screenModeButton.setBackground(rounded(0xB826384D,dp(10)));
+        screenModeButton.setBackground(metallicSurface(10, false));
         FrameLayout.LayoutParams screenModeLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.LEFT);
         screenModeLp.setMargins(dp(8),dp(8),0,0);
         screenModeButton.setFocusable(true);
@@ -869,7 +869,7 @@ public class MainActivity extends Activity {
         epgButton.setTypeface(Typeface.DEFAULT_BOLD);
         epgButton.setGravity(Gravity.CENTER);
         epgButton.setPadding(dp(10),dp(7),dp(10),dp(7));
-        epgButton.setBackground(rounded(0xD8122638,dp(10)));
+        epgButton.setBackground(metallicSurface(10, false));
         epgButton.setFocusable(true);
         epgButton.setFocusableInTouchMode(false);
         FrameLayout.LayoutParams epgLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.LEFT);
@@ -1484,6 +1484,18 @@ public class MainActivity extends Activity {
         shape.setColor(color);
         shape.setCornerRadius(dp(radiusDp));
         return shape;
+    }
+
+    private GradientDrawable metallicSurface(int radiusDp, boolean focused) {
+        int[] shades = focused
+                ? new int[]{0xFF8ED9DF, 0xFF456D7F, 0xFF20394D, 0xFF101C2A}
+                : new int[]{0xFF7F929D, 0xFF435A69, 0xFF26394A, 0xFF111C29};
+        GradientDrawable surface = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, shades);
+        surface.setCornerRadius(dp(radiusDp));
+        surface.setStroke(dp(focused ? 2 : 1), focused ? 0xFF91F0E8 : 0xFF718D9B);
+        surface.setDither(true);
+        return surface;
     }
 
     private int dp(int value) {
@@ -2601,7 +2613,7 @@ public class MainActivity extends Activity {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.VERTICAL);
         header.setPadding(dp(22),dp(24),dp(22),dp(20));
-        header.setBackground(rounded(0xFF111F31,dp(18)));
+        header.setBackground(metallicSurface(18, false));
         TextView brand = new TextView(this);
         brand.setText("UMUT TV");
         brand.setTextColor(Color.WHITE);
@@ -2699,7 +2711,7 @@ public class MainActivity extends Activity {
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setGravity(Gravity.CENTER_VERTICAL);
                 card.setPadding(dp(14),dp(13),dp(10),dp(13));
-                card.setBackground(rounded(0xFF172638,dp(15)));
+                card.setBackground(metallicSurface(15, false));
                 card.setFocusable(true);
                 card.setFocusableInTouchMode(false);
                 TextView icon = new TextView(this);
@@ -2710,9 +2722,9 @@ public class MainActivity extends Activity {
                 icon.setGravity(Gravity.CENTER);
                 android.graphics.drawable.GradientDrawable iconPlate = new android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                        new int[]{0xFF24516A,0xFF102B43});
+                        new int[]{0xFFD4E0E5,0xFF718B9A,0xFF25485B,0xFF102538});
                 iconPlate.setCornerRadius(dp(12));
-                iconPlate.setStroke(dp(1),0xFF397B91);
+                iconPlate.setStroke(dp(1),0xFF9BC5D0);
                 icon.setBackground(iconPlate);
                 card.addView(icon,new LinearLayout.LayoutParams(dp(42),dp(40)));
                 TextView label = new TextView(this);
@@ -2731,7 +2743,7 @@ public class MainActivity extends Activity {
                 descLp.topMargin = dp(3);
                 card.addView(description,descLp);
                 card.setOnFocusChangeListener((v,focused) -> {
-                    v.setBackground(rounded(focused ? 0xFF205064 : 0xFF172638,dp(15)));
+                    v.setBackground(metallicSurface(15, focused));
                 });
                 card.setOnClickListener(v -> {
                     applyOverlayCategory(category);
@@ -2761,7 +2773,7 @@ public class MainActivity extends Activity {
         refresh.setTextSize(12);
         refresh.setGravity(Gravity.CENTER);
         refresh.setPadding(dp(12),dp(13),dp(12),dp(13));
-        refresh.setBackground(rounded(0xFF172638,dp(12)));
+        refresh.setBackground(metallicSurface(12, false));
         refresh.setFocusable(true);
         refresh.setOnClickListener(v -> {
             homeScreenActive = false;
@@ -2776,7 +2788,7 @@ public class MainActivity extends Activity {
         manage.setTypeface(Typeface.DEFAULT_BOLD);
         manage.setGravity(Gravity.CENTER);
         manage.setPadding(dp(12),dp(15),dp(12),dp(15));
-        manage.setBackground(rounded(0xFF20384B,dp(12)));
+        manage.setBackground(metallicSurface(12, false));
         manage.setFocusable(true);
         manage.setOnClickListener(v -> showChannelManagementDialog());
         LinearLayout.LayoutParams manageLp = new LinearLayout.LayoutParams(-1,-2);
