@@ -64,6 +64,11 @@ public class MainActivity extends Activity {
     private boolean repairingPlayback = false;
     // Art arda kanal geçişlerinde eski yayınların hata/kurtarma callback'lerini geçersiz kılar.
     private volatile long playbackGeneration = 0L;
+    // Program/Channel +/- tuşlarını kısa aralıkta birleştirerek decoder'a art arda yük bindirme.
+    private final Handler remoteChannelSwitchHandler = new Handler();
+    private Runnable pendingRemoteChannelSwitch;
+    private int pendingRemoteChannelIndex = -1;
+    private static final long REMOTE_CHANNEL_SWITCH_DEBOUNCE_MS = 450L;
     private final Handler controlsHandler = new Handler();
     private Runnable hidePlayerOverlays;
 
@@ -198,16 +203,24 @@ public class MainActivity extends Activity {
     // listedeki bir önceki/sonraki kanala anında geç.
     private void changeChannelByRemote(int direction) {
         if (channels.isEmpty()) return;
-        int current = selectedChannel;
+        int current = pendingRemoteChannelIndex >= 0 ? pendingRemoteChannelIndex : selectedChannel;
         int next;
         if (current < 0 || current >= channels.size()) {
             next = direction > 0 ? 0 : channels.size() - 1;
         } else {
             next = (current + direction + channels.size()) % channels.size();
         }
+        pendingRemoteChannelIndex = next;
         quickChannelHoldTriggered = false;
         if (fullscreen && overlayVisible) hideQuickChannelOverlay();
-        play(next);
+        if (pendingRemoteChannelSwitch != null) remoteChannelSwitchHandler.removeCallbacks(pendingRemoteChannelSwitch);
+        pendingRemoteChannelSwitch = () -> {
+            int target = pendingRemoteChannelIndex;
+            pendingRemoteChannelIndex = -1;
+            pendingRemoteChannelSwitch = null;
+            if (!isFinishing() && !isDestroyed() && target >= 0 && target < channels.size()) play(target);
+        };
+        remoteChannelSwitchHandler.postDelayed(pendingRemoteChannelSwitch, REMOTE_CHANNEL_SWITCH_DEBOUNCE_MS);
     }
 
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
@@ -288,7 +301,7 @@ public class MainActivity extends Activity {
                 commitRemoteChannelNumber();
                 return true;
             }
-            // CH+/CH-, Page Up/Down ve bazı kumandaların medya ileri/geri tuşları.
+            // PROGRAM+/PROGRAM- (Android KEYCODE_CHANNEL_UP/DOWN), Page Up/Down ve medya ileri/geri tuşları.
             if (key == android.view.KeyEvent.KEYCODE_CHANNEL_UP || key == android.view.KeyEvent.KEYCODE_PAGE_UP
                     || key == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
                 changeChannelByRemote(-1);
@@ -303,36 +316,28 @@ public class MainActivity extends Activity {
                 showQuickChannelOverlay();
                 return true;
             }
-            if (fullscreen && (tvLayoutActive || remoteNavigationActive) && (key == android.view.KeyEvent.KEYCODE_DPAD_UP
-                    || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
+            // DPAD yukarı/aşağı artık kanal değiştirmez; yalnızca açık hızlı kanal
+            // çekmecesinde liste seçimini hareket ettirir. Normal gezinme Android'e bırakılır.
+            if (fullscreen && (tvLayoutActive || remoteNavigationActive)
+                    && quickChannelHoldTriggered
+                    && (key == android.view.KeyEvent.KEYCODE_DPAD_UP || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
                 if (channels.isEmpty()) return true;
-                // Kategori şeridinden aşağı inildiğinde ilk kanal satırına odaklan.
                 View focusedForNavigation = getCurrentFocus();
-                if (quickChannelHoldTriggered && key == android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                if (key == android.view.KeyEvent.KEYCODE_DPAD_DOWN
                         && focusedForNavigation != null && focusedForNavigation.getParent() == categoryStrip) {
-                    for (int i = 0; i < channelItems.getChildCount(); i++) {
-                        View candidate = channelItems.getChildAt(i);
-                        if (candidate.getTag() instanceof Integer && candidate.isFocusable()) {
-                            candidate.requestFocus();
-                            break;
-                        }
-                    }
+                    focusFirstChannelRow();
                     return true;
                 }
-                // Kanal çekmecesi açıksa yön tuşları seçim yapar; kapalıysa kanalı hemen değiştirir.
-                if (quickChannelHoldTriggered) {
-                    if (selectedChannel < 0) {
-                        selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP ? channels.size() - 1 : 0;
-                    } else {
-                        selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP
-                            ? Math.max(0, selectedChannel - 1) : Math.min(channels.size() - 1, selectedChannel + 1);
-                    }
-                    View row = findChannelRow(selectedChannel);
-                    if (row != null) channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,row.getTop()-dp(100))));
-                    renderQuickSelectionOnly(selectedChannel);
+                if (selectedChannel < 0) {
+                    selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP ? channels.size() - 1 : 0;
                 } else {
-                    changeChannelByRemote(key == android.view.KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+                    selectedChannel = key == android.view.KeyEvent.KEYCODE_DPAD_UP
+                        ? Math.max(0, selectedChannel - 1) : Math.min(channels.size() - 1, selectedChannel + 1);
                 }
+                View row = findChannelRow(selectedChannel);
+                if (row != null && channelScroll != null)
+                    channelScroll.post(() -> channelScroll.smoothScrollTo(0, Math.max(0,row.getTop()-dp(100))));
+                renderQuickSelectionOnly(selectedChannel);
                 return true;
             }
             if (fullscreen && (tvLayoutActive || remoteNavigationActive) && (key == android.view.KeyEvent.KEYCODE_DPAD_CENTER
@@ -4181,6 +4186,9 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         super.onDestroy();
         cancelChannelOverlayAutoHide();
+        if (pendingRemoteChannelSwitch != null) remoteChannelSwitchHandler.removeCallbacks(pendingRemoteChannelSwitch);
+        pendingRemoteChannelSwitch = null;
+        pendingRemoteChannelIndex = -1;
         stopYouTubeWebView();
         if (player != null) player.release();
         io.shutdownNow();
