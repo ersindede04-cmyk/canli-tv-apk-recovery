@@ -409,3 +409,12 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Yalnızca URL'yi değiştirmek kök neden çözümü sayılmayacak. Standart video ID embed yolu, canlı yayın ID çözümlemesi, WebView video katmanı ve kanal değişiminde temizlik birlikte değerlendirilecek.
 - TLC ve DMAX ilk kabul testleri olacak. Sesin gelmesi tek başına başarı değildir; hareketli görüntü + ses, Back ile çıkış, eski sesin durması ve sonraki kanala geçiş ayrı ayrı doğrulanmalı.
 - Fiziksel Android cihaz testi yapılmadı; YouTube sorunu çözülmüş değildir.
+
+
+## 2027-01-01 — Kullanıcı kararı: altı kanal YouTube-only
+- Kullanıcı, CNN Türk, Sözcü TV, TLC, DMAX, Akit TV ve TVNET'in çalışmadığını belirttiği HLS kaynaklarının tamamen kaldırılmasını istedi.
+- `MainActivity.java`: TVNET/Akit TV HLS eklemeleri, DMAX/TLC HLS kayıtları ve Güneş TV içe aktarımındaki DMAX/TLC HLS satırları silindi. Altı kanalın `setYouTubeOnlyPrimary` düzeni korunuyor ve eski variant listesi temizleniyor.
+- `channels-tr.m3u`: CNN Türk, Sözcü TV, TLC ve DMAX HLS kayıtları silindi.
+- Başka kanalların kaynakları değiştirilmedi. YouTube kanal kimlikleri, YouTube WebView oynatma akışı ve diğer altı kanal dışı YouTube alternatifleri korunuyor.
+- Commit: `8c0f89a` (Java) ve `ae78afb` (M3U).
+- Henüz APK derlenmedi ve cihazda test edilmedi. Altı kanal YouTube-only kabulü ve gerçek oynatma ayrı doğrulanacak.
