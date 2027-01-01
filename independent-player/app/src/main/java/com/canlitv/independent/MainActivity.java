@@ -3504,14 +3504,27 @@ public class MainActivity extends Activity {
             });
             webView.setWebChromeClient(new WebChromeClient() {
                 @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
-                    android.util.Log.d("CanliTV-YouTube", message.message() + " @"
-                            + message.sourceId() + ":" + message.lineNumber());
+                    String consoleText = message.message() == null ? "" : message.message();
+                    String lowerConsole = consoleText.toLowerCase(Locale.ROOT);
+                    if (lowerConsole.contains("error") || lowerConsole.contains("153")
+                            || lowerConsole.contains("150") || lowerConsole.contains("101")) {
+                        android.util.Log.e("CanliTV-YouTube", "Player diagnostic: " + consoleText
+                                + " @" + message.sourceId() + ":" + message.lineNumber());
+                        if (lowerConsole.contains("153")) {
+                            status.setText("YouTube oynatıcı uygulama kimliğini doğrulayamadı (153).");
+                        } else if (lowerConsole.contains("101") || lowerConsole.contains("150")) {
+                            status.setText("YouTube bu yayının uygulama içinde gömülmesine izin vermiyor.");
+                        }
+                    } else {
+                        android.util.Log.d("CanliTV-YouTube", consoleText + " @"
+                                + message.sourceId() + ":" + message.lineNumber());
+                    }
                     return true;
                 }
             });
             videoFrame.addView(webView, 0, new FrameLayout.LayoutParams(-1, -1));
             if (playerView != null) playerView.setVisibility(View.GONE);
-            webView.loadUrl(liveUrl);
+            loadYouTubeUrl(webView, liveUrl);
             showPlayerOverlays();
             status.setText("YouTube canlı yayını uygulama içinde açılıyor: " + channelName);
             return true;
@@ -3521,6 +3534,15 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "YouTube yayını uygulama içinde açılamadı.", Toast.LENGTH_LONG).show();
             return false;
         }
+    }
+
+    // Android WebView varsayılan olarak HTTP Referer göndermez. YouTube'un
+    // gömülü oynatıcısı uygulama istemcisini tanıyabilsin diye resmî paket kimliğini
+    // HTTPS origin olarak ilet; kullanıcı aracısını taklit etme.
+    private void loadYouTubeUrl(WebView view, String url) {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Referer", "https://" + getPackageName() + "/");
+        view.loadUrl(url, headers);
     }
 
     // YouTube /live önce normal watch sayfasına yönlenebilir. Bu sayfayı
@@ -3538,7 +3560,7 @@ public class MainActivity extends Activity {
                 if (videoId != null && videoId.matches("[A-Za-z0-9_-]{11}")) {
                     String embedUrl = "https://www.youtube.com/embed/" + videoId
                             + "?autoplay=1&playsinline=1&controls=1&rel=0&enablejsapi=1";
-                    view.loadUrl(embedUrl);
+                    loadYouTubeUrl(view, embedUrl);
                     return true;
                 }
             }
