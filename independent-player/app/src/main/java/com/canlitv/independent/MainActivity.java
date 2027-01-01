@@ -3628,12 +3628,13 @@ public class MainActivity extends Activity {
             if (youtubeUrl.contains("kudustv.com.tr/canli-yayin")) {
                 liveUrl = "https://www.kudustv.com.tr/canli-yayin";
             } else if ((channelKey.equals("cnnturk") || channelKey.equals("sozcutv")
-                    || channelKey.equals("tlc") || channelKey.equals("dmax"))
+                    || channelKey.equals("tlc") || channelKey.equals("dmax")
+                    || channelKey.equals("akittv") || channelKey.equals("tvnet"))
                     && youtubeUrl.contains("youtube.com/")
                     && youtubeUrl.contains("/live")) {
-                // CNN Türk, Sözcü TV, TLC ve DMAX aynı resmî /live WebView yolunu kullanır.
-                // Böylece dört kanalda da aynı ekran ölçekleme ve uygulama içi kanal çekmecesi
-                // davranışı korunur; live_stream?channel= ile yayın kimliği tahmin edilmez.
+                // Altı resmî canlı kanal aynı /live WebView yolunu kullanır.
+                // Ölçeklendirme, tam ekran ve uygulama içi kanal çekmecesi davranışı ortaktır.
+                // live_stream?channel= ile yayın kimliği tahmin edilmez.
                 liveUrl = youtubeUrl;
             } else {
                 // Diğer çalışan kanalların mevcut YouTube oynatma yolu korunur.
