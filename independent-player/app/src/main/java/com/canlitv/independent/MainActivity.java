@@ -133,6 +133,13 @@ public class MainActivity extends Activity {
     private String selectedHomeCategory = "";
     private boolean homeScreenActive = false;
     private boolean categoryTransitionInProgress = false;
+    // Ulusal/Haber listeleri düşük güçlü TV kutularında 15'erli gruplar halinde oluşturulur.
+    private static final int CHANNEL_BATCH_SIZE = 15;
+    private ArrayList<Integer> progressiveRenderOrder = new ArrayList<>();
+    private int progressiveRenderPosition = 0;
+    private String progressiveLastGroup = null;
+    private boolean progressiveRenderEnabled = false;
+    private boolean progressiveBatchPending = false;
     private ScrollView channelScroll;
     private LinearLayout categoryStrip;
     private HorizontalScrollView categoryHorizontalScroll;
@@ -1338,6 +1345,11 @@ public class MainActivity extends Activity {
     }
 
     private void applyOverlayCategory(String category) {
+        if (categoryTransitionInProgress) return;
+        categoryTransitionInProgress = true;
+        long transitionStartedAt = android.os.SystemClock.elapsedRealtime();
+        android.util.Log.i("UmutTV-Category", "transitionStart from=" + selectedHomeCategory + " to=" + category);
+        try {
         selectedHomeCategory = ("Tüm Kanallar".equals(category) || "Favoriler".equals(category)) ? "" : category;
         showingFavorites = "Favoriler".equals(category);
         if (categoryStrip != null) {
@@ -1374,7 +1386,11 @@ public class MainActivity extends Activity {
         if (status != null) status.setText(category + " · " + actualCount + " kanal");
         updateCategoryNowPlaying();
         android.util.Log.i("UmutTV-Category", "overlayCategory=" + category
-                + ", visibleCount=" + actualCount + ", totalChannels=" + channels.size());
+                + ", visibleCount=" + actualCount + ", totalChannels=" + channels.size()
+                + ", transitionMs=" + (android.os.SystemClock.elapsedRealtime() - transitionStartedAt));
+        } finally {
+            categoryTransitionInProgress = false;
+        }
     }
 
     private void updateCategoryNowPlaying() {
@@ -3495,6 +3511,8 @@ public class MainActivity extends Activity {
         }
         android.util.Log.d("UmutTV-Logo", "Visible logo window: requested=" + requested
                 + ", rows=" + channelItems.getChildCount() + ", scrollY=" + channelScroll.getScrollY());
+        if (progressiveRenderEnabled && channelScroll.getScrollY() + channelScroll.getHeight()
+                >= channelItems.getHeight() - dp(220)) appendNextChannelBatch();
     }
 
     private void loadChannelLogo(ImageView target, TextView fallback, Channel channel) {
@@ -3698,16 +3716,52 @@ public class MainActivity extends Activity {
     }
 
     private void renderChannels() {
+        renderChannelBatch(true, 0);
+    }
+
+    private void appendNextChannelBatch() {
+        if (!progressiveRenderEnabled || progressiveBatchPending
+                || progressiveRenderPosition >= progressiveRenderOrder.size()
+                || channelItems == null || isFinishing() || isDestroyed()) return;
+        progressiveBatchPending = true;
+        channelItems.post(() -> {
+            progressiveBatchPending = false;
+            if (!isFinishing() && !isDestroyed()
+                    && progressiveRenderPosition < progressiveRenderOrder.size()) {
+                renderChannelBatch(false, CHANNEL_BATCH_SIZE);
+            }
+        });
+    }
+
+    private void renderChannelBatch(boolean reset, int maxRows) {
         // Kategori düğmesi/başlığı odaktayken satırları yenilemek bu odağı
         // çalmamalı; aksi halde sonraki LEFT/RIGHT tuşları kategori şeridine ulaşmaz.
         View focusBeforeRender = getCurrentFocus();
         final boolean preserveCategoryFocus = focusBeforeRender == categoryAccordionHeader
                 || isCategoryChip(focusBeforeRender);
-        channelItems.removeAllViews();
-        String lastGroup = null;
+        if (reset) {
+            if (channelLogoScheduleRunnable != null) channelLogoHandler.removeCallbacks(channelLogoScheduleRunnable);
+            channelLogoScheduleRunnable = null;
+            channelLogoWaiters.clear();
+            channelLogoInFlight.clear();
+            if (pendingRemoteChannelSwitch != null) remoteChannelSwitchHandler.removeCallbacks(pendingRemoteChannelSwitch);
+            pendingRemoteChannelSwitch = null;
+            pendingRemoteChannelIndex = -1;
+            channelItems.removeAllViews();
+            progressiveRenderOrder = visibleChannelOrder();
+            progressiveRenderPosition = 0;
+            progressiveLastGroup = null;
+            progressiveRenderEnabled = ("Ulusal".equalsIgnoreCase(selectedHomeCategory)
+                    || "Haber".equalsIgnoreCase(selectedHomeCategory))
+                    && !showingFavorites && channelSearchQuery.isEmpty();
+        }
+        String lastGroup = progressiveLastGroup;
         int shown = 0;
-        ArrayList<Integer> renderOrder = visibleChannelOrder();
-        for (int position=0; position<renderOrder.size(); position++) {
+        ArrayList<Integer> renderOrder = progressiveRenderOrder;
+        int startPosition = progressiveRenderPosition;
+        int endPosition = maxRows > 0 ? Math.min(renderOrder.size(), startPosition + maxRows) : renderOrder.size();
+        long renderStartedAt = android.os.SystemClock.elapsedRealtime();
+        for (int position=startPosition; position<endPosition; position++) {
             final int index = renderOrder.get(position);
             Channel channel = channels.get(index);
             String favoriteKey = normalizeChannelName(channel.name);
@@ -3780,7 +3834,10 @@ public class MainActivity extends Activity {
             tile.setFocusableInTouchMode(false);
             tile.setClickable(true);
             tile.setContentDescription(channel.name + " kanalını oynat");
+            final int rowPosition = position;
             tile.setOnFocusChangeListener((view, hasFocus) -> {
+                if (hasFocus && progressiveRenderEnabled
+                        && rowPosition >= progressiveRenderPosition - 3) appendNextChannelBatch();
                 if (hasFocus && youtubePlaybackActive && overlayVisible) scheduleChannelOverlayAutoHide();
                 GradientDrawable focusedBg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                         hasFocus ? new int[]{0xFF478F99,0xFF24596B,0xFF15394B} : (index == selectedChannel ? new int[]{0xFF8AC8CE,0xFF356C7C,0xFF1C4053} : new int[]{0xFF40596B,0xFF263B4E,0xFF152434}));
@@ -3821,7 +3878,15 @@ public class MainActivity extends Activity {
             });
             shown++;
         }
-        if (shown == 0) {
+
+        progressiveRenderPosition = endPosition;
+        progressiveLastGroup = lastGroup;
+        android.util.Log.i("UmutTV-Category", "batch category=" + selectedHomeCategory
+                + ", added=" + shown + ", rendered=" + progressiveRenderPosition
+                + "/" + renderOrder.size() + ", durationMs="
+                + (android.os.SystemClock.elapsedRealtime() - renderStartedAt)
+                + ", heapUsedMB=" + ((Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / (1024 * 1024)));
+        if (shown == 0 && reset) {
             TextView empty = new TextView(this);
             String emptyMessage = playlistLoading
                     ? "Kanal listesi yükleniyor, lütfen bekleyin..."
@@ -3834,7 +3899,7 @@ public class MainActivity extends Activity {
             empty.setPadding(dp(8),dp(14),dp(8),dp(14));
             channelItems.addView(empty);
         }
-        else if ((tvLayoutActive || remoteNavigationActive) && channelItems.findFocus() == null
+        else if (reset && (tvLayoutActive || remoteNavigationActive) && channelItems.findFocus() == null
                 && !preserveCategoryFocus) {
             // Liste ilk kez yüklendiğinde TV kumandasının odağını ilk seçilebilir kanala ver.
             channelItems.post(() -> {
@@ -3845,7 +3910,13 @@ public class MainActivity extends Activity {
             });
         }
         channelItems.post(() -> {
-            if (!isFinishing() && !isDestroyed()) scheduleVisibleChannelLogos();
+            if (!isFinishing() && !isDestroyed()) {
+                scheduleVisibleChannelLogos();
+                if (progressiveRenderEnabled && channelScroll != null
+                        && channelScroll.getHeight() > 0
+                        && channelScroll.getScrollY() + channelScroll.getHeight()
+                            >= channelItems.getHeight() - dp(220)) appendNextChannelBatch();
+            }
         });
     }
 
