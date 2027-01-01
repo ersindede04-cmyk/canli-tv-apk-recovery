@@ -268,3 +268,13 @@ Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT h
 - CNBC-e, Bloomberg HT, Ekotürk, Finans Türk TV ve A Para mevcut Haber kategorilerinden çıkarılmadan Ekonomi kategorisinde de listelenecek şekilde çoklu kategori eşlemesi eklendi.
 - Ana ekrana dinamik sürüm numarası gösteren Hakkında alanı ve Umut TV Tüm Hakları Saklıdır © 2027 telif satırı eklendi.
 - app/build.gradle versionName 1.8.37 olarak düzeltildi; versionCode 61 korundu. APK derlemesi ve cihaz doğrulaması henüz yapılmadı.
+
+
+## 2027-01-01 — Güncel devam noktası: marka/ikon ve YouTube
+- Kullanıcı onayıyla açılış sloganı “TÜRKİYE’NİN DİJİTAL EKRANI” olarak yerleştirildi.
+- Kategori kartları ve hızlı kategori şeridi ikonları, mevcut yapıyı bozmadan modern renk/kenarlık/odak görünümüne geçirildi.
+- Launcher ikonuna siyah-krom-camgöbeği UMUT TV görsel kimliği verildi.
+- YouTube HLS fallback artık ACTION_VIEW ile harici uygulama/tarayıcı açmıyor; playYouTubeInApp yolunu çağırıyor. WebView UA taklidi kaldırıldı ve embed URL standarda alındı.
+- Bu değişiklikler YouTube siyah ekran probleminin çözüldüğünü kanıtlamaz. Gerçek cihaz testi şarttır.
+- Son ilgili commitler: 152d0c8, 930d051, 167abb7. En güncel branch HEAD'i GitHub'dan yeniden doğrula.
+- APK ve kaynak ZIP henüz güncel commitlerle doğrulanmış değil. Son Actions run/artifact kontrol edilmeden teslimat iddiası yapılmamalı.
