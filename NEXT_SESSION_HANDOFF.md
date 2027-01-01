@@ -383,3 +383,11 @@ Ardından kararlaştırılan gerçek krom-metal premium arayüzü ana ekran ve o
 
 Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını güncelle ve commit et. Kullanıcıya tamamlanmayan işi tamamlandı diye sunma. Yeni APK öncesi ücretsiz Actions kotasını ve mevcut runner durumunu kontrol et; tek build çalıştır. APK ve tam kaynak ZIP artifact'lerini, package com.canlitv.independent, sürüm, boyut, SHA-256 ve indirme erişimini doğrula. APK başarısı fiziksel cihaz testinin yerine geçmez. Kullanıcıdan zaten kayıtlı kararları tekrar isteme; büyük riskli kararlar dışında küçük teknik kararları kendin ver.
 ~~~
+
+
+## 2027-01-01 — Ulusal/Haber sıralama kodu güncellendi
+- Commit: `57d531acd2dc3d914d60bec4ae5099deaedc0a89`.
+- Ulusal/Haber için sabit sıralama dizileri ve render aşamasında kategoriye özel sıralama eklendi. Genel `channel_order` bu iki kategorinin görünümünü artık belirlemiyor.
+- Kanal adları normalizasyonuna ilave alias'lar eklendi; eksik katalog üyeleri Android loguna raporlanıyor.
+- Henüz build, CI otomatik test veya fiziksel cihaz testi yapılmadı. Sonraki adım bu sıralamanın gerçek katalogda raporunu kontrol etmek ve kategori/favori/arama/gizleme/manuel sıra regresyonlarını doğrulamaktır.
+- Önceki #305/#306 APK build'leri ve #181/#182 stream audit'leri tamamlandı; #306 artifact'leri listeleniyor. Yeni build için kota kontrolü yapılmadan tetikleme.
