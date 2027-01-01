@@ -314,3 +314,17 @@ Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT h
 - Kod commit: `42daaf7da6d423659f93039395cf2ad0a449e8c2`.
 - Sürüm: `1.8.38`, versionCode `62`.
 - Durum: kaynak güncellendi; gerçek cihazda altı kanalın görüntü/ses, geri tuşu ve ardışık kanal geçişi testleri henüz yapılmadı. Yeni APK derlemesi bekleniyor.
+
+
+## 2027-01-01 — En son doğrulanmış devam noktası
+
+- Aktif dal: `feature/tivimate-interface-redesign`.
+- Son kaynak HEAD: `4cca0e6ee9d85001a86ebf809d741048debe9fed` (workflow version eşlemesi düzeltmesi).
+- Kaynak Gradle sürümü: 1.8.38 / versionCode 62 / package `com.canlitv.independent`.
+- Build run #302 (`53066129525`) APK'yı başarıyla derledi, fakat metadata kontrol adımı workflow'un eski 1.8.37/code61 beklediği için başarısız oldu. Workflow düzeltildi.
+- Build run #303 (`53066599794`) yeni workflow ile kuyruğa girdi. İlk iş olarak run #303 durumunu, job loglarını ve APK/source ZIP artifact'larını kontrol et. Başarılı olmadan teslimat linki verme.
+- Run #301 (`53066117874`) başarılı ama eski 1.8.37/code61 sürümüdür.
+- YouTube: TLC/DMAX ses var siyah ekran sorunu çözülmedi. WebView hardware acceleration açık; WebView videoFrame'e ekleniyor, Media3 PlayerView GONE yapılıyor. Kök neden kesin değil. Yalnız URL değişikliğiyle çözülmüş sayma.
+- Önce WebView/SurfaceView katman sıralamasını, IFrame player state/diagnostic imkânını ve canlı video ID çözümünü incele. TLC ve DMAX ilk gerçek cihaz testleri. Görüntü+ses, Back temizliği ve kanal geçişi doğrulanmalı.
+- Stream audit run #180 (`53066118050`) son kontrolde hâlâ çalışıyordu; tamamlanıp rapor artifact'ı oluştuğunda incele.
+- Hiçbir YouTube değişikliği gerçek cihazda test edilmedi; harici uygulama/tarayıcıya yönlendirme çözüm olarak kullanılmayacak.
