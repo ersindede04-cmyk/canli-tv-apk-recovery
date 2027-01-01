@@ -454,3 +454,13 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kanal değişiminde video alanının alt-orta bölümünde logo ve kanal adını gösteren animasyonlu OSD eklendi; 2,8 saniye sonra kapanıyor. Kanal oynatma mantığı değiştirilmedi.
 - Kaynak commit: c04a71bd2700643285c992010231726d05c5bf06. Henüz APK build'i veya gerçek cihaz testi yapılmadı.
 - Açık: 33 logosuz kanal için doğrulanmış logo kaynağı bulup eşleştir; ikon çakışmalarını telefon/tablet/TV Box üzerinde denetle; logo önbelleği ve OSD'yi gerçek cihazda test et.
+
+
+## 2027-01-01 — Eksik 33 kanal logosu tamamlandı ve dar ekran kontrol yerleşimi
+
+- Yerleşik M3U'daki 33 eksik logo tespit edildi: .
+- Bu 33 kaydın tamamına tvg-logo URL'si eklendi; M3U'da artık 100/100 kanal kaydında logo adresi var. Kaynaklar: tv-logo/tv-logos Türkiye koleksiyonu, Wikimedia Commons, yayıncıların kendi siteleri ve diğer açık M3U logo referansları. 4U TV ve Grand Cinema için Parsa TV kanal görsel URL'leri kullanıldı.
+- MainActivity logo yükleyicisine URL başına tek aktif istek ve başarısız URL için tekrar denememe önbelleği eklendi.
+- Player üst sol kontrollerinde dar ekran (420dp altı) için EKRAN/REHBER düğmeleri ayrı satırlara alındı. Kanal değişim OSD bandı alt sağ tam ekran düğmesinden uzaklaştırıldı.
+- Kaynak değişiklikleri: M3U logosu `a9f55b95fc1b06036f5418deecc8954c8d013c02`, son iki eksik logo `23a07c1f4180572d01420486157ff3eb2c2b64da`, logo istek koruması `f149cd36862362012b706faf0e2c7d9897a9bddf`, dar ekran kontrolleri `4a115cb7d2279e1e0f6e6bf11da88f925359a4f0`.
+- Henüz APK build veya gerçek cihaz testi yapılmadı. Bazı logolar üçüncü taraf arşiv/M3U kaynaklıdır; her URL'nin canlı erişimi, görselin kanal kimliğiyle eşleşmesi ve kullanım koşulları ayrıca doğrulanmalıdır.
