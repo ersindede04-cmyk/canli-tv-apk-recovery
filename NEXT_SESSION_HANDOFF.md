@@ -557,3 +557,12 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Confirmed `youtubeChannelId()` already maps CNN Türk to `UCV6zcRug6Hqp1UX_FdyUeBg` and Sözcü TV to `UCOulx_rep5O4i9y6AyDqVvw`, and uses the same `https://www.youtube.com/embed/live_stream?channel=...&autoplay=1&playsinline=1&controls=1...` pattern used by TLC and DMAX. Thus both now take the common YouTube IFrame route, with no publisher site URL.
 - Web evidence confirms both IDs correspond to the verified official YouTube channels and both channels currently show live content. CNN channel description explicitly identifies its 24/7 live stream. Sözcü official live page embeds a YouTube player, while its official channel lists current live content. Sources: CNN verified channel ref `turn298103youtube24`; Sözcü verified channel ref `turn298103youtube25`; Sözcü official live page `turn298103search0`; CNN channel evidence `turn298103search3`.
 - Source-only change. Await APK build and then on-device user test. YouTube live_stream embed may still be refused by channel/player restrictions; do not claim playback fixed until confirmed. Preserve TLC/DMAX/TVNET/Akit routes.
+
+
+## 2027-01-01 — Current task handoff: CNN Türk / Sözcü TV live playback
+- Code fix commit: 8cc94b277914392134259d11e99c8717bafa5d57.
+- CNN Türk and Sözcü TV no longer get converted to generic embed/live_stream?channel=. They load the official YouTube /live route; when YouTube redirects to a concrete /watch?v= or /live/VIDEO_ID, the app embeds that exact video ID.
+- Existing working routes for TLC, DMAX, Akit TV and TVNET are unchanged.
+- Static route assertions passed; compile run 53084006872 succeeded on the code commit (version 1.8.39/code63).
+- Current release target is 1.8.40 / versionCode 64. Intended build run #348 / ID 53084360661, commit 922551ce3b8f45db32b8927944be61f62b385fc1. Wait for success, verify package/version, download APK artifact, extract it, compute SHA-256, and share only the exact verified path.
+- User must test CNN Türk and Sözcü TV in the app. Build success is not a playback guarantee. No device test has been performed here. Do not alter the working channels.
