@@ -593,3 +593,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Actions run `53080440323` (#339) failed during `:app:compileDebugJavaWithJavac`; no APK/source artifacts were uploaded. Exact compiler error: `MainActivity.java:3904` passed float `2.2f` to integer-only `dp(int)` in `PowerIconView.setStrokeWidth`.
 - Fixed by using display density multiplication (`getResources().getDisplayMetrics().density * 2.2f`) in source commit `0f41764333e1e40d170f01a56efa4857822f3156`.
 - This correction has not yet been built. Do not mark the power icon as compile-verified. Run one consolidated APK build after checking active workflows/quota; this build must include current branch HEAD and the fullscreen hidden-category-drawer correction.
+
+## 2027-01-01 — CNN Türk / Sözcü TV YouTube playback fallback
+- User reported DMAX and TLC play, while Sözcü TV and CNN Türk show YouTube's `Bu video kullanılamıyor` screen (uploaded screenshot). This is a playback-source/embedding issue, not the scaling issue.
+- Source inspection confirms the configured official channel IDs are correct: CNN Türk `UCV6zcRug6Hqp1UX_FdyUeBg`; Sözcü `UCOulx_rep5O4i9y6AyDqVvw`. DMAX/TLC use the same `/embed/live_stream?channel=` approach and reportedly work.
+- Web verification: both YouTube channel IDs resolve to the verified official channels. Sözcü's official live page `https://www.szctv.com.tr/canli-yayin-izle` exposes a YouTube player; its player link resolved to an embed URL. CNN Türk's live stream reference is `https://video.cnnturk.com/canli-yayin`.
+- Source commit `e72ceeaaa199caad5fbd461ae636188d17a246eb`: route Sözcü TV and CNN Türk to their official live pages inside the existing in-app WebView instead of forcing the generic YouTube `live_stream?channel=` endpoint. Other YouTube channels (including DMAX/TLC) keep their existing route. This is a source-level fallback, not yet built or device-tested; verify that the official pages load and preserve app fullscreen/overlay handling on phone, tablet and TV Box.
+- Keep YouTube scaling/fullscreen as a separate open task. Do not claim this fixes the screenshot until the new APK is installed and tested.
