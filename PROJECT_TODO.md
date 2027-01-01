@@ -942,3 +942,11 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Bu nedenle TLC/DMAX için ekran modu eşlemesi tersine çevrilmeyecek. Diğer dört kanalın ölçekleme davranışına dokunulmayacak.
 - Düzeltme hedefi: TLC ve DMAX WebView video/player alanını yatayda doğru hizalayıp sol kenardaki boşluğu gidermek; DMAX ayrıca hem yatay hem dikey eksende tam merkezlenmeli. Çalışan yayın URL'leri ve oynatma akışı korunmalı.
 - Henüz kaynak koduna hizalama düzeltmesi uygulanmadı; WebView video öğesi ve kapsayıcı ölçüleri doğrulanmadan rastgele piksel kaydırması veya genel CSS transform eklenmeyecek. Sonraki adım: yalnızca TLC/DMAX için kanal bazlı hizalama uygulamasını güvenli biçimde tasarlayıp build ile doğrulamak; fiziksel cihaz testi kullanıcıda.
+
+
+## 2027-01-01 — Telefon / tablet / Android TV Box uyumluluğu zorunlu kapsam
+- User explicitly requires UMUT TV to be developed and verified for Android phones, tablets, and Android TV Box devices; this is a product requirement, not an optional later polish.
+- Responsive layout must adapt to available window size, aspect ratio, orientation, density and TV safe areas rather than fixed phone-sized pixel assumptions. Tablet landscape should balance video and channel drawer/layout.
+- Android TV Box must support D-pad navigation, visible focus distinct from selected-channel state, OK/Back behavior, remote-friendly control sizing/spacing, and no touch-only interactions. Channel drawer, fullscreen, screen mode and exit actions must remain reachable by remote.
+- TLC/DMAX fullscreen alignment must be channel-specific where needed but responsive across all three device classes; do not use a fixed horizontal offset that only fits one phone resolution.
+- Add build/source checks plus a device test matrix for phone, tablet and Android TV Box. Do not mark device compatibility complete based only on a successful APK build; physical/emulator tests on each form factor remain required.
