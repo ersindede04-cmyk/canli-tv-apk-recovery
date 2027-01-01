@@ -1,4 +1,4 @@
-// Build target: 1.8.71; fix home-category transition lock and category list leakage.
+// Build target: 1.8.72; separate category focus from selection and synchronize filtered channel count.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,8 +7,8 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 95
-        versionName '1.8.70'
+        versionCode 96
+        versionName '1.8.72'
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
