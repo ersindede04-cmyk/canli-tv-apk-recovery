@@ -935,3 +935,10 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [x] **Six-channel YouTube player parity (1.8.42 / code 66):** CNN Türk, Sözcü TV, TLC, DMAX, Akit TV and TVNET now share the same official `/live` WebView route so the in-app fullscreen sizing and channel drawer/8-second idle auto-hide behavior are consistent. Build and device verification pending.
 
 - Shared FIT / CROP / STRETCH setting is now exposed for YouTube WebView playback too; the selected mode is applied to the publisher's HTML video element and persisted with the existing screen-mode preference. The same control is available to all six target channels.
+
+
+## 2027-01-01 — TLC / DMAX fullscreen kenar boşluğu netleştirildi
+- User clarification: TLC ve DMAX'ta Sığdır/Kırp eşlemesi ters değil; tam ekran açıldığında yalnızca sol kenarda bir miktar boşluk kalıyor. Bunun dışında oynatma davranışı sorunsuz.
+- Bu nedenle TLC/DMAX için ekran modu eşlemesi tersine çevrilmeyecek. Diğer dört kanalın ölçekleme davranışına dokunulmayacak.
+- Düzeltme hedefi: TLC ve DMAX WebView video/player alanını yatayda doğru hizalayıp sol kenardaki boşluğu gidermek; DMAX ayrıca hem yatay hem dikey eksende tam merkezlenmeli. Çalışan yayın URL'leri ve oynatma akışı korunmalı.
+- Henüz kaynak koduna hizalama düzeltmesi uygulanmadı; WebView video öğesi ve kapsayıcı ölçüleri doğrulanmadan rastgele piksel kaydırması veya genel CSS transform eklenmeyecek. Sonraki adım: yalnızca TLC/DMAX için kanal bazlı hizalama uygulamasını güvenli biçimde tasarlayıp build ile doğrulamak; fiziksel cihaz testi kullanıcıda.
