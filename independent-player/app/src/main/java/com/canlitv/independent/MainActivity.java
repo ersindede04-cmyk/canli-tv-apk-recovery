@@ -1294,8 +1294,10 @@ public class MainActivity extends Activity {
                 if (categoryHorizontalScroll.getParent() instanceof android.view.ViewGroup) {
                     ((android.view.ViewGroup) categoryHorizontalScroll.getParent()).removeView(categoryHorizontalScroll);
                 }
-                videoFrame.addView(categoryHorizontalScroll, new FrameLayout.LayoutParams(
-                        -1, dp(46), Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+                FrameLayout.LayoutParams categoryBarLp = new FrameLayout.LayoutParams(
+                        -1, dp(46), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                categoryBarLp.setMargins(dp(8), dp(52), dp(8), 0);
+                videoFrame.addView(categoryHorizontalScroll, categoryBarLp);
                 categoryHorizontalScroll.setVisibility(!youtubePlaybackActive && categoryAccordionExpanded ? View.VISIBLE : View.GONE);
             }
             if (categoryAccordionHeader != null) categoryAccordionHeader.setVisibility(View.GONE);
@@ -1448,7 +1450,9 @@ public class MainActivity extends Activity {
 
         FrameLayout.LayoutParams guideLp = (FrameLayout.LayoutParams) epgButton.getLayoutParams();
         int guideLeft = fitsFirstRow ? firstRowGuideLeft : dp(8);
-        int guideTop = fitsFirstRow ? dp(8) : dp(52);
+        boolean categoryBarVisible = fullscreen && categoryHorizontalScroll != null
+                && categoryHorizontalScroll.getVisibility() == View.VISIBLE;
+        int guideTop = fitsFirstRow ? dp(8) : (categoryBarVisible ? dp(102) : dp(52));
         if (guideLp.leftMargin != guideLeft || guideLp.topMargin != guideTop) {
             guideLp.gravity = Gravity.TOP | Gravity.LEFT;
             guideLp.setMargins(guideLeft, guideTop, 0, 0);
@@ -3422,7 +3426,10 @@ public class MainActivity extends Activity {
         if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
         hidePlayerOverlays = () -> {
             if (qualityButton != null) qualityButton.setVisibility(View.GONE);
-            if (categoryHorizontalScroll != null && !overlayVisible) categoryHorizontalScroll.setVisibility(View.GONE);
+            if (categoryHorizontalScroll != null && !overlayVisible) {
+                categoryHorizontalScroll.setVisibility(View.GONE);
+                positionPlayerOverlayControls();
+            }
             if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
             if (orientationButton != null) orientationButton.setVisibility(View.GONE);
             if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
