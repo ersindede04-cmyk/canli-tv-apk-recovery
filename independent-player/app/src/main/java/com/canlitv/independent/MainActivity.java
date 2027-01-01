@@ -4371,10 +4371,15 @@ public class MainActivity extends Activity {
         // Kanal geçişinde 100+ satırı ve logoları yeniden üretme; yalnızca
         // mevcut satırların seçili durumunu güncelle. Bu, özellikle düşük
         // güçlü Android TV kutularında ana iş parçacığı yükünü azaltır.
-        renderQuickSelectionOnly(index);
-        updateNowPlayingForChannel(channel);
-        showChannelLogoOverlay(channel);
-        status.setText("Yayın açılıyor...");
+        try {
+            renderQuickSelectionOnly(index);
+            updateNowPlayingForChannel(channel);
+            showChannelLogoOverlay(channel);
+            if (status != null) status.setText("Yayın açılıyor...");
+        } catch (RuntimeException ex) {
+            android.util.Log.e("UmutTV-Playback", "Channel UI preparation failed: " + channel.name, ex);
+            Toast.makeText(this, "Kanal bilgileri gösterilemedi.", Toast.LENGTH_SHORT).show();
+        }
         if (channel.url != null && (channel.url.contains("youtube.com/") || channel.url.contains("youtu.be/") || channel.url.contains("kudustv.com.tr/canli-yayin"))) {
             if (player != null) player.pause();
             if (playYouTubeInApp(channel.name, channel.url)) {
