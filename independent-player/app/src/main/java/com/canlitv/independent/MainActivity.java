@@ -155,6 +155,7 @@ public class MainActivity extends Activity {
     // Bazı Android TV Box cihazları TV UI mode veya dokunmatik donanım
     // bilgisini doğru bildirmez. Gerçek D-pad olayı gelince kumanda modunu algıla.
     private boolean remoteNavigationActive = false;
+    private volatile boolean playlistLoading = false;
     private SharedPreferences prefs;
     private volatile EpgGuide epgGuide;
     private volatile boolean epgLoading = false;
@@ -1611,6 +1612,7 @@ public class MainActivity extends Activity {
             return;
         }
         prefs.edit().putString("playlist_url",address).apply();
+        playlistLoading = true;
         status.setText("Kanal listesi yükleniyor...");
         io.execute(() -> {
             ArrayList<Channel> found = new ArrayList<>();
@@ -1688,6 +1690,7 @@ public class MainActivity extends Activity {
                 applyUserChannelPreferences(found);
                 final int updatedCount = refreshedLinks;
                 runOnUiThread(() -> {
+                    playlistLoading = false;
                     channels.clear();
                     channels.addAll(found);
                     selectedChannel = -1;
@@ -1698,7 +1701,12 @@ public class MainActivity extends Activity {
                     loadEpg();
                 });
             } catch (Exception e) {
-                runOnUiThread(() -> status.setText("Liste yüklenemedi: " + e.getMessage()));
+                runOnUiThread(() -> {
+                    playlistLoading = false;
+                    status.setText("Liste yüklenemedi: " + e.getMessage());
+                    renderChannels();
+                    if (homeScreenActive) showHomeDashboard();
+                });
             } finally {
                 if (connection != null) connection.disconnect();
             }
@@ -2923,7 +2931,7 @@ public class MainActivity extends Activity {
                 labelLp.topMargin = dp(7);
                 card.addView(label,labelLp);
                 TextView description = new TextView(this);
-                description.setText(categories[j][2] + " · " + categoryCount + " kanal");
+                description.setText(categories[j][2] + " · " + (channels.isEmpty() && playlistLoading ? "Yükleniyor..." : categoryCount + " kanal"));
                 description.setTextColor(0xFF9FB3C7);
                 description.setTextSize(10);
                 LinearLayout.LayoutParams descLp = new LinearLayout.LayoutParams(-1,-2);
@@ -3360,13 +3368,18 @@ public class MainActivity extends Activity {
         }
         if (shown == 0) {
             TextView empty = new TextView(this);
-            empty.setText(!channelSearchQuery.isEmpty() ? "Aramanızla eşleşen kanal bulunamadı." : "Henüz favori kanal eklenmedi. ☆ işaretine dokunarak kanal ekleyin.");
+            String emptyMessage = playlistLoading
+                    ? "Kanal listesi yükleniyor, lütfen bekleyin..."
+                    : !channelSearchQuery.isEmpty() ? "Aramanızla eşleşen kanal bulunamadı."
+                    : showingFavorites ? "Henüz favori kanal eklenmedi. ☆ işaretine dokunarak kanal ekleyin."
+                    : "Bu kategoride gösterilecek kanal bulunamadı.";
+            empty.setText(emptyMessage);
             empty.setTextColor(0xFFB7C7D5);
             empty.setTextSize(11);
             empty.setPadding(dp(8),dp(14),dp(8),dp(14));
             channelItems.addView(empty);
         }
-        else if (tvLayoutActive && channelItems.findFocus() == null) {
+        else if ((tvLayoutActive || remoteNavigationActive) && channelItems.findFocus() == null) {
             // Liste ilk kez yüklendiğinde TV kumandasının odağını ilk seçilebilir kanala ver.
             channelItems.post(() -> {
                 for (int i=0;i<channelItems.getChildCount();i++) {
