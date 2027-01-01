@@ -366,3 +366,26 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - APK derleme sonucu ve gerçek cihaz görünümü henüz doğrulanmadı.
 - Sol/sağ kenar kontrolleri telefon, tablet ve TV Box üzerinde ayrıca test edilmeli.
 - Tam ekran üst kategori şeridinin tablet dokunmatik ve TV Box D-pad davranışı henüz uygulanmış/kanıtlanmış kabul edilmemeli; ayrı açık iş olarak kalır.
+
+
+## 2027-01-01 — Altı YouTube canlı kanalının uygulama içi oynatımı
+
+### Kanallar ve resmî kanal kimlikleri
+1. CNN Türk — `UCV6zcRug6Hqp1UX_FdyUeBg`
+2. Sözcü TV — `UCOulx_rep5O4i9y6AyDqVvw`
+3. TLC Türkiye — `UCFRlf6tcfcWl1R1yQvR1IrA`
+4. DMAX Türkiye — `UCuEgo07zsZr_FTcNTETRS5Q`
+5. Akit TV — `UCbaLyHJp6S9Lsj6oT9aJsQw`
+6. TVNET — `UC8rh34IlJTN0lDZlTwzWzjg`
+
+### Kod değişikliği
+- Altı kanalın da mevcut `setYouTubeOnlyPrimary` yapılandırması korunarak YouTube kanal kimlikleri üzerinden doğrudan canlı embed URL'si oluşturuluyor: `youtube.com/embed/live_stream?channel=...`.
+- Normal YouTube kanal ana sayfası/`/live` yönlendirmesine güvenme ihtiyacı kaldırıldı. Böylece ana sayfa/öneri arayüzü yerine YouTube'un resmî gömülü canlı oynatıcısı açılacak.
+- Akit TV ve TVNET için `youtubeChannelId` içinde açık kimlik eşlemesi eklendi.
+- Geri tuşu akışı korunuyor: YouTube WebView önce durdurulup kaldırılıyor; ardından mevcut oynatıcı/kanal arayüzü geri geliyor. Başka kanala geçerken eski WebView temizleniyor.
+- YouTube için harici ACTION_VIEW yönlendirmesi eklenmedi.
+- Resmî yayıncı sayfaları web araştırmasıyla kontrol edildi: CNN Türk doğrulanmış kanal; DMAX Türkiye doğrulanmış kanal; TVNET doğrulanmış kanal ve canlı yayın; TLC/DMAX resmî hesapları Warner Bros. Discovery yayıncı sayfasında listeleniyor; Akit TV kanalının doğrulanmış hesabı ve YouTube canlı yayın yaptığına ilişkin yayıncı haberi mevcut; Sözcü TV'nin resmî canlı yayın sayfası YouTube oynatıcı içeriyor.
+- Not: Kanalın YouTube'da canlı yayında olması, o anda kesintisiz yayın bulunması veya her cihazda embed iznine sahip olması garanti değildir. Reklamlar YouTube tarafından gösterilebilir; engelleme vaadi yoktur.
+- Kod commit: `42daaf7da6d423659f93039395cf2ad0a449e8c2`.
+- Sürüm: `1.8.38`, versionCode `62`.
+- Durum: kaynak güncellendi; gerçek cihazda altı kanalın görüntü/ses, geri tuşu ve ardışık kanal geçişi testleri henüz yapılmadı. Yeni APK derlemesi bekleniyor.
