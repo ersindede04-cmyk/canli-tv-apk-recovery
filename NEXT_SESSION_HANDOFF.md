@@ -651,3 +651,21 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Commit 998598f3c550955a7770fa55ba60fbf291fbcb14: TV UI mode algılanmasa da D-pad algılandıktan sonra remoteNavigationActive ile ilk kanal satırına odak ver; playlist yüklenirken yanlış boş/favori mesajı yerine yükleme durumunu göster; hata durumunda kanal görünümünü yenile.
 - Commit 0c7b9ba76050d152179a7b2671a51c430225d0e8: odaktaki kanal satırına OK/Enter tuşlarını açık yönlendir.
 - Hedef 1.8.47 / code71. En son Actions run'larını kontrol et, başarılı APK'yı doğrula ve sun. Gerçek TV Box kumandasında odak+OK, kanal açılışı ve EPG kanal adının güncellenmesini test ettir.
+
+
+
+## CANLI DEVAM NOKTASI — 2027-01-01, v1.8.53 / code77
+
+Bu bölüm eski sürüm ve build notlarından önceliklidir.
+- Aktif dal: `feature/tivimate-interface-redesign`; canlı HEAD doğrulaması oturum başlangıcında `24d4805e78c7b4556f79c1d367f050f54d25ae6c`.
+- Package: `com.canlitv.independent`; kaynak sürümü 1.8.53 / versionCode 77.
+- Son üç kaynak commit: DPAD yukarı/aşağı kanal geçişi `f426604b6c45dc847143cb94cfb8a76d81aa116a`; sürüm yükseltmesi `92ee05450dce26661cc79d1715bafe51bfad5273`; Actions workflow/artifact isimleri ve sürüm doğrulaması `24d4805e78c7b4556f79c1d367f050f54d25ae6c`.
+- DPAD_UP önceki, DPAD_DOWN sonraki kanala geçer; yalnızca TV Box tam ekran oynatım bağlamında. Menü/kategori/kanal çekmecesinde normal gezinme korunur. Program+/Program− mevcut kanal değiştirme eşlemesi korunur.
+- Açılış logosu sade, koyu lacivert, yatay/dikey yerleşime uyumlu biçimde yenilendi. Android 9 TV Box için Media3 tampon ayarları 1.8.51 kaynak değişikliğinde düzenlendi.
+- Son build run #402, ID `53104990834`, HEAD `92ee05450dce26661cc79d1715bafe51bfad5273`, attempt 4, completed/failure. Job `164446497595` runner tahsis/başlangıç aşamasında; steps=null, logs_url=null, artifact yok. Bu, Gradle derleme hatası kanıtı değildir.
+- Aynı runner başlangıç arızası önceki build run'larında da görüldü. Gereksiz retry yapma. Depoyu Private tut; ödeme/ücretli kullanım/public görünürlük değişikliği yapma. Yeni build başlatmadan önce kullanıcı tarafından GitHub Actions kotasının ve runner erişiminin gerçekten düzeldiği doğrulanmalı.
+- 1.8.53 APK ve kaynak ZIP artifact'i henüz yok. Eski 1.8.48 artifact'i varsa bile 1.8.53 olarak sunulamaz.
+- Ürün testleri açık: TV Box DPAD/Program tuşlarının gerçek kumandada denenmesi; telefon/tablet/TV Box responsive yerleşim; YouTube altı kanalın canlı ses+görüntüsü; TLC/DMAX sol boşluk/merkez hizası; kanal listesi yüklenme/EPG gecikmesi. Build başarısı fiziksel cihaz testi yerine geçmez.
+
+### İlk sonraki işlem
+Önce run #402 ve branch HEAD'i tekrar canlı kontrol et. Runner engeli devam ediyorsa yeni build/retry başlatma; kullanıcıya 1.8.53 APK'nın henüz oluşmadığını açıkça bildir. Runner tekrar kullanılabilir hâle geldiğinde tek bir build çalıştır, APK ve kaynak ZIP'i indirip package/version/size/SHA-256 doğrula. Ardından kullanıcıdan TV Box, tablet ve telefon test sonuçlarını al; gerçek cihaz testlerini ayrı kaydet.
