@@ -344,3 +344,25 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Güncel Actions sonuçlarını kontrol et, build başarısızsa gerçek compiler/log hatasını düzelt.
 - APK başarılı olursa package/version/artifact/hash doğrula.
 - Gerçek cihazda ikon, açılış sloganı, kategori ikonları ve YouTube CNN Türk, Sözcü TV, TLC, DMAX, Akit TV, TVNET testlerini yap.
+
+
+## 2027-01-01 — Premium açılış ve tam ekran kenar kontrolleri
+
+### Kullanıcı kararı
+- Mevcut arayüz ve oynatıcı düzeni bozulmadan görsel kalite yükseltilecek.
+- Başlangıç ekranında krom-metal UMUT TV kimliği ve “TÜRKİYE’NİN DİJİTAL EKRANI” sloganı premium biçimde korunacak.
+- Tam ekranda kanal panelinin mevcut saydamlığı ve kaydırma davranışı değişmeyecek; sol kanal açma ve sağ ekran yönü kontrolleri daha profesyonel ikon/geri bildirim kazanacak.
+- Tam ekran kategori şeridi desteği mobildeki gibi tablet ve TV Box'a da getirilecek.
+
+### Kaynak değişikliği
+- Splash sloganı daha okunaklı, daha güçlü ve hafif cyan ışık vurgulu hale getirildi.
+- Sol kanal tutamacına kanal listesi simgesi, gradient/kenarlık ve basılı/odaklı durum stilleri eklendi.
+- Sağ yön düğmesi yatay/dikey ekran simgeleri, erişilebilir açıklama ve kısa basma animasyonu kazandı.
+- Kanal panelinin mevcut saydamlığı ve kenardan kaydırma açma hareketi korundu.
+- Commit: `a7819e34cffe14a990534ccedc0a550bb4bf26f3`.
+
+### Doğrulama ve açık işler
+- Kaynak metni üzerinde değişiklik kontrolü yapıldı.
+- APK derleme sonucu ve gerçek cihaz görünümü henüz doğrulanmadı.
+- Sol/sağ kenar kontrolleri telefon, tablet ve TV Box üzerinde ayrıca test edilmeli.
+- Tam ekran üst kategori şeridinin tablet dokunmatik ve TV Box D-pad davranışı henüz uygulanmış/kanıtlanmış kabul edilmemeli; ayrı açık iş olarak kalır.
