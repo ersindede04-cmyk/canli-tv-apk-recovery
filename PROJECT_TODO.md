@@ -721,5 +721,12 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [x] `belongsToCategory()` artık Ulusal/Haber için M3U `group-title` alanına tek başına güvenmiyor; kesin kanal listesinde bulunan kanalı ilgili kategoriye alıyor. Böylece NTV, Habertürk, Bengü Türk, GZT ve TYT Türk gibi yanlışlıkla Genel grubuna konmuş kanallar kategori görünümünden düşmüyor.
 - [x] Ulusal/Haber kategori görünümünde kanalın hatalı kaynak grup adı yerine seçilen kategori başlığı kullanılıyor.
 - Kaynak commit: `31a166bb367829bf9b0742afe389112bde69c520`.
-- [ ] Yerleşik M3U kataloğunda kesin listeden bulunmayan kanallar ayrı raporlanmalı ve yalnızca doğrulanmış kaynakları bulunursa eklenmeli. Mevcut 100 kayıtlık M3U, Java normalizasyonu/alias kurallarıyla karşılaştırıldığında Ulusal listesinden 9, Haber listesinden 6 kanal içermiyor. Bu kanallar için doğrulanmış kaynak bulunmadan kayıt eklenmeyecek.
+- [ ] Yerleşik M3U kataloğunda kesin listeden bulunmayan kanallar ayrı raporlanmalı ve yalnızca doğrulanmış kaynakları bulunursa eklenmeli. Yerleşik M3U tek başına 9 Ulusal ve 6 Haber kanalını içermese de, uygulama çalışma anında `addUmayPublicChannels()` ve `setYouTubeOnlyPrimary()` ile bu kanalları ekliyor. Birleşik katalog statik kontrolünde Ulusal 18/18, Haber 27/27 bulundu; eksik kanal yok. Ağ/yayın erişilebilirliği ayrı test konusudur.
 - [ ] Sıralama otomatik testi, build ve cihaz regresyonları açık. Mevcut çalışan build `31a166b` commit'ini içermiyor.
+
+
+## 2027-01-01 — Ulusal/Haber tam katalog doğrulaması düzeltmesi
+- Önceki M3U-only sayımı yanıltıcıydı: 100 kayıtlı yerleşik M3U, çalışma anında `addUmayPublicChannels()` ve `setYouTubeOnlyPrimary()` ile 43 dinamik kanal eklemesiyle genişletiliyor.
+- Kaynak kodundaki Java normalizasyon/alias kuralları uygulanarak yapılan statik birleşik katalog testi: Ulusal 18/18 bulundu; Haber 27/27 bulundu; eksik kanal 0.
+- Bu test kaynak tanımlarını simüle eder; gerçek ağ URL'sinin erişilebilirliğini veya yayın oynatımını kanıtlamaz.
+- Ulusal/Haber kategori üyeliği düzeltmesi commit `31a166bb367829bf9b0742afe389112bde69c520` ile eklendi. Sonraki doğrulama: derleme, runtime `UmutTV-OrderAudit` logu ve kategori/favori/arama/gizleme regresyonu.
