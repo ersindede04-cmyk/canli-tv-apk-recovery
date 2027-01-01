@@ -821,3 +821,8 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 ## 2027-01-01 — Ton TV logo
 - [x] Ton TV için eşleşen açık logo dosyası bulundu ve dinamik logo haritasına eklendi. Kay TV ve Sun RTV de açık kanal-logo deposundaki eşleşen görsellerle güncellendi.
 - [ ] Son audit raporunda ERTV, Deniz Postası TV ve TV41 için doğrulanmış logo adresi bulunamazsa harfli fallback korunacak.
+
+
+## 2027-01-01 — Logo denetimi sonrası URL iyileştirmesi
+- [x] Denetimde erişim/HTTP hatası veren dinamik logoların çoğu, tv-logo/tv-logos Türkiye kataloğundaki mevcut dosyalara veya M3U kaynaklarında bulunan görsel URL'lerine taşındı: TRT 1/2, NOW, Kanal 7, TV8/8.5, Teve2, A2, Show Türk, CNN Türk, Sözcü TV, TVNET, Akit TV, DMAX ve TLC.
+- [ ] Yeni logo audit raporunda bu adresleri yeniden kontrol et; 429/403/400 gibi sunucu kısıtlarını ölü dosya olarak yorumlama, doğru logo görselini de gözle kontrol et.
