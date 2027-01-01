@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
     private boolean categoryAccordionExpanded = false;
     private int selectedCategoryChipIndex = -1;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
-    private final ExecutorService channelLogoExecutor = Executors.newFixedThreadPool(3);
+    private final ExecutorService channelLogoExecutor = Executors.newFixedThreadPool(2);
     // Düşük RAM'li Android TV Box cihazlarında logo bitmap'lerinin belleği sınırsız büyütmesini önle.
     private int logoCacheBudgetBytes = 2 * 1024 * 1024;
     private final LruCache<String, Bitmap> channelLogoCache = new LruCache<String, Bitmap>(2 * 1024 * 1024) {
@@ -152,6 +152,8 @@ public class MainActivity extends Activity {
     private final Set<String> channelLogoFailures = Collections.synchronizedSet(new HashSet<>());
     private final Map<String, Integer> channelLogoRetryCounts = Collections.synchronizedMap(new HashMap<>());
     private final Map<String, ArrayList<LogoTarget>> channelLogoWaiters = Collections.synchronizedMap(new HashMap<>());
+    // Aynı ImageView için aynı logo isteğinin kaydırma olaylarıyla tekrar tekrar kuyruğa girmesini önle.
+    private final Set<ImageView> channelLogoInFlight = Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<ImageView, Boolean>());
     private static final class LogoTarget {
         final ImageView image; final TextView fallback; final Channel channel;
         LogoTarget(ImageView image, TextView fallback, Channel channel) {
@@ -159,6 +161,7 @@ public class MainActivity extends Activity {
         }
     }
     private final Handler channelLogoHandler = new Handler();
+    private Runnable channelLogoScheduleRunnable;
     private View channelLogoOverlay;
     private Runnable hideChannelLogoOverlay;
     private int selectedChannel = -1;
@@ -915,6 +918,7 @@ public class MainActivity extends Activity {
         channelScroll.setVerticalScrollBarEnabled(true);
         channelScroll.setScrollbarFadingEnabled(false);
         channelScroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        channelScroll.setOnScrollChangeListener((View view, int scrollX, int scrollY, int oldScrollX, int oldScrollY) -> scheduleVisibleChannelLogos());
         channelItems = new LinearLayout(this);
         channelItems.setOrientation(LinearLayout.VERTICAL);
         channelScroll.addView(channelItems, new ScrollView.LayoutParams(-1, -2));
@@ -3455,6 +3459,44 @@ public class MainActivity extends Activity {
         else android.util.Log.i("UmutTV-OrderAudit", category + " kesin sıra denetimi: " + expected.length + " kanal bulundu.");
     }
 
+    // Liste sanallaştırması: yalnızca ekranda görünen satırlar ve küçük bir ileri/geri tamponu logo ister.
+    private void scheduleVisibleChannelLogos() {
+        if (channelLogoScheduleRunnable != null) channelLogoHandler.removeCallbacks(channelLogoScheduleRunnable);
+        channelLogoScheduleRunnable = this::loadVisibleChannelLogos;
+        channelLogoHandler.postDelayed(channelLogoScheduleRunnable, 90L);
+    }
+
+    private void loadVisibleChannelLogos() {
+        if (homeScreenActive || channelScroll == null || channelItems == null
+                || channelScroll.getVisibility() != View.VISIBLE || channelScroll.getHeight() <= 0) return;
+        int prefetch = dp(150);
+        int visibleTop = Math.max(0, channelScroll.getScrollY() - prefetch);
+        int visibleBottom = channelScroll.getScrollY() + channelScroll.getHeight() + prefetch;
+        int requested = 0;
+        for (int i = 0; i < channelItems.getChildCount(); i++) {
+            View row = channelItems.getChildAt(i);
+            if (!(row instanceof LinearLayout) || !(row.getTag() instanceof Integer)) continue;
+            if (row.getBottom() < visibleTop) continue;
+            if (row.getTop() > visibleBottom) break;
+            if (((ViewGroup) row).getChildCount() == 0) continue;
+            View logoContainer = ((ViewGroup) row).getChildAt(0);
+            if (!(logoContainer instanceof FrameLayout)) continue;
+            FrameLayout frame = (FrameLayout) logoContainer;
+            if (frame.getChildCount() < 2) continue;
+            View fallbackView = frame.getChildAt(0);
+            View imageView = frame.getChildAt(1);
+            if (!(fallbackView instanceof TextView) || !(imageView instanceof ImageView)) continue;
+            int channelIndex = (Integer) row.getTag();
+            if (channelIndex < 0 || channelIndex >= channels.size()) continue;
+            ImageView image = (ImageView) imageView;
+            if (image.getVisibility() == View.VISIBLE && image.getDrawable() != null) continue;
+            loadChannelLogo(image, (TextView) fallbackView, channels.get(channelIndex));
+            requested++;
+        }
+        android.util.Log.d("UmutTV-Logo", "Visible logo window: requested=" + requested
+                + ", rows=" + channelItems.getChildCount() + ", scrollY=" + channelScroll.getScrollY());
+    }
+
     private void loadChannelLogo(ImageView target, TextView fallback, Channel channel) {
         String logoUrl = channel == null || channel.logo == null ? "" : channel.logo.trim();
         fallback.setVisibility(View.VISIBLE);
@@ -3472,6 +3514,7 @@ public class MainActivity extends Activity {
         }
         target.setVisibility(View.GONE);
         if (channelLogoFailures.contains(logoUrl)) return;
+        if (!channelLogoInFlight.add(target)) return;
         synchronized (channelLogoWaiters) {
             ArrayList<LogoTarget> waiting = channelLogoWaiters.get(logoUrl);
             if (waiting != null) {
@@ -3520,6 +3563,7 @@ public class MainActivity extends Activity {
             }
             ArrayList<LogoTarget> waiting;
             synchronized (channelLogoWaiters) { waiting = channelLogoWaiters.remove(logoUrl); }
+            if (waiting != null) for (LogoTarget item : waiting) channelLogoInFlight.remove(item.image);
             if (decoded != null) {
                 channelLogoCache.put(logoUrl, decoded);
                 channelLogoRetryCounts.remove(logoUrl);
@@ -3711,7 +3755,7 @@ public class MainActivity extends Activity {
             logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
             logo.setPadding(dp(3),dp(3),dp(3),dp(3));
             logoFrame.addView(logo,new FrameLayout.LayoutParams(-1,-1));
-            loadChannelLogo(logo,logoFallback,channel);
+            // Logo indirmeyi burada başlatma: yalnızca görünür ve yakındaki satırlar yüklenecek.
             tile.addView(logoFrame,new LinearLayout.LayoutParams(dp(42),dp(38)));
             TextView name = new TextView(this);
             name.setText(channel.name);
@@ -3790,6 +3834,9 @@ public class MainActivity extends Activity {
             empty.setPadding(dp(8),dp(14),dp(8),dp(14));
             channelItems.addView(empty);
         }
+        channelItems.post(() -> {
+            if (!isFinishing() && !isDestroyed()) scheduleVisibleChannelLogos();
+        });
         else if ((tvLayoutActive || remoteNavigationActive) && channelItems.findFocus() == null
                 && !preserveCategoryFocus) {
             // Liste ilk kez yüklendiğinde TV kumandasının odağını ilk seçilebilir kanala ver.
