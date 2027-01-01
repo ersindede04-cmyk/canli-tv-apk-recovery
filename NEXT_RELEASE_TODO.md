@@ -65,3 +65,15 @@
 - [ ] Bozuk/pasif/tekrarlı olduğu düşünülen bağlantılar önce kaynak kodu ve mümkün olan güvenilir testlerle tespit edilecek; yalnızca kesinleşen gereksiz kayıtlar temizlenecek.
 - [ ] Haber ve Ulusal kategorilerinin yüksek kanal adedinin liste oluşturma/UI yüküne etkisi ölçülecek; gerekirse küçük parçalar halinde render ve eski callback iptali uygulanacak. Kategori kanal sayısı veya çeşitliliği azaltılarak sorun gizlenmeyecek.
 - [ ] Çalışan Spor, Çizgi Film ve Müzik akışları korunacak; Dream Türk yalnızca kullanıcının açık talebi doğrultusunda Müzik kataloğundan kaldırılacak.
+
+
+## Sabit kategori kartları ve kalıcı katalog davranışı (2027-01-02)
+
+- [ ] Ana menü kategori kartları ve kategori sırası sabit/ön tanımlı olacak; kartlarda kanal sayıları her açılışta `channels` üzerinde döngü kurularak hesaplanmayacak.
+- [ ] Kartlarda gösterilecek sayılar rastgele örnek değerler olmayacak. Nihai, normalize edilmiş kanal kataloğundan doğrulanmış gerçek kategori adetleri çıkarılıp sürümle birlikte sabit katalog metadatası olarak tanımlanacak; yeni kanal ekleme/çıkarma olduğunda bu metadata bilinçli olarak güncellenecek.
+- [ ] Ana menü açılışında kanal listesinin tamamı için `renderChannels()` çağrısı yapılmayacak. Kategori kartları ve sabit sayaç etiketleri katalog satırlarını oluşturmadan gösterilecek.
+- [ ] Kategoriye ilk girişte yalnızca o kategori için satırlar hazırlanacak. Aynı uygulama oturumu içinde kategori değiştirirken M3U yeniden ayrıştırılmayacak, bütün kanal kataloğu baştan yüklenmeyecek; mevcut katalog bellekte korunup yalnızca görünüm filtrelenip yeniden çizilecek.
+- [ ] Katalog yenileme yalnızca kullanıcının açıkça “Kanal listesini yenile” eylemiyle veya belirlenmiş arka plan güncelleme süreciyle yapılacak; kategori geçişi yenileme tetiklemeyecek.
+- [ ] Sabit kategori sayıları ile gerçek kategori listesi arasında sürüm içi tutarlılık kontrolü eklenecek. Sayı değişikliği ancak katalog içeriği değiştiğinde yapılacak.
+- [ ] İlk açılışta 10–15 saniyelik bekleme için ayrı zaman ölçümü yapılacak: yerleşik M3U okuma/normalize, ilk ana menü çizimi, ilk kategori satırlarının çizimi, logo indirmeleri ve arka plan kaynak güncellemesi ayrı loglanacak.
+- [ ] 15'erli aşamalı çizim zaten mevcut (özellikle Haber/Ulusal); bu özellik yeniymiş gibi yeniden önerilmeyecek. Sorun mevcut mekanizmanın neden açılışta yeterli hız sağlamadığının ölçülmesiyle çözülecek.
