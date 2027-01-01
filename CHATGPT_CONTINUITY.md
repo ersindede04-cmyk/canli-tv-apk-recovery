@@ -499,3 +499,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Android TV Box must support D-pad navigation, visible focus distinct from selected-channel state, OK/Back behavior, remote-friendly control sizing/spacing, and no touch-only interactions. Channel drawer, fullscreen, screen mode and exit actions must remain reachable by remote.
 - TLC/DMAX fullscreen alignment must be channel-specific where needed but responsive across all three device classes; do not use a fixed horizontal offset that only fits one phone resolution.
 - Add build/source checks plus a device test matrix for phone, tablet and Android TV Box. Do not mark device compatibility complete based only on a successful APK build; physical/emulator tests on each form factor remain required.
+
+
+## 2027-01-01 — Android TV Box görüntü modu kumanda erişimi
+- Fix commit 4c14bf5321dcd586f0a4d1bd5e4ce6ce41e737c6: TV Box'ta YouTube oynatımında ekran modu kontrolü otomatik kontrol gizleme zamanlayıcısından sonra da görünür ve odaklanabilir kalır; tam ekran yerleşimi ve sayfa yüklenmesi sırasında TV modunda gizlenmez.
+- Telefon davranışı korunur: YouTube oynatımında uygulama kontrolleri gerektiğinde gizlenir; TV Box için kalıcı erişim istisnası uygulanır.
+- Bu kaynak değişikliği henüz derleme ve cihaz testiyle doğrulanmadı. Yeni ücretsiz Actions APK derlemesi bekleniyor. Gerçek TV kumandasıyla odak geçişi/OK/geri ve tablet/telefon yerleşimi ayrıca denenmeli.
