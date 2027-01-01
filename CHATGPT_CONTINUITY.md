@@ -482,3 +482,5 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 ### 2027-01-01 — Six-channel player behavior
 - Unified official YouTube `/live` routing for CNN Türk, Sözcü TV, TLC, DMAX, Akit TV and TVNET. This avoids using the generic `embed/live_stream?channel=` path for these six channels.
 - All six share the existing WebView fullscreen layout and persistent channel drawer handle with 8-second idle auto-hide. Version target 1.8.42 / code 66; CI/device verification pending.
+
+- Shared FIT / CROP / STRETCH setting is now exposed for YouTube WebView playback too; the selected mode is applied to the publisher's HTML video element and persisted with the existing screen-mode preference. The same control is available to all six target channels.
