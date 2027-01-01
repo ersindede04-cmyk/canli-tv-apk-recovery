@@ -328,3 +328,12 @@ Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT h
 - Önce WebView/SurfaceView katman sıralamasını, IFrame player state/diagnostic imkânını ve canlı video ID çözümünü incele. TLC ve DMAX ilk gerçek cihaz testleri. Görüntü+ses, Back temizliği ve kanal geçişi doğrulanmalı.
 - Stream audit run #180 (`53066118050`) son kontrolde hâlâ çalışıyordu; tamamlanıp rapor artifact'ı oluştuğunda incele.
 - Hiçbir YouTube değişikliği gerçek cihazda test edilmedi; harici uygulama/tarayıcıya yönlendirme çözüm olarak kullanılmayacak.
+
+
+## 2027-01-01 — En son kullanıcı kararı: altı kanal HLS'siz
+- CNN Türk, Sözcü TV, TLC, DMAX, Akit TV ve TVNET için tüm HLS kaynakları kaldırılmalı; yalnızca uygulama içi YouTube kaynağı kalmalı. Bu karar kaynakta uygulandı.
+- `channels-tr.m3u` içinden CNN Türk/Sözcü TV/TLC/DMAX HLS satırları çıkarıldı.
+- `MainActivity.java` içinden TVNET/Akit TV HLS eklemeleri ve DMAX/TLC normal + Güneş manifesti HLS kayıtları çıkarıldı. `setYouTubeOnlyPrimary` altı kanalın YouTube URL'sini tek kaynak yapıyor ve variant listesini temizliyor.
+- Commit'ler: `8c0f89a`, `ae78afb`.
+- Yeni APK henüz oluşturulmadı. Önce çalışan Actions run #304 ve stream audit #180 sonuçlarını kontrol et; build paralelliği oluşturma. Sonraki tek build'de kaynak paketinde altı kanal için HLS/variant kalmadığını doğrula.
+- TLC/DMAX ses var siyah ekran sorunu çözülmüş kabul edilmemeli; YouTube WebView görüntü sorunu için ayrı kök neden çalışması ve gerçek cihaz testi şart.
