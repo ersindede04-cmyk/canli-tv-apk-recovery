@@ -3878,7 +3878,7 @@ public class MainActivity extends Activity {
             android.view.ViewGroup.LayoutParams source = overlayPanel.getLayoutParams();
             FrameLayout.LayoutParams target = source instanceof FrameLayout.LayoutParams
                     ? new FrameLayout.LayoutParams((FrameLayout.LayoutParams) source)
-                    : new FrameLayout.LayoutParams(dp(tabletLike ? 320 : 236),
+                    : new FrameLayout.LayoutParams(dp(236),
                             ViewGroup.LayoutParams.MATCH_PARENT, Gravity.LEFT | Gravity.CENTER_VERTICAL);
             videoFrame.removeView(overlayPanel);
             decor.addView(overlayPanel, target);
