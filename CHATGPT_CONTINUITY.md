@@ -387,3 +387,12 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Yerleşik M3U: 100 gerçek kanal kaydı; 67 tvg-logo URL'si mevcut, 33 kanalın logosu eksik.
 - Liste satırlarında kanal logosu, logo bulunamazsa baş harf fallback'i; kanal değişiminde 2,8 sn logo + ad OSD'si var.
 - 2 MB indirme sınırı ve 216x168 hedefe göre bitmap downsample eklendi. Henüz APK build veya cihaz testi yapılmadı. Eksik 33 logoyu doğrulama ve ikon çakışmalarını test etme açık.
+
+
+## 2027-01-01 — 33 eksik logo eşleştirmesi
+
+- M3U'daki 100 kanalın 100'ünde artık tvg-logo URL'si var; 33 eksik kanalın URL'leri bulundu ve eklendi. Bu logolar uygulama içine gömülü değil, ilk kullanımda internetten yükleniyor ve bellek önbelleğine alınıyor.
+- Loader: 2 MB indirme limiti, 216×168 hedef boyuta downsample, URL bazlı memory cache, aynı URL için tek aktif istek ve başarısız URL cache.
+- Responsive UI: 420dp altı ekranlarda EKRAN/REHBER düğmeleri dikey iki satır; kanal OSD alt sağ tam ekran düğmesinden uzaklaştırıldı.
+- Son commit: `4a115cb7d2279e1e0f6e6bf11da88f925359a4f0`; M3U logosu için `23a07c1f4180572d01420486157ff3eb2c2b64da`.
+- APK build ve cihaz testi henüz yapılmadı.
