@@ -1,0 +1,26 @@
+{
+  "name": "UMUT TV Android Build",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "postCreateCommand": "java -version && gradle --version && sdkmanager --version && adb version",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vscjava.vscode-gradle"
+      ]
+    },
+    "codespaces": {
+      "openFiles": [
+        "independent-player/app/build.gradle",
+        ".github/workflows/independent-apk.yml"
+      ]
+    }
+  }
+}
