@@ -133,6 +133,7 @@ public class MainActivity extends Activity {
     private String selectedHomeCategory = "";
     private boolean homeScreenActive = false;
     private boolean categoryTransitionInProgress = false;
+    private boolean homeCategoryTransitionPending = false;
     // Ulusal/Haber listeleri düşük güçlü TV kutularında 15'erli gruplar halinde oluşturulur.
     private static final int CHANNEL_BATCH_SIZE = 15;
     private ArrayList<Integer> progressiveRenderOrder = new ArrayList<>();
@@ -3340,8 +3341,8 @@ public class MainActivity extends Activity {
                     // hiyerarşisini anında taşımak bazı Android 9 ROM'larında
                     // kararsızlık yaratabilir. Önce oynatıcı ekranını bağla, ardından
                     // bir sonraki UI döngüsünde kategori geçişini tek sefer yap.
-                    if (categoryTransitionInProgress) return;
-                    categoryTransitionInProgress = true;
+                    if (homeCategoryTransitionPending || categoryTransitionInProgress) return;
+                    homeCategoryTransitionPending = true;
                     android.util.Log.i("UmutTV-Category", "homeTapBegin=" + category
                             + ", tv=" + tvLayoutActive + ", fullscreen=" + fullscreen);
                     setContentView(rootLayout);
@@ -3353,6 +3354,10 @@ public class MainActivity extends Activity {
                             adaptResponsiveLayout();
                             android.util.Log.i("UmutTV-Category", "layoutReady=" + category
                                     + ", tv=" + tvLayoutActive);
+                            // applyOverlayCategory kendi kilidini yönetir. Önceki kod
+                            // aynı kilidi burada da açtığı için metot erken dönüyor,
+                            // seçilen kategori uygulanmadan eski liste ekranda kalıyordu.
+                            homeCategoryTransitionPending = false;
                             applyOverlayCategory(category);
                             if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
                             if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
@@ -3368,6 +3373,7 @@ public class MainActivity extends Activity {
                             Toast.makeText(MainActivity.this,
                                     "Kategori açılamadı. Hata kaydı oluşturuldu.", Toast.LENGTH_LONG).show();
                         } finally {
+                            homeCategoryTransitionPending = false;
                             categoryTransitionInProgress = false;
                         }
                     });
