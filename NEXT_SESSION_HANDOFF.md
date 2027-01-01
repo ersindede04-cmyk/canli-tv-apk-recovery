@@ -587,3 +587,5 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Branch: `feature/tivimate-interface-redesign`.
 - All six target channels (CNN Türk, Sözcü TV, TLC, DMAX, Akit TV, TVNET) use the official `/live` WebView path and share the app's channel drawer auto-hide behavior.
 - Version target: 1.8.42 / versionCode 66. Check latest GitHub Actions runs and verify APK package/version before sharing. Physical playback/menu tests still required on phone, tablet and TV Box.
+
+- Shared FIT / CROP / STRETCH setting is now exposed for YouTube WebView playback too; the selected mode is applied to the publisher's HTML video element and persisted with the existing screen-mode preference. The same control is available to all six target channels.
