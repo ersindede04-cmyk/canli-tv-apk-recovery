@@ -890,3 +890,9 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Confirmed `youtubeChannelId()` already maps CNN Türk to `UCV6zcRug6Hqp1UX_FdyUeBg` and Sözcü TV to `UCOulx_rep5O4i9y6AyDqVvw`, and uses the same `https://www.youtube.com/embed/live_stream?channel=...&autoplay=1&playsinline=1&controls=1...` pattern used by TLC and DMAX. Thus both now take the common YouTube IFrame route, with no publisher site URL.
 - Web evidence confirms both IDs correspond to the verified official YouTube channels and both channels currently show live content. CNN channel description explicitly identifies its 24/7 live stream. Sözcü official live page embeds a YouTube player, while its official channel lists current live content. Sources: CNN verified channel ref `turn298103youtube24`; Sözcü verified channel ref `turn298103youtube25`; Sözcü official live page `turn298103search0`; CNN channel evidence `turn298103search3`.
 - Source-only change. Await APK build and then on-device user test. YouTube live_stream embed may still be refused by channel/player restrictions; do not claim playback fixed until confirmed. Preserve TLC/DMAX/TVNET/Akit routes.
+
+## Sonraki geliştirme — Kanal listesinde seçili satır vurgusu (01.01.2027)
+- [ ] Sol taraftaki kanal listesinden bir kanala tıklandığında/dokunulduğunda seçili satır anında görsel tepki vermeli.
+- [ ] Seçili satır, arayüz paletine uygun koyu veya açık tonlu arka plan/renk değişimiyle diğer satırlardan net biçimde ayrılmalı.
+- [ ] Kanal değişince vurgu yeni seçilen kanala taşınmalı; önceki satırın vurgusu kaldırılmalı.
+- [ ] Davranış telefon, tablet ve Android TV Box'ta tutarlı olmalı. TV Box D-pad odağı ayrıca görünür kalmalı ve seçili kanal vurgusuyla karıştırılmamalı.
