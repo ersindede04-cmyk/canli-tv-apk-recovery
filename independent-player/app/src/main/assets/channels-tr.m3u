@@ -182,7 +182,7 @@ https://stream.ilketv.com.tr/hls/ilkecanli.m3u8
 https://live-tr-next.spacetoongo.com/ST_TR_NEXT/hls/h7qefeiwfbjn1.m3u8
 
 # Tematik eklemeler: açık yayıncı/CDN akışları; gerçek oynatma FFprobe ve cihaz testiyle ayrıca doğrulanır.
-#EXTINF:-1 tvg-id="4UTV.tr@SD" group-title="Genel",4U TV
+#EXTINF:-1 tvg-logo="https://www.parsatv.com/index_files/channels/4u.png" tvg-id="4UTV.tr@SD" group-title="Genel",4U TV
 https://hls.4utv.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/QEHKGnG.png" tvg-id="AlZahraTVTurkish.tr@SD" group-title="Kültür ve Yaşam",Al Zahra TV Türkçe
 https://live.al-zahratv.com/live/playlist.m3u8
@@ -198,7 +198,7 @@ https://tv-trtavaz.medya.trt.com.tr/master.m3u8
 https://tv-trtkurdi.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/turkey/vav-tv-tr.png" tvg-id="VavTV.tr@SD" group-title="Kültür ve Sanat",Vav TV
 https://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/kltr-sanat-tv/playlist.m3u8
-#EXTINF:-1 tvg-id="GrandCinema.tr@SD" group-title="Sinema",Grand Cinema (Farsça)
+#EXTINF:-1 tvg-logo="https://www.parsatv.com/index_files/channels/grandcinema.png" tvg-id="GrandCinema.tr@SD" group-title="Sinema",Grand Cinema (Farsça)
 https://gcinemahls.wns.live/hls/stream.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/JHv0WxM.png" tvg-id="CGTNDocumentary.cn@SD" group-title="Belgesel ve Dünya",CGTN Documentary (İngilizce)
 https://english-livebkali.cgtn.com/live/doccgtn.m3u8
