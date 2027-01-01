@@ -88,6 +88,9 @@ public class MainActivity extends Activity {
     private PlayerView playerView;
     private WebView youtubeWebView;
     private boolean youtubePlaybackActive = false;
+    private View youtubeCustomFullscreenView;
+    private WebChromeClient.CustomViewCallback youtubeCustomViewCallback;
+    private int youtubePreviousSystemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE;
     private LinearLayout channelItems, overlayPanel, rootLayout, contentLayout;
     private FrameLayout videoFrame;
     private View titleView, playlistEntry, statusView, nowPlayingView;
@@ -3672,6 +3675,29 @@ public class MainActivity extends Activity {
                 }
             });
             webView.setWebChromeClient(new WebChromeClient() {
+                @Override public void onShowCustomView(View view, CustomViewCallback callback) {
+                    if (youtubeCustomFullscreenView != null) {
+                        callback.onCustomViewHidden();
+                        return;
+                    }
+                    youtubeCustomFullscreenView = view;
+                    youtubeCustomViewCallback = callback;
+                    youtubePreviousSystemUiVisibility = getWindow().getDecorView().getSystemUiVisibility();
+                    FrameLayout decor = (FrameLayout) getWindow().getDecorView();
+                    view.setBackgroundColor(Color.BLACK);
+                    decor.addView(view, new FrameLayout.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
+                    view.setKeepScreenOn(true);
+                    decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+                    hideYouTubeAppChrome();
+                }
+                @Override public void onHideCustomView() {
+                    exitYouTubeCustomFullscreen();
+                }
                 @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
                     String consoleText = message.message() == null ? "" : message.message();
                     String lowerConsole = consoleText.toLowerCase(Locale.ROOT);
@@ -3710,6 +3736,19 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "YouTube yayını uygulama içinde açılamadı.", Toast.LENGTH_LONG).show();
             return false;
         }
+    }
+
+    private void exitYouTubeCustomFullscreen() {
+        if (youtubeCustomFullscreenView == null) return;
+        FrameLayout decor = (FrameLayout) getWindow().getDecorView();
+        try { decor.removeView(youtubeCustomFullscreenView); } catch (Exception ignored) { }
+        youtubeCustomFullscreenView = null;
+        if (youtubeCustomViewCallback != null) {
+            try { youtubeCustomViewCallback.onCustomViewHidden(); } catch (Exception ignored) { }
+            youtubeCustomViewCallback = null;
+        }
+        decor.setSystemUiVisibility(youtubePreviousSystemUiVisibility);
+        if (youtubePlaybackActive) hideYouTubeAppChrome();
     }
 
     // Android WebView varsayılan olarak HTTP Referer göndermez. YouTube'un
@@ -3752,6 +3791,7 @@ public class MainActivity extends Activity {
     }
 
     private void stopYouTubeWebView() {
+        exitYouTubeCustomFullscreen();
         youtubePlaybackActive = false;
         if (youtubeWebView == null) return;
         try {
