@@ -3895,7 +3895,7 @@ public class MainActivity extends Activity {
             float cx=getWidth()*0.5f, cy=getHeight()*0.5f;
             float radius=Math.min(getWidth(),getHeight())*0.235f;
             iconPaint.setStyle(Paint.Style.STROKE);
-            iconPaint.setStrokeWidth(dp(2.2f));
+            iconPaint.setStrokeWidth(getResources().getDisplayMetrics().density * 2.2f);
             iconPaint.setStrokeCap(Paint.Cap.ROUND);
             iconPaint.setColor(0xFFFF8B91);
             canvas.drawArc(new RectF(cx-radius,cy-radius,cx+radius,cy+radius),135f,270f,false,iconPaint);
