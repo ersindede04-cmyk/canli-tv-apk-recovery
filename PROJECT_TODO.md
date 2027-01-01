@@ -464,3 +464,21 @@ Aşağıdaki sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogdaki 
 - ÖNEMLİ: YouTube siyah ekran/ses var sorunu çözülmüş kabul edilmedi. Altı kanal için gerçek cihaz testi ve resmi embed uygunluğu hâlâ gerekli. YouTube reklamları üzerinde engelleme garantisi yoktur.
 - Kod commitleri: 930d051 (kategori ikonları ve uygulama içi fallback), 167abb7 (launcher ikon). Açılış sloganı ve Java derleme düzeltmeleri commit 152d0c8'de.
 - APK run #297 (53064092099) önceki kaynak commit'i için son kontrolde in_progress idi. Yeni ikon commitleri sonrası oluşan workflow sonuçları ayrıca kontrol edilmeli; henüz güncel APK teslimatı veya cihaz doğrulaması yok.
+
+
+## 2027-01-01 — Premium arayüz ve tam ekran kenar kontrolleri
+
+### Kullanıcı talebi / korunacak tasarım
+- Açılış ekranındaki krom-metal UMUT TV marka sunumu ve **“TÜRKİYE’NİN DİJİTAL EKRANI”** sloganı premium çizgide rafine edilecek.
+- Tam ekranda sol kenardan açılan kanal panelinin mevcut saydamlığı, panel yapısı, kaydırma ile kanal seçme davranışı ve kenardan sürükleyerek açma hareketi korunacak.
+- Sol kanal paneli tutamacı daha profesyonel kanal-listesi ikonu, cam/krom hissi veren kontrollü gradient, ince cyan kenarlık ve dokunma/odak geri bildirimi kazanacak.
+- Sağ kenardaki ekran yönü düğmesi dikey/yatay ekranı anlatan anlaşılır simgelerle yenilenecek; mevcut yön değiştirme işlevi korunacak.
+- Tam ekranda kanal temaları/kategorileri arasında üst yatay şeritle geçiş, mobildeki mevcut davranış korunarak tablet dokunmatiği ve TV Box D-pad/kumanda desteğiyle tamamlanacak. Bu gereksinim sol kanal çekmecesinden ayrı bir özelliktir.
+
+### 2027-01-01 kaynakta uygulanan ilk görsel iyileştirme
+- Splash sloganının yazı boyutu, ağırlığı, parlaklığı ve cyan alt çizgisi iyileştirildi; marka yerleşimi ve mevcut açılış süresi korunmuştur.
+- Sol kenar kanal kontrolü hamburger karakterinden kanal-listesi simgesine dönüştürüldü; daha geniş/rahat dokunma yüzeyi, koyu mavi-cyan gradient, ince kenarlık, gölge ve basılı/odaklı durum stilleri eklendi.
+- Sağ yön kontrolü yatay/dikey ekran simgeleriyle yenilendi; erişilebilir açıklaması ve kısa basma animasyonu eklendi.
+- Kanal panelinin saydamlık değeri ve panel animasyonu değiştirilmedi; kenardan sürükleyerek açma eşiği ve mevcut kanal listesi kaydırma mantığı korundu.
+- Kaynak commit: `a7819e34cffe14a990534ccedc0a550bb4bf26f3`.
+- Durum: kaynak değişikliği yapıldı; APK derlemesi, gerçek cihaz görünümü ve TV Box kumanda/odak davranışı henüz doğrulanmadı.
