@@ -442,3 +442,5 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Stream audit #181 (53067115624): artık completed/success.
 - Stream audit #182 (53067122716): success; rapor CSV/JSON/MD artifact'i indirildi. FFprobe denetimi HTTP/akış erişimi ve codec bilgisi sağlar; Android cihazda görüntü/ses oynatma kanıtı değildir.
 - Bu oturumda yeni APK build başlatılmadı.
+
+- Ek katalog varyantı kontrolünde A2 TV, Koza TV SD ve TürkHaber TV adlarının kesin sıra anahtarına bağlanması gerektiği görüldü; ek alias düzeltmesi commit'i: `cad95ba4d94b8666c231b8d29b0fa28c42ac5b0c`.
