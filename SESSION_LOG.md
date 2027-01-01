@@ -681,3 +681,21 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Fix commit 4c14bf5321dcd586f0a4d1bd5e4ce6ce41e737c6: TV Box'ta YouTube oynatımında ekran modu kontrolü otomatik kontrol gizleme zamanlayıcısından sonra da görünür ve odaklanabilir kalır; tam ekran yerleşimi ve sayfa yüklenmesi sırasında TV modunda gizlenmez.
 - Telefon davranışı korunur: YouTube oynatımında uygulama kontrolleri gerektiğinde gizlenir; TV Box için kalıcı erişim istisnası uygulanır.
 - Bu kaynak değişikliği henüz derleme ve cihaz testiyle doğrulanmadı. Yeni ücretsiz Actions APK derlemesi bekleniyor. Gerçek TV kumandasıyla odak geçişi/OK/geri ve tablet/telefon yerleşimi ayrıca denenmeli.
+
+
+## 2027-01-01 — YouTube özel tam ekranında kanal menüsü katman düzeltmesi
+
+### Kullanıcı testi / gözlem
+- Kullanıcı, altı YouTube kanalından TLC ve DMAX'ta reklam sonrası canlı yayında sol menü tutamacının aktif kaldığını; CNN Türk, Sözcü TV, Akit TV ve TVNET'te YouTube sayfasına geçince sol menünün gizlendiğini bildirdi.
+- İstenen davranış: altı kanalın tamamında canlı yayın açıldıktan sonra sol kanal menüsü erişilebilir kalmalı; menüden diğer kanallara geçiş yapılabilmeli.
+
+### Kod incelemesi ve değişiklik
+- MainActivity.java içindeki YouTube WebChromeClient.onShowCustomView() özel tam ekran video görünümünü Android decor üzerine ekliyordu. Yerel channelEdgeToggle ve overlayPanel ise videoFrame içinde kalıyordu; özel tam ekran katmanı bunların üstünü örtebiliyordu.
+- Özel tam ekran açıldığında kanal tutamacı ve çekmece decor üzerine taşınacak; çıkışta özgün ebeveynlerine ve layout parametrelerine döndürülecek şekilde düzeltme eklendi.
+- YouTube yayın URL'leri ve FIT/CROP/STRETCH ölçeklendirme davranışı değiştirilmedi.
+- Sürüm 1.8.43, versionCode 67 yapıldı.
+
+### Build / test
+- APK build ve artifact doğrulaması bekleniyor.
+- Gerçek telefon, tablet ve Android TV Box testi yapılmadı. Altı kanal için reklam öncesi, reklam sonrası ve canlı yayın aşamalarında menü davranışı doğrulanmalı.
+- TLC/DMAX sol kenar boşluğu ve DMAX merkez hizalama işi açık kalıyor.
