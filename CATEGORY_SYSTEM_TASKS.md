@@ -95,3 +95,16 @@ Bu görev, yalnızca derleme başarılı olduğunda tamamlanmış sayılmaz. Kay
 - [ ] Çalışan Spor/Çizgi Film/Müzik akışları her yamadan sonra regresyon testinden geçirilecek.
 - [x] Kaynak kodu incelemesi: görünür sayaç visibleChannelOrder().size() ile kanal kayıtlarını sayıyor; aynı kanalın farklı URL'leri variants listesinde tutuluyor. Bu nedenle 143, çözünürlük alternatiflerinin toplamı değil; kategori filtresi uygulanmadığında görünen toplam kanal kaydı sayısı.
 - [ ] 143 sayısının Ulusal filtresi sonrasında değişmesi ve Ulusal kanal listesiyle eşleşmesi cihazda doğrulanacak.
+
+
+## Ana menü sayaçları ve kategori geçişi – sabit katalog kuralı (2027-01-02)
+
+- [ ] Kategori kutuları ve adları uygulama açılır açılmaz sabit görünür; kanal listesinin yüklenmesini beklemez.
+- [ ] Her kartta önceden tanımlı, gerçek katalogla doğrulanmış sabit kanal adedi gösterilir. Örnek olarak konuşmada geçen 20/25/8/4 gibi sayılar kullanıcı tarafından özellikle afaki örnek olarak belirtildi; aynen kullanılmayacak.
+- [ ] Sayılar her açılışta tüm `channels` listesini tarayarak hesaplanmayacak. Nihai katalog değiştiğinde sürüm verisiyle güncellenecek.
+- [ ] Ana menüde tüm kanal satırlarını çizmek yerine yalnızca sabit kategori kartları çizilecek.
+- [ ] Kategori seçilince yalnızca o kategori görünümü oluşturulacak. Kategoriler arası geçişte M3U yeniden yüklenmeyecek ve bütün katalog silinip baştan oluşturulmayacak.
+- [ ] Katalog aynı Activity oturumunda bellekte korunacak; kategori değişimi yalnızca filtre/ekran çizimini değiştirecek.
+- [ ] Katalog yenileme, kategori geçişinden ayrılacak. Açık yenileme eylemi dışında kategori tıklaması kaynak indirme/yeniden ayrıştırma başlatmayacak.
+- [ ] 15'li batch çizimi mevcut özelliktir; tekrar tasarım maddesi değil, ölçümlenecek mevcut davranıştır.
+- [ ] Test: Uygulama açılışı → kategori kartları anında görünür; Haber → Ulusal → Müzik → Çizgi Film geçişlerinde tam katalog yeniden yükleme yapılmaz; kategori sayıları sabit kalır ve yalnızca ilgili kanal satırları gösterilir.
