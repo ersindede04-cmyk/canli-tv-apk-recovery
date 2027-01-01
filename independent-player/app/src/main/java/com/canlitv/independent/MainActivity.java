@@ -308,10 +308,11 @@ public class MainActivity extends Activity {
             // Menü, kategori ve kanal çekmecesi odağındayken mevcut yön gezinmesi korunur.
             if ((key == android.view.KeyEvent.KEYCODE_DPAD_UP || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)
                     && !channels.isEmpty()
-                    && ((fullscreen && !overlayVisible && !quickChannelHoldTriggered)
-                        || focusedForCategory == playerView)) {
-                // Playback only: UP is Program+, DOWN is Program-.
-                // Menus and the open channel drawer retain normal D-pad navigation.
+                    && ((fullscreen && !quickChannelHoldTriggered)
+                        || (!fullscreen && focusedForCategory == playerView))) {
+                // Fullscreen playback: UP is Program+, DOWN is Program-.
+                // This remains active while player controls are visible; only the open
+                // channel drawer keeps D-pad navigation for category/channel selection.
                 android.util.Log.i("CanliTV", "Remote DPAD channel "
                     + (key == android.view.KeyEvent.KEYCODE_DPAD_UP ? "next" : "previous"));
                 changeChannelByRemote(key == android.view.KeyEvent.KEYCODE_DPAD_UP ? 1 : -1);
