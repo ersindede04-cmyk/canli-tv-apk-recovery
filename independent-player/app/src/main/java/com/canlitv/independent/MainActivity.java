@@ -134,6 +134,8 @@ public class MainActivity extends Activity {
     private boolean homeScreenActive = false;
     private boolean categoryTransitionInProgress = false;
     private boolean homeCategoryTransitionPending = false;
+    // A category tap received during another transition must not be lost after its chip highlight changes.
+    private String pendingOverlayCategory = null;
     // Ulusal/Haber listeleri düşük güçlü TV kutularında 15'erli gruplar halinde oluşturulur.
     private static final int CHANNEL_BATCH_SIZE = 15;
     private ArrayList<Integer> progressiveRenderOrder = new ArrayList<>();
@@ -1355,7 +1357,13 @@ public class MainActivity extends Activity {
     }
 
     private void applyOverlayCategory(String category) {
-        if (categoryTransitionInProgress) return;
+        if (categoryTransitionInProgress || homeCategoryTransitionPending) {
+            pendingOverlayCategory = category;
+            android.util.Log.i("UmutTV-Category", "transitionQueued=" + category
+                    + ", active=" + categoryTransitionInProgress
+                    + ", homePending=" + homeCategoryTransitionPending);
+            return;
+        }
         categoryTransitionInProgress = true;
         long transitionStartedAt = android.os.SystemClock.elapsedRealtime();
         android.util.Log.i("UmutTV-Category", "transitionStart from=" + selectedHomeCategory + " to=" + category);
@@ -1400,6 +1408,14 @@ public class MainActivity extends Activity {
                 + ", transitionMs=" + (android.os.SystemClock.elapsedRealtime() - transitionStartedAt));
         } finally {
             categoryTransitionInProgress = false;
+            final String queuedCategory = pendingOverlayCategory;
+            pendingOverlayCategory = null;
+            if (queuedCategory != null && !queuedCategory.equals(category)) {
+                // Run after the current view-tree update. The last user selection wins.
+                if (rootLayout != null) rootLayout.post(() -> {
+                    if (!isFinishing() && !isDestroyed()) applyOverlayCategory(queuedCategory);
+                });
+            }
         }
     }
 
