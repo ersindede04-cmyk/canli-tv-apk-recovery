@@ -142,7 +142,7 @@ public class MainActivity extends Activity {
     private int progressiveRenderPosition = 0;
     private String progressiveLastGroup = null;
     private boolean progressiveRenderEnabled = false;
-    // 1.8.73: category batch rendering is generation-scoped.
+    // 1.8.74: category batch rendering is generation-scoped and lifecycle-guarded.
     private boolean progressiveBatchPending = false;
     // Invalidates delayed batch/logo callbacks whenever a category is switched.
     private int channelRenderGeneration = 0;
@@ -436,6 +436,14 @@ public class MainActivity extends Activity {
             }
             // DPAD yukarı/aşağı artık kanal değiştirmez; yalnızca açık hızlı kanal
             // çekmecesinde liste seçimini hareket ettirir. Normal gezinme Android'e bırakılır.
+            if (fullscreen && (tvLayoutActive || remoteNavigationActive)
+                    && quickChannelHoldTriggered
+                    && isCategoryChip(getCurrentFocus())
+                    && (key == android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                        || key == android.view.KeyEvent.KEYCODE_DPAD_RIGHT)) {
+                moveCategoryFocus(key == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
+                return true;
+            }
             if (fullscreen && (tvLayoutActive || remoteNavigationActive)
                     && quickChannelHoldTriggered
                     && (key == android.view.KeyEvent.KEYCODE_DPAD_UP || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
@@ -819,8 +827,6 @@ public class MainActivity extends Activity {
             chip.setOnClickListener(v -> {
                 android.util.Log.i("UmutTV-Category", "chipClick category=" + categoryName
                         + ", chipIndex=" + categoryStrip.indexOfChild(chip));
-                selectedCategoryChipIndex = categoryStrip.indexOfChild(chip);
-                refreshCategoryChipSelection();
                 if ("Ana Menü".equals(categoryName)) {
                     categoryAccordionExpanded = false;
                     updateCategoryAccordionVisibility();
@@ -843,10 +849,8 @@ public class MainActivity extends Activity {
         categoryHorizontalScroll.setPadding(dp(5),dp(3),dp(5),dp(3));
         categoryHorizontalScroll.setVisibility(View.GONE);
         overlayPanel.addView(categoryHorizontalScroll,new LinearLayout.LayoutParams(-1,dp(0)));
-        categoryAccordionHeader.setOnClickListener(v -> {
-            categoryAccordionExpanded = !categoryAccordionExpanded;
-            updateCategoryAccordionVisibility();
-        });
+        // Başlık için tek tıklama dinleyicisi kullanılır; toggleCategoryAccordion()
+        // kumanda odağını da doğru biçimde ilk kategori düğmesine taşır.
 
         LinearLayout channelHeader = new LinearLayout(this);
         channelHeader.setGravity(Gravity.CENTER_VERTICAL);
@@ -1418,6 +1422,12 @@ public class MainActivity extends Activity {
         android.util.Log.i("UmutTV-Category", "overlayCategory=" + category
                 + ", visibleCount=" + actualCount + ", totalChannels=" + channels.size()
                 + ", transitionMs=" + (android.os.SystemClock.elapsedRealtime() - transitionStartedAt));
+        } catch (RuntimeException ex) {
+            // Bir kategori satırı/filtre işlemi beklenmedik hata verirse tüm uygulamayı
+            // kapatmak yerine hatayı kaydet ve geçiş kilidini finally bloğunda temizle.
+            android.util.Log.e("UmutTV-Category", "Overlay category transition failed: " + category, ex);
+            if (status != null) status.setText(category + " açılamadı · hata kaydedildi");
+            Toast.makeText(this, "Kategori açılamadı. Hata kaydedildi.", Toast.LENGTH_LONG).show();
         } finally {
             categoryTransitionInProgress = false;
             final String queuedCategory = pendingOverlayCategory;
@@ -3800,8 +3810,12 @@ public class MainActivity extends Activity {
     }
 
     private void renderChannelBatch(boolean reset, int maxRows) {
+        if (channelItems == null || isFinishing() || isDestroyed()) {
+            android.util.Log.w("UmutTV-Category", "renderSkipped: channel view unavailable");
+            return;
+        }
         // Kategori düğmesi/başlığı odaktayken satırları yenilemek bu odağı
-        // çalmamalı; aksi halde sonraki LEFT/RIGHT tuşları kategori şeridine ulaşmaz.
+        // çalmamalı; aksi halde sonraki yön tuşları kategori şeridine ulaşmaz.
         View focusBeforeRender = getCurrentFocus();
         final boolean preserveCategoryFocus = focusBeforeRender == categoryAccordionHeader
                 || isCategoryChip(focusBeforeRender);
@@ -3835,7 +3849,13 @@ public class MainActivity extends Activity {
         final int batchGeneration = channelRenderGeneration;
         long renderStartedAt = android.os.SystemClock.elapsedRealtime();
         for (int position=startPosition; position<endPosition; position++) {
+            // Liste yenilenirken kaynak indeksleri geçersiz kaldıysa eski satırı atla.
             final int index = renderOrder.get(position);
+            if (index < 0 || index >= channels.size()) {
+                android.util.Log.w("UmutTV-Category", "stale channel index skipped=" + index
+                        + ", generation=" + batchGeneration);
+                continue;
+            }
             Channel channel = channels.get(index);
             String favoriteKey = normalizeChannelName(channel.name);
             boolean isFavorite = favorites.contains(favoriteKey);
