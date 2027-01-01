@@ -51,3 +51,12 @@ Yerleşik kanal listesi kategoriye göre sıralanır ve `group-title` alanları 
 - Kalite menüsü, yayın tarafından bildirilen gerçek video çözünürlüklerini gösterir. 240p/360p/480p/720p/1080p seçenekleri yalnızca kaynakta varsa seçilebilir; olmayan çözünürlükler üretilmez.
 - Öncelik temel canlı yayın, kanal değiştirme ve kararlı oynatıcıdır. PiP/bölünmüş ekran sonraki sürüm için ertelenmiştir.
 - Gerçek cihazda tam ekran, yatay/dikey dönüş ve her kanalın oynatılması ayrıca test edilmelidir.
+
+
+## Sürüm 1.8.40 — CNN Türk / Sözcü TV canlı yönlendirme düzeltmesi
+
+- CNN Türk ve Sözcü TV, kanal kimliğinden tahminî `embed/live_stream?channel=` adresi üretmek yerine resmî YouTube kanalının `/live` rotasını doğrudan açar.
+- YouTube `/watch?v=` ve `/live/VIDEO_ID` yönlendirmeleri, video kimliğini alıp uygulama içi gömülü oynatıcıya taşır.
+- TLC, DMAX, Akit TV ve TVNET'in mevcut oynatma rotaları değiştirilmemiştir.
+- Kaynak kodu ve APK derlemesi başarılı olsa da, gerçek cihazda CNN Türk ve Sözcü TV'nin ses/görüntü oynatması kullanıcı tarafından ayrıca doğrulanmalıdır.
+- Android paket sürümü: **1.8.40 (versionCode 64)**.
