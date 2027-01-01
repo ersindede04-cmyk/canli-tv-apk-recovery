@@ -507,7 +507,15 @@ public class MainActivity extends Activity {
                 });
             }
             @Override public void onVideoSizeChanged(androidx.media3.common.VideoSize videoSize) {
+                android.util.Log.i("UmutTV-Playback", "stage=video-size channel=" + selectedChannel
+                        + " width=" + videoSize.width + " height=" + videoSize.height
+                        + " pixelRatio=" + videoSize.pixelWidthHeightRatio);
                 runOnUiThread(() -> updateQualityButton());
+            }
+            @Override public void onIsPlayingChanged(boolean isPlaying) {
+                android.util.Log.i("UmutTV-Playback", "stage=is-playing value=" + isPlaying
+                        + " channel=" + selectedChannel + " state="
+                        + (player == null ? -1 : player.getPlaybackState()));
             }
             @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
                 // Kanal değişiminden önceki yayının gecikmiş hata callback'i yeni kanalı
@@ -642,8 +650,9 @@ public class MainActivity extends Activity {
         videoFrame = new FrameLayout(this);
         playerView = new PlayerView(this);
         playerView.setPlayer(player);
-        // Yeni kanal hazırlanırken son video karesini koru; PlayerView siyah shutter göstermesin.
-        playerView.setKeepContentOnPlayerReset(true);
+        // Kanal değişiminde önceki kanalın karesi yeni kanalın görüntüsüymüş gibi kalmasın.
+        // Yeni yayın ilk karesini üretirken shutter temizlenir; gerçek video akışı ayrıca izlenir.
+        playerView.setKeepContentOnPlayerReset(false);
         playerView.setShutterBackgroundColor(Color.TRANSPARENT);
         screenMode = prefs.getInt("screen_mode", 0);
         applyScreenMode(screenMode);
@@ -2124,9 +2133,21 @@ public class MainActivity extends Activity {
         setYouTubeOnlyPrimary(list, "TVNET", "Haber",
                 "https://www.youtube.com/channel/UC8rh34IlJTN0lDZlTwzWzjg/live");
 
-        // TV100, TRT Belgesel ve diğer kanalların mevcut doğrulanmış HLS kaynakları korunur.
+        // ATV: uzak M3U ve eski önbellek ana adresi sessizce değiştiremesin.
+        // 1080p mevcut tercih olarak sabitlenir; bulunan güvenilir başka adresler alternatif kalır.
+        // 1080p/720p adreslerinin cihazda çalıştığı henüz doğrulanmış değildir.
         for (Channel c : list) {
             String key = normalizeChannelName(c.name);
+            if (key.equals("atv")) {
+                String primary = "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8";
+                String previous = c.url;
+                if (previous != null && !previous.equals(primary) && isTrustedStreamHost(previous)) {
+                    addDirectBackup(c, "Uzak M3U alternatifi", previous);
+                }
+                c.url = primary;
+                addDirectBackup(c, "ATV 720p", "https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_720p.m3u8");
+                continue;
+            }
             if (!key.equals("tv100")) continue;
             String primary = "https://tv.ensonhaber.com/tv100/tv100.m3u8";
             String previous = c.url;
