@@ -1441,7 +1441,11 @@ public class MainActivity extends Activity {
                 ? (youtubePlaybackActive ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                                          : ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR)
                 : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-        setRequestedOrientation(orientation);
+        // TV kutularında ekran zaten yataydır. Oynatma sırasında ROM'un
+        // Activity yönünü yeniden yapılandırmasını tetikleme.
+        if (!tvLayoutActive && !isTelevisionDevice()) {
+            setRequestedOrientation(orientation);
+        }
         adaptResponsiveLayout();
     }
 
