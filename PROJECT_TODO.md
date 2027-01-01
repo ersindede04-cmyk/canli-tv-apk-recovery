@@ -776,3 +776,10 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Audit script commit: `c27acc7f06269cf2c6f0971d2ef5db097f4a494f`.
 - [ ] DMAX/TLC logo eşleştirmelerini de ekle; ardından audit scriptini `stream-audit.yml` içine bağla ve mevcut audit run'ları bitince bir kez çalıştır.
 - [ ] URL erişimi ve kanal/logo görsel eşleşmesi doğrulanmalı. HTTP 200 tek başına doğru logo demek değildir.
+
+
+## 2027-01-01 — Açılış / karşılama ekranı tasarım düzeltmesi
+- [ ] Uygulama ilk açıldığında görünen UMUT TV karşılama ekranını yeniden tasarla: uygulama simgesi ile UMUT TV logosu/yazısı üst üste binmeyecek; tek, dengeli bir marka kompozisyonu oluşturulacak.
+- [ ] Logo ve uygulama adı için ayrı yerleşim alanı, doğru ölçek/oran, yeterli boşluk ve merkez hizası kullanılacak; küçük telefon, tablet ve Android TV Box ekranlarında taşma/çakışma kontrol edilecek.
+- [ ] Açılış ekranı premium krom-metal arayüz diliyle uyumlu, sade ve profesyonel olacak; mevcut açılış süresi ve uygulama başlatma akışı korunacak.
+- [ ] Uygulama simgesi, splash/launch ekranı ve ilk açılan ana ekranın marka öğeleri ayrı ayrı kontrol edilecek; gerçek cihaz ekran görüntüsüyle doğrulanacak.
