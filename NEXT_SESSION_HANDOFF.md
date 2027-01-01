@@ -441,3 +441,9 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - New source commit: `1b2ae5ed484ba0c569a3da97b4f1c579a8be6844`.
 - YouTube in-app fullscreen now suppresses app-side overlay controls (channel edge handle, EKRAN, REHBER, orientation, quality, channel drawer). WebView is MATCH_PARENT and tapping it reveals only the temporary fullscreen-exit icon.
 - Verify build and test on phone, tablet, Android TV Box. Confirm exit button, Android Back, return to HLS playback, and orientation changes. Do not claim device validation until performed.
+
+
+## 2027-01-01 — Ulusal/Haber üyelik düzeltmesi sonrası
+- Latest source commit: `31a166bb367829bf9b0742afe389112bde69c520`.
+- `belongsToCategory()` Ulusal/Haber'de sabit sıralı listelere göre üyelik kontrol ediyor; M3U `group-title` yanlış/Genel olsa da kanal kategoriye dahil olur. Bu kategorilerde başlık etiketi seçili kategoriye göre gösterilir.
+- M3U 100 kayıt. Kesin listelerin bir kısmı birebir katalogda yok; URL/kanal uydurma. Next: inspect all aliases, determine truly absent channels, and add only verified sources; then add automated order test. Existing build run 53077236104 was triggered before this commit and does not include it.
