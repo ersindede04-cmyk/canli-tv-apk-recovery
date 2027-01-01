@@ -368,3 +368,13 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - CNBC-e, Bloomberg HT, Ekotürk, Finans Türk TV ve A Para mevcut Haber kategorilerinden çıkarılmadan Ekonomi kategorisinde de listelenecek şekilde çoklu kategori eşlemesi eklendi.
 - Ana ekrana dinamik sürüm numarası gösteren Hakkında alanı ve Umut TV Tüm Hakları Saklıdır © 2027 telif satırı eklendi.
 - app/build.gradle versionName 1.8.37 olarak düzeltildi; versionCode 61 korundu. APK derlemesi ve cihaz doğrulaması henüz yapılmadı.
+
+
+## 2027-01-01 — Zorunlu devam ilkeleri ve kullanıcı tarafından bildirilen açık eksikler
+- Kullanıcı, Ulusal ve Haber kanal sıralamasının hâlâ istediği gibi olmadığını ve kararlaştırılan premium krom-metal arayüzün ortaya çıkmadığını bildirdi. Bu işler tamamlanmış kabul edilmez.
+- PROJECT_TODO.md içindeki “Kullanıcının bildirdiği tamamlanmamış işler: zorunlu devam listesi” bölümü tek yetkili backlog'dur; kesin kanal sıraları oradadır. Yeni hesapta/sohbette kullanıcıya bu listeleri yeniden sordurma.
+- Kaynak incelemesi: applyUserChannelPreferences() genel channel_order sıralamasını uyguluyor, renderChannels() kategori filtresini daha sonra yapıyor; Ulusal/Haber için ayrı sabit sıralama kuralı yok. Önce bu kök neden düzeltilmeli.
+- Premium arayüz yalnız logo/splash veya renk değişikliği değildir: ana ekran, kanal listesi, kategori kartları, oynatıcı ve tam ekran kontrollerini kapsayan tutarlı krom-metal tasarım gerekir.
+- Tablet/TV Box tam ekran kategori şeridi, altı YouTube-only kanalın siyah ekran sorunu, kanal yönetimi ve fiziksel cihaz regresyonları açık kalır.
+- Altı kanal HLS kaldırma değişikliği kaynakta yapılmıştır ancak ilgili Actions build/audit ve gerçek cihaz testi doğrulanmadan teslim edilmiş sayılmaz.
+- Hesap değişiminde başlangıç adımları ve kopyalanabilir devam komutu NEXT_SESSION_HANDOFF.md içindedir.
