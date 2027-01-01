@@ -1158,15 +1158,11 @@ public class MainActivity extends Activity {
         // Kullanıcı kategori başlığına basarsa açılır; video alanı korunur.
         categoryAccordionExpanded = false;
         updateCategoryAccordionVisibility();
-        if (categoryHorizontalScroll != null && categoryHorizontalScroll.getParent() == videoFrame) {
-            categoryHorizontalScroll.setVisibility(View.VISIBLE);
-        }
         showPlayerOverlays();
-        if (categoryStrip != null && categoryStrip.getChildCount() > 0) {
-            if (selectedCategoryChipIndex < 0) selectedCategoryChipIndex = 0;
-            categoryStrip.post(() -> {
-                if (!isCategoryChip(getCurrentFocus())) focusFirstCategoryChip();
-            });
+        // Kategori şeridi tam ekranda da gizli sekme olarak kalır.
+        // Kumandada kullanıcı önce kategori başlığına odaklanıp DOWN ile açar.
+        if ((tvLayoutActive || remoteNavigationActive) && categoryAccordionHeader != null) {
+            categoryAccordionHeader.requestFocus();
         }
         if (channelEdgeToggle != null) {
             channelEdgeToggle.setText("‹");
@@ -1243,7 +1239,7 @@ public class MainActivity extends Activity {
 
     private void toggleFullscreen() {
         fullscreen = !fullscreen;
-        categoryAccordionExpanded = fullscreen && !youtubePlaybackActive;
+        categoryAccordionExpanded = false;
         int immersiveFlags = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             | View.SYSTEM_UI_FLAG_FULLSCREEN
             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -1296,18 +1292,16 @@ public class MainActivity extends Activity {
         // Fullscreen must bypass the TV/tablet sidebar and use the entire window.
         if (fullscreen) {
             contentLayout.setOrientation(LinearLayout.HORIZONTAL);
-            // Tam ekranda yatay kategori şeridini sol çekmeceden ayırıp video alanının üstüne taşı.
-            if (categoryHorizontalScroll != null) {
-                if (categoryHorizontalScroll.getParent() instanceof android.view.ViewGroup) {
-                    ((android.view.ViewGroup) categoryHorizontalScroll.getParent()).removeView(categoryHorizontalScroll);
-                }
-                FrameLayout.LayoutParams categoryBarLp = new FrameLayout.LayoutParams(
-                        -1, dp(46), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-                categoryBarLp.setMargins(dp(8), dp(52), dp(8), 0);
-                videoFrame.addView(categoryHorizontalScroll, categoryBarLp);
-                categoryHorizontalScroll.setVisibility(!youtubePlaybackActive && categoryAccordionExpanded ? View.VISIBLE : View.GONE);
+            // Kategori şeridi video üstüne taşınmaz; eski gizli/açılır panel
+            // mantığı korunur. Böylece tam ekran video alanı daralmaz.
+            if (categoryHorizontalScroll != null && categoryHorizontalScroll.getParent() == videoFrame) {
+                videoFrame.removeView(categoryHorizontalScroll);
+                overlayPanel.addView(categoryHorizontalScroll, 1,
+                        new LinearLayout.LayoutParams(-1, dp(0)));
             }
-            if (categoryAccordionHeader != null) categoryAccordionHeader.setVisibility(View.GONE);
+            if (categoryAccordionHeader != null) categoryAccordionHeader.setVisibility(View.VISIBLE);
+            categoryAccordionExpanded = false;
+            updateCategoryAccordionVisibility();
             contentLayout.addView(videoFrame, new LinearLayout.LayoutParams(-1, -1));
             // Tam ekranda kanal çekmecesi gizli başlar; sol kenardaki tek dokunuş tutamacı açar.
             overlayPanel.setPadding(dp(10),dp(10),dp(10),dp(10));
