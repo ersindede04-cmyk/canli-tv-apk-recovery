@@ -70,10 +70,11 @@ public class MainActivity extends Activity {
     private final Handler remoteChannelSwitchHandler = new Handler();
     private Runnable pendingRemoteChannelSwitch;
     private int pendingRemoteChannelIndex = -1;
-    private static final long REMOTE_CHANNEL_SWITCH_DEBOUNCE_MS = 120L;
-    // Basılı tutulan kanal tuşlarının Android repeat olaylarını kontrollü işle.
+    // S905X3 / Android 9 cihazlarda her tuş tekrarında decoder'ı yeniden başlatma.
+    // Kısa aralıklı basışları tek kanal geçişinde birleştir.
+    private static final long REMOTE_CHANNEL_SWITCH_DEBOUNCE_MS = 500L;
     private long lastRemoteRepeatAtMs = 0L;
-    private static final long REMOTE_REPEAT_INTERVAL_MS = 170L;
+    private static final long REMOTE_REPEAT_INTERVAL_MS = 650L;
     private final Handler controlsHandler = new Handler();
     private Runnable hidePlayerOverlays;
 
@@ -236,12 +237,16 @@ public class MainActivity extends Activity {
         if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
             android.util.Log.i("CanliTV-REMOTE", "keyCode=" + event.getKeyCode()
                 + " scanCode=" + event.getScanCode() + " deviceId=" + event.getDeviceId()
-                + " repeat=" + event.getRepeatCount());
+                + " repeat=" + event.getRepeatCount() + " fullscreen=" + fullscreen
+                + " drawer=" + overlayVisible + " drawerFocusMode=" + quickChannelHoldTriggered
+                + " focus=" + (getCurrentFocus() == null ? "none" : getCurrentFocus().getClass().getSimpleName()));
         }
         if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() > 0) {
             int key = event.getKeyCode();
             int repeatDirection = 0;
-            if (fullscreen && !quickChannelHoldTriggered) {
+            // Basılı tutulan yön tuşları kanal çekmecesi açıkken liste odağını
+            // hareket ettirmeli; yalnızca tam ekran video alanında kanal değiştirir.
+            if (fullscreen && !overlayVisible && !quickChannelHoldTriggered) {
                 if (key == android.view.KeyEvent.KEYCODE_DPAD_UP) repeatDirection = 1;
                 else if (key == android.view.KeyEvent.KEYCODE_DPAD_DOWN) repeatDirection = -1;
             }
@@ -343,7 +348,7 @@ public class MainActivity extends Activity {
             // Menü, kategori ve kanal çekmecesi odağındayken mevcut yön gezinmesi korunur.
             if ((key == android.view.KeyEvent.KEYCODE_DPAD_UP || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)
                     && !channels.isEmpty()
-                    && ((fullscreen && !quickChannelHoldTriggered)
+                    && ((fullscreen && !overlayVisible && !quickChannelHoldTriggered)
                         || (!fullscreen && focusedForCategory == playerView))) {
                 // Fullscreen playback: UP is Program+, DOWN is Program-.
                 // This remains active while player controls are visible; only the open
