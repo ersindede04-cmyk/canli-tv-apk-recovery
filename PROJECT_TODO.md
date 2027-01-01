@@ -1008,3 +1008,18 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Düzeltme commit 998598f3c550955a7770fa55ba60fbf291fbcb14: ilk kanal satırı odağı tvLayoutActive OR remoteNavigationActive durumunda atanıyor; liste yüklenirken yanlış '0 kanal/favori yok' metni yerine yükleniyor durumu gösteriliyor; kategori kartları da yükleme sırasında 'Yükleniyor...' yazıyor; playlist hata durumunda ekran yeniden çiziliyor.
 - Önceki commit 0c7b9ba76050d152179a7b2671a51c430225d0e8: odaktaki kanal satırına DPAD_CENTER, ENTER, NUMPAD_ENTER ve BUTTON_A açık performClick yönlendirmesi.
 - Hedef sürüm 1.8.47 / code71. Actions build sonucu ve APK artifact doğrulanmalı; gerçek TV Box kumanda testi henüz yapılmadı.
+
+
+
+## 2027-01-01 — UMUT TV v1.8.53 / code77 son doğrulama
+- [x] TV Box tam ekran oynatımında DPAD_UP önceki, DPAD_DOWN sonraki kanala geçecek şekilde kaynak kodunu güncelle; menü/çekmece gezinmesini koru. Commit: `f426604b6c45dc847143cb94cfb8a76d81aa116a`.
+- [x] Sürümü 1.8.53 / versionCode 77 yap. Commit: `92ee05450dce26661cc79d1715bafe51bfad5273`.
+- [x] APK workflow artifact adlarını ve package/version doğrulamasını 1.8.53/code77 ile eşleştir. Commit: `24d4805e78c7b4556f79c1d367f050f54d25ae6c`.
+- [ ] 1.8.53 APK ve kaynak ZIP build'i: run #402 (53104990834), attempt 4, failure; job adımları başlamadı, log URL ve artifact yok. Gradle kaynak hatası olarak sınıflandırma.
+- [ ] Runner/Actions erişimi düzeldikten sonra tek build; APK package `com.canlitv.independent`, versionName 1.8.53, versionCode 77, APK boyutu ve SHA-256 doğrulaması.
+- [ ] Telefon, tablet ve Android TV Box gerçek cihaz testleri; build başarısını cihaz uyumluluğu kanıtı sayma.
+- [ ] Altı YouTube kanalında ses+görüntü doğrulaması; CNN Türk/Sözcü TV kaynak kullanılabilirliği, TLC/DMAX hizalaması ayrı test edilmeli.
+- [ ] Kanal kategori sayıları ve kanal listesi ilk açılış gecikmesi ile EPG'nin 10–15 saniye sonraki hazır oluşunu ayrı ölç; kanal verisi ve EPG yüklemesini birbirine karıştırma.
+- [ ] TV Box DPAD_UP/DOWN ve Program+/− tuşlarını fiziksel kumandada doğrula; cihazdan gelen gerçek keycode loglarıyla teyit et.
+
+Build runner engeli sürerken tekrar tekrar workflow başlatma. Repo Private kalmalı; ücretli kullanım, ödeme veya public görünürlük değişikliği kullanıcı açıkça onaylamadıkça yapılmamalı.
