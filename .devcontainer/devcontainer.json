@@ -3,11 +3,6 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
-  "hostRequirements": {
-    "cpus": 4,
-    "memory": "8gb",
-    "storage": "32gb"
-  },
   "postCreateCommand": "java -version && gradle --version && sdkmanager --version && adb version",
   "customizations": {
     "vscode": {
