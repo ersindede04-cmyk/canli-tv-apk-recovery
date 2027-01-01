@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
     private static final String REMOTE_SOURCE_URL = "https://raw.githubusercontent.com/alpayaydemir-ui/tv-kanal-listesi/main/turkiye-ucretsiz.m3u";
     private boolean repairingPlayback = false;
     // Art arda kanal geçişlerinde eski yayınların hata/kurtarma callback'lerini geçersiz kılar.
-    private long playbackGeneration = 0L;
+    private volatile long playbackGeneration = 0L;
     private final Handler controlsHandler = new Handler();
     private Runnable hidePlayerOverlays;
 
