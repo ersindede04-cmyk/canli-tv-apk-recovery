@@ -310,9 +310,11 @@ public class MainActivity extends Activity {
                     && !channels.isEmpty()
                     && ((fullscreen && !overlayVisible && !quickChannelHoldTriggered)
                         || focusedForCategory == playerView)) {
+                // Playback only: UP is Program+, DOWN is Program-.
+                // Menus and the open channel drawer retain normal D-pad navigation.
                 android.util.Log.i("CanliTV", "Remote DPAD channel "
-                    + (key == android.view.KeyEvent.KEYCODE_DPAD_UP ? "previous" : "next"));
-                changeChannelByRemote(key == android.view.KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+                    + (key == android.view.KeyEvent.KEYCODE_DPAD_UP ? "next" : "previous"));
+                changeChannelByRemote(key == android.view.KeyEvent.KEYCODE_DPAD_UP ? 1 : -1);
                 return true;
             }
             // PROGRAM+/PROGRAM- (Android KEYCODE_CHANNEL_UP/DOWN), Page Up/Down ve medya ileri/geri tuşları.
