@@ -566,3 +566,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 ## 2027-01-01 — DMAX / TLC logo eşleştirmeleri
 - `channelLogoForName()` içine DMAX ve TLC Türkiye logo URL'leri eklendi; YouTube-only kanalların kanal listesi/OSD logo alanı artık boş kalmamalı.
 - Gerçek URL audit ve görsel kimlik kontrolü bekliyor.
+
+
+## 2027-01-01 — YouTube overlay and release candidate
+- Added hideYouTubeAppChrome() and reapply it after YouTube page load/layout changes, so app-native EKRAN/channel/quality/category controls cannot remain over the embedded video. The temporary fullscreen exit control remains available only during its short timeout.
+- YouTube fullscreen requests sensor landscape; video keeps aspect ratio to avoid distortion/cropping.
+- Bumped app to 1.8.39 / code 63 for the final release candidate.

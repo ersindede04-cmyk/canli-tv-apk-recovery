@@ -1260,7 +1260,10 @@ public class MainActivity extends Activity {
         fullscreenButton.setContentDescription(fullscreen ? "Tam ekrandan çık" : "Tam ekranı aç");
         int orientation = manualOrientationSet
             ? (manualLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
-            : (fullscreen ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+            : (fullscreen
+                ? (youtubePlaybackActive ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                                         : ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR)
+                : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         setRequestedOrientation(orientation);
         adaptResponsiveLayout();
     }
@@ -1335,6 +1338,7 @@ public class MainActivity extends Activity {
                 if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
                 if (overlayPanel != null) overlayPanel.setVisibility(View.GONE);
                 fullscreenButton.setVisibility(View.GONE);
+                hideYouTubeAppChrome();
             }
             return;
         }
@@ -3421,17 +3425,21 @@ public class MainActivity extends Activity {
             }).setNegativeButton("Kapat", null).show();
     }
 
+    private void hideYouTubeAppChrome() {
+        // Reapply after WebView navigation/layout changes so UMUT TV controls never
+        // remain layered over the embedded YouTube picture.
+        View[] chrome = { qualityButton, orientationButton, screenModeButton, epgButton,
+                channelEdgeToggle, overlayPanel, categoryHorizontalScroll,
+                categoryAccordionHeader, statusView, nowPlayingView, titleView, playlistEntry };
+        for (View item : chrome) if (item != null) item.setVisibility(View.GONE);
+    }
+
     private void showPlayerOverlays() {
         if (qualityButton == null || fullscreenButton == null) return;
         if (youtubePlaybackActive) {
             // YouTube tam ekranda uygulamanın kanal tutamacı ve araç çubukları
             // videonun üstünde kalmasın; yalnızca kısa süreli çıkış simgesi göster.
-            qualityButton.setVisibility(View.GONE);
-            if (orientationButton != null) orientationButton.setVisibility(View.GONE);
-            if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
-            if (epgButton != null) epgButton.setVisibility(View.GONE);
-            if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
-            if (overlayPanel != null) overlayPanel.setVisibility(View.GONE);
+            hideYouTubeAppChrome();
             fullscreenButton.setVisibility(View.VISIBLE);
             fullscreenButton.setAlpha(1f);
             if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
@@ -3612,6 +3620,10 @@ public class MainActivity extends Activity {
                 @Override public void onPageFinished(WebView view, String url) {
                     super.onPageFinished(view, url);
                     android.util.Log.i("CanliTV", "YouTube page loaded: " + url);
+                    if (youtubePlaybackActive) {
+                        hideYouTubeAppChrome();
+                        if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
+                    }
                 }
                 @Override public void onReceivedHttpError(WebView view, android.webkit.WebResourceRequest request,
                         android.webkit.WebResourceResponse response) {

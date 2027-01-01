@@ -496,3 +496,9 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 
 
 - DMAX and TLC now have explicit `channelLogoForName()` mappings to Turkey logo assets; logo URL audit still needs to verify availability and visual identity.
+
+
+## 2027-01-01 — Release candidate 1.8.39 / code 63
+- YouTube fullscreen now switches to sensor landscape, and a centralized native-chrome hide is re-applied after the YouTube WebView finishes navigation to prevent UMUT TV side controls overlaying the picture.
+- Splash layout uses responsive short-edge sizing; DMAX/TLC dynamic logos added; automated logo audit attached to stream audit.
+- Final build is required for this exact source state. Physical phone/tablet/TV Box testing remains unverified.

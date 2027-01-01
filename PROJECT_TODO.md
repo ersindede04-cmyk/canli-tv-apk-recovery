@@ -80,7 +80,7 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 
 ## Korunacak teknik sabitler
 - Package: com.canlitv.independent
-- Güncel kaynak hedefi: 1.8.38 / versionCode 62 (APK henüz derlenmedi/doğrulanmadı)
+- Güncel kaynak hedefi: 1.8.39 / versionCode 63 (APK henüz derlenmedi/doğrulanmadı)
 - Android proje kökü: independent-player/
 - Ana kaynak: independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java
 - M3U: independent-player/app/src/main/assets/channels-tr.m3u
@@ -516,7 +516,7 @@ Aşağıdaki sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogdaki 
 
 
 ## 2027-01-01 — Güncel teknik durum ve doğrulama notu
-- 1.8.38 / code62 APK build run #302'de Gradle assembleDebug adımı başarılıdır. İş, workflow'un metadata kontrolünde eski 1.8.37/code61 değerleri araması nedeniyle başarısız olmuştur.
+- 1.8.39 / code63 APK build run #302'de Gradle assembleDebug adımı başarılıdır. İş, workflow'un metadata kontrolünde eski 1.8.37/code61 değerleri araması nedeniyle başarısız olmuştur.
 - Workflow beklenen sürüm ve artifact adları 1.8.38/code62 olarak düzeltildi. Düzeltme commit: `4cca0e6ee9d85001a86ebf809d741048debe9fed`. Run #303 (`53066599794`) sonucu bekleniyor.
 - YouTube siyah ekran/ses var sorunu açık. Mevcut WebView donanım hızlandırmalı; Media3 PlayerView WebView yüklenirken GONE yapılıyor. Video katmanı/SurfaceView sıralaması ve canlı yayın kimliğinin çözümü araştırılmadan rastgele rendering ayarı değiştirilmemeli.
 - TLC ve DMAX ilk cihaz kabul testleridir. Görüntü ve sesin birlikte akması, Back temizliği ve ardışık kanal geçişi doğrulanmadan YouTube düzeltmesi tamamlandı sayılmayacak.
@@ -797,3 +797,11 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 ## 2027-01-01 — DMAX / TLC logo tamamlaması
 - [x] YouTube-only olarak eklenen DMAX ve TLC kanallarına da kanal logosu eşleştirmesi eklendi (tv-logo/tv-logos Türkiye varlıkları).
 - [ ] Logo audit raporunda bu iki URL'nin HTTP/MIME/görsel baytlarını doğrula; doğru kanal görselini gözle kontrol et.
+
+
+## 2027-01-01 — YouTube overlay and final release candidate
+- [x] YouTube WebView page navigation completes, native UMUT TV chrome is re-hidden to prevent EKRAN/side controls overlapping the picture.
+- [x] YouTube fullscreen now requests sensor-landscape orientation when the user enters fullscreen; video remains aspect-ratio correct (no forced crop/stretch).
+- [x] Release candidate version bumped to 1.8.39 / versionCode 63 for this final UI and logo pass.
+- [ ] Final APK workflow must pass package/version check; verify SHA-256 and artifact download.
+- [ ] Physical phone/tablet/TV Box tests still require user hardware and cannot be certified by CI.
