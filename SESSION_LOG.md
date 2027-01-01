@@ -741,3 +741,13 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kaynak commit 998598f3c550955a7770fa55ba60fbf291fbcb14: playlist yüklenirken loading metni; remoteNavigationActive ile ilk kanal satırına odak; hata durumunda ekran yenileme.
 - Önceki kumanda OK yönlendirmesi commit 0c7b9ba76050d152179a7b2671a51c430225d0e8: DPAD_CENTER / ENTER / NUMPAD_ENTER / BUTTON_A -> odaktaki kanal satırında performClick.
 - Sürüm hedefi 1.8.47 / code71. Actions sonucu/artifact henüz doğrulanmadı; TV Box'ta gerçek kumanda testi bekleniyor.
+
+
+
+## 2027-01-01 — v1.8.53 / code77 devam kontrolü
+- Aktif branch HEAD canlı olarak `24d4805e78c7b4556f79c1d367f050f54d25ae6c` doğrulandı.
+- Kaynak sürümü 1.8.53 / versionCode 77; package `com.canlitv.independent`.
+- DPAD yukarı/aşağı kanal geçişi, sürüm yükseltmesi ve workflow eşitlemesi commitleri doğrulandı.
+- APK workflow run #402 (ID `53104990834`) attempt 4 completed/failure. Job steps ve logs_url yok; artifact oluşmadı. Build'in Gradle aşamasına ulaştığına dair kanıt yok.
+- Yeni build/retry tetiklenmedi; runner engeli çözülmeden tekrarlı deneme yapılmaması ve ücretli/public değişiklik yapılmaması korundu.
+- 1.8.53 APK teslimatı ve gerçek cihaz testleri hâlâ açık.
