@@ -278,3 +278,16 @@ Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT h
 - Bu değişiklikler YouTube siyah ekran probleminin çözüldüğünü kanıtlamaz. Gerçek cihaz testi şarttır.
 - Son ilgili commitler: 152d0c8, 930d051, 167abb7. En güncel branch HEAD'i GitHub'dan yeniden doğrula.
 - APK ve kaynak ZIP henüz güncel commitlerle doğrulanmış değil. Son Actions run/artifact kontrol edilmeden teslimat iddiası yapılmamalı.
+
+
+## 2027-01-01 — Son arayüz çalışması
+
+- Son kaynak commit: `a7819e34cffe14a990534ccedc0a550bb4bf26f3` (premium splash sloganı ve tam ekran sol/sağ kenar kontrolleri).
+- PROJECT_TODO.md ve SESSION_LOG.md içinde ayrıntı var.
+- Sol kenar kanal tutamacı profesyonel kanal-listesi simgesi, gradient/kenarlık, gölge ve odak/basılı durumlarıyla güncellendi.
+- Sağ yön kontrolü yatay/dikey ekran ikonlarına dönüştürüldü; mevcut yön değiştirme davranışı korunuyor.
+- Splash sloganı daha büyük ve parlak hale getirildi.
+- Kanal panelinin saydamlığı ve kaydırma ile kanal değiştirme davranışı değiştirilmedi.
+- **Cihaz testi yapılmadı.** Yeni APK'nın başarılı olması tek başına gerçek cihaz görünümünü veya TV Box D-pad davranışını kanıtlamaz.
+- Ayrı açık gereksinim: tam ekran üst yatay kategori şeridinin tablet ve TV Box üzerinde desteklenmesi; mobil davranışı korunmalı.
+- Sonraki oturumda önce GitHub branch HEAD ve Actions run/artifact durumunu doğrula; yeni build başlatmadan önce mevcut workflow sonuçlarını kontrol et.
