@@ -404,3 +404,9 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 ## 2027-01-01 — Son kaynak iyileştirmesi
 - `bfdc62f0ba44470346fce0fa41a5b24b5ba60e60`: player kontrol yerleşimi videoFrame genişliğine göre dinamikleştirildi; kanal OSD taşma/alt kontrol çakışması azaltıldı; YouTube WebView HTTP/SSL ana çerçeve hata teşhisi eklendi.
 - Bu commit APK'ya henüz alınmadı; build ve gerçek cihaz testi yapılmadı. Altı YouTube-only kanalın siyah ekran sorunu çözülmüş değildir.
+
+## 2027-01-01 — Fullscreen category drawer regression correction
+- User feedback: the category strip permanently appearing across the top during fullscreen was less suitable than the previous hidden-tab/drawer behavior. Preserve the hidden drawer and adapt it to tablet touch and Android TV Box remote navigation.
+- Source commit `d3eb551336b3f57231ae02e28cd16d78455d30bf`: entering fullscreen now collapses the category accordion; categoryHorizontalScroll stays inside the channel drawer rather than being reparented over videoFrame; categoryAccordionHeader remains available in the drawer. Opening the hidden drawer no longer forces the category strip visible; TV/remote focus starts at the category header so DPAD_DOWN opens it, then LEFT/RIGHT moves across categories and DOWN enters channel rows.
+- This is a source-code correction only. No build or physical-device verification yet. Check touch access to the category header, TV D-pad focus/Back, landscape/tablet and overscan before marking complete.
+- The APK workflow run `53080440323` was triggered for parent source `99a14fa774c99d8db560655555e01b34529bb71e`, so its artifact will NOT contain this correction. Do not present that artifact as containing commit `d3eb551`.
