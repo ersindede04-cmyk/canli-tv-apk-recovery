@@ -748,3 +748,11 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Kaynak commit: `8184b6306b81f04656cdd00df04d8e27a5810705`.
 - [ ] Ana ekranın tablet/TV Box geniş görünümünde kart ölçüleri, satır boşlukları ve kontrast gözle kontrol edilmeli.
 - [ ] Oynatıcı katmanları ve tam ekran OSD'si gerçek cihazda doğrulanmalı; premium tasarım tamamlandı işareti için ekran görüntüsü incelemesi gerekiyor.
+
+
+## 2027-01-01 — Aşama durum güncellemesi
+- **1 / Ulusal-Haber sıralaması:** Kaynak üyelik düzeltmesi `31a166b`; runtime katalog simülasyonu Ulusal 18/18, Haber 27/27. Derleme ve cihaz regresyonu bekliyor.
+- **2 / YouTube-only altı kanal:** `applyPreferredDirectSources()` altı kanal için `setYouTubeOnlyPrimary()` çağırıyor; bu metot URL'yi YouTube adresiyle değiştirip `variants.clear()` yapıyor. Kaynak denetimi tamam. Build run `53077236104` başarılı ama HEAD `1b2ae5e` üzerinde; `31a166b` ve sonraki UI değişikliklerini içermiyor. Stream audit `53077236111` hâlâ çalışıyor.
+- **3 / Premium UI:** Faz 1 ve 2 kaynakta uygulandı; commitler `7142079`, `8184b63`. Gerçek ekran görüntüsü/cihaz doğrulaması bekliyor.
+- **4 / Tablet-TV Box kategori şeridi:** Yatay scroll, chip odak geçişi, D-pad LEFT/RIGHT/UP/DOWN/OK ve kanal listesine geçiş kodu mevcut. Tam ekran panelinde kategori şeridi akordiyon olarak açılıyor. Fiziksel tablet/TV Box testleri açık.
+- **5 / YouTube video:** Kullanıcının 2027-01-01 gönderdiği ekran görüntülerinde DMAX ve TLC yayınlarının görüntüsü uygulama içinde görünür durumda. Bu iki kanal için görüntü başlangıcı olumlu kanıt; ses sürekliliği, uzun süreli oynatma ve kalan dört kanal henüz ayrı ayrı doğrulanmadı.
