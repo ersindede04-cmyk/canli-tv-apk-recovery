@@ -125,8 +125,8 @@ Bu bölüm, kullanıcının son açıklamasını netleştirir: mobilde tam ekran
 - [ ] TV Box tam ekran oynatıcıda kategori seçimi için kolay bulunur, her zaman erişilebilir bir sol kenar menü/tutamaç tasarla. Kullanıcı kategori değiştirmek için tam ekrandan çıkmak zorunda kalmamalı.
 - [ ] Sol kenar menüsü açıldığında Haber, Ulusal, Çizgi Film, Belgesel ve mevcut tüm kategori gruplarını açık ve okunaklı biçimde göster.
 - [ ] Kumandayla DPAD_LEFT/RIGHT üzerinden kategori şeridinde yatay gezinme, OK/Enter ile kategori seçme ve DPAD_DOWN ile kanal listesine geçme akışını tamamla.
-- [ ] Mobildeki gibi kategoriler arasında yatay kaydırma/geçiş davranışını TV Box'ta kumandaya uyarlanmış şekilde sun; uzaktan kumandası olmayan dokunmatik TV Box cihazlarda swipe hareketini de destekle.
-- [ ] Kategori değiştirildiğinde seçili kategori belirgin olsun, ilgili kanal listesi gecikmeden güncellensin ve tam ekran oynatma durumu korunsun.
+- [x] Kaynak kodu: TV Box D-pad yatay kategori odağı eklendi; dokunmatik cihazlarda HorizontalScrollView yatay swipe akışı açık ve parent intercept engellendi. Gerçek cihaz doğrulaması bekliyor.
+- [x] Kaynak kodu: kategori seçimi odak/selected vurgusuyla belirginleştirildi; kategori tıklaması mevcut applyOverlayCategory akışıyla kanal listesini günceller ve fullscreen durumunu korur. Gerçek cihaz doğrulaması bekliyor.
 - [ ] Menü açma/kapama, kategori seçimi ve kanal seçimi için odak göstergesi büyük ekranda net, uzaktan okunabilir ve tutarlı olsun.
 - [ ] Back tuşu önce açık kategori panelini kapatsın; panel kapalıysa mevcut oynatıcı/ekran geri davranışını korusun. Bu davranışı gerçek cihazda doğrula.
 - [ ] Kategori paneli YouTube/WebView oynatma ekranı ve normal HLS/Media3 oynatma kontrolleriyle çakışmamalı.
@@ -678,3 +678,13 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [ ] Kaynak otomatik sıra denetimi CI/derleme üzerinde çalıştırılmalı; eksik kanal raporu gerçek katalogla okunmalı.
 - [ ] Build ve fiziksel cihazda Ulusal/Haber, favori, arama, gizleme, manuel sıralama ve yeniden başlatma regresyonları doğrulanmalı.
 - Not: Bu commit yalnız kaynak kodu değişikliğidir; APK yeniden üretilmedi ve cihaz testi yapılmadı.
+
+
+## 2027-01-01 — TV Box kumanda ve tablet tam ekran kategori gezinmesi kaynak iyileştirmesi
+- [x] Kategori şeridi Activity alanına alındı; D-pad gezinme ve yatay kaydırma için doğrudan erişilebilir.
+- [x] Tam ekran kategori paneli açıldığında kategori odağı ilk chip'e taşınıyor.
+- [x] TV kumandasında DPAD_LEFT/RIGHT ile kategori chip'leri arasında kontrollü yatay odak geçişi ve otomatik yatay kaydırma eklendi.
+- [x] OK/Enter mevcut chip click akışıyla kategori seçiyor; kanal listesi yenileniyor ve tam ekran oynatma korunuyor.
+- [x] DPAD_DOWN kategori şeridinden ilk kanal satırına; DPAD_UP kategori şeridinden kategori başlığına ve ilk kanal satırından kategori başlığına geçiyor.
+- [x] Tablet/dokunmatik TV Box için native yatay swipe korunup parent touch interception engellendi.
+- [ ] Gerçek Android TV Box kumandası ve tablet üzerinde fiziksel cihaz testi.
