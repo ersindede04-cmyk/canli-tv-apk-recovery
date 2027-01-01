@@ -1,0 +1,40 @@
+workflows:
+  umut-tv-android-debug:
+    name: UMUT TV 1.8.53 Android APK
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      java: 17
+    cache:
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $HOME/.gradle/wrapper
+    scripts:
+      - name: Check cloud build environment
+        script: |
+          java -version
+          gradle --version
+          test -n "$ANDROID_SDK_ROOT"
+          test -d "$ANDROID_SDK_ROOT/platforms/android-35"
+          test -x "$ANDROID_SDK_ROOT/build-tools/35.0.0/aapt"
+      - name: Configure Android SDK location
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/independent-player/local.properties"
+      - name: Build UMUT TV debug APK
+        script: |
+          cd "$CM_BUILD_DIR/independent-player"
+          gradle --no-daemon --stacktrace assembleDebug
+      - name: Verify APK package and version
+        script: |
+          APK="$CM_BUILD_DIR/independent-player/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_SDK_ROOT/build-tools/35.0.0/aapt" dump badging "$APK" | tee "$CM_BUILD_DIR/apk-badging.txt"
+          grep -F "package: name='com.canlitv.independent' versionCode='77' versionName='1.8.53'" "$CM_BUILD_DIR/apk-badging.txt"
+      - name: Prepare source archive
+        script: |
+          cd "$CM_BUILD_DIR"
+          git archive --format=zip --output=UMUT-TV-source-v1.8.53-code77.zip HEAD
+    artifacts:
+      - independent-player/app/build/outputs/apk/debug/*.apk
+      - apk-badging.txt
+      - UMUT-TV-source-v1.8.53-code77.zip
