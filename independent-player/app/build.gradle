@@ -1,4 +1,4 @@
-// Build target: 1.8.69; load channel logos lazily to reduce TV box memory/network pressure.
+// Build target: 1.8.70; fix home-category transition lock and category list leakage.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,8 +7,8 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 93
-        versionName '1.8.69'
+        versionCode 94
+        versionName '1.8.70'
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
