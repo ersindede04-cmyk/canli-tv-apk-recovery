@@ -224,6 +224,11 @@ public class MainActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+            android.util.Log.i("CanliTV-REMOTE", "keyCode=" + event.getKeyCode()
+                + " scanCode=" + event.getScanCode() + " deviceId=" + event.getDeviceId()
+                + " repeat=" + event.getRepeatCount());
+        }
         if (event.getAction() == android.view.KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
             int key = event.getKeyCode();
             View focusedForCategory = getCurrentFocus();
@@ -377,7 +382,16 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("canlitv_settings", MODE_PRIVATE);
         favorites.addAll(prefs.getStringSet("favorite_channels", new HashSet<>()));
         trackSelector = new DefaultTrackSelector(this);
-        player = new ExoPlayer.Builder(this).setTrackSelector(trackSelector).build();
+        // Android 9 tabanlı Amlogic TV Box cihazlarında aşırı büyük varsayılan tamponlar yerine
+        // daha dengeli başlangıç/bellek kullanımı. Donanım decoder seçimini Media3 otomatik yapar.
+        androidx.media3.exoplayer.LoadControl tvBoxLoadControl =
+            new androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                .setBufferDurationsMs(12000, 45000, 1500, 3000)
+                .build();
+        player = new ExoPlayer.Builder(this)
+            .setTrackSelector(trackSelector)
+            .setLoadControl(tvBoxLoadControl)
+            .build();
         player.addListener(new Player.Listener() {
             @Override public void onTracksChanged(Tracks tracks) {
                 runOnUiThread(() -> {
