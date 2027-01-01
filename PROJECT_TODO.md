@@ -991,3 +991,12 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [x] Ana kategori kartlarındaki metin/emoji karakterlerini konuya uygun Canvas çizimi ikonlarla değiştir: Ulusal=Türk bayrağı, Spor=futbol topu, Sinema=klaket; diğer kategoriler de kendi simgeleriyle temsil edilir.
 - [ ] 1.8.44 / code68 APK derlemesini ve paket sürümünü doğrula.
 - [ ] Telefon, tablet ve Android TV Box'ta dokunma, D-pad odak, ikon ölçeği ve kategori kartı yerleşimini gerçek cihazda kontrol et.
+
+
+## 2027-01-01 — TV Box kumandasıyla kanal açma düzeltmesi (v1.8.47 / code71)
+- Kullanıcı bildirimi: TV Box'ta kanal listesi görünür durumda, ancak kumandadan kanal üzerine gelip OK/Enter'a basınca kanal açılmıyor.
+- Kaynak incelemesi: kanal satırları focusable ve click listener içeriyor; bazı Android TV Box kumandalarının OK tuşunu standart View click mekanizmasına iletmemesi ihtimaline karşı açık olay yönlendirmesi eklendi.
+- dispatchKeyEvent() artık odaktaki kanal satırında DPAD_CENTER, ENTER, NUMPAD_ENTER ve BUTTON_A tuşlarını performClick() ile doğrudan çalıştırıyor. Kanal satırının Integer tag'i ve channelItems ebeveyn kontrol edilerek kategori/favori kontrollerinin tıklaması yanlışlıkla kanal açmaya dönüştürülmüyor.
+- Kaynak commit: 0c7b9ba76050d152179a7b2671a51c430225d0e8.
+- Sürüm 1.8.47 / versionCode 71 olarak yükseltildi; derleme workflow'u güncellendi. GitHub Actions run'ları başlatıldı; başarılı APK artifact ve paket doğrulaması henüz bekleniyor.
+- Gerçek TV Box kumandasıyla OK/Enter ve kanal geçişi testi zorunlu; kod düzeltmesi cihazda doğrulanmış sayılmaz.
