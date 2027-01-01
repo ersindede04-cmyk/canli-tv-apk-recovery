@@ -22,6 +22,29 @@
 - [ ] Önbellek temizken ve internet bağlantısı yokken yerel logoların görüntülendiğini doğrula.
 - [ ] Logo yükleme iyileştirmelerinin kanal listesi kaydırma, kumanda odağı ve uygulama performansını olumsuz etkilemediğini test et.
 
+## 3. Ulusal ve Haber listelerinde kademeli kanal oluşturma
+
+- [ ] İlk ekranda ilk 15 kanal satırını oluştur.
+- [ ] Kullanıcı 12. kanala yaklaşınca sonraki 15 kanalı ekle.
+- [ ] Liste sonuna kadar 15'erli grupları otomatik ve ihtiyaç oldukça hazırla.
+- [ ] D-pad odağı son satırlara geldiğinde de yeni grubu tetikle; yalnızca parmakla kaydırmaya bağlı kalma.
+- [ ] Kanal sırası, seçili kanal, favoriler, arama ve kategori filtresini koru.
+- [ ] Kullanıcıya ayrı Ulusal 1 / Ulusal 2 veya Haber 1 / Haber 2 kategorileri gösterme.
+- [ ] Satır görünümlerini mümkünse RecyclerView ile geri dönüştür; yalnızca satır ekleyip sonsuza kadar biriktirmenin bellek etkisini ölç.
+- [ ] Özellikle X96 Max Plus / Android 9 cihazında uzun listede D-pad, hava faresi ve kanal değişimini test et.
+
+## 4. ATV yayın kaynağını teşhis etme ve sağlam varsayılan seçme
+
+- [ ] Mevcut ana ATV adresini kaydet: `https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8`.
+- [ ] Mevcut uygulama kodunda ATV için zaten eklenen 720p alternatifi kontrol et: `https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_720p.m3u8`.
+- [ ] Farklı açık M3U listelerinde aynı yayıncı/CDN adresinin 720p ve genel master varyantlarının yayımlandığını karşılaştır; kaynak listesinde görünmesi tek başına çalıştığı anlamına gelmez.
+- [ ] Uygulamanın uzaktan M3U yenilemesi aynı adlı kanalda ana URL'yi otomatik değiştirebiliyor. ATV için bu davranışı incele; doğrulanmamış uzaktan adresin varsayılanı sessizce değiştirmesini önle.
+- [ ] ATV'nin 1080p, 720p ve varsa master varyantlarını aynı ağ ve aynı cihazda süreklilik, ilk görüntü süresi, takılma ve yeniden bağlanma açısından test et.
+- [ ] Cihazda en stabil doğrulanan HLS adresini varsayılan yap; diğer geçerli adresleri ATV kanalının alternatif yayınları olarak tut.
+- [ ] Resmî ATV canlı yayın sayfasını ve yayıncının resmî YouTube canlı yayınını yalnızca uygun yedek seçenek olarak değerlendir; uygulama içi oynatma uyumluluğunu ayrıca test et.
+- [ ] Alternatif kaynağa geçişte önceki ExoPlayer/MediaCodec oturumunun tamamen durdurulup temizlendiğini doğrula.
+- [ ] ATV testleri tamamlanmadan herhangi bir kaynağı kesin olarak "çalışıyor" veya "sunucu arızalı" diye işaretleme.
+
 ## Uygulama notları
 
 - Kullanıcıya gösterilen kategori yapısı değiştirilmeyecek; amaç yalnızca mevcut kanalların logo kalitesini ve kapsamasını iyileştirmektir.
