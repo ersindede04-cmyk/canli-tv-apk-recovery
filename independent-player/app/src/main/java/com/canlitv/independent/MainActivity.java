@@ -3579,8 +3579,17 @@ public class MainActivity extends Activity {
         if (youtubeUrl == null || youtubeUrl.trim().isEmpty()) return false;
         try {
             String liveUrl;
+            String channelKey = normalize(channelName);
             if (youtubeUrl.contains("kudustv.com.tr/canli-yayin")) {
                 liveUrl = "https://www.kudustv.com.tr/canli-yayin";
+            } else if (channelKey.equals("sozcutv") || channelKey.equals("sozcutelevizyonu")) {
+                // Sözcü'nün resmî canlı yayın sayfası kendi güncel YouTube embed'ini sunar.
+                // /embed/live_stream?channel=... bazı canlı oturumlarda "video kullanılamıyor"
+                // döndürdüğünden yayıncının kendi oynatıcısını güvenli yedek olarak kullan.
+                liveUrl = "https://www.szctv.com.tr/canli-yayin-izle";
+            } else if (channelKey.equals("cnnturk")) {
+                // CNN Türk'ün resmî canlı yayın sayfası, kanalın güncel yayın oynatıcısını sunar.
+                liveUrl = "https://video.cnnturk.com/canli-yayin";
             } else {
                 String channelId = youtubeChannelId(channelName, youtubeUrl);
                 if (channelId != null && !channelId.isEmpty()) {
