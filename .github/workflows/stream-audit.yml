@@ -40,24 +40,40 @@ jobs:
           PROBE_CONCURRENCY: "4"
           PROBE_CHANNELS: ${{ github.event.inputs.channels || '' }}
         run: node .github/scripts/audit-streams.mjs
-      - name: Audit channel logo URLs and image bytes
-        if: always()
-        run: node .github/scripts/audit-logos.mjs
       - name: Add summary to workflow
         if: always()
         run: |
           if [ -f stream-audit-results/report.md ]; then
             cat stream-audit-results/report.md >> "$GITHUB_STEP_SUMMARY"
           fi
-          if [ -f logo-audit-results/report.md ]; then
-            cat logo-audit-results/report.md >> "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Upload audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: CANLI-TV-stream-audit
-          path: |
-            stream-audit-results/
-            logo-audit-results/
+          path: stream-audit-results/
+          retention-days: 30
+
+  logo-audit:
+    name: Audit channel logo assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Audit logo URLs and image bytes
+        run: node .github/scripts/audit-logos.mjs
+      - name: Add logo report to workflow summary
+        if: always()
+        run: |
+          if [ -f logo-audit-results/report.md ]; then
+            cat logo-audit-results/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload logo audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CANLI-TV-logo-audit
+          path: logo-audit-results/
+          if-no-files-found: error
           retention-days: 30
