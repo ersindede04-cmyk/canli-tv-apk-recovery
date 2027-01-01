@@ -834,10 +834,10 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 
 
 ## 2027-01-01 — Kullanıcı ekran görüntüsü geri bildirimi: YouTube ölçek ve kategori paneli
-- [ ] Tam ekran oynatıcıya sonradan eklenen sürekli üst kategori şeridini varsayılan görünümden kaldır; önceki gizli/açılır kategori paneli yaklaşımını koru. Kategori paneli yalnız kullanıcı istediğinde açılsın ve video alanını sürekli daraltmasın.
-- [ ] Gizli kategori panelinin TV Box D-pad/OK gezinmesini ve tablet yatay dokunma-kaydırma davranışını koru; telefon düzeninde regresyon oluşturma.
+- [x] Hızlı kanal çekmecesi açıldığında kategori şeridinin otomatik genişlemesi kaldırıldı; kategori başlığı üzerinden isteğe bağlı açılır. TV Box/tablet fiziksel doğrulaması bekliyor.
+- [ ] Gizli kategori panelinin TV Box D-pad/OK gezinmesini ve tablet yatay dokunma-kaydırma davranışını koru; telefon düzeninde regresyon oluşturma (cihaz testi bekliyor).
 - [ ] Kullanıcının TLC ve DMAX ekran görüntülerinde uygulama kenar ikonlarının gizlenmesi olumlu; ancak YouTube oynatıcı görüntüsü ekran alanına tam oturmuyor ve YouTube başlık/kontrol katmanı görünüyor. WebChromeClient tam ekran custom-view yaşam döngüsünü, WebView ölçülerini, viewport ve orientation geçişini incele. Görüntüyü esnetme/kırpma yerine doğru aspect ratio ile ölçekle.
-- [ ] YouTube tam ekran aç/kapat, Back, yeniden kanal seçimi ve HLS'e dönüş durumlarını telefon/tablet/TV Box ekran oranlarında doğrula. TLC ve DMAX ekran görüntüsü yalnız görüntünün başladığını kanıtlar; tam ekran ölçek ve ses sürekliliğini kanıtlamaz.
-- [ ] Ana ekrandaki sağ üst çıkış düğmesi ekranda boş daire olarak görünüyor; mevcut Unicode güç karakteri cihaz fontunda çizilmiyor olabilir. Fonttan bağımsız vektör/Canvas güç simgesi kullan ve tıklama/çıkış onayını koru.
+- [ ] YouTube tam ekran aç/kapat, Back, yeniden kanal seçimi ve HLS'e dönüş durumlarını telefon/tablet/TV Box ekran oranlarında doğrula. WebChromeClient custom-view tam ekran yaşam döngüsü eklendi; fiziksel doğrulama bekliyor. TLC/DMAX görüntüsü tek başına ölçek ve ses sürekliliğini kanıtlamaz.
+- [x] Ana ekran ve oynatıcı çıkış düğmelerindeki font bağımlı Unicode güç karakteri, Canvas ile çizilen fonttan bağımsız güç simgesiyle değiştirildi; tıklama ve onay korundu.
 - [ ] Kullanıcının ana ekran görüntüsünde alt kategori kartları ekranın altına doğru kesiliyor; ScrollView/alt gezinme/ekran inset ölçülerini telefon portre, tablet ve TV Box'ta kontrol et.
 - Not: Bu kayıt yalnızca ekran görüntülerinden saptanan açık sorunları ve kabul kriterlerini listeler; henüz kod düzeltmesi veya fiziksel cihaz doğrulaması yapılmış sayılmaz.
