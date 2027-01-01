@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
     private final Handler remoteChannelSwitchHandler = new Handler();
     private Runnable pendingRemoteChannelSwitch;
     private int pendingRemoteChannelIndex = -1;
-    private static final long REMOTE_CHANNEL_SWITCH_DEBOUNCE_MS = 450L;
+    private static final long REMOTE_CHANNEL_SWITCH_DEBOUNCE_MS = 120L;
     private final Handler controlsHandler = new Handler();
     private Runnable hidePlayerOverlays;
 
@@ -302,13 +302,21 @@ public class MainActivity extends Activity {
                 return true;
             }
             // PROGRAM+/PROGRAM- (Android KEYCODE_CHANNEL_UP/DOWN), Page Up/Down ve medya ileri/geri tuşları.
-            if (key == android.view.KeyEvent.KEYCODE_CHANNEL_UP || key == android.view.KeyEvent.KEYCODE_PAGE_UP
-                    || key == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
+            // Farklı TV Box kumandaları Program+/− tuşlarını farklı Android kodlarıyla gönderebilir.
+            // Olası kanal ve medya gezinme kodlarını tek noktada karşıla.
+            if (key == android.view.KeyEvent.KEYCODE_CHANNEL_UP
+                    || key == android.view.KeyEvent.KEYCODE_PAGE_UP
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_REWIND) {
+                android.util.Log.i("CanliTV", "Remote channel previous keyCode=" + key);
                 changeChannelByRemote(-1);
                 return true;
             }
-            if (key == android.view.KeyEvent.KEYCODE_CHANNEL_DOWN || key == android.view.KeyEvent.KEYCODE_PAGE_DOWN
-                    || key == android.view.KeyEvent.KEYCODE_MEDIA_NEXT) {
+            if (key == android.view.KeyEvent.KEYCODE_CHANNEL_DOWN
+                    || key == android.view.KeyEvent.KEYCODE_PAGE_DOWN
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_NEXT
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) {
+                android.util.Log.i("CanliTV", "Remote channel next keyCode=" + key);
                 changeChannelByRemote(1);
                 return true;
             }
@@ -381,14 +389,23 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> updateQualityButton());
             }
             @Override public void onPlayerError(androidx.media3.common.PlaybackException error) {
-                android.util.Log.e("CanliTV", "Playback error: " + error.getErrorCodeName(), error);
-                runOnUiThread(() -> status.setText("Yayın hatası: " + error.getErrorCodeName() + ". Alternatif adres kontrol ediliyor..."));
-                try {
-                    repairCurrentChannel();
-                } catch (Exception ex) {
-                    android.util.Log.e("CanliTV", "Repair start failed", ex);
-                    runOnUiThread(() -> status.setText("Yayın açılamadı: " + ex.getMessage()));
+                // Kanal değişiminden önceki yayının gecikmiş hata callback'i yeni kanalı
+                // kurtarma döngüsüne sokmasın.
+                if (player == null || player.getPlayerError() != error) {
+                    android.util.Log.w("CanliTV", "Stale playback error ignored: " + error.getErrorCodeName());
+                    return;
                 }
+                android.util.Log.e("CanliTV", "Playback error: " + error.getErrorCodeName(), error);
+                runOnUiThread(() -> {
+                    if (player == null || player.getPlayerError() != error) return;
+                    status.setText("Yayın hatası: " + error.getErrorCodeName() + ". Alternatif adres kontrol ediliyor...");
+                    try {
+                        repairCurrentChannel();
+                    } catch (Exception ex) {
+                        android.util.Log.e("CanliTV", "Repair start failed", ex);
+                        status.setText("Yayın açılamadı: " + ex.getMessage());
+                    }
+                });
             }
         });
 
@@ -504,6 +521,9 @@ public class MainActivity extends Activity {
         videoFrame = new FrameLayout(this);
         playerView = new PlayerView(this);
         playerView.setPlayer(player);
+        // Yeni kanal hazırlanırken son video karesini koru; PlayerView siyah shutter göstermesin.
+        playerView.setKeepContentOnPlayerReset(true);
+        playerView.setShutterBackgroundColor(Color.TRANSPARENT);
         screenMode = prefs.getInt("screen_mode", 0);
         applyScreenMode(screenMode);
         playerView.setUseController(true);
