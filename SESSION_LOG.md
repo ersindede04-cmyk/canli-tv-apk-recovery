@@ -464,3 +464,8 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Player üst sol kontrollerinde dar ekran (420dp altı) için EKRAN/REHBER düğmeleri ayrı satırlara alındı. Kanal değişim OSD bandı alt sağ tam ekran düğmesinden uzaklaştırıldı.
 - Kaynak değişiklikleri: M3U logosu `a9f55b95fc1b06036f5418deecc8954c8d013c02`, son iki eksik logo `23a07c1f4180572d01420486157ff3eb2c2b64da`, logo istek koruması `f149cd36862362012b706faf0e2c7d9897a9bddf`, dar ekran kontrolleri `4a115cb7d2279e1e0f6e6bf11da88f925359a4f0`.
 - Henüz APK build veya gerçek cihaz testi yapılmadı. Bazı logolar üçüncü taraf arşiv/M3U kaynaklıdır; her URL'nin canlı erişimi, görselin kanal kimliğiyle eşleşmesi ve kullanım koşulları ayrıca doğrulanmalıdır.
+
+
+### Logo yükleyici yarış durumu düzeltmesi
+- Aynı logo URL'sini bekleyen farklı ImageView'lar (kanal satırı + kanal değişim OSD'si) için tek indirme sonucunu tüm bekleyen görünümlere dağıtan waiter listesi eklendi. Böylece ilk görünüm indirmeyi başlattığında OSD'nin aynı URL için sessizce harfli fallback'te kalması engellendi.
+- Kaynak commit: `af7acd86c8e931dbfc1df6d78b00950e94bd0114`.
