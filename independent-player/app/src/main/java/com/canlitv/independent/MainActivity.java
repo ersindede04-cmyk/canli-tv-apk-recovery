@@ -783,7 +783,7 @@ public class MainActivity extends Activity {
         channelHeader.setGravity(Gravity.CENTER_VERTICAL);
         channelHeader.setOrientation(LinearLayout.HORIZONTAL);
         overlayToggle = new TextView(this);
-        overlayToggle.setText("▤  " + channels.size());
+        overlayToggle.setText("▤  " + visibleChannelOrder().size());
         overlayToggle.setTextColor(Color.WHITE);
         overlayToggle.setTextSize(12);
         overlayToggle.setTypeface(Typeface.DEFAULT_BOLD);
@@ -1267,7 +1267,13 @@ public class MainActivity extends Activity {
     }
 
     private void updateCategoryNowPlaying() {
-        if (nowPlaying == null || selectedChannel >= 0 && selectedChannel < channels.size()) return;
+        if (nowPlaying == null) return;
+        if (selectedChannel >= 0 && selectedChannel < channels.size()) {
+            Channel current = channels.get(selectedChannel);
+            // Önceki ekrandan kalan kanal seçimi, başka kategoriye girildiğinde
+            // kategoriye ait olmayan EPG/şimdi oynuyor bilgisini ekranda tutmasın.
+            if (selectedHomeCategory.isEmpty() || belongsToCategory(current, selectedHomeCategory)) return;
+        }
         if (!selectedHomeCategory.isEmpty()) {
             nowPlaying.setText("●  " + selectedHomeCategory.toUpperCase(Locale.forLanguageTag("tr-TR"))
                     + "   " + visibleChannelOrder().size() + " kanal · Kanal seçin");
@@ -1527,7 +1533,7 @@ public class MainActivity extends Activity {
             overlayVisible = true;
             overlayPanel.setVisibility(View.VISIBLE);
             channelScroll.setVisibility(View.VISIBLE);
-            overlayToggle.setText("KANALLAR  ·  " + channels.size());
+            overlayToggle.setText("KANALLAR  ·  " + visibleChannelOrder().size());
             overlayToggle.setTextSize(15);
             playlistEntry.setVisibility(View.GONE);
             statusView.setVisibility(View.VISIBLE);
@@ -1582,7 +1588,7 @@ public class MainActivity extends Activity {
             overlayPanel.setBackground(rounded(0xA8111C2B,dp(14)));
             contentLayout.addView(videoFrame,new LinearLayout.LayoutParams(-1,0,1));
             contentLayout.addView(overlayPanel,new LinearLayout.LayoutParams(-1,dp(220)));
-            overlayToggle.setText("▤  KANALLAR  ·  " + channels.size());
+            overlayToggle.setText("▤  KANALLAR  ·  " + visibleChannelOrder().size());
             playlistEntry.setVisibility(View.VISIBLE);
             if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
         } else {
