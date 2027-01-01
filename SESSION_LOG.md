@@ -631,3 +631,11 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Confirmed `youtubeChannelId()` already maps CNN Türk to `UCV6zcRug6Hqp1UX_FdyUeBg` and Sözcü TV to `UCOulx_rep5O4i9y6AyDqVvw`, and uses the same `https://www.youtube.com/embed/live_stream?channel=...&autoplay=1&playsinline=1&controls=1...` pattern used by TLC and DMAX. Thus both now take the common YouTube IFrame route, with no publisher site URL.
 - Web evidence confirms both IDs correspond to the verified official YouTube channels and both channels currently show live content. CNN channel description explicitly identifies its 24/7 live stream. Sözcü official live page embeds a YouTube player, while its official channel lists current live content. Sources: CNN verified channel ref `turn298103youtube24`; Sözcü verified channel ref `turn298103youtube25`; Sözcü official live page `turn298103search0`; CNN channel evidence `turn298103search3`.
 - Source-only change. Await APK build and then on-device user test. YouTube live_stream embed may still be refused by channel/player restrictions; do not claim playback fixed until confirmed. Preserve TLC/DMAX/TVNET/Akit routes.
+
+
+## 2027-01-01 — CNN Türk / Sözcü TV route fix and v1.8.40 build
+- Inspected MainActivity.java: both channels were forced to YouTube and playYouTubeInApp() was converting their channel IDs into generic embed/live_stream?channel= URLs.
+- Fixed with commit 8cc94b277914392134259d11e99c8717bafa5d57: for CNN Türk and Sözcü TV, pass official /live route through unchanged; convert concrete /watch?v= and /live/VIDEO_ID redirects to exact embed video; allow official channel /live landing paths.
+- Static route assertions passed. Android compile and package/version checks passed in run 53084006872 for source code (version 1.8.39/code63).
+- Bumped build to version 1.8.40/code64. Intended final build run 53084360661 (#348) from commit 922551ce3b8f45db32b8927944be61f62b385fc1.
+- Real device playback still requires user confirmation; do not equate APK build success with CNN/Sözcü stream success.
