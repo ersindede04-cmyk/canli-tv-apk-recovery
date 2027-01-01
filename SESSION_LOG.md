@@ -547,3 +547,11 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kategori chip'leri metalik gradient ve focus stroke kullanıyor; ana ekrandaki yinelenen Belgesel kartı kaldırıldı.
 - Commits: `dbc7f83`, `dd06f71`, `8c382f7`, `a0ae127`.
 - Cihaz doğrulaması bekliyor.
+
+
+## 2027-01-01 — Logo kök neden ve audit aracı
+- M3U 100/100 tvg-logo alanı taşısa da, `addUmayPublicChannels()` / `setYouTubeOnlyPrimary()` ile eklenen runtime kanalların bir kısmı `logo=""` ile oluşturuluyordu. Bu, logo alanı tam olmasına rağmen uygulamada fallback harflerinin görünmesinin ikinci nedeni.
+- `channelLogoForName()` ile Ulusal/Haber dinamik kanallarına 15 logo URL eşleştirmesi eklendi. DMAX/TLC henüz map'te değil; tamamlanacak.
+- Commit `99155692f3d9bbdffc1556f896a50800e939d666`.
+- `.github/scripts/audit-logos.mjs` oluşturuldu: runtime M3U + Java dinamik kanal tanımlarını birleştirir, logo eksiklerini bulur, URL'leri GET/Range ile sınar, MIME ve dosya imzası kontrol eder, JSON/CSV/Markdown rapor yazar. Commit `c27acc7f06269cf2c6f0971d2ef5db097f4a494f`.
+- Script henüz workflow'a bağlanmadı/çalıştırılmadı. Önce mevcut Actions run'ları tamamlanmalı.
