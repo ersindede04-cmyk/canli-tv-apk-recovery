@@ -128,6 +128,7 @@ public class MainActivity extends Activity {
     private String channelSearchQuery = "";
     private String selectedHomeCategory = "";
     private boolean homeScreenActive = false;
+    private boolean categoryTransitionInProgress = false;
     private ScrollView channelScroll;
     private LinearLayout categoryStrip;
     private HorizontalScrollView categoryHorizontalScroll;
@@ -3103,22 +3104,41 @@ public class MainActivity extends Activity {
                     v.setScaleX(focused ? 1.025f : 1f); v.setScaleY(focused ? 1.025f : 1f); v.setElevation(dp(focused ? 12 : 4));
                 });
                 card.setOnClickListener(v -> {
-                    // Önce ekranın gerçek yerleşimini kur. adaptResponsiveLayout()
-                    // tam ekran/TV modunda panel görünürlüğünü değiştirebildiğinden,
-                    // kategori filtresi bundan sonra uygulanmalı ve liste son kez
-                    // seçilen kategoriye göre çizilmelidir.
+                    // TV Box'ta ana menü tıklama callback'i içinden video/kanal
+                    // hiyerarşisini anında taşımak bazı Android 9 ROM'larında
+                    // kararsızlık yaratabilir. Önce oynatıcı ekranını bağla, ardından
+                    // bir sonraki UI döngüsünde kategori geçişini tek sefer yap.
+                    if (categoryTransitionInProgress) return;
+                    categoryTransitionInProgress = true;
+                    android.util.Log.i("UmutTV-Category", "homeTapBegin=" + category
+                            + ", tv=" + tvLayoutActive + ", fullscreen=" + fullscreen);
                     setContentView(rootLayout);
                     homeScreenActive = false;
-                    adaptResponsiveLayout();
-                    applyOverlayCategory(category);
-                    if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
-                    if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
-                    overlayVisible = true;
-                    int actualCount = visibleChannelOrder().size();
-                    android.util.Log.i("UmutTV-Category", "homeTap=" + category
-                            + ", cardCount=" + categoryCount + ", renderedCount=" + actualCount);
-                    if (status != null) status.setText(category + " · " + actualCount + " kanal");
-                    updateCategoryNowPlaying();
+                    rootLayout.post(() -> {
+                        try {
+                            if (isFinishing() || isDestroyed()) return;
+                            android.util.Log.i("UmutTV-Category", "layoutBegin=" + category);
+                            adaptResponsiveLayout();
+                            android.util.Log.i("UmutTV-Category", "layoutReady=" + category
+                                    + ", tv=" + tvLayoutActive);
+                            applyOverlayCategory(category);
+                            if (overlayPanel != null) overlayPanel.setVisibility(View.VISIBLE);
+                            if (channelScroll != null) channelScroll.setVisibility(View.VISIBLE);
+                            overlayVisible = true;
+                            int actualCount = visibleChannelOrder().size();
+                            android.util.Log.i("UmutTV-Category", "homeTapDone=" + category
+                                    + ", cardCount=" + categoryCount + ", renderedCount=" + actualCount
+                                    + ", childCount=" + (channelItems == null ? -1 : channelItems.getChildCount()));
+                            if (status != null) status.setText(category + " · " + actualCount + " kanal");
+                            updateCategoryNowPlaying();
+                        } catch (RuntimeException ex) {
+                            android.util.Log.e("UmutTV-Category", "Category transition failed: " + category, ex);
+                            Toast.makeText(MainActivity.this,
+                                    "Kategori açılamadı. Hata kaydı oluşturuldu.", Toast.LENGTH_LONG).show();
+                        } finally {
+                            categoryTransitionInProgress = false;
+                        }
+                    });
                 });
                 LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(0,dp(116),1);
                 cardLp.setMargins(dp(4),0,dp(4),dp(9));
