@@ -1753,8 +1753,9 @@ public class MainActivity extends Activity {
             case "tjktv2": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/tjk-tv-tr.png";
             case "trtdiyanetcocuk": return "https://upload.wikimedia.org/wikipedia/commons/a/af/TRT_Diyanet_%C3%87ocuk_logo.png";
             case "hunattv": return "https://raw.githubusercontent.com/falsisdev/anthology/main/assets/canli/hunattv.png";
-            case "kaytv": return "https://i.imgur.com/MymuDJ1.png";
-            case "sunrtv": return "https://i.imgur.com/64tph9N.png";
+            case "kaytv": return "https://raw.githubusercontent.com/falsisdev/anthology/main/assets/canli/kayserikaytv.png";
+            case "sunrtv": return "https://raw.githubusercontent.com/falsisdev/anthology/main/assets/canli/sunrtv.png";
+            case "tontv": return "https://raw.githubusercontent.com/falsisdev/anthology/main/assets/canli/tontv.png";
             case "minikago": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/minika-go-tr.png";
             case "trtebalise": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/eba-tv-lise-tr.png";
             case "brtv": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/brtv-tr.png";

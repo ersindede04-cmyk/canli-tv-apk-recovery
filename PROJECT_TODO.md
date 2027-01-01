@@ -816,3 +816,8 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [x] TJK TV/TJK TV 2 eşleştirmeleri audit aracının da okuyabileceği ayrı switch case satırlarına ayrıldı.
 - [x] TRT Diyanet Çocuk, Hunat TV, Kay TV ve Sun RTV için bulunan açık logo kaynakları eklendi.
 - [ ] Kalan Deniz Postası TV, ERTV, Ton TV ve TV41 için yanlış marka kullanmamak adına logo kaynağı doğrulanana kadar harfli fallback korunuyor.
+
+
+## 2027-01-01 — Ton TV logo
+- [x] Ton TV için eşleşen açık logo dosyası bulundu ve dinamik logo haritasına eklendi. Kay TV ve Sun RTV de açık kanal-logo deposundaki eşleşen görsellerle güncellendi.
+- [ ] Son audit raporunda ERTV, Deniz Postası TV ve TV41 için doğrulanmış logo adresi bulunamazsa harfli fallback korunacak.
