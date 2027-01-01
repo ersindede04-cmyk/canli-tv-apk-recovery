@@ -428,3 +428,10 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - YouTube WebView ana çerçeve HTTP ve SSL hata callback'leri eklendi. Bu yalnızca teşhis/raporlama iyileştirmesidir; CNN Türk, Sözcü TV, TLC, DMAX, Akit TV ve TVNET'in oynadığı anlamına gelmez.
 - Önce değişiklikleri compile/static kontrol et; aktif stream-audit workflow'u bitmeden yeni APK build başlatma. Sonra HTTP/SSL logları ve altı kanalın embed/live akışlarını ayrı ayrı incele. Harici uygulama/tarayıcı yönlendirmesi kullanma.
 - Fiziksel telefon/tablet/TV Box testi yok; UI çakışmasının çözüldüğü ve YouTube görüntü/sesinin çalıştığı iddia edilmemeli.
+
+
+## 2027-01-01 — Son devam noktası: logo ve kontrol görsel iyileştirmesi
+- Güncel kaynak commit: 79a2cd4 (feature/tivimate-interface-redesign).
+- Tam ekran kontrolü kompakt simgeye dönüştürüldü; çıkış butonunun geniş kırmızı görünümü kaldırıldı. Ana menü/üst çubuk güç simgeleri koyu premium yüzeye alındı.
+- Logo indirme hatalarında üç denemeli retry eklendi. M3U'da 100/100 tvg-logo alanı var; fakat logo URL sağlık/doğruluk denetimi henüz yapılmadı.
+- İlk sonraki adım: commit 79a2cd4 için GitHub Actions APK build sonucunu kontrol et, artifact'i doğrula. Ardından 100 logo URL'si için erişilebilirlik ve görsel eşleşme denetimi tasarla/uygula. Cihaz testi olmadan tamamlandı deme.
