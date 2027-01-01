@@ -18,6 +18,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.LinearGradient;
+import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.os.Handler;
 import android.graphics.drawable.GradientDrawable;
@@ -315,7 +316,7 @@ public class MainActivity extends Activity {
         title.setLetterSpacing(0.08f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         TextView tagline = new TextView(this);
-        tagline.setText("TELEVİZYON KEYFİ, TEK DOKUNUŞTA");
+        tagline.setText("TÜRKİYE’NİN DİJİTAL EKRANI");
         tagline.setTextColor(0xFF8FA7BE);
         tagline.setTextSize(8);
         tagline.setLetterSpacing(0.12f);
@@ -892,10 +893,10 @@ public class MainActivity extends Activity {
             p.setStyle(Paint.Style.FILL); p.setColor(0xFFEAF7FF); c.drawCircle(cx-w*.20f,top-tvH*.34f,w*.018f,p); c.drawCircle(cx+w*.20f,top-tvH*.34f,w*.018f,p);
             RectF tv=new RectF(left,top,left+tvW,top+tvH);
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(left,top,left+tvW,top+tvH,0xFFF5F7FA,0xFF697583,0xFFE3E8ED,Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(left,top,left+tvW,top+tvH,new int[]{0xFFF5F7FA,0xFF697583,0xFFE3E8ED},null,Shader.TileMode.CLAMP));
             c.drawRoundRect(tv,tvH*.20f,tvH*.20f,p); p.setShader(null);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(5,w*.014f));
-            p.setShader(new LinearGradient(left,top,left+tvW,top+tvH,0xFFFFFFFF,0xFF65717E,0xFFFFFFFF,Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(left,top,left+tvW,top+tvH,new int[]{0xFFFFFFFF,0xFF65717E,0xFFFFFFFF},null,Shader.TileMode.CLAMP));
             c.drawRoundRect(tv,tvH*.20f,tvH*.20f,p); p.setShader(null);
             RectF screen=new RectF(left+tvW*.075f,top+tvH*.12f,left+tvW*.925f,top+tvH*.88f);
             p.setStyle(Paint.Style.FILL); p.setShader(new LinearGradient(screen.left,screen.top,screen.right,screen.bottom,0xFF0065D8,0xFF061B4B,Shader.TileMode.CLAMP)); c.drawRoundRect(screen,tvH*.13f,tvH*.13f,p); p.setShader(null);
@@ -914,15 +915,15 @@ public class MainActivity extends Activity {
             float brandLeft = cx - p.measureText(brandText) / 2f;
             // Krom metalik yazı: gölge, parlak kenar ve gümüş geçiş.
             p.setShadowLayer(w*.018f,0,w*.006f,0xAA000000);
-            p.setShader(new LinearGradient(0,textY-w*.09f,0,textY+w*.02f,0xFFFFFFFF,0xFF8D9AA8,0xFFE9EEF3,0xFF596675,Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(0,textY-w*.09f,0,textY+w*.02f,new int[]{0xFFFFFFFF,0xFF8D9AA8,0xFFE9EEF3,0xFF596675},null,Shader.TileMode.CLAMP));
             c.drawText("UMUT",brandLeft,textY,p); p.setShader(null);
-            p.setShader(new LinearGradient(0,textY-w*.09f,0,textY+w*.02f,0xFFFFFFFF,0xFF4DEBEE,0xFF9AAEBB,Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(0,textY-w*.09f,0,textY+w*.02f,new int[]{0xFFFFFFFF,0xFF4DEBEE,0xFF9AAEBB},null,Shader.TileMode.CLAMP));
             c.drawText("TV",brandLeft+p.measureText("UMUT "),textY,p); p.setShader(null);
             p.clearShadowLayer();
             p.setTextAlign(Paint.Align.CENTER);
             p.setTextSize(w*.025f); p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));
-            p.setColor(0xFFB8C5D1); c.drawText("TELEVİZYON KEYFİ, TEK DOKUNUŞTA",cx,textY+h*.035f,p);
-            p.setStrokeWidth(w*.004f); p.setShader(new LinearGradient(w*.20f,0,w*.80f,0,0x0038E5F0,0xFF49E8F0,0x0038E5F0,Shader.TileMode.CLAMP));
+            p.setColor(0xFFB8C5D1); c.drawText("TÜRKİYE’NİN DİJİTAL EKRANI",cx,textY+h*.035f,p);
+            p.setStrokeWidth(w*.004f); p.setShader(new LinearGradient(w*.20f,0,w*.80f,0,new int[]{0x0038E5F0,0xFF49E8F0,0x0038E5F0},null,Shader.TileMode.CLAMP));
             c.drawLine(w*.20f,textY+h*.055f,w*.80f,textY+h*.055f,p); p.setShader(null);
             // Alt kenar ışık şeridi
             Path lower=new Path(); lower.moveTo(0,h*.94f); lower.cubicTo(w*.32f,h*.88f,w*.65f,h*.98f,w,h*.90f); lower.lineTo(w,h); lower.lineTo(0,h); lower.close();
