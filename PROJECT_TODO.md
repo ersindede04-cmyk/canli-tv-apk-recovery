@@ -923,3 +923,11 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - APK artifact ID: 18379393245; extracted APK size 4,928,947 bytes; SHA-256 ec7b4e6b9f9bb02849b134390d3e069527553459955087645673fa3f41244e75.
 - Static route assertions and build checks passed. Logo asset audit passed. Stream HLS audit run 53084006866 was still running when recorded.
 - Remaining acceptance test: install v1.8.40 and confirm live audio/video for CNN Türk and Sözcü TV on the user's phone; then separately check tablet/Android TV Box behavior if needed. Build success alone is not proof of playback.
+
+
+## 2027-01-01 — YouTube channel drawer accessibility + idle auto-hide
+- User feedback: CNN Türk and Sözcü TV now open in-app, but the left channel menu becomes unavailable while YouTube is active. User clarified the desired behavior: menu should appear when requested, then hide itself again after a short period.
+- Source change commit e252ffcae204f105e124a394bb481e6c66bf7969 keeps the left channel-drawer handle visible over the embedded YouTube player; other app chrome remains hidden. Opening the drawer exposes the channel list; after 8 seconds without interaction it closes automatically. Touch/scroll and D-pad focus activity reset the idle timer. Selecting a channel closes the drawer and switches playback.
+- Follow-up source commit 939560bf8cef45d548ea7d40ef10cd820d5ac256 resets the idle timer during D-pad navigation.
+- Version target bumped to 1.8.41 / versionCode 65. Build workflow now asserts and names that version. Verify the build and package before sharing.
+- No physical phone/tablet/TV Box test has yet been performed. Specifically test opening the left handle during CNN/Sözcü playback, selecting another channel, and confirming the drawer hides after idle timeout.
