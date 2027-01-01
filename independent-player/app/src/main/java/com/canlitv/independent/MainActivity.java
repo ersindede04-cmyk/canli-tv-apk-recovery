@@ -1246,6 +1246,10 @@ public class MainActivity extends Activity {
         int currentIndex = currentRow != null && currentRow.getTag() instanceof Integer
                 ? (Integer) currentRow.getTag() : selectedChannel;
         int position = visible.indexOf(currentIndex);
+        if (direction < 0 && position == 0 && categoryAccordionHeader != null) {
+            categoryAccordionHeader.requestFocus();
+            return;
+        }
         int nextPosition = position < 0 ? (direction > 0 ? 0 : visible.size() - 1)
                 : Math.max(0, Math.min(visible.size() - 1, position + direction));
         View target = findChannelRow(visible.get(nextPosition));
