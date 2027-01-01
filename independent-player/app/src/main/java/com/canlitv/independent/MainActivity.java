@@ -3249,6 +3249,7 @@ public class MainActivity extends Activity {
             tile.setFocusableInTouchMode(false);
             tile.setContentDescription(channel.name + " kanalını oynat");
             tile.setOnFocusChangeListener((view, hasFocus) -> {
+                if (hasFocus && youtubePlaybackActive && overlayVisible) scheduleChannelOverlayAutoHide();
                 GradientDrawable focusedBg = new GradientDrawable();
                 focusedBg.setColor(hasFocus ? 0xFF176B78 : (index == selectedChannel ? 0xEE087F8C : 0xCC26384D));
                 focusedBg.setCornerRadius(dp(13));
