@@ -879,6 +879,11 @@ public class MainActivity extends Activity {
             if (selectedChannel >= 0 && selectedChannel < channels.size()) showEpgDialog(channels.get(selectedChannel));
             else Toast.makeText(this, "Önce bir kanal seçin.", Toast.LENGTH_SHORT).show();
         });
+        // Video alanı tablet/TV'de ekranın tamamını kaplamayabilir. Kontrolleri
+        // cihaz ekranı yerine gerçek videoFrame genişliğine göre yeniden yerleştir.
+        videoFrame.addOnLayoutChangeListener((view, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) -> positionPlayerOverlayControls());
+        videoFrame.post(this::positionPlayerOverlayControls);
 
         qualityButton.setOnClickListener(v -> { showPlayerOverlays(); showQualityDialog(); });
         // Kanal menüsü artık video yüzeyindeki uzun basma hareketini ele geçirmez.
@@ -1391,6 +1396,28 @@ public class MainActivity extends Activity {
                 edge.setMargins(0,0,dp(8),0);
                 channelEdgeToggle.setLayoutParams(edge);
             }
+        }
+    }
+
+    private void positionPlayerOverlayControls() {
+        if (videoFrame == null || screenModeButton == null || epgButton == null || qualityButton == null) return;
+        int frameWidth = videoFrame.getWidth();
+        if (frameWidth <= 0) return;
+
+        int screenWidth = Math.max(screenModeButton.getMeasuredWidth(), dp(92));
+        int guideWidth = Math.max(epgButton.getMeasuredWidth(), dp(92));
+        int qualityWidth = Math.max(qualityButton.getMeasuredWidth(), dp(118));
+        int firstRowGuideLeft = screenModeButton.getLeft() + screenWidth + dp(8);
+        int rightReserved = qualityWidth + dp(20);
+        boolean fitsFirstRow = firstRowGuideLeft + guideWidth + rightReserved <= frameWidth;
+
+        FrameLayout.LayoutParams guideLp = (FrameLayout.LayoutParams) epgButton.getLayoutParams();
+        int guideLeft = fitsFirstRow ? firstRowGuideLeft : dp(8);
+        int guideTop = fitsFirstRow ? dp(8) : dp(52);
+        if (guideLp.leftMargin != guideLeft || guideLp.topMargin != guideTop) {
+            guideLp.gravity = Gravity.TOP | Gravity.LEFT;
+            guideLp.setMargins(guideLeft, guideTop, 0, 0);
+            epgButton.setLayoutParams(guideLp);
         }
     }
 
@@ -2938,11 +2965,15 @@ public class MainActivity extends Activity {
         name.setMaxLines(1);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         name.setPadding(dp(13),0,0,0);
+        int frameWidth = videoFrame.getWidth() > 0 ? videoFrame.getWidth() : dp(360);
+        name.setMaxWidth(Math.max(dp(90), frameWidth - dp(150)));
         card.addView(name,new LinearLayout.LayoutParams(-2,dp(42)));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2,dp(62),Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
-        // Alt sağdaki tam ekran kontrolüyle çakışmaması için kanal bandını
-        // kontrol satırının bir üstünde tut.
-        lp.setMargins(dp(16),0,dp(72),dp(66));
+        // OSD genişliği video alanına göre sınırlanır; alt kontrol görünüyorsa
+        // onun üstünde kalır, küçük ekranlarda da sağ kenardan taşmaz.
+        int controlsClearance = fullscreenButton != null && fullscreenButton.getVisibility() == View.VISIBLE
+                ? Math.max(dp(54), fullscreenButton.getHeight() + dp(18)) : dp(16);
+        lp.setMargins(dp(16),0,dp(16),controlsClearance);
         videoFrame.addView(card,lp);
         channelLogoOverlay=card;
         card.setAlpha(0f);
@@ -3439,6 +3470,22 @@ public class MainActivity extends Activity {
                 @Override public void onPageFinished(WebView view, String url) {
                     super.onPageFinished(view, url);
                     android.util.Log.i("CanliTV", "YouTube page loaded: " + url);
+                }
+                @Override public void onReceivedHttpError(WebView view, android.webkit.WebResourceRequest request,
+                        android.webkit.WebResourceResponse response) {
+                    super.onReceivedHttpError(view, request, response);
+                    if (request.isForMainFrame()) {
+                        android.util.Log.e("CanliTV", "YouTube main-frame HTTP error: "
+                                + response.getStatusCode() + " " + request.getUrl());
+                        status.setText("YouTube sayfası HTTP " + response.getStatusCode()
+                                + " hatası verdi.");
+                    }
+                }
+                @Override public void onReceivedSslError(WebView view,
+                        android.webkit.SslErrorHandler handler, android.net.http.SslError error) {
+                    handler.cancel();
+                    android.util.Log.e("CanliTV", "YouTube SSL error: " + error);
+                    status.setText("YouTube güvenli bağlantısı doğrulanamadı.");
                 }
                 @Override public void onReceivedError(WebView view, android.webkit.WebResourceRequest request,
                         android.webkit.WebResourceError error) {
