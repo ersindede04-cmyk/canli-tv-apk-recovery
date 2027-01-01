@@ -3563,10 +3563,19 @@ public class MainActivity extends Activity {
         // YouTube araç çubukları videonun üstünde kalmasın; ancak kanal çekmecesi
         // tutamacı daima erişilebilir olsun. Çekmece yalnızca açıldığında görünür.
         // Görüntü ölçeklendirme seçeneği YouTube tabanlı altı kanalda da erişilebilir kalsın.
+        // YouTube'un kendi araç çubuklarını gizle; fakat uygulamanın kanal çekmecesi
+        // açıkken kategori akordiyonu kullanılabilir kalmalı. Önceki sürüm bu iki
+        // görünümü koşulsuz GONE yaptığı için YouTube tam ekranında kategori seçilemiyordu.
         View[] chrome = { qualityButton, epgButton,
-                categoryHorizontalScroll, categoryAccordionHeader,
                 statusView, nowPlayingView, titleView, playlistEntry };
         for (View item : chrome) if (item != null) item.setVisibility(View.GONE);
+        if (categoryAccordionHeader != null) {
+            categoryAccordionHeader.setVisibility(overlayVisible ? View.VISIBLE : View.GONE);
+        }
+        if (categoryHorizontalScroll != null) {
+            categoryHorizontalScroll.setVisibility(
+                    overlayVisible && categoryAccordionExpanded ? View.VISIBLE : View.GONE);
+        }
         if (channelEdgeToggle != null) {
             channelEdgeToggle.setVisibility(View.VISIBLE);
             channelEdgeToggle.setText(overlayVisible ? "‹" : "▤");
