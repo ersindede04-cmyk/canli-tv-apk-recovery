@@ -409,3 +409,5 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Dar ekranlarda EKRAN/REHBER kontrolleri iki satıra ayrıldı; kanal değişim OSD'si alt sağ tam ekran düğmesinden uzaklaştırıldı.
 - Son kaynak commit: `4a115cb7d2279e1e0f6e6bf11da88f925359a4f0`. M3U commits: `a9f55b95fc1b06036f5418deecc8954c8d013c02`, `23a07c1f4180572d01420486157ff3eb2c2b64da`.
 - Açık: 100 URL'nin cihazda gerçek yüklenmesi/görsel doğrulaması; gerçek logo lisans/marka koşulları; responsive UI phone/tablet/TV Box test; APK build.
+
+- Son ek düzeltme: aynı URL için tek logo indirme isteğinin sonucunu kanal satırı ve kanal değişim OSD'sindeki tüm bekleyen görünümlere dağıtan waiter listesi eklendi. Commit `af7acd86c8e931dbfc1df6d78b00950e94bd0114`.
