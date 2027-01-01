@@ -766,3 +766,13 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [x] Şerit ve kategori odakları krom-metal görünüme geçirildi; yinelenen Belgesel ana ekran kartı kaldırıldı.
 - Kaynak commitler: `dbc7f83`, `dd06f71`, `8c382f7`, `a0ae127`.
 - [ ] Fiziksel tablet ve Android TV Box üzerinde kategori şeridinin D-pad, dokunmatik kaydırma, OK, Back ve tam ekran geçiş testleri.
+
+
+## 2027-01-01 — Logo incelemesi ve dinamik kanal eşleştirmeleri
+- [x] Kök nedenlerden biri bulundu: M3U dışından çalışma anında eklenen kanallar `new Channel(..., "")` ile boş logo alıyordu; 100/100 M3U logo alanı bulunması runtime'da tüm kanalların logolu olduğu anlamına gelmiyordu.
+- [x] `channelLogoForName()` eşleştirme haritası eklendi; Ulusal/Haber listesinde dinamik eklenen TRT 1/2, NOW, Kanal 7, TV8/8.5, Teve2, A2, Show Türk, CNN Türk, Sözcü TV, TVNET, Akit TV, Haber61 TV ve Olay Türk TV için logo adresi atanıyor.
+- Kaynak commit: `99155692f3d9bbdffc1556f896a50800e939d666`.
+- [x] `.github/scripts/audit-logos.mjs` oluşturuldu; M3U + Java dinamik kanal kataloğunu birleştirip logo eksiklerini ve URL HTTP/MIME/görsel baytlarını raporlayacak.
+- Audit script commit: `c27acc7f06269cf2c6f0971d2ef5db097f4a494f`.
+- [ ] DMAX/TLC logo eşleştirmelerini de ekle; ardından audit scriptini `stream-audit.yml` içine bağla ve mevcut audit run'ları bitince bir kez çalıştır.
+- [ ] URL erişimi ve kanal/logo görsel eşleşmesi doğrulanmalı. HTTP 200 tek başına doğru logo demek değildir.
