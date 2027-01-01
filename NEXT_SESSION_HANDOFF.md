@@ -575,3 +575,10 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Static route checks passed; logo audit passed; HLS stream audit was still running.
 - User-facing APK is at /mnt/data/umut_tv_v1_8_40_cnn_sozcu_fix/app-debug.apk in the current session. Never reuse this path in a different session unless re-verified.
 - Next required step is user's on-device playback confirmation for CNN Türk and Sözcü TV. Build success does not establish that the live stream is playable.
+
+
+## Current task — YouTube drawer auto-hide
+- Latest source change keeps the channel handle visible in YouTube mode; menu opens on tap and auto-hides after 8 seconds idle. Touch/scroll and D-pad focus reset the timer.
+- Selecting a channel closes the drawer and switches channel.
+- Source commits: e252ffcae204f105e124a394bb481e6c66bf7969, 939560bf8cef45d548ea7d40ef10cd820d5ac256.
+- Build target: 1.8.41 / versionCode 65. Wait for successful CI, verify package/version and artifact before sharing. User must test on device.
