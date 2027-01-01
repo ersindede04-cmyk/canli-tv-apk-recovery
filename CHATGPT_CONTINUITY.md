@@ -1,5 +1,14 @@
 # CHATGPT_CONTINUITY.md — CANLI TV proje hafızası
 
+## 2027-01-01 — YouTube'dan normal kanala dönüşte kategori kontrollerini geri yükleme (v1.8.46 / code70)
+
+- İkinci hata: YouTube oynatımı durdurulup normal HLS/Media3 kanala geçildiğinde YouTube için gizlenen kategori başlığı/şeridi geri görünmüyordu.
+- `stopYouTubeWebView()` içinde `youtubePlaybackActive=false` sonrasında kategori başlığı görünür yapılıyor ve `updateCategoryAccordionVisibility()` çağrılıyor. Bu geri yükleme WebView null olsa bile çalışır.
+- Önceki YouTube tam ekran kategori menüsü düzeltmesiyle birlikte sürüm 1.8.46 / versionCode 70 olarak derlenecek. Altı YouTube yayın URL'si ve normal HLS yayın mantığı değiştirilmedi.
+- Java düzeltme commit'i: `0691778a1643dde5b18a5157c21595a3e82df9a3`; Gradle: `5992e7bc07ef9c1d3debf2ce2eacaa8f41263bf4`; workflow: `5062303a3508be1f8dd767e05338c12cba1b338c`.
+- Build ve gerçek cihaz testi bekliyor. Test: YouTube tam ekranda kategoriyi aç, Haber/Belgesel'den kategori değiştir, normal HLS kanala geç, kategori başlığının geri geldiğini doğrula; aynı akışı YouTube'dan başka bir YouTube kanalına ve normal kanaldan YouTube'a da dene.
+
+
 ## 2027-01-01 — YouTube tam ekran kategori menüsü son rötuşu (v1.8.45 / code69)
 
 - YouTube tabanlı altı kanalda (CNN Türk, Sözcü TV, TLC, DMAX, Akit TV, TVNET) tam ekran sol kanal çekmecesi açıkken kategori başlığı artık gizlenmeyecek.
