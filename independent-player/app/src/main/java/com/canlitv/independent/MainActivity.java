@@ -4039,6 +4039,14 @@ public class MainActivity extends Activity {
         exitYouTubeCustomFullscreen();
         cancelChannelOverlayAutoHide();
         youtubePlaybackActive = false;
+
+        // YouTube modunda gizlenen uygulama kategori kontrollerini normal oynatıcıya
+        // dönerken açıkça geri yükle. Bu işlem WebView zaten kapanmış olsa da yapılmalı.
+        if (categoryAccordionHeader != null) {
+            categoryAccordionHeader.setVisibility(View.VISIBLE);
+        }
+        updateCategoryAccordionVisibility();
+
         if (youtubeWebView == null) return;
         try {
             youtubeWebView.stopLoading();
