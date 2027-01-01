@@ -572,3 +572,7 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Added hideYouTubeAppChrome() and reapply it after YouTube page load/layout changes, so app-native EKRAN/channel/quality/category controls cannot remain over the embedded video. The temporary fullscreen exit control remains available only during its short timeout.
 - YouTube fullscreen requests sensor landscape; video keeps aspect ratio to avoid distortion/cropping.
 - Bumped app to 1.8.39 / code 63 for the final release candidate.
+
+
+## 2027-01-01 — Ek dinamik logolar
+- tv-logo/tv-logos Türkiye kataloğunda karşılığı bulunan 15 dinamik kanal daha logo eşleştirmesi aldı. ERTV, Deniz Postası, Hunat, Kay, Sun RTV, Ton TV, TV41 ve TRT Diyanet Çocuk gibi katalogda net eşleşmesi bulunmayanlar yanlış logo atanmaması için fallback'te bırakıldı.

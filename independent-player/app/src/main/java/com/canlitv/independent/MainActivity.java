@@ -1747,6 +1747,21 @@ public class MainActivity extends Activity {
     private String channelLogoForName(String channelName) {
         String key = normalizeChannelName(channelName);
         switch (key) {
+            case "trtspor": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/trt-spor-tr.png";
+            case "trtsporyildiz": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/trt-spor-yildiz-tr.png";
+            case "tjktv": case "tjktv2": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/tjk-tv-tr.png";
+            case "minikago": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/minika-go-tr.png";
+            case "trtebalise": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/eba-tv-lise-tr.png";
+            case "brtv": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/brtv-tr.png";
+            case "kanal15": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/kanal-15-tr.png";
+            case "kanal26": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/kanal-26-tr.png";
+            case "kanal58": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/kanal-58-tr.png";
+            case "kanalfirat": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/kanal-firat-tr.png";
+            case "kanalv": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/kanal-v-tr.png";
+            case "kentturk": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/kent-turk-tr.png";
+            case "mavikaradeniztv": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/mavi-karadeniz-tr.png";
+            case "mercantv": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/mercan-tv-tr.png";
+            case "trtarabi": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/trt-arabi-tr.png";
             case "dmax": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/dmax-tr.png";
             case "tlc": return "https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/turkey/tlc-tr.png";
             case "trt1": return "https://assets.tvcdn.net/1045ea2f-2453-451d-a55f-ba17539641dd.png";

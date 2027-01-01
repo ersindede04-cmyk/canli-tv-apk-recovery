@@ -502,3 +502,6 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - YouTube fullscreen now switches to sensor landscape, and a centralized native-chrome hide is re-applied after the YouTube WebView finishes navigation to prevent UMUT TV side controls overlaying the picture.
 - Splash layout uses responsive short-edge sizing; DMAX/TLC dynamic logos added; automated logo audit attached to stream audit.
 - Final build is required for this exact source state. Physical phone/tablet/TV Box testing remains unverified.
+
+
+- Additional dynamic logo mappings added for TRT Spor, TRT Spor Yıldız, TJK TV/2, Minika GO, TRT EBA Lise, BRTV, Kanal 15/26/58/Fırat/V, Kent Türk, Mavi Karadeniz, Mercan TV and TRT Arabi. Remaining local channels without a verified catalog match remain on initials fallback rather than receiving a wrong logo.
