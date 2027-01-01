@@ -454,3 +454,13 @@ Aşağıdaki sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogdaki 
 - CNBC-e, Bloomberg HT, Ekotürk, Finans Türk TV ve A Para mevcut Haber kategorilerinden çıkarılmadan Ekonomi kategorisinde de listelenecek şekilde çoklu kategori eşlemesi eklendi.
 - Ana ekrana dinamik sürüm numarası gösteren Hakkında alanı ve Umut TV Tüm Hakları Saklıdır © 2027 telif satırı eklendi.
 - app/build.gradle versionName 1.8.37 olarak düzeltildi; versionCode 61 korundu. APK derlemesi ve cihaz doğrulaması henüz yapılmadı.
+
+
+## 2027-01-01 — Marka sloganı, ikon tasarımı ve YouTube uygulama içi akış
+- Açılış ekranı sloganı kullanıcı kararıyla **“TÜRKİYE’NİN DİJİTAL EKRANI”** olarak güncellendi. Marka yazısı ve alt slogan mevcut açılış çiziminde birlikte gösteriliyor.
+- Ana kategori kartlarının ikon plakaları metalik mavi/camgöbeği tonlarında, kenarlıklı ve yuvarlatılmış biçimde yenilendi. Hızlı kategori şeridindeki simgeli düğmelerin renk, kenarlık, odak ve derinlik görünümü modernleştirildi. Kategori yerleşimi ve gezinme yapısı korunmuştur.
+- Launcher ikonunun eski renkli retro görünümü siyah zemin, krom TV kasası, mavi ekran, beyaz oynat simgesi ve camgöbeği yörünge çizgisiyle yenilendi.
+- YouTube için HLS alternatifleri bulunamadığında açılan onay penceresindeki harici ACTION_VIEW yönlendirmesi kaldırıldı; artık mevcut uygulama içi WebView oynatım yolunu çağırıyor. WebView kullanıcı aracısı taklidi kaldırıldı; gömülü oynatıcı adresi standart youtube.com/embed biçimine alındı.
+- ÖNEMLİ: YouTube siyah ekran/ses var sorunu çözülmüş kabul edilmedi. Altı kanal için gerçek cihaz testi ve resmi embed uygunluğu hâlâ gerekli. YouTube reklamları üzerinde engelleme garantisi yoktur.
+- Kod commitleri: 930d051 (kategori ikonları ve uygulama içi fallback), 167abb7 (launcher ikon). Açılış sloganı ve Java derleme düzeltmeleri commit 152d0c8'de.
+- APK run #297 (53064092099) önceki kaynak commit'i için son kontrolde in_progress idi. Yeni ikon commitleri sonrası oluşan workflow sonuçları ayrıca kontrol edilmeli; henüz güncel APK teslimatı veya cihaz doğrulaması yok.
