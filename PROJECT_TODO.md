@@ -730,3 +730,12 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Kaynak kodundaki Java normalizasyon/alias kuralları uygulanarak yapılan statik birleşik katalog testi: Ulusal 18/18 bulundu; Haber 27/27 bulundu; eksik kanal 0.
 - Bu test kaynak tanımlarını simüle eder; gerçek ağ URL'sinin erişilebilirliğini veya yayın oynatımını kanıtlamaz.
 - Ulusal/Haber kategori üyeliği düzeltmesi commit `31a166bb367829bf9b0742afe389112bde69c520` ile eklendi. Sonraki doğrulama: derleme, runtime `UmutTV-OrderAudit` logu ve kategori/favori/arama/gizleme regresyonu.
+
+
+## 2027-01-01 — Premium krom-metal arayüz fazı 1
+- [x] Ortak metalik yüzey yardımcı fonksiyonu eklendi: gümüş/çelik ton geçişi, koyu lacivert alt yüzey, ince metal kenar ve odakta turkuaz ışık vurgusu.
+- [x] Oynatıcı üst çubuğu, liste giriş paneli, kategori başlığı, kanal paneli başlığı ve hızlı kontrol düğmeleri ortak yüzey diline geçirildi.
+- [x] Ana ekran marka paneli, kategori kartları, kategori simge plakaları, odak durumu, yenile ve kanal yönetimi düğmeleri güncellendi.
+- Kaynak commit: `71420797e892c36a830158845baa7c119096d7ab`.
+- [ ] Ana ekran/oynatıcı gerçek ekran görüntüsü karşılaştırması, küçük ekran taşma testi ve tablet/TV Box odak görünümü.
+- [ ] Kanal satırları, seçili kanal çerçevesi, oynatıcı alt kontrolleri ve tam ekran OSD'yi aynı krom-metal tasarım sistemine dahil et. Mevcut faz yalnız ilk tutarlı yüzey grubudur; premium arayüz tamamlanmadı.
