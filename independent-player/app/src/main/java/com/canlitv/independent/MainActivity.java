@@ -110,8 +110,12 @@ public class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService channelLogoExecutor = Executors.newFixedThreadPool(3);
     private final Map<String, Bitmap> channelLogoCache = Collections.synchronizedMap(new HashMap<>());
-    private final Set<String> channelLogoLoading = Collections.synchronizedSet(new HashSet<>());
     private final Set<String> channelLogoFailures = Collections.synchronizedSet(new HashSet<>());
+    private final Map<String, ArrayList<LogoTarget>> channelLogoWaiters = Collections.synchronizedMap(new HashMap<>());
+    private static final class LogoTarget {
+        final ImageView image; final TextView fallback;
+        LogoTarget(ImageView image, TextView fallback) { this.image=image; this.fallback=fallback; }
+    }
     private final Handler channelLogoHandler = new Handler();
     private View channelLogoOverlay;
     private Runnable hideChannelLogoOverlay;
@@ -2700,7 +2704,17 @@ public class MainActivity extends Activity {
             return;
         }
         target.setVisibility(View.GONE);
-        if (channelLogoFailures.contains(logoUrl) || !channelLogoLoading.add(logoUrl)) return;
+        if (channelLogoFailures.contains(logoUrl)) return;
+        synchronized (channelLogoWaiters) {
+            ArrayList<LogoTarget> waiting = channelLogoWaiters.get(logoUrl);
+            if (waiting != null) {
+                waiting.add(new LogoTarget(target,fallback));
+                return;
+            }
+            waiting = new ArrayList<>();
+            waiting.add(new LogoTarget(target,fallback));
+            channelLogoWaiters.put(logoUrl,waiting);
+        }
         channelLogoExecutor.execute(() -> {
             Bitmap decoded = null;
             HttpURLConnection connection = null;
@@ -2737,20 +2751,25 @@ public class MainActivity extends Activity {
             } finally {
                 if (connection != null) connection.disconnect();
             }
-            channelLogoLoading.remove(logoUrl);
-            if (decoded != null) {
-                channelLogoCache.put(logoUrl, decoded);
-                Bitmap result = decoded;
-                runOnUiThread(() -> {
-                    if (logoUrl.equals(target.getTag())) {
-                        target.setImageBitmap(result);
-                        target.setVisibility(View.VISIBLE);
-                        fallback.setVisibility(View.GONE);
+            ArrayList<LogoTarget> waiting;
+            synchronized (channelLogoWaiters) { waiting = channelLogoWaiters.remove(logoUrl); }
+            if (decoded != null) channelLogoCache.put(logoUrl, decoded);
+            else channelLogoFailures.add(logoUrl);
+            Bitmap result = decoded;
+            if (waiting != null) runOnUiThread(() -> {
+                for (LogoTarget item : waiting) {
+                    if (logoUrl.equals(item.image.getTag())) {
+                        if (result != null) {
+                            item.image.setImageBitmap(result);
+                            item.image.setVisibility(View.VISIBLE);
+                            item.fallback.setVisibility(View.GONE);
+                        } else {
+                            item.image.setVisibility(View.GONE);
+                            item.fallback.setVisibility(View.VISIBLE);
+                        }
                     }
-                });
-            } else {
-                channelLogoFailures.add(logoUrl);
-            }
+                }
+            });
         });
     }
 
