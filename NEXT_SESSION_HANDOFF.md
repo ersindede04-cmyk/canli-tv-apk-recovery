@@ -479,3 +479,10 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Fullscreen mode reparents `categoryHorizontalScroll` from the channel drawer to the top of `videoFrame`; exiting fullscreen returns it to the drawer. Touch horizontal scroll and TV D-pad/OK use the same strip. YouTube playback hides the app strip. The guide control is offset to avoid overlap.
 - Commits: `dbc7f83`, `dd06f71`, `8c382f7`, `a0ae127`.
 - Physical tablet/Android TV Box tests remain mandatory (D-pad, touch swipe, OK, Back, orientation and fullscreen transitions).
+
+
+## 2027-01-01 — Logo mapping and audit progress
+- Runtime logo gap found: dynamically added channels were created with empty `logo` even though the bundled M3U has tvg-logo on all 100 entries.
+- `channelLogoForName()` now maps 15 dynamic National/News channel logos (TRT1/2, NOW, Kanal7, TV8/8.5, Teve2, A2, Show Türk, CNN Türk, Sözcü TV, TVNET, Akit TV, Haber61, Olay Türk). Source commit `9915569`.
+- New `.github/scripts/audit-logos.mjs` combines M3U and Java runtime additions, finds missing logos and validates URL status/MIME/image bytes. Commit `c27acc7`. Not yet wired into workflow or run.
+- DMAX/TLC map entries still to add. Wait for existing Actions builds/audits to finish before another MainActivity commit; multiple builds were triggered by source commits and no more should be launched intentionally.
