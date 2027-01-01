@@ -45,6 +45,19 @@
 - [ ] Alternatif kaynağa geçişte önceki ExoPlayer/MediaCodec oturumunun tamamen durdurulup temizlendiğini doğrula.
 - [ ] ATV testleri tamamlanmadan herhangi bir kaynağı kesin olarak "çalışıyor" veya "sunucu arızalı" diye işaretleme.
 
+
+## 5. Kategoriler arası donma ve beklenmedik kapanma
+
+- [ ] Belgesel → Haber gibi farklı kategoriler arası geçişi X96 Max Plus / Android 9 üzerinde tekrar üret ve ayrı bir test senaryosu olarak kaydet.
+- [ ] Mevcut `applyOverlayCategory()` çağrısının `renderChannels()` üzerinden tüm satırları ana UI thread üzerinde eşzamanlı oluşturduğunu dikkate al; ilk 15 satırla başla ve sonraki grupları gerektiğinde ekle.
+- [ ] Kategori değişiminde önceki kategoriye ait gecikmeli logo zamanlayıcısını iptal et; eski kategoriye ait bekleyen logo hedeflerinin yeni satırlarla karışmasını engelle.
+- [ ] Listeyi değiştirirken ScrollView konumunu, D-pad odak referanslarını ve bekleyen kanal geçişlerini güvenli biçimde sıfırla/yeniden kur.
+- [ ] Kategori değişiminde oynatılan yayını gereksiz yere yeniden başlatma; yalnızca kullanıcı kanal seçtiğinde player oturumunu değiştir.
+- [ ] Kategori başına satır oluşturma süresini, UI thread gecikmesini, heap kullanımını ve logo kuyruğu büyüklüğünü logla.
+- [ ] Java çökme raporuna ek olarak düşük bellek nedeniyle süreç öldürülmesi (native/OOM/system kill) ihtimalini logcat ve sistem bellek kayıtlarıyla ayırt et.
+- [ ] Hızlı kategori geçişleri (Belgesel → Haber → Ulusal → Müzik → Çizgi Film) ve uzun listelerde D-pad/air-mouse testlerini yap.
+- [ ] 1.8.68 APK'sını oluşturmadan önce derleme ve sürüm doğrulamasını tamamla; fiziksel cihaz testi yapılmadan stabilite garantisi verme.
+
 ## Uygulama notları
 
 - Kullanıcıya gösterilen kategori yapısı değiştirilmeyecek; amaç yalnızca mevcut kanalların logo kalitesini ve kapsamasını iyileştirmektir.
