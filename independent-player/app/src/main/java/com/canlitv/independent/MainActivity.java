@@ -486,10 +486,7 @@ public class MainActivity extends Activity {
         qualityButton.setTypeface(Typeface.DEFAULT_BOLD);
         qualityButton.setGravity(Gravity.CENTER);
         qualityButton.setPadding(dp(12),dp(7),dp(12),dp(7));
-        GradientDrawable qualityBg = new GradientDrawable();
-        qualityBg.setColor(0xB8087F8C);
-        qualityBg.setCornerRadius(dp(10));
-        qualityBg.setStroke(dp(1),0xFF45D6D0);
+        GradientDrawable qualityBg = metallicSurface(10, false);
         qualityButton.setBackground(qualityBg);
         FrameLayout.LayoutParams qualityLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.TOP | Gravity.RIGHT);
         qualityLp.setMargins(0,dp(8),dp(8),0);
@@ -505,10 +502,7 @@ public class MainActivity extends Activity {
         fullscreenButton.setGravity(Gravity.CENTER);
         fullscreenButton.setContentDescription("Tam ekranı aç");
         fullscreenButton.setPadding(dp(4),dp(2),dp(4),dp(2));
-        GradientDrawable fullscreenBg = new GradientDrawable();
-        fullscreenBg.setColor(0xD916293B);
-        fullscreenBg.setCornerRadius(dp(12));
-        fullscreenBg.setStroke(dp(1),0x8845D6D0);
+        GradientDrawable fullscreenBg = metallicSurface(12, false);
         fullscreenButton.setBackground(fullscreenBg);
         fullscreenButton.setElevation(dp(8));
         FrameLayout.LayoutParams fullscreenLp = new FrameLayout.LayoutParams(dp(46),dp(42),Gravity.BOTTOM | Gravity.RIGHT);
@@ -832,7 +826,7 @@ public class MainActivity extends Activity {
         nowPlaying.setTextSize(12);
         nowPlaying.setTypeface(Typeface.DEFAULT_BOLD);
         nowPlaying.setPadding(dp(15),dp(10),dp(12),dp(10));
-        nowPlaying.setBackgroundColor(0xFF111C2B);
+        nowPlaying.setBackground(metallicSurface(8, false));
         nowPlaying.setText("●  ŞİMDİ YAYINDA   Kanal seçin");
         nowPlayingView = nowPlaying;
         rootLayout.addView(nowPlaying);
@@ -2995,10 +2989,10 @@ public class MainActivity extends Activity {
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
         card.setPadding(dp(14),dp(9),dp(18),dp(9));
-        card.setBackground(rounded(0xE6111C2B,dp(15)));
+        card.setBackground(metallicSurface(15, false));
         card.setElevation(dp(14));
         FrameLayout logoFrame = new FrameLayout(this);
-        logoFrame.setBackground(rounded(0xFF26384D,dp(9)));
+        logoFrame.setBackground(metallicSurface(9, false));
         TextView fallback = new TextView(this);
         fallback.setText(channelInitials(channel.name));
         fallback.setTextColor(Color.WHITE);
@@ -3093,14 +3087,18 @@ public class MainActivity extends Activity {
             tile.setOrientation(LinearLayout.HORIZONTAL);
             tile.setGravity(Gravity.CENTER_VERTICAL);
             tile.setPadding(dp(8),dp(4),dp(7),dp(4));
-            GradientDrawable tileBg = new GradientDrawable();
-            tileBg.setColor(index == selectedChannel ? 0xEE087F8C : 0xCC26384D);
+            GradientDrawable tileBg = new GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    index == selectedChannel
+                        ? new int[]{0xFF8AC8CE,0xFF356C7C,0xFF1C4053,0xFF102433}
+                        : new int[]{0xFF718895,0xFF3B5364,0xFF1A2A3B,0xFF101923});
             tileBg.setCornerRadius(dp(13));
-            tileBg.setStroke(dp(1), index == selectedChannel ? 0xFF65E8DC : 0x334DD8D0);
+            tileBg.setStroke(dp(index == selectedChannel ? 2 : 1),
+                    index == selectedChannel ? 0xFF91F0E8 : 0xFF526D7D);
             tile.setBackground(tileBg);
             tile.setTag(index);
             FrameLayout logoFrame = new FrameLayout(this);
-            logoFrame.setBackground(rounded(index == selectedChannel ? 0xFF8DF1E5 : 0xFF36566A,dp(9)));
+            logoFrame.setBackground(metallicSurface(9, index == selectedChannel));
             TextView logoFallback = new TextView(this);
             logoFallback.setText(channelInitials(channel.name));
             logoFallback.setTextColor(index == selectedChannel ? 0xFF062D36 : 0xFFB8F4EE);
