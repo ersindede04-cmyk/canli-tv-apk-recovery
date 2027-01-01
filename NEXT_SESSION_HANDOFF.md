@@ -464,3 +464,12 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 ## 2027-01-01 — Premium UI phase 2
 - Commit `8184b6306b81f04656cdd00df04d8e27a5810705`: metallic chrome treatment extended to quality/fullscreen controls, now-playing strip, channel-change OSD card/logo plate, channel rows and selected-channel logo plate.
 - Remaining: visual screenshot review on phone/tablet/TV Box, tune spacing/contrast and verify focus/overlay behavior. Not complete until device review.
+
+
+## 2027-01-01 — Current staged status
+- National/News category membership fix: commit `31a166bb`; static merged-catalog check found all 18/18 National and 27/27 News names after runtime Java additions and aliases.
+- Six YouTube-only channels: `applyPreferredDirectSources()` routes CNN Türk, Sözcü TV, TLC, DMAX, Akit TV and TVNET through `setYouTubeOnlyPrimary()`, which sets YouTube URL and clears variants. Source-level check passed.
+- Build run `53077236104` succeeded for older source SHA `1b2ae5e`; do not use as current APK because it excludes `31a166b` and later UI changes. Audit run `53077236111` was still running at last check.
+- Premium chrome-metal UI source phases 1/2: commits `7142079`, `8184b63`; device visual review remains.
+- Fullscreen category strip code exists with horizontal scroll, focus auto-scroll, D-pad navigation and OK selection; real tablet/TV Box test remains.
+- User-provided screenshots show DMAX and TLC video imagery inside app. This confirms picture is present in those captures only; audio continuity, long-run stability and remaining four channels are unverified.
