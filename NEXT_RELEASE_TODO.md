@@ -77,3 +77,16 @@
 - [ ] Sabit kategori sayıları ile gerçek kategori listesi arasında sürüm içi tutarlılık kontrolü eklenecek. Sayı değişikliği ancak katalog içeriği değiştiğinde yapılacak.
 - [ ] İlk açılışta 10–15 saniyelik bekleme için ayrı zaman ölçümü yapılacak: yerleşik M3U okuma/normalize, ilk ana menü çizimi, ilk kategori satırlarının çizimi, logo indirmeleri ve arka plan kaynak güncellemesi ayrı loglanacak.
 - [ ] 15'erli aşamalı çizim zaten mevcut (özellikle Haber/Ulusal); bu özellik yeniymiş gibi yeniden önerilmeyecek. Sorun mevcut mekanizmanın neden açılışta yeterli hız sağlamadığının ölçülmesiyle çözülecek.
+
+
+## X96 Max / Amlogic / Android 9 hedef cihaz optimizasyonu (2027-01-02)
+
+- [ ] Hedef cihaz: X96 Max Amlogic TV Box, Android 9; kullanıcı cihazında Slim TV Box ROM bulunduğu daha önce bildirildi. Düşük/orta bellekli Android TV kutusu olarak ele alınacak; telefon sınıfı performans varsayılmayacak.
+- [x] Ana menü gösterilecekken kanal satırlarını önce oluşturup sonra ana menüyü çizme şeklindeki gereksiz çift UI işi kaldırıldı (1.8.75 kaynak yaması).
+- [x] Kanal kategorisi listelerinde tek seferde tüm satırları kurmak yerine ortak 15 satırlı batch çizimi etkinleştirildi (1.8.75 kaynak yaması).
+- [x] Ana menüden kategoriye geçişte geçiş kilidini iki ayrı finally bloğunun temizlemesi kaldırıldı; kilit sahibi applyOverlayCategory olarak bırakıldı.
+- [x] Dream Türk ve Dream Türk TV kayıtları normalize aşamasında engellenerek Müzik kataloğundan ve varyantlarından çıkarıldı.
+- [ ] Ana menü kart sayaçları için gerçek katalogdan doğrulanmış compile-time sabit adetler tanımlanacak; örnek/uydurma sayılar kullanılmayacak.
+- [ ] Android 9 üzerinde Activity/Window lifecycle, kumanda tuş tekrarı, heap kullanımı, UI thread süreleri ve ExoPlayer kaynak bırakma davranışı cihaz loglarıyla test edilecek.
+- [ ] Logo indirme ve EPG/ağ işlemleri UI thread dışında kalacak; görünür alan dışındaki logo istekleri sınırlandırılacak.
+- [ ] Gerçek X96 Max cihaz testi yapılmadan kararlılık tamamlandı olarak işaretlenmeyecek.
