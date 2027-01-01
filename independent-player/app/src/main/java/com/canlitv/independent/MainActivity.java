@@ -3310,7 +3310,25 @@ public class MainActivity extends Activity {
         if (screenModeButton != null) {
             screenModeButton.setText(screenMode == 1 ? "▣  KIRP" : screenMode == 2 ? "▣  ESNET" : "▣  SIĞDIR");
         }
+        if (youtubeWebView != null) applyYouTubeVideoScale();
         if (prefs != null) prefs.edit().putInt("screen_mode", screenMode).apply();
+    }
+
+    // Apply the same FIT / CROP / STRETCH preference to publisher video elements in WebView.
+    private void applyYouTubeVideoScale() {
+        if (youtubeWebView == null) return;
+        final String objectFit = screenMode == 1 ? "cover" : screenMode == 2 ? "fill" : "contain";
+        final String script = "(function(){"
+                + "var fit='" + objectFit + "';"
+                + "function apply(){try{document.querySelectorAll('video').forEach(function(v){"
+                + "v.style.setProperty('object-fit',fit,'important');"
+                + "});}catch(e){}}"
+                + "apply();"
+                + "if(window.__umutTvScaleObserver){window.__umutTvScaleObserver.disconnect();}"
+                + "if(document.documentElement){window.__umutTvScaleObserver=new MutationObserver(apply);"
+                + "window.__umutTvScaleObserver.observe(document.documentElement,{childList:true,subtree:true});}"
+                + "})();";
+        youtubeWebView.evaluateJavascript(script, null);
     }
 
     private void showScreenModeDialog() {
@@ -3477,7 +3495,8 @@ public class MainActivity extends Activity {
     private void hideYouTubeAppChrome() {
         // YouTube araç çubukları videonun üstünde kalmasın; ancak kanal çekmecesi
         // tutamacı daima erişilebilir olsun. Çekmece yalnızca açıldığında görünür.
-        View[] chrome = { qualityButton, screenModeButton, epgButton,
+        // Görüntü ölçeklendirme seçeneği YouTube tabanlı altı kanalda da erişilebilir kalsın.
+        View[] chrome = { qualityButton, epgButton,
                 categoryHorizontalScroll, categoryAccordionHeader,
                 statusView, nowPlayingView, titleView, playlistEntry };
         for (View item : chrome) if (item != null) item.setVisibility(View.GONE);
@@ -3497,11 +3516,17 @@ public class MainActivity extends Activity {
             // ve çekmece tüm resmî canlı kanallarda aynı şekilde otomatik kapansın.
             hideYouTubeAppChrome();
             if (orientationButton != null && !tvLayoutActive) orientationButton.setVisibility(View.VISIBLE);
+            if (screenModeButton != null) {
+                screenModeButton.setVisibility(View.VISIBLE);
+                screenModeButton.setAlpha(1f);
+                screenModeButton.bringToFront();
+            }
             fullscreenButton.setVisibility(View.VISIBLE);
             fullscreenButton.setAlpha(1f);
             if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
             hidePlayerOverlays = () -> {
                 if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
+                if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
             };
             controlsHandler.postDelayed(hidePlayerOverlays, 3500);
             return;
@@ -3689,8 +3714,10 @@ public class MainActivity extends Activity {
                     super.onPageFinished(view, url);
                     android.util.Log.i("CanliTV", "YouTube page loaded: " + url);
                     if (youtubePlaybackActive) {
+                        applyYouTubeVideoScale();
                         hideYouTubeAppChrome();
                         if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
+                        if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
                     }
                 }
                 @Override public void onReceivedHttpError(WebView view, android.webkit.WebResourceRequest request,
