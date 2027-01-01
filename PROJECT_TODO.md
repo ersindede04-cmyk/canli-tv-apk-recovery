@@ -51,6 +51,13 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 - [ ] Kanal kaynaklarının durumunu (HTTP erişimi, manifest/FFprobe, Android cihaz oynatımı) ayrı ayrı kaydet.
 
 ## Öncelik 5 — Arayüz, cihaz desteği ve oynatıcı davranışı
+- [x] Kanal satırlarında mevcut M3U tvg-logo adreslerini gösteren görsel alan ve logo yüklenirken harfli yedek eklendi.
+- [x] Kanal değişiminde logo + kanal adını animasyonla gösteren, 2,8 saniye sonra kaybolan OSD eklendi.
+- [ ] Yerleşik 100 kanalın logosunu tek tek doğrula; mevcut M3U'da 67 kanalın logo adresi var, 33 kanal için resmî/yayıncı veya lisansı uygun logo kaynağı bul.
+- [ ] Logo görsellerinin bellek kullanımı, hatalı URL, yavaş ağ ve önbellek davranışını Android cihazda test et.
+- [ ] Ana ekran/oynatıcıdaki çakışan ikon ve sembollerin telefon, tablet ve TV Box çözünürlüklerinde yerleşim denetimini tamamla.
+- [ ] OSD'nin kanal çekmecesi, tam ekran kontrolleri, YouTube WebView ve yatay/dikey yön değişiminde çakışmadığını doğrula.
+
 - [ ] Telefon, tablet ve Android TV Box için portre/yatay yerleşimi kontrol et.
 - [ ] Android TV kumanda odağı ve D-pad ile gezinmeyi kontrol et.
 - [ ] CH+/CH-, Page Up/Down ve D-pad yukarı/aşağı ile kanal değiştirmeyi fiziksel TV Box kumandasında doğrula.
