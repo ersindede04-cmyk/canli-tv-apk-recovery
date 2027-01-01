@@ -143,6 +143,8 @@ public class MainActivity extends Activity {
     private String progressiveLastGroup = null;
     private boolean progressiveRenderEnabled = false;
     private boolean progressiveBatchPending = false;
+    // Invalidates delayed batch/logo callbacks whenever a category is switched.
+    private int channelRenderGeneration = 0;
     private ScrollView channelScroll;
     private LinearLayout categoryStrip;
     private HorizontalScrollView categoryHorizontalScroll;
@@ -814,6 +816,8 @@ public class MainActivity extends Activity {
             chipLp.setMargins(0,0,dp(6),0);
             categoryStrip.addView(chip,chipLp);
             chip.setOnClickListener(v -> {
+                android.util.Log.i("UmutTV-Category", "chipClick category=" + categoryName
+                        + ", chipIndex=" + categoryStrip.indexOfChild(chip));
                 selectedCategoryChipIndex = categoryStrip.indexOfChild(chip);
                 refreshCategoryChipSelection();
                 if ("Ana Menü".equals(categoryName)) {
@@ -3783,7 +3787,9 @@ public class MainActivity extends Activity {
                 || progressiveRenderPosition >= progressiveRenderOrder.size()
                 || channelItems == null || isFinishing() || isDestroyed()) return;
         progressiveBatchPending = true;
+        final int expectedGeneration = channelRenderGeneration;
         channelItems.post(() -> {
+            if (expectedGeneration != channelRenderGeneration) return;
             progressiveBatchPending = false;
             if (!isFinishing() && !isDestroyed()
                     && progressiveRenderPosition < progressiveRenderOrder.size()) {
@@ -3799,6 +3805,8 @@ public class MainActivity extends Activity {
         final boolean preserveCategoryFocus = focusBeforeRender == categoryAccordionHeader
                 || isCategoryChip(focusBeforeRender);
         if (reset) {
+            channelRenderGeneration++;
+            progressiveBatchPending = false;
             if (channelLogoScheduleRunnable != null) channelLogoHandler.removeCallbacks(channelLogoScheduleRunnable);
             channelLogoScheduleRunnable = null;
             channelLogoWaiters.clear();
@@ -3818,7 +3826,12 @@ public class MainActivity extends Activity {
         int shown = 0;
         ArrayList<Integer> renderOrder = progressiveRenderOrder;
         int startPosition = progressiveRenderPosition;
-        int endPosition = maxRows > 0 ? Math.min(renderOrder.size(), startPosition + maxRows) : renderOrder.size();
+        // Ulusal/Haber ilk çizimde de gerçek parça boyutunu kullanmalı.
+        // Önceki maxRows=0 yolu tüm satırları tek UI döngüsünde kurup TV Box'ı kilitleyebiliyordu.
+        int endPosition = progressiveRenderEnabled
+                ? Math.min(renderOrder.size(), startPosition + (maxRows > 0 ? maxRows : CHANNEL_BATCH_SIZE))
+                : (maxRows > 0 ? Math.min(renderOrder.size(), startPosition + maxRows) : renderOrder.size());
+        final int batchGeneration = channelRenderGeneration;
         long renderStartedAt = android.os.SystemClock.elapsedRealtime();
         for (int position=startPosition; position<endPosition; position++) {
             final int index = renderOrder.get(position);
@@ -3970,6 +3983,7 @@ public class MainActivity extends Activity {
         }
         updateChannelCountHeader();
         channelItems.post(() -> {
+            if (batchGeneration != channelRenderGeneration) return;
             if (!isFinishing() && !isDestroyed()) {
                 scheduleVisibleChannelLogos();
                 if (progressiveRenderEnabled && channelScroll != null
