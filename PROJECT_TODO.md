@@ -80,7 +80,7 @@ Detaylı bağlam: CHATGPT_CONTINUITY.md.
 
 ## Korunacak teknik sabitler
 - Package: com.canlitv.independent
-- Güncel kaynak hedefi: 1.8.37 / versionCode 61 (APK henüz derlenmedi/doğrulanmadı)
+- Güncel kaynak hedefi: 1.8.38 / versionCode 62 (APK henüz derlenmedi/doğrulanmadı)
 - Android proje kökü: independent-player/
 - Ana kaynak: independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java
 - M3U: independent-player/app/src/main/assets/channels-tr.m3u
@@ -117,7 +117,7 @@ Bu bölüm önceki yapılacakların üzerine eklenmiştir; hiçbir eski açık i
 - [ ] Derleme sonrası package, versionName, versionCode, APK boyutu ve SHA-256 değerini doğrula; artifact indirme bağlantılarını kaydet.
 - [ ] APK fiziksel TV Box üzerinde test edilmeden bu bölümdeki kaynak kodu maddelerini tamamlanmış kabul etme.
 
-Güncel kaynak hedefi: **1.8.37 / versionCode 61**. Sayısal kumanda ve kanal geçişi kaynak kodunda bulunuyor; derleme ve fiziksel cihaz doğrulaması henüz yapılmadı.
+Güncel kaynak hedefi: **1.8.38 / versionCode 62**. Sayısal kumanda ve kanal geçişi kaynak kodunda bulunuyor; derleme ve fiziksel cihaz doğrulaması henüz yapılmadı.
 
 ## Tam ekran kategori menüsü — TV Box kullanım deneyimi için ek gereksinimler (31.12.2026)
 Bu bölüm, kullanıcının son açıklamasını netleştirir: mobilde tam ekran sırasında kategoriler arasında geçiş yapılabiliyor; Android TV Box'ta aynı kullanım deneyimi kumandayla da mümkün olmalıdır.
@@ -688,3 +688,14 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - [x] DPAD_DOWN kategori şeridinden ilk kanal satırına; DPAD_UP kategori şeridinden kategori başlığına ve ilk kanal satırından kategori başlığına geçiyor.
 - [x] Tablet/dokunmatik TV Box için native yatay swipe korunup parent touch interception engellendi.
 - [ ] Gerçek Android TV Box kumandası ve tablet üzerinde fiziksel cihaz testi.
+
+
+
+## 2027-01-01 — Oynatıcı kontrol çakışmaları ve YouTube hata teşhisi
+- [x] EKRAN/REHBER kontrol yerleşimi artık cihazın toplam genişliğine sabitlenmiyor; gerçek videoFrame genişliği ölçülerek aynı satıra sığıyorsa yan yana, sığmıyorsa ikinci satıra alınıyor.
+- [x] Kanal değişim logo/ad OSD'sinin metin genişliği video alanına göre sınırlandı; alt kontrol görünürken OSD için dinamik alt boşluk ayrıldı.
+- [x] YouTube WebView ana çerçeve HTTP hataları ve SSL hataları için ayrı log/status teşhisi eklendi. SSL hatasında bağlantı güvenli şekilde iptal edilir.
+- Kaynak commit: `bfdc62f0ba44470346fce0fa41a5b24b5ba60e60`.
+- [ ] Bu yerleşim değişikliği telefon/tablet/TV Box ekranlarında APK ve fiziksel cihaz üzerinde doğrulanmalı.
+- [ ] YouTube siyah ekran sorunu çözülmüş değildir. Altı kanalın görüntü/ses oynatımı hâlâ cihazda ayrı ayrı doğrulanmalı; yeni HTTP/SSL loglarıyla kök neden kaydedilmeli.
+- [ ] Yeni APK build başlatılmadı; önceki stream audit çalışması sürerken Actions kotası/build durumu korunmalı.
