@@ -1810,6 +1810,79 @@ public class MainActivity extends Activity {
         return key.equals("tele1") || key.startsWith("tele1");
     }
 
+    // Son başarılı kanal kataloğunu cihazda sakla; sonraki açılışta ağ beklemeden anında göster.
+    private static final String PREF_CHANNEL_SNAPSHOT = "channel_snapshot_v1";
+
+    private void saveChannelSnapshotToCache(ArrayList<Channel> list) {
+        try {
+            org.json.JSONArray array = new org.json.JSONArray();
+            for (Channel channel : list) {
+                if (channel == null || channel.name == null || channel.url == null) continue;
+                org.json.JSONObject item = new org.json.JSONObject();
+                item.put("name", channel.name);
+                item.put("url", channel.url);
+                item.put("group", channel.group == null ? "" : channel.group);
+                item.put("logo", channel.logo == null ? "" : channel.logo);
+                org.json.JSONArray variants = new org.json.JSONArray();
+                for (StreamVariant variant : channel.variants) {
+                    if (variant == null || variant.url == null) continue;
+                    org.json.JSONObject v = new org.json.JSONObject();
+                    v.put("label", variant.label == null ? "" : variant.label);
+                    v.put("url", variant.url);
+                    v.put("youtube", variant.youtube);
+                    variants.put(v);
+                }
+                item.put("variants", variants);
+                array.put(item);
+            }
+            prefs.edit().putString(PREF_CHANNEL_SNAPSHOT, array.toString()).apply();
+            android.util.Log.i("UmutTV-Startup", "Channel snapshot cached: " + array.length());
+        } catch (Exception error) {
+            android.util.Log.w("UmutTV-Startup", "Channel snapshot save failed", error);
+        }
+    }
+
+    private boolean restoreChannelSnapshotFromCache() {
+        String json = prefs.getString(PREF_CHANNEL_SNAPSHOT, "");
+        if (json == null || json.isEmpty()) return false;
+        try {
+            org.json.JSONArray array = new org.json.JSONArray(json);
+            ArrayList<Channel> cached = new ArrayList<>(array.length());
+            for (int i = 0; i < array.length(); i++) {
+                org.json.JSONObject item = array.optJSONObject(i);
+                if (item == null) continue;
+                String name = item.optString("name", "");
+                String url = item.optString("url", "");
+                if (name.isEmpty() || !(url.startsWith("http://") || url.startsWith("https://"))) continue;
+                Channel channel = new Channel(name, url, item.optString("group", ""), item.optString("logo", ""));
+                org.json.JSONArray variants = item.optJSONArray("variants");
+                if (variants != null) {
+                    for (int v = 0; v < variants.length(); v++) {
+                        org.json.JSONObject variant = variants.optJSONObject(v);
+                        if (variant == null) continue;
+                        String variantUrl = variant.optString("url", "");
+                        if (variantUrl.startsWith("http://") || variantUrl.startsWith("https://")) {
+                            channel.variants.add(new StreamVariant(variant.optString("label", "Alternatif"),
+                                    variantUrl, variant.optBoolean("youtube", false)));
+                        }
+                    }
+                }
+                cached.add(channel);
+            }
+            if (cached.isEmpty()) return false;
+            channels.clear();
+            channels.addAll(cached);
+            selectedChannel = -1;
+            renderChannels();
+            status.setText(channels.size() + " kanal hazır · liste arka planda güncelleniyor...");
+            android.util.Log.i("UmutTV-Startup", "Channel snapshot restored instantly: " + channels.size());
+            return true;
+        } catch (Exception error) {
+            android.util.Log.w("UmutTV-Startup", "Channel snapshot restore failed", error);
+            return false;
+        }
+    }
+
     private void loadPlaylist(String address) {
         boolean bundled = DEFAULT_PLAYLIST_URL.equals(address);
         if (!bundled && !(address.startsWith("https://") || address.startsWith("http://"))) {
@@ -1817,8 +1890,12 @@ public class MainActivity extends Activity {
             return;
         }
         prefs.edit().putString("playlist_url",address).apply();
+        boolean restoredFromCache = bundled && !channels.isEmpty();
+        if (bundled && channels.isEmpty()) restoredFromCache = restoreChannelSnapshotFromCache();
         playlistLoading = true;
-        status.setText("Kanal listesi yükleniyor...");
+        status.setText(restoredFromCache
+                ? channels.size() + " kanal hazır · güncel liste arka planda kontrol ediliyor..."
+                : "Yerleşik kanal listesi hazırlanıyor...");
         io.execute(() -> {
             ArrayList<Channel> found = new ArrayList<>();
             HttpURLConnection connection = null;
@@ -1918,6 +1995,7 @@ public class MainActivity extends Activity {
                 applyPreferredDirectSources(found);
                 applyUserChannelPreferences(found);
                 final int updatedCount = refreshedLinks;
+                if (bundled) saveChannelSnapshotToCache(found);
                 runOnUiThread(() -> {
                     playlistLoading = false;
                     String selectedKey = selectedChannel >= 0 && selectedChannel < channels.size()
