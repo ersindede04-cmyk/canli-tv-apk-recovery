@@ -6,6 +6,15 @@ Depo: ersindede04-cmyk/canli-tv-apk-recovery
 
 Bu dosya açık geliştirme, doğrulama ve teslimat işlerinin tek kayıt noktasıdır. Tamamlanmamış işler tamamlandı olarak işaretlenmemelidir.
 
+## 2027-01-01 — YouTube özel tam ekran menü katmanı düzeltmesi
+- [x] YouTube özel tam ekran görünümü açıldığında sol kanal tutamacı ve kanal çekmecesini Android decor katmanında YouTube görünümünün üzerine taşı.
+- [x] Tam ekrandan çıkışta kontrolleri özgün videoFrame ebeveynine ve layout parametrelerine geri döndür.
+- [x] Ölçeklendirme mantığına ve altı kanalın YouTube adreslerine dokunma.
+- [ ] v1.8.43 / code67 APK derlemesini ve paket sürümünü doğrula.
+- [ ] Telefon, tablet ve Android TV Box üzerinde altı kanalın reklam öncesi/sonrası ve canlı yayında sol menü davranışını test et.
+- [ ] TLC/DMAX görüntü hizalaması için gerçek cihaz testi yap; henüz düzeltilmiş sayma.
+
+
 ## Öncelik 1 — Kanal yönetimi (kaynak koduna uygulandı; build/cihaz testi bekliyor)
 - [x] Ana ekrana erişilebilir Kanal Yönetimi girişi eklendi.
 - [x] Aynı kategori içinde kanalları yukarı/aşağı taşıma ve kullanıcı sırasını SharedPreferences ile saklama eklendi.
