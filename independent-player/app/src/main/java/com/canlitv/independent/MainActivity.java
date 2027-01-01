@@ -2822,7 +2822,7 @@ public class MainActivity extends Activity {
         return false;
     }
 
-    private String normalizeChannelName(String name) {
+    private static String normalizeChannelName(String name) {
         if (name == null) return "";
         String value = name.toLowerCase(Locale.forLanguageTag("tr-TR"))
             .replace('ı','i').replace('ğ','g').replace('ü','u')
@@ -3538,15 +3538,7 @@ public class MainActivity extends Activity {
     // haritalar bir kez hazırlanır.
     private static Map<String,Integer> buildCategoryRankMap(String[] names) {
         Map<String,Integer> ranks = new HashMap<>();
-        for (int i=0;i<names.length;i++) {
-            String key = names[i].toLowerCase(Locale.forLanguageTag("tr-TR"))
-                    .replace('ı','i').replace('ğ','g').replace('ü','u')
-                    .replace('ş','s').replace('ö','o').replace('ç','c')
-                    .replaceAll("\\s*\\([^)]*\\)", "")
-                    .replaceAll("\\s+(sd|hd|uhd|1080p|720p|576p|480p|360p)$", "")
-                    .replaceAll("[^a-z0-9]", "");
-            ranks.put(key, i);
-        }
+        for (int i=0;i<names.length;i++) ranks.put(normalizeChannelName(names[i]), i);
         return Collections.unmodifiableMap(ranks);
     }
     private static final Map<String,Integer> ULUSAL_CATEGORY_RANKS = buildCategoryRankMap(ULUSAL_CHANNEL_ORDER);
@@ -3810,7 +3802,7 @@ public class MainActivity extends Activity {
             if (!search.isEmpty() && !channel.name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(search)) continue;
             visible.add(index);
             if (personalOrderCategory) {
-                int fallbackRank = fixedCategoryRank(category, channel.name);
+                int fallbackRank = savedOrder.size() + fixedCategoryRank(category, channel.name);
                 sortRanks.put(index, savedOrder.getOrDefault(key, fallbackRank));
             }
         }
