@@ -320,16 +320,16 @@ public class MainActivity extends Activity {
             // Olası kanal ve medya gezinme kodlarını tek noktada karşıla.
             if (key == android.view.KeyEvent.KEYCODE_CHANNEL_UP
                     || key == android.view.KeyEvent.KEYCODE_PAGE_UP
-                    || key == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS
-                    || key == android.view.KeyEvent.KEYCODE_MEDIA_REWIND) {
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_NEXT
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) {
                 android.util.Log.i("CanliTV", "Remote channel next keyCode=" + key);
                 changeChannelByRemote(1);
                 return true;
             }
             if (key == android.view.KeyEvent.KEYCODE_CHANNEL_DOWN
                     || key == android.view.KeyEvent.KEYCODE_PAGE_DOWN
-                    || key == android.view.KeyEvent.KEYCODE_MEDIA_NEXT
-                    || key == android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) {
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                    || key == android.view.KeyEvent.KEYCODE_MEDIA_REWIND) {
                 android.util.Log.i("CanliTV", "Remote channel previous keyCode=" + key);
                 changeChannelByRemote(-1);
                 return true;
