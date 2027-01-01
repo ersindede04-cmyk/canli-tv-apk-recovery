@@ -734,3 +734,10 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Kaynak commit: 0c7b9ba76050d152179a7b2671a51c430225d0e8.
 - Hedef sürüm 1.8.47 / code71; GitHub Actions derlemeleri başlatıldı. APK henüz teslim edilmedi; başarılı build ve artifact doğrulaması bekleniyor.
 - Cihaz testi: kanal satırında odak görünürken OK ile kanal açılması, kategori/favori kontrollerinin kendi işlevlerini koruması, telefon/tablet davranışının bozulmaması.
+
+
+## 2027-01-01 — TV Box kategori/kanal seçimi sorunu
+- Kullanıcı bildirimi: kategoriye girince kanal sayısı başlangıçta 0, bir süre sonra kanallar geliyor; OK ile kanal seçimi çalışmıyor ve EPG 'Kanal seçin' diyor.
+- Kaynak commit 998598f3c550955a7770fa55ba60fbf291fbcb14: playlist yüklenirken loading metni; remoteNavigationActive ile ilk kanal satırına odak; hata durumunda ekran yenileme.
+- Önceki kumanda OK yönlendirmesi commit 0c7b9ba76050d152179a7b2671a51c430225d0e8: DPAD_CENTER / ENTER / NUMPAD_ENTER / BUTTON_A -> odaktaki kanal satırında performClick.
+- Sürüm hedefi 1.8.47 / code71. Actions sonucu/artifact henüz doğrulanmadı; TV Box'ta gerçek kumanda testi bekleniyor.
