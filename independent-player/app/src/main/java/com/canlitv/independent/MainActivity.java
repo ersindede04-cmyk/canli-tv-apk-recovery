@@ -364,6 +364,17 @@ public class MainActivity extends Activity {
                 queueRemoteChannelDigit(key - android.view.KeyEvent.KEYCODE_NUMPAD_0);
                 return true;
             }
+            // TV Box ana oynatıcı düzeninde kanal satırları arasında Android'in
+            // varsayılan focus-finder algoritmasına güvenme. Çok satırlı listelerde
+            // (Haber/Ulusal gibi) başlık ve logo alt görünümleri odağı şaşırtabilir.
+            // Görünür kanal indeksleri üzerinden deterministik gezin.
+            if (tvLayoutActive && !fullscreen
+                    && findChannelRowForView(focusedForCategory) != null
+                    && (key == android.view.KeyEvent.KEYCODE_DPAD_UP
+                        || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)) {
+                moveChannelRowFocus(key == android.view.KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1);
+                return true;
+            }
             // TV Box playback ekranında DPAD_UP/DOWN kanal değiştirir.
             // Menü, kategori ve kanal çekmecesi odağındayken mevcut yön gezinmesi korunur.
             if ((key == android.view.KeyEvent.KEYCODE_DPAD_UP || key == android.view.KeyEvent.KEYCODE_DPAD_DOWN)
