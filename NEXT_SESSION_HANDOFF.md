@@ -411,3 +411,10 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Açık: 100 URL'nin cihazda gerçek yüklenmesi/görsel doğrulaması; gerçek logo lisans/marka koşulları; responsive UI phone/tablet/TV Box test; APK build.
 
 - Son ek düzeltme: aynı URL için tek logo indirme isteğinin sonucunu kanal satırı ve kanal değişim OSD'sindeki tüm bekleyen görünümlere dağıtan waiter listesi eklendi. Commit `af7acd86c8e931dbfc1df6d78b00950e94bd0114`.
+
+
+## 2027-01-01 — Son kaynak değişikliği: TV kumandası / tablet kategori gezinmesi
+- MainActivity.java üzerinde tam ekran kategori şeridi için D-pad LEFT/RIGHT odak geçişi ve scroll, OK/Enter seçim, DOWN kanal listesine, UP kategori başlığına/geri dönüş davranışları eklendi.
+- Tablet/touch TV Box yatay kategori swipe akışı native HorizontalScrollView ile korundu; parent intercept engellendi.
+- Seçili/odaklı kategori görseli refreshCategoryChipSelection() ile güncelleniyor.
+- Gerçek cihaz doğrulaması henüz yok. Sonraki adım: kaynak kontrolü/derleme; tek ücretsiz APK build'i ancak başka build çalışmıyorsa başlat; APK'yı fiziksel Android TV Box ve tablette test et.
