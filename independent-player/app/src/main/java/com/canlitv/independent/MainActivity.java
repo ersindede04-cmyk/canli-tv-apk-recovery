@@ -66,6 +66,8 @@ public class MainActivity extends Activity {
     private boolean repairingPlayback = false;
     // Art arda kanal geçişlerinde eski yayınların hata/kurtarma callback'lerini geçersiz kılar.
     private volatile long playbackGeneration = 0L;
+    // Son oynatma adımını Java hata kaydına ekle; cihaz uygulamayı ana ekrana atarsa teşhise yardımcı olur.
+    private volatile String lastPlaybackAction = "app-start";
     // Program/Channel +/- tuşlarını kısa aralıkta birleştirerek decoder'a art arda yük bindirme.
     private final Handler remoteChannelSwitchHandler = new Handler();
     private Runnable pendingRemoteChannelSwitch;
@@ -469,6 +471,14 @@ public class MainActivity extends Activity {
             .setLoadControl(tvBoxLoadControl)
             .build();
         player.addListener(new Player.Listener() {
+            @Override public void onPlaybackStateChanged(int playbackState) {
+                android.util.Log.i("UmutTV-Playback", "stage=state-changed state=" + playbackState
+                        + " channel=" + selectedChannel + " action=" + lastPlaybackAction);
+            }
+            @Override public void onRenderedFirstFrame() {
+                android.util.Log.i("UmutTV-Playback", "stage=first-frame channel=" + selectedChannel
+                        + " action=" + lastPlaybackAction);
+            }
             @Override public void onTracksChanged(Tracks tracks) {
                 runOnUiThread(() -> {
                     applyPreferredQuality();
@@ -2655,9 +2665,14 @@ public class MainActivity extends Activity {
                     attemptedPlaybackUrls.add(newUrl);
                     prefs.edit().putString("link_" + normalizeChannelName(current.name), newUrl).apply();
                     status.setText(current.name + " için alternatif bulundu, tekrar deneniyor...");
-                    player.setMediaItem(MediaItem.fromUri(newUrl));
-                    player.prepare();
-                    player.play();
+                    try {
+                        lastPlaybackAction = "repair-alternative:" + current.name;
+                        startStreamSafely(current.name, newUrl);
+                    } catch (Exception startError) {
+                        lastPlaybackAction = "repair-start-failed:" + current.name;
+                        android.util.Log.e("UmutTV-Playback", "Alternative stream start failed", startError);
+                        status.setText(current.name + " alternatifi başlatılamadı.");
+                    }
                 } else if (youtubeFallback[0] != null && index == selectedChannel && channels.get(index) == current) {
                     StreamVariant fallback = youtubeFallback[0];
                     status.setText(current.name + " için HLS alternatifi bulunamadı; resmî YouTube yayını hazır.");
@@ -4358,9 +4373,33 @@ public class MainActivity extends Activity {
         channel.variants.add(new StreamVariant(label + " · uygulama içi", url, true));
     }
 
+    // Android 9 / Amlogic cihazlarda kanal değişiminden önce önceki MediaCodec
+    // oturumunu durdurup medya öğelerini temizle; ardından yeni yayını tek sırada başlat.
+    private void startStreamSafely(String channelName, String streamUrl) {
+        if (player == null) throw new IllegalStateException("Oynatıcı hazır değil.");
+        lastPlaybackAction = "stop-old-player:" + channelName;
+        android.util.Log.i("UmutTV-Playback", "stage=stop-old-player channel=" + channelName
+                + " state=" + player.getPlaybackState() + " isPlaying=" + player.isPlaying());
+        player.stop();
+        player.clearMediaItems();
+        lastPlaybackAction = "set-media-item:" + channelName;
+        player.setMediaItem(MediaItem.fromUri(streamUrl));
+        if (qualityButton != null) qualityButton.setText("⚙  " + qualityName(preferredVideoHeight()));
+        lastPlaybackAction = "prepare:" + channelName;
+        player.prepare();
+        lastPlaybackAction = "play:" + channelName;
+        player.play();
+        android.util.Log.i("UmutTV-Playback", "stage=play-requested channel=" + channelName
+                + " state=" + player.getPlaybackState());
+    }
+
     private void play(int index) {
         if (index < 0 || index >= channels.size()) return;
         Channel channel = channels.get(index);
+        lastPlaybackAction = "channel-selected:" + channel.name;
+        android.util.Log.i("UmutTV-Playback", "stage=channel-selected index=" + index
+                + " name=" + channel.name + " urlType="
+                + (channel.url == null ? "null" : (channel.url.contains("youtube.com") || channel.url.contains("youtu.be") ? "youtube" : "direct")));
         // Her kumanda geçişi yeni bir oynatma oturumu başlatır; önceki hata kurtarma
         // işlemlerinin geç gelen sonuçları bu oturumu değiştiremez.
         playbackGeneration++;
@@ -4381,7 +4420,12 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "Kanal bilgileri gösterilemedi.", Toast.LENGTH_SHORT).show();
         }
         if (channel.url != null && (channel.url.contains("youtube.com/") || channel.url.contains("youtu.be/") || channel.url.contains("kudustv.com.tr/canli-yayin"))) {
-            if (player != null) player.pause();
+            // WebView yayınına geçerken önceki MediaCodec oturumunu da serbest bırak.
+            if (player != null) {
+                lastPlaybackAction = "switch-to-youtube:" + channel.name;
+                player.stop();
+                player.clearMediaItems();
+            }
             if (playYouTubeInApp(channel.name, channel.url)) {
                 showPlayerOverlays();
                 if (!fullscreen) toggleFullscreen();
@@ -4392,18 +4436,13 @@ public class MainActivity extends Activity {
         }
         stopYouTubeWebView();
         try {
-            if (player == null) throw new IllegalStateException("Oynatıcı hazır değil.");
-            // setMediaItem mevcut öğeyi tek işlemde değiştirir. Ayrı stop/clear çağrıları
-            // hızlı D-pad geçişlerinde gereksiz oynatıcı durum geçişleri oluşturuyordu.
-            player.setMediaItem(MediaItem.fromUri(channel.url));
-            qualityButton.setText("⚙  " + qualityName(preferredVideoHeight()));
-            player.prepare();
-            player.play();
+            startStreamSafely(channel.name, channel.url);
             showPlayerOverlays();
             // Kanal listesinden ilk seçimde otomatik tam ekrana geç; sonraki kanal seçimlerinde
             // zaten tam ekrandaysa görünümü ve kanal panelini koru.
             if (!fullscreen) toggleFullscreen();
         } catch (Exception ex) {
+            lastPlaybackAction = "start-failed:" + channel.name + ":" + ex.getClass().getSimpleName();
             android.util.Log.e("CanliTV", "Channel start failed: " + channel.name, ex);
             status.setText("Kanal başlatılamadı: " + ex.getClass().getSimpleName()
                 + (ex.getMessage() == null ? "" : " · " + ex.getMessage()));
@@ -4456,6 +4495,7 @@ public class MainActivity extends Activity {
                     ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(memory);
                     out.println("Sistem boş RAM: " + (memory.availMem / (1024 * 1024)) + " MB"
                             + " / düşük bellek: " + memory.lowMemory);
+                    out.println("Son oynatma adımı: " + lastPlaybackAction);
                     out.println("Thread: " + thread.getName());
                     error.printStackTrace(out);
                 }
