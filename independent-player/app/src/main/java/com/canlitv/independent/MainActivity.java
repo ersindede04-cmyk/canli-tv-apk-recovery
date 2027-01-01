@@ -3047,10 +3047,13 @@ public class MainActivity extends Activity {
             } else {
                 String channelId = youtubeChannelId(channelName, youtubeUrl);
                 if (channelId != null && !channelId.isEmpty()) {
-                    liveUrl = "https://www.youtube.com/channel/"
-                            + android.net.Uri.encode(channelId) + "/live";
+                    // Kanalın normal YouTube sayfasını açıp yönlendirmeye güvenmek yerine
+                    // doğrudan resmî canlı yayın embed oynatıcısını yükle.
+                    liveUrl = "https://www.youtube.com/embed/live_stream?channel="
+                            + android.net.Uri.encode(channelId)
+                            + "&autoplay=1&playsinline=1&controls=1&rel=0&enablejsapi=1";
                 } else {
-                    // Resmî @handle adresleri için kanal kimliği tahmin edilmez.
+                    // Kimliği bilinmeyen resmî @handle için güvenli kanal sayfası yedeği.
                     Matcher handle = Pattern.compile("youtube\\.com/@([A-Za-z0-9._-]+)").matcher(youtubeUrl);
                     if (!handle.find()) {
                         status.setText("Bu kanalın yayın adresi çözümlenemedi.");
@@ -3177,6 +3180,8 @@ public class MainActivity extends Activity {
         if (key.equals("sozcutv") || key.equals("sozcutelevizyonu")) return "UCOulx_rep5O4i9y6AyDqVvw";
         if (key.equals("tlc")) return "UCFRlf6tcfcWl1R1yQvR1IrA";
         if (key.equals("dmax")) return "UCuEgo07zsZr_FTcNTETRS5Q";
+        if (key.equals("akittv")) return "UCbaLyHJp6S9Lsj6oT9aJsQw";
+        if (key.equals("tvnet")) return "UC8rh34IlJTN0lDZlTwzWzjg";
         if (key.equals("trthaber")) return "UCBgTP2LOFVPmq15W-RH-WXA";
         if (key.equals("ntv")) return "UC9TDTjbOjFB9jADmPhSAPsw";
         if (key.equals("ahaber")) return "UCKQhfw-lzz0uKnE1fY1PsAA";
