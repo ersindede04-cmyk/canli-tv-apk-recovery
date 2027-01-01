@@ -75,3 +75,12 @@
 Bu görev, yalnızca derleme başarılı olduğunda tamamlanmış sayılmaz. Kaynak kodu kontrolleri, APK derlemesi ve gerçek cihaz testleri ayrı ayrı raporlanmalıdır. Özellikle TV Box üzerinde Ulusal ↔ Haber geçişi, sayaç doğruluğu, hızlı kategori seçimi ve daha önce çalışan kategorilerin regresyonu doğrulanmadan "tamamlandı" olarak işaretlenmemelidir.
 
 **Not:** Bu dosya yapılacak işlerin teknik kabul listesidir; henüz uygulanmış veya cihazda doğrulanmış oldukları anlamına gelmez.
+
+
+## 8. Son TV Box testinden gelen ek bulgular (2027-01-02)
+
+- [ ] Uygulama ilk açılışta kanal yükleme bekleyişinden sonra Android ana ekranına düşüyor. Açılış/liste oluşturma yaşam döngüsü ayrıca incelenecek; yalnızca kategori tıklaması değil, başlangıçtaki çökme de giderilecek.
+- [ ] Uygulama yeniden açıldığında ana menüden **Ulusal** seçilmesine rağmen Haber kanalları geliyor; bu geçiş kesin regresyon testi olacak.
+- [ ] Ulusal seçildiğinde panelde **143** sayısı kalıyor. Bu sayının benzersiz kanal sayısı mı yoksa alternatif çözünürlük/stream varyantları dahil bir kayıt sayısı mı olduğu kod üzerinden ayrıştırılacak. Kullanıcıya gösterilen kanal sayısı benzersiz kanal adlarını saymalı; 360p/480p/720p/1080p/2160p gibi varyantlar ayrı kanal sayılmamalı.
+- [ ] Kategori kartına/renkli seçeneğe basıldığında görsel vurgu pasif kalıyor; seçili animasyon/odak görünümü tek başına kategori değişikliği sayılmamalı. Tıklama/OK işlemi gerçekten filtrelenmiş listeyi açmalı, sayaç ve başlık değişmeli.
+- [ ] Ulusal → Haber → Ulusal testinde her seçimde doğru liste, doğru sayaç ve gerçek kategori geçişi doğrulanmalı; yalnızca renk veya vurgu değişmesi başarısız test sayılmalı.
