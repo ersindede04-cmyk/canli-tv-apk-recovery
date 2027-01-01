@@ -1894,10 +1894,10 @@ public class MainActivity extends Activity {
         return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    // Kalıcı kanal kara listesi: Tele1 yayını sona erdiği için hiçbir M3U/uzak/yedek kaynaktan alınmaz.
+    // Kalıcı kanal kara listesi: Tele1 ve kullanıcı talebiyle Dream Türk hiçbir kaynak/varyanttan alınmaz.
     private boolean isExcludedChannelName(String name) {
         String key = normalizeChannelName(name == null ? "" : name);
-        return key.equals("tele1") || key.startsWith("tele1") || key.equals("dreamturk") || key.equals("dreamturktv");
+        return key.startsWith("tele1") || key.startsWith("dreamturk");
     }
 
     // Son başarılı kanal kataloğunu cihazda sakla; sonraki açılışta ağ beklemeden anında göster.
