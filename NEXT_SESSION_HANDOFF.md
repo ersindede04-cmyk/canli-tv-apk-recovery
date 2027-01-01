@@ -337,3 +337,49 @@ Kullanıcının belirttiği kesin sıra PROJECT_TODO.md içine kaydedildi: TRT h
 - Commit'ler: `8c0f89a`, `ae78afb`.
 - Yeni APK henüz oluşturulmadı. Önce çalışan Actions run #304 ve stream audit #180 sonuçlarını kontrol et; build paralelliği oluşturma. Sonraki tek build'de kaynak paketinde altı kanal için HLS/variant kalmadığını doğrula.
 - TLC/DMAX ses var siyah ekran sorunu çözülmüş kabul edilmemeli; YouTube WebView görüntü sorunu için ayrı kök neden çalışması ve gerçek cihaz testi şart.
+
+
+## 2027-01-01 — Hesap değişiminde devam komutu ve açık işler
+
+Aktif depo: ersindede04-cmyk/canli-tv-apk-recovery (Private)
+Aktif dal: feature/tivimate-interface-redesign
+Android proje kökü: independent-player/
+Ana kaynak: independent-player/app/src/main/java/com/canlitv/independent/MainActivity.java
+Kanal listesi: independent-player/app/src/main/assets/channels-tr.m3u
+
+**Önemli:** Kullanıcı, daha önce kararlaştırılan görsel ve işlevsel eksiklerin tamamlanmadığını bildirdi. PROJECT_TODO.md içindeki 2027-01-01 zorunlu devam listesi bu işler için tek yetkili backlog kaydıdır. Özellikle Ulusal ve Haber kanal sıralaması kaynakta hâlâ yanlış; kategoriye özel sabit sıralama uygulanmamıştır. Kullanıcıya yeniden kanal listesi sordurulmayacak.
+
+### İlk yapılacaklar
+1. Önce README.md, CHATGPT_CONTINUITY.md, NEXT_SESSION_HANDOFF.md, SESSION_LOG.md ve PROJECT_TODO.md dosyalarını oku.
+2. GitHub'dan aktif branch HEAD'i, repo görünürlüğünü ve ilgili kaynak dosyalarını yeniden doğrula. Önceki oturum SHA bilgilerini güncel kabul etme.
+3. Actions run #305 (53067115288), #306 (53067122680) ve stream audit #181 (53067115624), #182 (53067122716) durumlarını kontrol et. #306, Java + M3U değişikliklerini içeren kapsamlı build'dir. Mevcut işler sonuçlanmadan yeni build tetikleme.
+4. Ulusal ve Haber sıralama hatasını düzelt. PROJECT_TODO.md içindeki iki kesin listeyi birebir kullan. applyUserChannelPreferences() genel channel_order sıralamasının bu kategori sıralarını ezmesine izin verme. Kategori filtreleme, çoklu kategori (Ekonomi), favoriler, gizleme, arama ve manuel sıralamayı regresyon testine al.
+5. Kaynakta otomatik liste sırası denetimi ekle/çalıştır; eksik kanal varsa raporla, kanal uydurma.
+6. Sonra PROJECT_TODO.md öncelik sırasını izleyerek premium krom-metal bütünlüklü arayüz, tablet/TV Box tam ekran kategori şeridi, YouTube siyah ekran kök neden analizi ve cihaz testlerine devam et.
+7. Kanal yönetimi ve telefon/tablet/TV Box regresyonlarını tamamla.
+8. Yeni APK build'den önce ücretsiz Actions kotasını ve mevcut runner durumunu kontrol et. Ücretli kullanım/ödeme/repo public yapma. Tek build çalıştır.
+9. APK ve tam kaynak ZIP'i, package/version, boyut, SHA-256 ve artifact erişimini doğrula. Cihaz testi yapılmayan özellikleri test edildi diye sunma.
+
+### Bilinen açık durumlar
+- Ulusal ve Haber kanal listesi kullanıcı sıralamasında değil. Kesin listeler PROJECT_TODO.md içindedir.
+- Krom-metal premium arayüz hedefi karşılanmadı; mevcut küçük rötuşlar yeterli değil.
+- Tam ekran yatay kategori şeridi tablet ve TV Box'ta tamamlanmış/doğrulanmış değil.
+- CNN Türk, Sözcü TV, TLC, DMAX, Akit TV ve TVNET HLS kaynakları kaldırıldı; YouTube-only kaynak değişikliği APK/cihaz üzerinde henüz doğrulanmadı.
+- YouTube siyah ekran/ses var görüntü yok sorunu çözülmedi.
+- Kanal yönetimi, tablet/TV Box, D-pad, Back, CH+/CH-, sayı tuşları ve portre/yatay testleri açık.
+- Eski #304 APK altı kanal HLS kaldırma değişikliğini içermez; güncel build diye sunulamaz.
+
+### Hesap değişiminde kullanılacak devam komutu
+Aşağıdaki komut yeni ChatGPT hesabında/sohbetinde aynen kullanılabilir:
+
+~~~text
+Umut TV / bağımsız Android Canlı TV projesine kaldığımız yerden devam et. Önce GitHub'daki ersindede04-cmyk/canli-tv-apk-recovery özel deposunun feature/tivimate-interface-redesign dalında README.md, CHATGPT_CONTINUITY.md, NEXT_SESSION_HANDOFF.md, SESSION_LOG.md ve PROJECT_TODO.md dosyalarının en güncel hâllerini oku. Repo Private kalacak; ücretli Actions, ödeme, abonelik veya public repo değişikliği yapma.
+
+Önce canlı branch HEAD'ini, kaynak dosyalarını ve GitHub Actions durumunu doğrula. Özellikle run #305 (53067115288), #306 (53067122680), stream audit #181 (53067115624) ve #182 (53067122716) sonuçlarını ve artifact'lerini kontrol et; sonuçlanmamış işlemler varken yeni build başlatma.
+
+PROJECT_TODO.md içindeki “2027-01-01 — Kullanıcının bildirdiği tamamlanmamış işler: zorunlu devam listesi” bölümünü tek yetkili yapılacaklar listesi kabul et. İlk öncelik, Ulusal ve Haber kanal listelerini orada yazılı kesin sıraya göre kaynak kodunda düzeltmektir. MainActivity.java içindeki genel channel_order mantığının kategoriye özel sıralamayı bozmasını engelle; kanal adlarını normalize et; Ekonomi çoklu kategori üyeliğini ve diğer kanal yönetimi davranışlarını koru. Otomatik sıra denetimi/testi yap ve eksik kanalları raporla.
+
+Ardından kararlaştırılan gerçek krom-metal premium arayüzü ana ekran ve oynatıcı dahil bütünlüklü uygula; küçük renk/ikon rötuşlarını tamamlanma sayma. Tam ekran kategori şeridini tablet dokunmatik ve TV Box D-pad ile tamamla. Altı YouTube-only kanaldaki siyah ekran/ses var sorununu kök neden odaklı incele; uygulama dışına yönlendirme yapma. Kanal yönetimi ve telefon/tablet/TV Box regresyonlarını test et.
+
+Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını güncelle ve commit et. Kullanıcıya tamamlanmayan işi tamamlandı diye sunma. Yeni APK öncesi ücretsiz Actions kotasını ve mevcut runner durumunu kontrol et; tek build çalıştır. APK ve tam kaynak ZIP artifact'lerini, package com.canlitv.independent, sürüm, boyut, SHA-256 ve indirme erişimini doğrula. APK başarısı fiziksel cihaz testinin yerine geçmez. Kullanıcıdan zaten kayıtlı kararları tekrar isteme; büyük riskli kararlar dışında küçük teknik kararları kendin ver.
+~~~
