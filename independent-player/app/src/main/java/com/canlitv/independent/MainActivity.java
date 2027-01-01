@@ -322,16 +322,16 @@ public class MainActivity extends Activity {
                     || key == android.view.KeyEvent.KEYCODE_PAGE_UP
                     || key == android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS
                     || key == android.view.KeyEvent.KEYCODE_MEDIA_REWIND) {
-                android.util.Log.i("CanliTV", "Remote channel previous keyCode=" + key);
-                changeChannelByRemote(-1);
+                android.util.Log.i("CanliTV", "Remote channel next keyCode=" + key);
+                changeChannelByRemote(1);
                 return true;
             }
             if (key == android.view.KeyEvent.KEYCODE_CHANNEL_DOWN
                     || key == android.view.KeyEvent.KEYCODE_PAGE_DOWN
                     || key == android.view.KeyEvent.KEYCODE_MEDIA_NEXT
                     || key == android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) {
-                android.util.Log.i("CanliTV", "Remote channel next keyCode=" + key);
-                changeChannelByRemote(1);
+                android.util.Log.i("CanliTV", "Remote channel previous keyCode=" + key);
+                changeChannelByRemote(-1);
                 return true;
             }
             if (fullscreen && key == android.view.KeyEvent.KEYCODE_DPAD_LEFT && !overlayVisible) {
