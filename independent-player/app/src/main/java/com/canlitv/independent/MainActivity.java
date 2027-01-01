@@ -3953,6 +3953,16 @@ public class MainActivity extends Activity {
                 }
                 @Override public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                     android.util.Log.e("CanliTV", "YouTube WebView renderer exited");
+                    // A dead renderer must not be navigated or reused. Ignore callbacks
+                    // from an older WebView after a channel switch.
+                    if (view != youtubeWebView) {
+                        if (view.getParent() instanceof ViewGroup) ((ViewGroup) view.getParent()).removeView(view);
+                        view.destroy();
+                        return true;
+                    }
+                    if (view.getParent() instanceof ViewGroup) ((ViewGroup) view.getParent()).removeView(view);
+                    youtubeWebView = null;
+                    view.destroy();
                     stopYouTubeWebView();
                     status.setText("YouTube oynatıcı motoru kapandı. Kanalı yeniden açın.");
                     return true;
