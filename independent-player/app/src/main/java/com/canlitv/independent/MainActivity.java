@@ -1255,8 +1255,16 @@ public class MainActivity extends Activity {
         View target = findChannelRow(visible.get(nextPosition));
         if (target != null) {
             target.requestFocus();
-            if (channelScroll != null) channelScroll.smoothScrollTo(0,
-                    Math.max(0, target.getTop() - dp(90)));
+            if (channelScroll != null) {
+                int scrollTop = channelScroll.getScrollY();
+                int viewportBottom = scrollTop + channelScroll.getHeight();
+                if (target.getTop() < scrollTop + dp(48)) {
+                    channelScroll.smoothScrollTo(0, Math.max(0, target.getTop() - dp(70)));
+                } else if (target.getBottom() > viewportBottom - dp(36)) {
+                    channelScroll.smoothScrollTo(0, Math.max(0,
+                            target.getBottom() - channelScroll.getHeight() + dp(36)));
+                }
+            }
         }
     }
 
@@ -3635,6 +3643,11 @@ public class MainActivity extends Activity {
     }
 
     private void renderChannels() {
+        // Kategori düğmesi/başlığı odaktayken satırları yenilemek bu odağı
+        // çalmamalı; aksi halde sonraki LEFT/RIGHT tuşları kategori şeridine ulaşmaz.
+        View focusBeforeRender = getCurrentFocus();
+        final boolean preserveCategoryFocus = focusBeforeRender == categoryAccordionHeader
+                || isCategoryChip(focusBeforeRender);
         channelItems.removeAllViews();
         String lastGroup = null;
         int shown = 0;
@@ -3721,7 +3734,19 @@ public class MainActivity extends Activity {
                 GradientDrawable focusMask = new GradientDrawable(); focusMask.setColor(Color.WHITE); focusMask.setCornerRadius(dp(13));
                 view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x66E8FFFF), focusedBg, focusMask));
                 view.setScaleX(hasFocus ? 1.015f : 1f); view.setScaleY(hasFocus ? 1.015f : 1f); view.setElevation(dp(hasFocus ? 12 : 3));
-                if (hasFocus) channelScroll.smoothScrollTo(0, Math.max(0, tile.getTop() - dp(70)));
+                if (hasFocus && channelScroll != null) {
+                    int scrollTop = channelScroll.getScrollY();
+                    int viewportBottom = scrollTop + channelScroll.getHeight();
+                    int tileTop = tile.getTop();
+                    int tileBottom = tile.getBottom();
+                    // Görünür satıra her odak değişiminde animasyon başlatma;
+                    // yalnızca satır ekran dışına çıkıyorsa kaydır.
+                    if (tileTop < scrollTop + dp(48)) {
+                        channelScroll.smoothScrollTo(0, Math.max(0, tileTop - dp(70)));
+                    } else if (tileBottom > viewportBottom - dp(36)) {
+                        channelScroll.smoothScrollTo(0, Math.max(0, tileBottom - channelScroll.getHeight() + dp(36)));
+                    }
+                }
             });
             tile.setOnClickListener(v -> {
                 if (fullscreen) {
@@ -3754,7 +3779,8 @@ public class MainActivity extends Activity {
             empty.setPadding(dp(8),dp(14),dp(8),dp(14));
             channelItems.addView(empty);
         }
-        else if ((tvLayoutActive || remoteNavigationActive) && channelItems.findFocus() == null) {
+        else if ((tvLayoutActive || remoteNavigationActive) && channelItems.findFocus() == null
+                && !preserveCategoryFocus) {
             // Liste ilk kez yüklendiğinde TV kumandasının odağını ilk seçilebilir kanala ver.
             channelItems.post(() -> {
                 for (int i=0;i<channelItems.getChildCount();i++) {
