@@ -512,3 +512,12 @@ Aşağıdaki sıra yalnızca Haber kategorisine uygulanacak. Kaynak katalogdaki 
 - Workflow beklenen sürüm ve artifact adları 1.8.38/code62 olarak düzeltildi. Düzeltme commit: `4cca0e6ee9d85001a86ebf809d741048debe9fed`. Run #303 (`53066599794`) sonucu bekleniyor.
 - YouTube siyah ekran/ses var sorunu açık. Mevcut WebView donanım hızlandırmalı; Media3 PlayerView WebView yüklenirken GONE yapılıyor. Video katmanı/SurfaceView sıralaması ve canlı yayın kimliğinin çözümü araştırılmadan rastgele rendering ayarı değiştirilmemeli.
 - TLC ve DMAX ilk cihaz kabul testleridir. Görüntü ve sesin birlikte akması, Back temizliği ve ardışık kanal geçişi doğrulanmadan YouTube düzeltmesi tamamlandı sayılmayacak.
+
+
+## 2027-01-01 — Altı kanalın HLS kaynaklarının kaldırılması
+- Kullanıcı kararı: CNN Türk, Sözcü TV, TLC, DMAX, Akit TV ve TVNET için HLS kaynakları kaldırılacak; bu altı kanal yalnızca uygulama içi YouTube kaynağıyla sunulacak.
+- `channels-tr.m3u` içinden CNN Türk, Sözcü TV, TLC ve DMAX HLS kayıtları çıkarıldı.
+- `MainActivity.java` içinden TVNET ve Akit TV HLS eklemeleri, DMAX/TLC doğrudan HLS kayıtları ve Güneş TV manifestinden gelen DMAX/TLC HLS kayıtları çıkarıldı.
+- `setYouTubeOnlyPrimary` her altı kanalda eski kaynak/variant listesini temizleyerek YouTube URL'sini tek kaynak olarak atamaya devam ediyor. YouTube ID eşlemeleri ve uygulama içi WebView oynatma yolu korundu.
+- Diğer kanalların HLS kaynaklarına dokunulmadı. Bu değişiklik henüz APK/cihaz testinden geçmedi; sonraki build'de altı kanalın kaynak listesinde HLS kalmadığı ve YouTube açılışı kontrol edilmeli.
+- Kaynak commit'leri: `8c0f89a`, `ae78afb`.
