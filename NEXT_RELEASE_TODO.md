@@ -1,66 +1,55 @@
-# Umut TV — Sonraki Sürüm Yapılacaklar Listesi
+# Umut TV — Stabilizasyon görev listesi
 
-**Hedef sürüm:** 1.8.68 (planlanan)  
+**Hedef sürüm:** 1.8.69 (düzeltme ve teşhis sürümü)  
+**Mevcut temel:** 1.8.68 / versionCode 92 — GitHub Actions derlemesi başarılı  
 **Branch:** `feature/tivimate-interface-redesign`
 
-## 1. Kanal logolarını tamamlama ve düzeltme
+## A. 1.8.68 doğrulaması
 
-- [ ] Çizgi Film kategorisindeki logosu eksik kanalları tespit et ve tamamla.
-- [ ] Dini kategorisindeki logosu eksik kanalları tespit et ve tamamla.
-- [ ] Diğer kategorileri de tarayarak eksik, yanlış veya eski logoları belirle.
-- [ ] TRT Çocuk gibi bilinen kanalların güncel/orijinal logolarını güvenilir kaynaklardan bul.
-- [ ] Kanal adı ve alternatif yazımları için doğru logo eşleştirmeleri oluştur; benzer isimli kanalların logolarını birbirine karıştırma.
-- [ ] Mümkün olan logoları uygulamaya yerel varlık olarak ekle; böylece ilk açılışta internetten logo indirme zorunluluğunu azalt.
-- [ ] Yerel logosu bulunmayan kanallar için mevcut uzaktan logo yükleme yöntemini yedek olarak koru.
-- [ ] Logo bulunamadığında bozuk görsel yerine tutarlı bir varsayılan kanal simgesi göster.
+- [x] GitHub Actions Gradle derlemesi başarılı.
+- [x] APK paket adı ve sürüm doğrulaması başarılı: `com.canlitv.independent`, 1.8.68 / 92.
+- [x] APK ve kaynak ZIP artifact'leri üretildi.
+- [ ] X96 Max Plus / Android 9 üzerinde fiziksel regresyon testi yapılacak; otomatik derleme cihaz kararlılığını kanıtlamaz.
 
-## 2. Kontrol ve kabul testleri
+## B. Ulusal ve Haber kategori kararlılığı
 
-- [ ] Her logonun doğru kanal adıyla eşleştiğini kategori kategori doğrula.
-- [ ] TRT Çocuk ve Dini kategorisindeki kanalları özellikle kontrol et.
-- [ ] Logo dosyalarının Android TV Box, tablet ve telefonda doğru ölçeklendiğini kontrol et.
-- [ ] Önbellek temizken ve internet bağlantısı yokken yerel logoların görüntülendiğini doğrula.
-- [ ] Logo yükleme iyileştirmelerinin kanal listesi kaydırma, kumanda odağı ve uygulama performansını olumsuz etkilemediğini test et.
+- [ ] İlk 15 satırın çizilmesini ve 12. satır civarında sonraki 15 satırın eklenmesini doğrula.
+- [ ] D-pad odağı ve parmak kaydırma ile ek grupların yüklenmesini ayrı ayrı dene.
+- [ ] Belgesel → Haber → Ulusal → Müzik → Çizgi Film geçişlerini tekrar et.
+- [ ] Kategori değişiminde eski logo istekleri, odak referansları ve gecikmiş kanal geçişlerinin yeni listeye taşınmadığını doğrula.
+- [ ] Liste oluşturma süresi, UI thread gecikmesi, heap ve logo kuyruğu büyüklüğünü kaydet.
+- [ ] Mevcut LinearLayout/ScrollView yapısının 15'erli eklemeyle sınırlı kaldığını, gerçek view recycling olmadığını unutma; uzun vadede RecyclerView seçeneğini değerlendir.
+- [ ] Spor, Müzik, Belgesel ve Çizgi Film kategorilerinin mevcut çalışan davranışını koru.
 
-## 3. Ulusal ve Haber listelerinde kademeli kanal oluşturma
+## C. ATV hiç açılmıyor — yayın adresi önceliği
 
-- [ ] İlk ekranda ilk 15 kanal satırını oluştur.
-- [ ] Kullanıcı 12. kanala yaklaşınca sonraki 15 kanalı ekle.
-- [ ] Liste sonuna kadar 15'erli grupları otomatik ve ihtiyaç oldukça hazırla.
-- [ ] D-pad odağı son satırlara geldiğinde de yeni grubu tetikle; yalnızca parmakla kaydırmaya bağlı kalma.
-- [ ] Kanal sırası, seçili kanal, favoriler, arama ve kategori filtresini koru.
-- [ ] Kullanıcıya ayrı Ulusal 1 / Ulusal 2 veya Haber 1 / Haber 2 kategorileri gösterme.
-- [ ] Satır görünümlerini mümkünse RecyclerView ile geri dönüştür; yalnızca satır ekleyip sonsuza kadar biriktirmenin bellek etkisini ölç.
-- [ ] Özellikle X96 Max Plus / Android 9 cihazında uzun listede D-pad, hava faresi ve kanal değişimini test et.
+- [x] Kaynak kodda uzaktaki M3U'nun eşleşen kanalın `current.url` alanını değiştirdiği tespit edildi.
+- [x] 1.8.69 yamasında ATV ana adresini 1080p olarak sabitle; uzak M3U'dan gelen güvenilir farklı adresi yalnızca alternatif olarak sakla.
+- [x] Eski önbellek/uzak kaynak ATV'nin ana adresini sonradan değiştiremesin diye `applyPreferredDirectSources` içinde ATV önceliği uygula.
+- [x] 720p adresini alternatif olarak tut.
+- [ ] 1080p, 720p ve bulunan uzak M3U alternatiflerini aynı TV Box ve ağ üzerinde sırayla dene.
+- [ ] Her adres için ilk görüntü, ses, 2 dakikalık süreklilik ve kanal değişiminden dönüş testlerini kaydet.
+- [ ] Yalnızca cihazda gerçekten çalışan adresi doğrulanmış olarak işaretle; şu an hiçbir ATV adresi cihazda doğrulanmış değil.
 
-## 4. ATV yayın kaynağını teşhis etme ve sağlam varsayılan seçme
+## D. Spor ve Müzik kanallarında player görüntüsünün donması
 
-- [ ] Mevcut ana ATV adresini kaydet: `https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8`.
-- [ ] Mevcut uygulama kodunda ATV için zaten eklenen 720p alternatifi kontrol et: `https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_720p.m3u8`.
-- [ ] Farklı açık M3U listelerinde aynı yayıncı/CDN adresinin 720p ve genel master varyantlarının yayımlandığını karşılaştır; kaynak listesinde görünmesi tek başına çalıştığı anlamına gelmez.
-- [ ] Uygulamanın uzaktan M3U yenilemesi aynı adlı kanalda ana URL'yi otomatik değiştirebiliyor. ATV için bu davranışı incele; doğrulanmamış uzaktan adresin varsayılanı sessizce değiştirmesini önle.
-- [ ] ATV'nin 1080p, 720p ve varsa master varyantlarını aynı ağ ve aynı cihazda süreklilik, ilk görüntü süresi, takılma ve yeniden bağlanma açısından test et.
-- [ ] Cihazda en stabil doğrulanan HLS adresini varsayılan yap; diğer geçerli adresleri ATV kanalının alternatif yayınları olarak tut.
-- [ ] Resmî ATV canlı yayın sayfasını ve yayıncının resmî YouTube canlı yayınını yalnızca uygun yedek seçenek olarak değerlendir; uygulama içi oynatma uyumluluğunu ayrıca test et.
-- [ ] Alternatif kaynağa geçişte önceki ExoPlayer/MediaCodec oturumunun tamamen durdurulup temizlendiğini doğrula.
-- [ ] ATV testleri tamamlanmadan herhangi bir kaynağı kesin olarak "çalışıyor" veya "sunucu arızalı" diye işaretleme.
+- [x] 1.8.68'de eski video karesinin player reset sırasında tutulduğu tespit edildi.
+- [x] 1.8.69'da kanal değişiminde eski kareyi tutma davranışını kapat; yeni yayın ilk karesi gelene kadar eski kanal görüntüsü gösterilmesin.
+- [x] Video boyutu ve oynatma durumuna ilişkin ek tanılama kayıtları ekle.
+- [ ] Testte sesin devam edip etmediğini, görüntünün siyaha dönüp dönmediğini ve ilk kare callback'inin gelip gelmediğini ayırt et.
+- [ ] Media3/ExoPlayer, HLS manifest, codec/MediaCodec ve video surface yaşam döngüsünü bu bulgulara göre düzelt.
+- [ ] Eski kanalın geç gelen hata/kurtarma callback'inin yeni seçilen kanalı etkilemediğini doğrula.
 
+## E. Regresyon ve yayın
 
-## 5. Kategoriler arası donma ve beklenmedik kapanma
+- [ ] ATV, spor, müzik ve yoğun Haber/Ulusal listelerinde tekrar test.
+- [ ] Uygulama açılış süresi ve ilk kanal görüntü süresini ölç.
+- [ ] Gradle derlemesi, APK paket adı, versionCode 93 / versionName 1.8.69 ve artifact bütünlüğünü doğrula.
+- [ ] Fiziksel cihaz testi tamamlanmadan “sorun çözüldü” deme.
 
-- [ ] Belgesel → Haber gibi farklı kategoriler arası geçişi X96 Max Plus / Android 9 üzerinde tekrar üret ve ayrı bir test senaryosu olarak kaydet.
-- [ ] Mevcut `applyOverlayCategory()` çağrısının `renderChannels()` üzerinden tüm satırları ana UI thread üzerinde eşzamanlı oluşturduğunu dikkate al; ilk 15 satırla başla ve sonraki grupları gerektiğinde ekle.
-- [ ] Kategori değişiminde önceki kategoriye ait gecikmeli logo zamanlayıcısını iptal et; eski kategoriye ait bekleyen logo hedeflerinin yeni satırlarla karışmasını engelle.
-- [ ] Listeyi değiştirirken ScrollView konumunu, D-pad odak referanslarını ve bekleyen kanal geçişlerini güvenli biçimde sıfırla/yeniden kur.
-- [ ] Kategori değişiminde oynatılan yayını gereksiz yere yeniden başlatma; yalnızca kullanıcı kanal seçtiğinde player oturumunu değiştir.
-- [ ] Kategori başına satır oluşturma süresini, UI thread gecikmesini, heap kullanımını ve logo kuyruğu büyüklüğünü logla.
-- [ ] Java çökme raporuna ek olarak düşük bellek nedeniyle süreç öldürülmesi (native/OOM/system kill) ihtimalini logcat ve sistem bellek kayıtlarıyla ayırt et.
-- [ ] Hızlı kategori geçişleri (Belgesel → Haber → Ulusal → Müzik → Çizgi Film) ve uzun listelerde D-pad/air-mouse testlerini yap.
-- [ ] 1.8.68 APK'sını oluşturmadan önce derleme ve sürüm doğrulamasını tamamla; fiziksel cihaz testi yapılmadan stabilite garantisi verme.
+## Uygulama sınırları
 
-## Uygulama notları
-
-- Kullanıcıya gösterilen kategori yapısı değiştirilmeyecek; amaç yalnızca mevcut kanalların logo kalitesini ve kapsamasını iyileştirmektir.
-- Logo eşleştirmelerinde kanal adı esas alınmalı; yalnızca listedeki sıra numarasına güvenilmemelidir.
-- Kaynağı belirsiz veya yanlış kanala ait olduğu anlaşılan logolar kullanılmamalıdır.
-- Bu dosya bir sonraki sürüm için iş listesidir; maddeler tamamlanmadan tamamlandı olarak işaretlenmemelidir.
+- ATV için 1080p adresinin sabitlenmesi, adresin çalıştığının kanıtı değildir; yalnızca otomatik yanlış adres değişimini önler.
+- Eski görüntüyü gizlemek görsel yanıltmayı önler; spor/müzik akışındaki gerçek video donmasını tek başına çözmez.
+- Ulusal/Haber kademeli çizimi gerçek RecyclerView geri dönüşümü değildir.
+- Çalışan Spor, Müzik, Belgesel ve Çizgi Film kategorilerinin mevcut işleyişini koru.
