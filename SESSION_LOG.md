@@ -444,3 +444,13 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - Bu oturumda yeni APK build başlatılmadı.
 
 - Ek katalog varyantı kontrolünde A2 TV, Koza TV SD ve TürkHaber TV adlarının kesin sıra anahtarına bağlanması gerektiği görüldü; ek alias düzeltmesi commit'i: `cad95ba4d94b8666c231b8d29b0fa28c42ac5b0c`.
+
+
+## 2027-01-01 — Kanal logoları ve kanal değişim bandı
+
+- Kullanıcı, mevcut kanalların tamamında gerçek logoların kullanılmasını ve kanal değişiminde logo + adın ekranda görünmesini istedi.
+- Güncel yerleşik M3U incelendi: 100 adet EXTINF kanal kaydı var (M3U üst bilgisindeki 125 sayısı güncel değil); 67 kayıtta tvg-logo URL'si, 33 kayıtta logo URL'si yok.
+- MainActivity.java içinde logo alanı ImageView + harfli fallback olarak değiştirildi. Mevcut M3U logo URL'leri asenkron yükleniyor, URL bazında bellek önbelleği kullanılıyor.
+- Kanal değişiminde video alanının alt-orta bölümünde logo ve kanal adını gösteren animasyonlu OSD eklendi; 2,8 saniye sonra kapanıyor. Kanal oynatma mantığı değiştirilmedi.
+- Kaynak commit: c04a71bd2700643285c992010231726d05c5bf06. Henüz APK build'i veya gerçek cihaz testi yapılmadı.
+- Açık: 33 logosuz kanal için doğrulanmış logo kaynağı bulup eşleştir; ikon çakışmalarını telefon/tablet/TV Box üzerinde denetle; logo önbelleği ve OSD'yi gerçek cihazda test et.
