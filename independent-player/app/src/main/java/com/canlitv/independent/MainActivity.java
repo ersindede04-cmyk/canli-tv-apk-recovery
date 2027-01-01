@@ -3834,9 +3834,6 @@ public class MainActivity extends Activity {
             empty.setPadding(dp(8),dp(14),dp(8),dp(14));
             channelItems.addView(empty);
         }
-        channelItems.post(() -> {
-            if (!isFinishing() && !isDestroyed()) scheduleVisibleChannelLogos();
-        });
         else if ((tvLayoutActive || remoteNavigationActive) && channelItems.findFocus() == null
                 && !preserveCategoryFocus) {
             // Liste ilk kez yüklendiğinde TV kumandasının odağını ilk seçilebilir kanala ver.
@@ -3847,6 +3844,9 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        channelItems.post(() -> {
+            if (!isFinishing() && !isDestroyed()) scheduleVisibleChannelLogos();
+        });
     }
 
 
