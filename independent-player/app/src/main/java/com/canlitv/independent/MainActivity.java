@@ -2543,6 +2543,14 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
+        // YouTube WebView önce kapatılır. WebView'in kendi sayfa geçmişi
+        // uygulamanın geri davranışını ele geçirip kullanıcıyı sayfada kilitlemesin.
+        if (youtubeWebView != null) {
+            stopYouTubeWebView();
+            showPlayerOverlays();
+            status.setText("YouTube oynatma ekranından çıkıldı.");
+            return;
+        }
         // Geri sırası: açık tam ekran kanal çekmecesi, tam ekran oynatıcı,
         // ardından kategori/oynatıcı ekranından ana panele dönüş.
         if (fullscreen && overlayVisible) {
@@ -3012,8 +3020,10 @@ public class MainActivity extends Activity {
             webView.setBackgroundColor(Color.BLACK);
             webView.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
-                    // YouTube içi yönlendirmeler aynı uygulama içi oynatıcıda kalsın.
-                    return false;
+                    return routeYouTubeNavigation(view, request.getUrl().toString());
+                }
+                @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                    return routeYouTubeNavigation(view, url);
                 }
                 @Override public void onPageFinished(WebView view, String url) {
                     super.onPageFinished(view, url);
@@ -3053,6 +3063,36 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "YouTube yayını uygulama içinde açılamadı.", Toast.LENGTH_LONG).show();
             return false;
         }
+    }
+
+    // YouTube /live önce normal watch sayfasına yönlenebilir. Bu sayfayı
+    // göstermek yerine aynı video kimliğini yalnızca gömülü oynatıcıda aç.
+    // Böylece ana sayfa, öneri akışı ve normal watch sayfası arayüzü yüklenmez.
+    private boolean routeYouTubeNavigation(WebView view, String url) {
+        if (url == null) return false;
+        try {
+            android.net.Uri uri = android.net.Uri.parse(url);
+            String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
+            String path = uri.getPath() == null ? "" : uri.getPath();
+            if ((host.equals("www.youtube.com") || host.equals("m.youtube.com")
+                    || host.equals("youtube.com")) && path.equals("/watch")) {
+                String videoId = uri.getQueryParameter("v");
+                if (videoId != null && videoId.matches("[A-Za-z0-9_-]{11}")) {
+                    String embedUrl = "https://www.youtube-nocookie.com/embed/" + videoId
+                            + "?autoplay=1&playsinline=1&controls=1&rel=0&modestbranding=1";
+                    view.loadUrl(embedUrl);
+                    return true;
+                }
+            }
+            // YouTube'un ana sayfa/arama/öneri sayfalarına geçişi engelle.
+            if (host.endsWith("youtube.com") && !path.startsWith("/embed/")) {
+                return true;
+            }
+        } catch (Exception error) {
+            android.util.Log.w("CanliTV", "YouTube navigation rejected: " + url, error);
+            return true;
+        }
+        return false;
     }
 
     private void stopYouTubeWebView() {
