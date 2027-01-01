@@ -114,10 +114,13 @@ public class MainActivity extends Activity {
     private final ExecutorService channelLogoExecutor = Executors.newFixedThreadPool(3);
     private final Map<String, Bitmap> channelLogoCache = Collections.synchronizedMap(new HashMap<>());
     private final Set<String> channelLogoFailures = Collections.synchronizedSet(new HashSet<>());
+    private final Map<String, Integer> channelLogoRetryCounts = Collections.synchronizedMap(new HashMap<>());
     private final Map<String, ArrayList<LogoTarget>> channelLogoWaiters = Collections.synchronizedMap(new HashMap<>());
     private static final class LogoTarget {
-        final ImageView image; final TextView fallback;
-        LogoTarget(ImageView image, TextView fallback) { this.image=image; this.fallback=fallback; }
+        final ImageView image; final TextView fallback; final Channel channel;
+        LogoTarget(ImageView image, TextView fallback, Channel channel) {
+            this.image=image; this.fallback=fallback; this.channel=channel;
+        }
     }
     private final Handler channelLogoHandler = new Handler();
     private View channelLogoOverlay;
@@ -399,15 +402,16 @@ public class MainActivity extends Activity {
         topBar.addView(liveBadge);
         TextView exitButton = new TextView(this);
         exitButton.setText("⏻");
-        exitButton.setTextColor(Color.WHITE);
-        exitButton.setTextSize(25);
-        exitButton.setTypeface(Typeface.DEFAULT_BOLD);
+        exitButton.setTextColor(0xFFFF7D86);
+        exitButton.setTextSize(22);
+        exitButton.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         exitButton.setGravity(Gravity.CENTER);
         GradientDrawable exitBg = new GradientDrawable();
         exitBg.setShape(GradientDrawable.OVAL);
-        exitBg.setColor(0xFFE04455);
-        exitBg.setStroke(dp(1), 0xFFFF8791);
+        exitBg.setColor(0xFF17283B);
+        exitBg.setStroke(dp(1), 0x8855CFC9);
         exitButton.setBackground(exitBg);
+        exitButton.setElevation(dp(5));
         exitButton.setContentDescription("Uygulamadan çıkış");
         exitButton.setOnClickListener(v -> new AlertDialog.Builder(this)
             .setTitle("Uygulamadan çık")
@@ -493,19 +497,20 @@ public class MainActivity extends Activity {
         videoFrame.addView(qualityButton,qualityLp);
 
         fullscreenButton = new TextView(this);
-        fullscreenButton.setText("▶  TAM EKRAN");
-        fullscreenButton.setTextColor(Color.WHITE);
-        fullscreenButton.setTextSize(14);
-        fullscreenButton.setTypeface(Typeface.DEFAULT_BOLD);
+        fullscreenButton.setText("⛶");
+        fullscreenButton.setTextColor(0xFFF2FBFF);
+        fullscreenButton.setTextSize(27);
+        fullscreenButton.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         fullscreenButton.setGravity(Gravity.CENTER);
-        fullscreenButton.setContentDescription("▶ Tam ekranı aç veya kapat");
-        fullscreenButton.setPadding(dp(14),dp(7),dp(14),dp(7));
+        fullscreenButton.setContentDescription("Tam ekranı aç");
+        fullscreenButton.setPadding(dp(4),dp(2),dp(4),dp(2));
         GradientDrawable fullscreenBg = new GradientDrawable();
-        fullscreenBg.setColor(0xB8E94F64);
-        fullscreenBg.setCornerRadius(dp(10));
-        fullscreenBg.setStroke(dp(1),0xFFFFB18C);
+        fullscreenBg.setColor(0xD916293B);
+        fullscreenBg.setCornerRadius(dp(12));
+        fullscreenBg.setStroke(dp(1),0x8845D6D0);
         fullscreenButton.setBackground(fullscreenBg);
-        FrameLayout.LayoutParams fullscreenLp = new FrameLayout.LayoutParams(-2,dp(38),Gravity.BOTTOM | Gravity.RIGHT);
+        fullscreenButton.setElevation(dp(8));
+        FrameLayout.LayoutParams fullscreenLp = new FrameLayout.LayoutParams(dp(46),dp(42),Gravity.BOTTOM | Gravity.RIGHT);
         fullscreenLp.setMargins(0,0,dp(8),dp(8));
         fullscreenButton.setFocusable(true);
         fullscreenButton.setFocusableInTouchMode(false);
@@ -1241,7 +1246,8 @@ public class MainActivity extends Activity {
         playlistEntry.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         statusView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         nowPlayingView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
-        fullscreenButton.setText(fullscreen ? "▶  TAM EKRANDAN ÇIK" : "▶  TAM EKRAN");
+        fullscreenButton.setText(fullscreen ? "⤡" : "⛶");
+        fullscreenButton.setContentDescription(fullscreen ? "Tam ekrandan çık" : "Tam ekranı aç");
         int orientation = manualOrientationSet
             ? (manualLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
             : (fullscreen ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
@@ -2595,15 +2601,15 @@ public class MainActivity extends Activity {
         headerTop.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
         TextView homeExitButton = new TextView(this);
         homeExitButton.setText("⏻");
-        homeExitButton.setTextColor(Color.WHITE);
-        homeExitButton.setTextSize(24);
-        homeExitButton.setTypeface(Typeface.DEFAULT_BOLD);
+        homeExitButton.setTextColor(0xFFFF7D86);
+        homeExitButton.setTextSize(21);
+        homeExitButton.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         homeExitButton.setGravity(Gravity.CENTER);
         homeExitButton.setContentDescription("Uygulamadan çıkış");
         GradientDrawable homeExitBg = new GradientDrawable();
         homeExitBg.setShape(GradientDrawable.OVAL);
-        homeExitBg.setColor(0xFFE04455);
-        homeExitBg.setStroke(dp(1), 0xFFFF8791);
+        homeExitBg.setColor(0xFF17283B);
+        homeExitBg.setStroke(dp(1), 0x8855CFC9);
         homeExitButton.setBackground(homeExitBg);
         homeExitButton.setOnClickListener(v -> new AlertDialog.Builder(this)
             .setTitle("Uygulamadan çık")
@@ -2868,11 +2874,11 @@ public class MainActivity extends Activity {
         synchronized (channelLogoWaiters) {
             ArrayList<LogoTarget> waiting = channelLogoWaiters.get(logoUrl);
             if (waiting != null) {
-                waiting.add(new LogoTarget(target,fallback));
+                waiting.add(new LogoTarget(target,fallback,channel));
                 return;
             }
             waiting = new ArrayList<>();
-            waiting.add(new LogoTarget(target,fallback));
+            waiting.add(new LogoTarget(target,fallback,channel));
             channelLogoWaiters.put(logoUrl,waiting);
         }
         channelLogoExecutor.execute(() -> {
@@ -2913,8 +2919,32 @@ public class MainActivity extends Activity {
             }
             ArrayList<LogoTarget> waiting;
             synchronized (channelLogoWaiters) { waiting = channelLogoWaiters.remove(logoUrl); }
-            if (decoded != null) channelLogoCache.put(logoUrl, decoded);
-            else channelLogoFailures.add(logoUrl);
+            if (decoded != null) {
+                channelLogoCache.put(logoUrl, decoded);
+                channelLogoRetryCounts.remove(logoUrl);
+                channelLogoFailures.remove(logoUrl);
+            } else {
+                int attempts;
+                synchronized (channelLogoRetryCounts) {
+                    attempts = channelLogoRetryCounts.getOrDefault(logoUrl, 0) + 1;
+                    channelLogoRetryCounts.put(logoUrl, attempts);
+                }
+                android.util.Log.w("UmutTV-Logo", "Logo yüklenemedi (deneme "
+                        + attempts + "): " + logoUrl);
+                if (attempts >= 3) {
+                    channelLogoFailures.add(logoUrl);
+                } else if (waiting != null) {
+                    final ArrayList<LogoTarget> retryTargets = new ArrayList<>(waiting);
+                    channelLogoHandler.postDelayed(() -> {
+                        channelLogoFailures.remove(logoUrl);
+                        for (LogoTarget item : retryTargets) {
+                            if (logoUrl.equals(item.image.getTag())) {
+                                loadChannelLogo(item.image, item.fallback, item.channel);
+                            }
+                        }
+                    }, 1200L * attempts);
+                }
+            }
             Bitmap result = decoded;
             if (waiting != null) runOnUiThread(() -> {
                 for (LogoTarget item : waiting) {
