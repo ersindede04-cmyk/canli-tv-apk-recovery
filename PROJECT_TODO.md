@@ -933,3 +933,5 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - No physical phone/tablet/TV Box test has yet been performed. Specifically test opening the left handle during CNN/Sözcü playback, selecting another channel, and confirming the drawer hides after idle timeout.
 
 - [x] **Six-channel YouTube player parity (1.8.42 / code 66):** CNN Türk, Sözcü TV, TLC, DMAX, Akit TV and TVNET now share the same official `/live` WebView route so the in-app fullscreen sizing and channel drawer/8-second idle auto-hide behavior are consistent. Build and device verification pending.
+
+- Shared FIT / CROP / STRETCH setting is now exposed for YouTube WebView playback too; the selected mode is applied to the publisher's HTML video element and persisted with the existing screen-mode preference. The same control is available to all six target channels.
