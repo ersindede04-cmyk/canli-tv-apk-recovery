@@ -1,0 +1,77 @@
+# Umut TV — Kategori Yönetimi ve Kanal Sayacı Görev Listesi
+
+**Öncelik:** Kritik  
+**Kapsam:** Tam ekran oynatıcıdaki sol kanal paneli, kategori şeridi, kanal filtreleme ve sayaç gösterimi.  
+**Amaç:** Kategori geçişlerini deterministik, anlaşılır ve kumanda/dokunmatik kullanımında güvenilir hale getirmek. Mevcut çalışan oynatma ve kanal gezinme davranışları korunmalıdır.
+
+## 1. Temel davranış kuralları
+
+- [ ] **Kategori ile kanal gezinmesini birbirinden ayır.** Kanal değiştirme işlemi aktif kategoriyi hiçbir koşulda değiştirmemeli.
+- [ ] **Açık kategori ilkesi:** Ulusal seçiliyken Haber'e, Haber seçiliyken Ulusal'a kendiliğinden geçilmemeli. Kategori yalnızca kullanıcının açık seçimiyle değişmeli.
+- [ ] **Tek doğruluk kaynağı:** Aktif kategori, favori filtresi ve arama filtresi için tek bir merkezi durum modeli kullan.
+- [ ] **Odak ile seçimi ayır:** Kumandayla bir kategori düğmesinin üzerine gelmek yalnızca odağı değiştirmeli; kategori ancak OK/Enter veya dokunma ile onaylandığında uygulanmalı.
+- [ ] **Son seçim ilkesi:** Geçiş sürerken yeni kategori seçilirse istek kaybolmamalı. Son kullanıcı seçimi uygulanmalı; eski geçiş yeni seçimi ezmemeli.
+- [ ] **Kategoriye özel liste:** Her kategori yalnızca kendi üyelik kuralına uyan kanalları göstermeli. Önceki kategorinin satırları yeni listede kalmamalı.
+- [ ] **Tüm Kanallar:** Yalnızca bu görünümde tüm uygun kanallar gösterilmeli.
+- [ ] **Favoriler ve arama:** Bu filtreler kategori durumuyla çakışmamalı; temizleme/geri dönüş davranışı açık ve tutarlı olmalı.
+
+## 2. Kanal sayacı ve başlık
+
+- [ ] Panel başlığındaki sayı, ekranda aktif filtreye göre gösterilebilen gerçek kanal sayısını göstermeli.
+- [ ] Ulusal, Haber, Çizgi Film, Dini vb. kategorilerde yalnızca o kategorinin sayısı gösterilmeli.
+- [ ] **Tüm Kanallar** görünümünde toplam kanal sayısı gösterilmeli.
+- [ ] Favoriler görünümünde favori sayısı; arama yapıldığında arama sonucunun sayısı gösterilmeli.
+- [ ] Kategori değişimi tamamlandığında sayaç ve kategori başlığı aynı durum kaynağından, birlikte güncellenmeli.
+- [ ] Eski kategoriye ait sayaç veya toplam sayı geçiş sırasında yeni kategori sayısıymış gibi gösterilmemeli.
+- [ ] Sayı, kanal listesi oluşturulmadan önce eski veriden; oluşturulduktan sonra başka bir filtreden hesaplanmamalı.
+
+## 3. Kategori geçişinin güvenli akışı
+
+- [ ] Kullanıcı seçimini doğrula ve istenen kategori kimliğini belirle.
+- [ ] Geçişi tek bir merkezi metotta sırala; aynı anda birden fazla liste yenilemesi çalıştırma.
+- [ ] Önce aktif filtre durumunu güncelle, ardından eski satırları ve kategoriye bağlı gecikmeli işleri güvenli biçimde temizle.
+- [ ] Yeni kategoriye ait görünür kanal listesini bir kez hesapla ve listeyi bu sonuçtan üret.
+- [ ] Aşamalı liste oluşturma kullanılıyorsa eski kategoriye ait kuyruk/batch işlemlerinin yeni listeye satır eklemesini engelle.
+- [ ] Logo yükleme callback'leri ve gecikmeli UI görevleri eski kategori görünümüne aitse etkisiz bırak.
+- [ ] Liste ve sayaç güncellendikten sonra kategori başlığını, görünür paneli ve odak durumunu eşitle.
+- [ ] Geçiş sonunda bekleyen son kategori isteği varsa güvenli biçimde sıradaki işlem olarak uygula.
+- [ ] Ekran kapanmış/Activity yok edilmişse gecikmeli görevler yeni UI üzerinde işlem yapmamalı.
+
+## 4. Kumanda ve dokunmatik kullanım
+
+- [ ] D-pad ile kategori düğmeleri arasında gezinmek listeyi değiştirmemeli.
+- [ ] OK/Enter ile seçilen kategori gerçekten uygulanmalı ve kanal listesi yenilenmeli.
+- [ ] Air Mouse ile dokunma/tıklama aynı kategori seçim akışını kullanmalı.
+- [ ] Kategori seçildikten sonra odak kaybolmamalı veya eski kanal satırına beklenmedik biçimde atlamamalı.
+- [ ] Kategori paneli açıkken kanal listesinde yukarı/aşağı gezinmek aktif kategoriyi korumalı.
+- [ ] Hızlı art arda kategori seçimlerinde son seçilen kategori görünür ve aktif olmalı.
+
+## 5. Regresyon ve kabul testleri
+
+- [ ] Ulusal → Haber: Yalnızca Haber listesi açılmalı; Ulusal'a geri dönmemeli.
+- [ ] Haber → Ulusal: Yalnızca Ulusal listesi açılmalı.
+- [ ] Ulusal içinde kanal değiştirme: Kategori Ulusal olarak kalmalı.
+- [ ] Haber içinde kanal değiştirme: Kategori Haber olarak kalmalı.
+- [ ] Çizgi Film → Animasyon gibi kategori/alt kategori seçimlerinde doğru kanal listesi yüklenmeli; yalnızca düğme vurgusu değişip eski listenin kalması kabul edilmez.
+- [ ] Dini, Müzik, Belgesel, Spor ve daha önce çalışan diğer kategorilerde listeleme ve kanal oynatma bozulmamalı.
+- [ ] Tüm Kanallar seçildiğinde toplam sayı ve liste birbiriyle tutarlı olmalı.
+- [ ] Her kategori seçildiğinde başlıktaki sayı, o kategoride listelenen kanal adediyle aynı olmalı.
+- [ ] Favoriler ve arama sayaçları doğru olmalı.
+- [ ] Hızlı kategori geçişleri, geri dönüşler ve tam ekran panelini aç/kapat işlemleri çökme veya donma oluşturmamalı.
+- [ ] TV Box (Android 9 / 4 GB RAM / Slim TV Box ROM / MX3 Air Mouse) üzerinde fiziksel kumanda ve Air Mouse ile test edilmeli.
+- [ ] Telefon/tablet üzerinde dokunmatik regresyon testi yapılmalı.
+
+## 6. Teknik uygulama ilkeleri
+
+- [ ] Önce mevcut kategori eşleştirme kurallarını incele; kanal sınıflandırmasını gereksiz yere değiştirme.
+- [ ] Ulusal/Haber için özel sıralama, kategori üyeliğiyle karıştırılmamalı. Sıralama yalnızca ilgili kategorinin filtrelenmiş sonuçlarına uygulanmalı.
+- [ ] Kanal sayacı için ayrı ve tutarsız hesaplamalar yerine merkezi görünür kanal listesinin sonucunu kullan.
+- [ ] Mevcut çalışan kanal oynatma, kalite tercihi ve son seçilen çözünürlük davranışına dokunma.
+- [ ] Büyük çaplı arayüz/player refaktörü yapma; bu görev kapsamındaki kategori durumunu ve liste yaşam döngüsünü düzelt.
+- [ ] Loglarda kategori isteği, uygulanan kategori, görünür kanal sayısı, render edilen satır sayısı ve geçiş süresi izlenebilmeli.
+
+## 7. Tamamlanma ölçütü
+
+Bu görev, yalnızca derleme başarılı olduğunda tamamlanmış sayılmaz. Kaynak kodu kontrolleri, APK derlemesi ve gerçek cihaz testleri ayrı ayrı raporlanmalıdır. Özellikle TV Box üzerinde Ulusal ↔ Haber geçişi, sayaç doğruluğu, hızlı kategori seçimi ve daha önce çalışan kategorilerin regresyonu doğrulanmadan "tamamlandı" olarak işaretlenmemelidir.
+
+**Not:** Bu dosya yapılacak işlerin teknik kabul listesidir; henüz uygulanmış veya cihazda doğrulanmış oldukları anlamına gelmez.
