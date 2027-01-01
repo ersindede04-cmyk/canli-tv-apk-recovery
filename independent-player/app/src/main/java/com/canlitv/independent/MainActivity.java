@@ -438,12 +438,13 @@ public class MainActivity extends Activity {
         videoFrame.addView(qualityButton,qualityLp);
 
         fullscreenButton = new TextView(this);
-        fullscreenButton.setText("⛶  TAM EKRAN");
+        fullscreenButton.setText("▶  TAM EKRAN");
         fullscreenButton.setTextColor(Color.WHITE);
-        fullscreenButton.setTextSize(12);
+        fullscreenButton.setTextSize(14);
         fullscreenButton.setTypeface(Typeface.DEFAULT_BOLD);
         fullscreenButton.setGravity(Gravity.CENTER);
-        fullscreenButton.setPadding(dp(12),dp(7),dp(12),dp(7));
+        fullscreenButton.setContentDescription("▶ Tam ekranı aç veya kapat");
+        fullscreenButton.setPadding(dp(14),dp(7),dp(14),dp(7));
         GradientDrawable fullscreenBg = new GradientDrawable();
         fullscreenBg.setColor(0xB8E94F64);
         fullscreenBg.setCornerRadius(dp(10));
@@ -1043,7 +1044,7 @@ public class MainActivity extends Activity {
         playlistEntry.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         statusView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
         nowPlayingView.setVisibility(fullscreen ? View.GONE : View.VISIBLE);
-        fullscreenButton.setText(fullscreen ? "⤢ TAM EKRANDAN ÇIK" : "⛶ TAM EKRAN");
+        fullscreenButton.setText(fullscreen ? "▶  TAM EKRANDAN ÇIK" : "▶  TAM EKRAN");
         int orientation = manualOrientationSet
             ? (manualLandscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
             : (fullscreen ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
