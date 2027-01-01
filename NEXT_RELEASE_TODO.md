@@ -1,6 +1,6 @@
 # Umut TV — Stabilizasyon görev listesi
 
-**Hedef sürüm:** 1.8.71 (kategori geçişi sırasında gelen tıklamaları kuyruğa alma)
+**Hedef sürüm:** 1.8.75 (1.8.74 sonrası kategori ve açılış stabilizasyonu)
 **Branch:** `feature/tivimate-interface-redesign`
 
 ## Son kullanıcı bulgusu
@@ -23,3 +23,13 @@
 - [ ] Çizgi Film, Dini ve diğer kategorilerin logo eşleştirmeleri kontrol edilecek.
 
 **Not:** Derleme başarısı fiziksel TV Box testinin yerine geçmez.
+
+## 1.8.75 için yeni ve teyitli kullanıcı bulguları
+
+- [ ] **Açılış çökmesi:** İlk kanal yükleme bekleyişinden sonra uygulama kapanıp Android arayüzüne dönüyor. Başlangıçta kanal listeleme, logo işleri ve UI iş parçacığı yükü incelenecek.
+- [ ] **Ulusal yanlış liste:** Ana menüden Ulusal seçildiğinde Haber kanalları açılıyor. Ulusal/Haber seçim ve filtreleme zinciri tek tek izlenecek.
+- [ ] **Sayaç ayrımı:** Ulusal ekranında 143 sayısı kalıyor. Benzersiz kanal adedi ile aynı kanalın alternatif çözünürlük/yayın bağlantıları ayrı sayılacak; çözünürlük varyantları kanal adedini artırmayacak.
+- [ ] **Pasif kategori vurgusu:** Kategoriye basınca renkli kart/animasyon pasif kalıyor ve liste geçişi gerçekleşmiyor. Görsel odak/seçim efekti ile gerçek kategori uygulaması birbirinden ayrıştırılıp OK/Air Mouse tıklaması aynı merkezi geçişi tamamlamalı.
+- [ ] **Dream Türk:** Çalışmadığı kullanıcı tarafından teyit edildi. Müzik kategorisinden ve varsa alternatif yayın varyantlarıyla birlikte kanal kataloğundan tamamen çıkarılacak; Müzik kategori sayısı yeniden hesaplanacak.
+- [ ] Ulusal → Haber → Ulusal geçişleri, açılış sonrası tekrar giriş ve uygulamanın kapanmaması TV Box üzerinde ayrı ayrı test edilecek.
+- [ ] Kategori sistemi doğrulanmadan kanal değiştirme/oynatma testine geçilmeyecek.
