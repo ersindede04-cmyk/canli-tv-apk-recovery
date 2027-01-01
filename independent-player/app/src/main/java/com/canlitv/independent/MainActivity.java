@@ -202,15 +202,13 @@ public class MainActivity extends Activity {
     // TV kumandalarında kanal tuşları ve oynatıcı kapalıyken yön tuşlarıyla
     // listedeki bir önceki/sonraki kanala anında geç.
     private void changeChannelByRemote(int direction) {
-        if (channels.isEmpty()) return;
+        ArrayList<Integer> order = visibleChannelOrder();
+        if (order.isEmpty()) return;
         int current = pendingRemoteChannelIndex >= 0 ? pendingRemoteChannelIndex : selectedChannel;
-        int next;
-        if (current < 0 || current >= channels.size()) {
-            next = direction > 0 ? 0 : channels.size() - 1;
-        } else {
-            next = (current + direction + channels.size()) % channels.size();
-        }
-        pendingRemoteChannelIndex = next;
+        int position = order.indexOf(current);
+        int nextPosition = position < 0 ? (direction > 0 ? 0 : order.size() - 1)
+                : (position + direction + order.size()) % order.size();
+        pendingRemoteChannelIndex = order.get(nextPosition);
         quickChannelHoldTriggered = false;
         if (fullscreen && overlayVisible) hideQuickChannelOverlay();
         if (pendingRemoteChannelSwitch != null) remoteChannelSwitchHandler.removeCallbacks(pendingRemoteChannelSwitch);
@@ -218,7 +216,7 @@ public class MainActivity extends Activity {
             int target = pendingRemoteChannelIndex;
             pendingRemoteChannelIndex = -1;
             pendingRemoteChannelSwitch = null;
-            if (!isFinishing() && !isDestroyed() && target >= 0 && target < channels.size()) play(target);
+            if (!isFinishing() && !isDestroyed() && visibleChannelOrder().contains(target)) play(target);
         };
         remoteChannelSwitchHandler.postDelayed(pendingRemoteChannelSwitch, REMOTE_CHANNEL_SWITCH_DEBOUNCE_MS);
     }
@@ -3329,10 +3327,8 @@ public class MainActivity extends Activity {
         return value.toUpperCase(Locale.forLanguageTag("tr-TR"));
     }
 
-    private void renderChannels() {
-        channelItems.removeAllViews();
-        String lastGroup = null;
-        int shown = 0;
+    // Single source of truth for the visible list and remote channel stepping.
+    private ArrayList<Integer> visibleChannelOrder() {
         ArrayList<Integer> renderOrder = new ArrayList<>();
         for (int i=0;i<channels.size();i++) renderOrder.add(i);
         if (!showingFavorites && ("Ulusal".equalsIgnoreCase(selectedHomeCategory) || "Haber".equalsIgnoreCase(selectedHomeCategory))) {
@@ -3342,8 +3338,23 @@ public class MainActivity extends Activity {
                 int b = fixedCategoryRank(category, channels.get(right).name);
                 return Integer.compare(a,b);
             });
-            auditFixedCategoryOrder(category);
         }
+        ArrayList<Integer> visible = new ArrayList<>();
+        for (int index : renderOrder) {
+            Channel channel = channels.get(index);
+            if (showingFavorites && !favorites.contains(normalizeChannelName(channel.name))) continue;
+            if (!selectedHomeCategory.isEmpty() && !belongsToCategory(channel, selectedHomeCategory)) continue;
+            if (!channelSearchQuery.isEmpty() && !channel.name.toLowerCase(Locale.forLanguageTag("tr-TR")).contains(channelSearchQuery.toLowerCase(Locale.forLanguageTag("tr-TR")))) continue;
+            visible.add(index);
+        }
+        return visible;
+    }
+
+    private void renderChannels() {
+        channelItems.removeAllViews();
+        String lastGroup = null;
+        int shown = 0;
+        ArrayList<Integer> renderOrder = visibleChannelOrder();
         for (int position=0; position<renderOrder.size(); position++) {
             final int index = renderOrder.get(position);
             Channel channel = channels.get(index);
