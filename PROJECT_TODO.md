@@ -1000,3 +1000,11 @@ Bu bölümdeki hiçbir iş, yalnızca bu belgeye yazıldığı için tamamlanmı
 - Kaynak commit: 0c7b9ba76050d152179a7b2671a51c430225d0e8.
 - Sürüm 1.8.47 / versionCode 71 olarak yükseltildi; derleme workflow'u güncellendi. GitHub Actions run'ları başlatıldı; başarılı APK artifact ve paket doğrulaması henüz bekleniyor.
 - Gerçek TV Box kumandasıyla OK/Enter ve kanal geçişi testi zorunlu; kod düzeltmesi cihazda doğrulanmış sayılmaz.
+
+
+## 2027-01-01 — TV Box kategori yükleme ve kumanda odağı düzeltmesi
+- Kullanıcı gözlemi: kategori ana menüsünden Ulusal gibi kategoriye girildiğinde ilk anda kanal sayısı 0 görünüyor; liste gecikmeli geliyor; kanal satırına kumandadan OK ile basıldığında yayın açılmıyor. EPG alanında 'Kanal seçin' metni kalıyor.
+- Kök neden adayları doğrulandı: playlist arka planda asenkron yükleniyor; kanal satırı ilk odak ataması yalnızca tvLayoutActive koşuluna bağlıydı. Bazı TV Box cihazlarında TV UI modu algılanmadığı halde D-pad olayı remoteNavigationActive değerini true yapıyor. Bu durumda liste yüklendikten sonra ilk kanal satırına otomatik odak verilmemiş olabiliyordu.
+- Düzeltme commit 998598f3c550955a7770fa55ba60fbf291fbcb14: ilk kanal satırı odağı tvLayoutActive OR remoteNavigationActive durumunda atanıyor; liste yüklenirken yanlış '0 kanal/favori yok' metni yerine yükleniyor durumu gösteriliyor; kategori kartları da yükleme sırasında 'Yükleniyor...' yazıyor; playlist hata durumunda ekran yeniden çiziliyor.
+- Önceki commit 0c7b9ba76050d152179a7b2671a51c430225d0e8: odaktaki kanal satırına DPAD_CENTER, ENTER, NUMPAD_ENTER ve BUTTON_A açık performClick yönlendirmesi.
+- Hedef sürüm 1.8.47 / code71. Actions build sonucu ve APK artifact doğrulanmalı; gerçek TV Box kumanda testi henüz yapılmadı.
