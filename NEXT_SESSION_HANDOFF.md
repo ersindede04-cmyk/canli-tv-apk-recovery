@@ -399,3 +399,13 @@ Her değişiklikte gerçek kaynak düzenlemesi yap, ilgili MD dosyalarını gün
 - Yerleşik M3U gerçek sayımı 100 kanal; 67 tvg-logo URL'si mevcut, 33 logo eşleştirmesi eksik. Başlıktaki 125 sayısı güncel değil.
 - MainActivity kanal listesi logoları URL'den asenkron yükler ve bellekte URL bazında önbelleğe alır; URL yoksa harfli fallback gösterir. Kanal değişiminde logo+ad bandı 2,8 sn görünür.
 - Build ve cihaz testi yapılmadı. 33 logo kaynağını doğrulama, ikon çakışması/responsive test ve OSD davranışı testleri açık.
+
+
+## 2027-01-01 — 33 eksik logo eşleştirmesi ve kompakt kontrol düzeni
+
+- Yerleşik M3U 100 kayıt; artık 100/100 kayıtta tvg-logo URL'si var. Önceden logosuz olan 33 kanalın tamamı için URL eklendi.
+- Logo kaynakları: tv-logo/tv-logos Türkiye logosu koleksiyonu, Wikimedia Commons, yayıncı/kanal siteleri ve açık playlist referansları. 4U TV + Grand Cinema görselleri Parsa TV kanal görsellerinden.
+- MainActivity logo loader: URL bazlı memory cache, 2 MB sınırı, decode downsample, in-flight request dedup ve failed URL cache. Bu henüz uygulama içine gömülü (bundled) logo değildir; ilk gösterimde ağdan yüklenir.
+- Dar ekranlarda EKRAN/REHBER kontrolleri iki satıra ayrıldı; kanal değişim OSD'si alt sağ tam ekran düğmesinden uzaklaştırıldı.
+- Son kaynak commit: `4a115cb7d2279e1e0f6e6bf11da88f925359a4f0`. M3U commits: `a9f55b95fc1b06036f5418deecc8954c8d013c02`, `23a07c1f4180572d01420486157ff3eb2c2b64da`.
+- Açık: 100 URL'nin cihazda gerçek yüklenmesi/görsel doğrulaması; gerçek logo lisans/marka koşulları; responsive UI phone/tablet/TV Box test; APK build.
