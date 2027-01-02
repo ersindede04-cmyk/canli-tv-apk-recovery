@@ -56,3 +56,25 @@ Kaynakta tanımlı sürüm: 1.8.84 / versionCode 108 (final sürüm değildir)
 - Kanal sırası, kategori üyelikleri, yayın URL'leri, alternatif yayınlar, Media3/ExoPlayer ve TV Box D-pad davranışı istenmeyen biçimde değiştirilmemeli.
 - Kullanıcının fiziksel cihaz testi yerine geçecek iddia kurulmasın.
 - EPG'de gerçek veri yoksa program adı/saat uydurulmasın.
+
+
+## Honor 400 yatay video ölçeklendirme — 1.8.85 / code109
+
+- Hedef cihaz artık kullanıcının belirttiği HONOR 400. Resmî teknik sayfada 6.55 inç AMOLED ve 2736×1264 piksel standart dikdörtgen çözünürlük belirtiliyor. Uygulama sabit piksel ölçüsüne kilitlenmiyor; gerçek ölçülmüş PlayerView genişliği/yüksekliği ve dp yoğunluğu kullanılıyor.
+- Görüntü boyutlandırma seçenekleri dört moda çıkarıldı:
+  1. Akıllı: Kompakt telefon yatay ekranda oranı koruyarak alanı doldurur (ZOOM); diğer ekranlarda görüntünün tamamını gösterir (FIT).
+  2. Kırp: Her yönde oranı koruyarak alanı doldurur (ZOOM).
+  3. Esnet: Alanı tamamen doldurur (FILL); görüntü oranı değişebilir.
+  4. Sığdır: Görüntünün tamamını gösterir (FIT).
+- Eski tercih değerleri 0, 1 ve 2 aynı davranışı korur. Yeni 3 değeri yalnızca açık FIT seçeneğidir; kayıtlı eski ayarlar bozulmaz.
+- Seçim telefonun yerel video katmanına ve WebView video katmanına uygulanır. Oryantasyon ve gerçek PlayerView ölçüsü değişince tekrar hesaplanır.
+- Varsayılan mod Akıllı'dır. Honor 400 yatay kullanımında beklenen başlangıç davranışı, görüntüyü esnetmeden ekranı doldurmaktır.
+- Bu değişiklikler kaynakta commit edildi ve workflow 1.8.85 / code109 olarak güncellendi. Derleme ve APK badging doğrulaması bekleniyor.
+- Kullanıcının Honor 400 cihazında fiziksel test henüz yapılmadı; bu nedenle gerçek cihazda son onay kullanıcı testinden sonra verilecek.
+
+## Açılış görseli durumu — çözülmedi
+- Son erişilebilir Library/konuşma dosyası aramasında onaylanmış 3D UMUT TV görselinin orijinal PNG/JPG dosyası bulunamadı.
+- Depodaki tek görsel kaynak `canli_tv_icon.xml`; onaylı 3D açılış bitmap'i yok.
+- `SplashView` hâlâ Canvas ile çizilen geçici görseldir. 1.8.85 kaynak değişikliği bunu gizlemez veya değiştirmez.
+- Kullanıcıdan yalnızca orijinal onaylı görsel dosyası yeniden erişilebilir olduğunda istenmeli. Başka bir görseli veya yeni çizimi aynı dosyaymış gibi koyma.
+- Bu nedenle 1.8.85, Honor 400 ölçeklendirme ve görüntü modu güncellemesini içeren test adayıdır; 3D splash entegre edilmeden final olarak adlandırılmamalıdır.
