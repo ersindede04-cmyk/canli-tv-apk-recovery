@@ -609,13 +609,14 @@ public class MainActivity extends Activity {
 
         rootLayout = new LinearLayout(this);
         rootLayout.setOrientation(LinearLayout.VERTICAL);
-        applyPhoneTopSystemInset(rootLayout);
         rootLayout.setBackgroundColor(Color.rgb(10,15,23));
 
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
+        topBar.setMinimumHeight(dp(58));
         topBar.setPadding(dp(16),dp(5),dp(16),dp(5));
+        applyPhoneTopSystemInset(topBar);
         topBar.setBackground(metallicSurface(14, false));
         LinearLayout brand = new LinearLayout(this);
         brand.setOrientation(LinearLayout.VERTICAL);
@@ -678,7 +679,7 @@ public class MainActivity extends Activity {
         exitLp.setMargins(dp(10), 0, 0, 0);
         topBar.addView(exitButton, exitLp);
         titleView = topBar;
-        rootLayout.addView(topBar,new LinearLayout.LayoutParams(-1,dp(58)));
+        rootLayout.addView(topBar,new LinearLayout.LayoutParams(-1,-2));
 
         LinearLayout entry = new LinearLayout(this);
         entry.setGravity(Gravity.CENTER_VERTICAL);
@@ -3829,6 +3830,15 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams programmeLp=new LinearLayout.LayoutParams(-1,-2);
             programmeLp.topMargin=dp(1);
             details.addView(programmeTitle,programmeLp);
+            if (currentProgramme.description != null && !currentProgramme.description.trim().isEmpty()) {
+                TextView programmeDescription = new TextView(this);
+                programmeDescription.setText(currentProgramme.description.trim());
+                programmeDescription.setTextColor(0xFFB5C9DC);
+                programmeDescription.setTextSize(9);
+                programmeDescription.setMaxLines(2);
+                programmeDescription.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                details.addView(programmeDescription,new LinearLayout.LayoutParams(-1,-2));
+            }
         } else if (epgLoading) {
             TextView programmeStatus = new TextView(this);
             programmeStatus.setText("Program bilgisi güncelleniyor");
@@ -3838,7 +3848,8 @@ public class MainActivity extends Activity {
         }
         if (nextProgramme != null) {
             TextView next = new TextView(this);
-            next.setText("SONRA  " + EpgGuide.formatTime(nextProgramme.startMillis) + "  " + nextProgramme.title);
+            next.setText("SONRA  " + EpgGuide.formatTime(nextProgramme.startMillis)
+                    + "–" + EpgGuide.formatTime(nextProgramme.endMillis) + "  " + nextProgramme.title);
             next.setTextColor(0xFFB5C9DC);
             next.setTextSize(9);
             next.setMaxLines(1);
@@ -3847,7 +3858,7 @@ public class MainActivity extends Activity {
         }
         strip.addView(details,new LinearLayout.LayoutParams(0,-2,1f));
 
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1,dp(82),
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1,dp(112),
                 Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         lp.setMargins(dp(14),0,dp(14),dp(16));
         videoFrame.addView(strip,lp);
@@ -4553,7 +4564,8 @@ public class MainActivity extends Activity {
                             updateNowPlayingForChannel(activeChannel);
                             // EPG may finish downloading after the first zap strip was drawn.
                             // Refresh that strip once so TV Box users see the newly loaded programme.
-                            if (fullscreen && tvLayoutActive && !overlayVisible && !youtubePlaybackActive) {
+                            if (fullscreen && !overlayVisible && !youtubePlaybackActive) {
+                                // Refresh the zap strip on phones, tablets and TV boxes alike.
                                 showChannelLogoOverlay(activeChannel);
                             }
                         } else if (!selectedHomeCategory.isEmpty()) {
