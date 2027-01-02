@@ -751,3 +751,17 @@ Bu ek, önceki sürüm/commit/Actions kayıtlarıyla çelişirse önceliklidir.
 - APK workflow run #402 (ID `53104990834`) attempt 4 completed/failure. Job steps ve logs_url yok; artifact oluşmadı. Build'in Gradle aşamasına ulaştığına dair kanıt yok.
 - Yeni build/retry tetiklenmedi; runner engeli çözülmeden tekrarlı deneme yapılmaması ve ücretli/public değişiklik yapılmaması korundu.
 - 1.8.53 APK teslimatı ve gerçek cihaz testleri hâlâ açık.
+
+
+## 2027-01-02 — Umut TV 1.8.81 / code105 EPG + remote zap build
+
+- Source HEAD: `ef2d64dbe27c1c16fec6fc49719ff6f66b2b7e8f`.
+- MainActivity changes: Channel model now retains M3U `tvg-id`; channel snapshot cache preserves it; zap strip displays channel name, live status, current programme/time and next programme when available. EPG-unavailable state remains clean and retains **ŞİMDİ YAYINDA**.
+- EpgGuide changes: match XMLTV by tvg-id first, fall back to normalized channel name if the ID has no usable schedule.
+- Remote UX: CH+/CH− hides side mini menus and upper player controls, leaving the bottom channel/EPG strip. D-pad left/right reveal the corresponding navigation/control area.
+- Gradle/workflow set to versionName 1.8.81 and versionCode 105. Workflow artifact names and source archive check synchronized.
+- GitHub Actions run 53280880508 succeeded. Build, package/version verify, source archive, APK upload and source ZIP upload all passed.
+- APK artifact ID 18459426181; APK size 4,950,226 bytes; local file `UMUT-TV-1.8.81-code105.apk`; SHA-256 `35d337ac6b459785f077ab4e6b1b6a478086738dd6136a99c6134a678d517167`.
+- Source artifact ID 18459157051; source ZIP size 19,787,128 bytes.
+- No real phone/tablet/TV Box test performed. User will perform physical testing.
+- Approved exact splash image binary could not be located in this session or repository. Existing Canvas SplashView is unchanged; exact image integration remains open and must not be marked complete.
