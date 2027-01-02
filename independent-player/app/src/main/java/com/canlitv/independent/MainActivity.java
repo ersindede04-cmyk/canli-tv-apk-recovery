@@ -4543,6 +4543,19 @@ public class MainActivity extends Activity {
                         if (isFinishing() || isDestroyed()) return;
                         epgGuide = loaded;
                         epgLoading = false;
+                        int matchedChannels = 0;
+                        int currentProgrammeCount = 0;
+                        for (Channel item : channels) {
+                            EpgGuide.Programme[] available = loaded.forChannel(item.name, item.tvgId);
+                            if (available.length > 0) {
+                                matchedChannels++;
+                                if (available[0] != null) currentProgrammeCount++;
+                            }
+                        }
+                        android.util.Log.i("CanliTV-EPG", "feedChannels=" + loaded.getProgrammeChannelCount()
+                                + " playlistChannels=" + channels.size()
+                                + " matchedCurrentOrNext=" + matchedChannels
+                                + " currentProgramme=" + currentProgrammeCount);
                         if (selectedChannel >= 0 && selectedChannel < channels.size()) {
                             updateNowPlayingForChannel(channels.get(selectedChannel));
                         } else if (!selectedHomeCategory.isEmpty()) {
