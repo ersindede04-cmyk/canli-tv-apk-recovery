@@ -1157,68 +1157,89 @@ public class MainActivity extends Activity {
             super.onDraw(c);
             final float w=getWidth(), h=getHeight(), cx=w*.5f, cy=h*.5f;
             final float unit=Math.min(w,h);
-            c.drawColor(0xFF07111D);
+            final boolean landscape=w>h*1.15f;
+            c.drawColor(0xFF030817);
             p.setStyle(Paint.Style.FILL);
             p.setShader(new LinearGradient(0,0,w,h,
-                new int[]{0xFF101F31,0xFF07111D,0xFF050B13},null,Shader.TileMode.CLAMP));
+                new int[]{0xFF071B4B,0xFF050D27,0xFF020611},null,Shader.TileMode.CLAMP));
             c.drawRect(0,0,w,h,p); p.setShader(null);
-            p.setShader(new RadialGradient(cx,cy,Math.max(w,h)*.62f,
-                new int[]{0x2630B9D4,0x10216B83,0x0007111D},null,Shader.TileMode.CLAMP));
+            p.setShader(new RadialGradient(cx,cy,Math.max(w,h)*.68f,
+                new int[]{0x4430AFFF,0x18205BBD,0x00020817},null,Shader.TileMode.CLAMP));
             c.drawRect(0,0,w,h,p); p.setShader(null);
 
-            // Sade yayın simgesi: yuvarlatılmış ekran ve tek, net oynat işareti.
-            final boolean landscape = w > h*1.15f;
-            final float iconSize = unit*(landscape?.43f:.34f);
-            final float radius=iconSize*.19f;
-            final float iconCx=landscape?cx-iconSize*.78f:cx;
-            final float iconCy=landscape?cy:cy-unit*.16f;
-            RectF outer=new RectF(iconCx-iconSize*.5f,iconCy-iconSize*.37f,
-                iconCx+iconSize*.5f,iconCy+iconSize*.37f);
+            // Energetic U/play emblem with metallic body and a cyan orbital ring.
+            final float iconSize=unit*(landscape?.47f:.43f);
+            final float ix=landscape?cx-iconSize*.78f:cx;
+            final float iy=landscape?cy:cy-unit*.19f;
+            final float left=ix-iconSize*.34f, right=ix+iconSize*.34f;
+            final float top=iy-iconSize*.39f, bottom=iy+iconSize*.39f;
+            RectF emblem=new RectF(left,top,right,bottom);
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(outer.left,outer.top,outer.right,outer.bottom,
-                new int[]{0xFF1C4258,0xFF10283B,0xFF0B1B2B},null,Shader.TileMode.CLAMP));
-            c.drawRoundRect(outer,radius,radius,p); p.setShader(null);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(dp(2),iconSize*.012f));
-            p.setColor(0xFF3A7187); c.drawRoundRect(outer,radius,radius,p);
-            RectF screen=new RectF(outer.left+iconSize*.055f,outer.top+iconSize*.055f,
-                outer.right-iconSize*.055f,outer.bottom-iconSize*.055f);
-            p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(screen.left,screen.top,screen.right,screen.bottom,
-                new int[]{0xFF087C9C,0xFF075477,0xFF102C52},null,Shader.TileMode.CLAMP));
-            c.drawRoundRect(screen,radius*.72f,radius*.72f,p); p.setShader(null);
+            p.setShadowLayer(unit*.025f,0,unit*.012f,0xAA087BFF);
+            p.setShader(new LinearGradient(left,top,right,bottom,
+                new int[]{0xFFFFFFFF,0xFFB9D7F2,0xFF547DAB},null,Shader.TileMode.CLAMP));
+            c.drawRoundRect(emblem,iconSize*.13f,iconSize*.13f,p);
+            p.setShader(null); p.clearShadowLayer();
+            // Dark inner U cutout.
+            RectF cut=new RectF(left+iconSize*.105f,top+iconSize*.09f,
+                right-iconSize*.105f,bottom-iconSize*.12f);
+            p.setColor(0xFF061331); c.drawRoundRect(cut,iconSize*.075f,iconSize*.075f,p);
+            RectF inner=new RectF(cut.left+iconSize*.045f,cut.top+iconSize*.035f,
+                cut.right-iconSize*.045f,cut.bottom-iconSize*.045f);
+            p.setShader(new LinearGradient(inner.left,inner.top,inner.right,inner.bottom,
+                new int[]{0xFF00E5FF,0xFF0878F9,0xFF102E8D},null,Shader.TileMode.CLAMP));
+            c.drawRoundRect(inner,iconSize*.045f,iconSize*.045f,p); p.setShader(null);
             Path play=new Path();
-            play.moveTo(iconCx-iconSize*.095f,iconCy-iconSize*.17f);
-            play.lineTo(iconCx+iconSize*.19f,iconCy);
-            play.lineTo(iconCx-iconSize*.095f,iconCy+iconSize*.17f);
+            play.moveTo(ix-iconSize*.075f,iy-iconSize*.16f);
+            play.lineTo(ix+iconSize*.19f,iy);
+            play.lineTo(ix-iconSize*.075f,iy+iconSize*.16f);
             play.close();
-            p.setStyle(Paint.Style.FILL); p.setColor(Color.WHITE); c.drawPath(play,p);
+            p.setColor(Color.WHITE); c.drawPath(play,p);
 
-            // Marka yazısı; geniş ekranda simgenin yanında, dikey ekranda altında.
+            // Sweeping orbital highlight.
+            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeWidth(Math.max(dp(3),iconSize*.045f));
+            p.setShadowLayer(unit*.018f,0,0,0xCC00BFFF);
+            p.setShader(new LinearGradient(cx-iconSize,iy+iconSize*.30f,cx+iconSize,iy-iconSize*.12f,
+                new int[]{0xFFB900FF,0xFF087BFF,0xFF00F1FF},null,Shader.TileMode.CLAMP));
+            c.save(); c.rotate(-13,ix,iy);
+            c.drawOval(new RectF(ix-iconSize*.69f,iy-iconSize*.22f,ix+iconSize*.69f,iy+iconSize*.36f),p);
+            c.restore(); p.setShader(null); p.clearShadowLayer(); p.setStyle(Paint.Style.FILL);
+
             final float textCx=landscape?cx+iconSize*.48f:cx;
-            final float titleY=landscape?cy+unit*.035f:iconCy+iconSize*.64f;
-            p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));
-            p.setTextAlign(Paint.Align.CENTER);
-            p.setTextSize(unit*(landscape?.105f:.088f));
-            final float brandWidth=p.measureText("UMUT TV");
-            final float brandLeft=textCx-brandWidth*.5f;
-            p.setShader(new LinearGradient(0,titleY-unit*.10f,0,titleY+unit*.015f,
-                new int[]{0xFFFFFFFF,0xFFDDEAF2},null,Shader.TileMode.CLAMP));
-            c.drawText("UMUT",brandLeft,titleY,p);
-            p.setShader(null);
-            p.setColor(0xFF42D5E8);
-            c.drawText("TV",brandLeft+p.measureText("UMUT "),titleY,p);
-            p.setTextAlign(Paint.Align.CENTER);
-            p.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
-            p.setTextSize(unit*(landscape?.026f:.023f));
-            p.setColor(0xFF9DB8C8);
-            c.drawText("CANLI YAYIN • TEK EKRAN",textCx,
-                titleY+unit*(landscape?.075f:.060f),p);
+            final float titleY=landscape?cy+unit*.045f:iy+iconSize*.72f;
+            final float titleSize=unit*(landscape?.112f:.105f);
+            p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC));
+            p.setTextSize(titleSize); p.setTextAlign(Paint.Align.LEFT);
+            final float umutWidth=p.measureText("UMUT");
+            final float tvWidth=p.measureText("TV");
+            final float total=umutWidth+tvWidth+titleSize*.13f;
+            final float brandLeft=textCx-total*.5f;
+            p.setShadowLayer(unit*.012f,0,unit*.006f,0xAA168BFF);
+            p.setShader(new LinearGradient(0,titleY-titleSize,0,titleY,
+                new int[]{0xFFFFFFFF,0xFFB7D9F5,0xFF6D91B9},null,Shader.TileMode.CLAMP));
+            c.drawText("UMUT",brandLeft,titleY,p); p.setShader(null);
+            p.setShader(new LinearGradient(0,titleY-titleSize,0,titleY,
+                new int[]{0xFF8FFFFF,0xFF00D9FF,0xFF0879FF},null,Shader.TileMode.CLAMP));
+            c.drawText("TV",brandLeft+umutWidth+titleSize*.13f,titleY,p);
+            p.setShader(null); p.clearShadowLayer();
 
-            // Alt bölümde çok hafif vurgu; görseli kalabalıklaştırmaz.
+            final float lineY=titleY+unit*(landscape?.075f:.065f);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(dp(1),unit*.0025f));
+            p.setShader(new LinearGradient(cx-unit*.42f,lineY,cx+unit*.42f,lineY,
+                new int[]{0x0000CFFF,0xFF00DFFF,0xFF168BFF,0x0000CFFF},null,Shader.TileMode.CLAMP));
+            c.drawLine(cx-unit*.42f,lineY,cx+unit*.42f,lineY,p); p.setShader(null);
+            p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.CENTER);
+            p.setTypeface(Typeface.create("sans-serif-medium",Typeface.BOLD));
+            p.setTextSize(unit*(landscape?.027f:.026f));
+            p.setColor(0xFFE5F5FF);
+            c.drawText("TÜRKİYE’NİN EN İYİ DİJİTAL EKRANI",textCx,
+                lineY+unit*(landscape?.060f:.055f),p);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(dp(1),unit*.002f));
+            p.setColor(0x5531BFFF);
+            c.drawArc(new RectF(-w*.30f,h*.70f,w*1.30f,h*1.20f),190,155,false,p);
+            c.drawArc(new RectF(-w*.30f,-h*.20f,w*1.30f,h*.30f),15,155,false,p);
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0,h*.94f,w,h,
-                new int[]{0x00000000,0x160B9EB5,0x00000000},null,Shader.TileMode.CLAMP));
-            c.drawRect(0,h*.94f,w,h,p); p.setShader(null);
         }
     }
 
@@ -3741,59 +3762,84 @@ public class MainActivity extends Activity {
     private void showChannelLogoOverlay(Channel channel) {
         if (videoFrame == null || channel == null) return;
         if (channelLogoOverlay != null) videoFrame.removeView(channelLogoOverlay);
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(14),dp(9),dp(18),dp(9));
-        card.setBackground(metallicSurface(15, false));
-        card.setElevation(dp(14));
-        FrameLayout logoFrame = new FrameLayout(this);
-        logoFrame.setBackground(metallicSurface(9, false));
+
+        // Premium channel-zap strip: transparent logo, no nested logo tile.
+        LinearLayout strip = new LinearLayout(this);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        strip.setGravity(Gravity.CENTER_VERTICAL);
+        strip.setPadding(dp(18),dp(9),dp(22),dp(9));
+        android.graphics.drawable.GradientDrawable surface =
+                new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{0xEE06152B,0xE9163150,0xEE06152B});
+        surface.setCornerRadius(dp(16));
+        surface.setStroke(dp(1),0x6638CFFF);
+        strip.setBackground(surface);
+        strip.setElevation(dp(16));
+
+        FrameLayout logoStage = new FrameLayout(this);
         TextView fallback = new TextView(this);
         fallback.setText(channelInitials(channel.name));
-        fallback.setTextColor(Color.WHITE);
-        fallback.setTextSize(12);
-        fallback.setTypeface(Typeface.DEFAULT_BOLD);
+        fallback.setTextColor(0xFF9DEEFF);
+        fallback.setTextSize(17);
+        fallback.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));
         fallback.setGravity(Gravity.CENTER);
-        logoFrame.addView(fallback,new FrameLayout.LayoutParams(dp(54),dp(42)));
+        logoStage.addView(fallback,new FrameLayout.LayoutParams(dp(76),dp(54)));
         ImageView image = new ImageView(this);
         image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        image.setPadding(dp(3),dp(3),dp(3),dp(3));
-        logoFrame.addView(image,new FrameLayout.LayoutParams(dp(54),dp(42)));
+        image.setAdjustViewBounds(true);
+        image.setPadding(0,0,0,0);
+        logoStage.addView(image,new FrameLayout.LayoutParams(dp(76),dp(54)));
         loadChannelLogo(image,fallback,channel);
-        card.addView(logoFrame,new LinearLayout.LayoutParams(dp(54),dp(42)));
+        strip.addView(logoStage,new LinearLayout.LayoutParams(dp(76),dp(54)));
+
+        View separator = new View(this);
+        separator.setBackgroundColor(0xFF16CFFF);
+        LinearLayout.LayoutParams sepLp=new LinearLayout.LayoutParams(dp(2),dp(38));
+        sepLp.setMargins(dp(10),0,dp(13),0);
+        strip.addView(separator,sepLp);
+
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+        details.setGravity(Gravity.CENTER_VERTICAL);
         TextView name = new TextView(this);
         name.setText(channel.name);
         name.setTextColor(Color.WHITE);
         name.setTextSize(17);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));
         name.setMaxLines(1);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        name.setPadding(dp(13),0,0,0);
-        int frameWidth = videoFrame.getWidth() > 0 ? videoFrame.getWidth() : dp(360);
-        name.setMaxWidth(Math.max(dp(90), frameWidth - dp(150)));
-        card.addView(name,new LinearLayout.LayoutParams(-2,dp(42)));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2,dp(62),Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
-        // OSD genişliği video alanına göre sınırlanır; alt kontrol görünüyorsa
-        // onun üstünde kalır, küçük ekranlarda da sağ kenardan taşmaz.
-        int controlsClearance = fullscreenButton != null && fullscreenButton.getVisibility() == View.VISIBLE
-                ? Math.max(dp(54), fullscreenButton.getHeight() + dp(18)) : dp(16);
-        lp.setMargins(dp(16),0,dp(16),controlsClearance);
-        videoFrame.addView(card,lp);
-        channelLogoOverlay=card;
-        card.setAlpha(0f);
-        card.setTranslationY(dp(12));
-        card.animate().alpha(1f).translationY(0f).setDuration(220).start();
+        TextView live = new TextView(this);
+        live.setText("●  ŞİMDİ YAYINDA");
+        live.setTextColor(0xFF45DFFF);
+        live.setTextSize(9);
+        live.setTypeface(Typeface.DEFAULT_BOLD);
+        live.setLetterSpacing(.10f);
+        details.addView(name,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout.LayoutParams liveLp=new LinearLayout.LayoutParams(-2,-2);
+        liveLp.topMargin=dp(3);
+        details.addView(live,liveLp);
+        strip.addView(details,new LinearLayout.LayoutParams(0,-2,1f));
+
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1,dp(82),
+                Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+        lp.setMargins(dp(14),0,dp(14),dp(16));
+        videoFrame.addView(strip,lp);
+        channelLogoOverlay=strip;
+        strip.setAlpha(0f);
+        strip.setTranslationY(dp(14));
+        strip.animate().alpha(1f).translationY(0f).setDuration(260).start();
+
         if (hideChannelLogoOverlay != null) channelLogoHandler.removeCallbacks(hideChannelLogoOverlay);
         hideChannelLogoOverlay = () -> {
-            if (channelLogoOverlay == card) {
-                card.animate().alpha(0f).translationY(dp(8)).setDuration(220).withEndAction(() -> {
-                    if (videoFrame != null && card.getParent() == videoFrame) videoFrame.removeView(card);
-                    if (channelLogoOverlay == card) channelLogoOverlay=null;
+            if (channelLogoOverlay == strip) {
+                strip.animate().alpha(0f).translationY(dp(10)).setDuration(220).withEndAction(() -> {
+                    if (videoFrame != null && strip.getParent() == videoFrame) videoFrame.removeView(strip);
+                    if (channelLogoOverlay == strip) channelLogoOverlay=null;
                 }).start();
             }
         };
-        channelLogoHandler.postDelayed(hideChannelLogoOverlay,2800);
+        channelLogoHandler.postDelayed(hideChannelLogoOverlay,3000);
     }
 
     private String channelInitials(String name) {
