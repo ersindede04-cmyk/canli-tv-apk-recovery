@@ -3218,8 +3218,12 @@ public class MainActivity extends Activity {
         final int baseTop = target.getPaddingTop();
         final int baseRight = target.getPaddingRight();
         final int baseBottom = target.getPaddingBottom();
+        int statusBarHeight = 0;
+        int statusBarResource = getResources().getIdentifier("status_bar_height", "dimen", "android");
+        if (statusBarResource > 0) statusBarHeight = getResources().getDimensionPixelSize(statusBarResource);
+        final int fallbackTopInset = statusBarHeight;
         target.setOnApplyWindowInsetsListener((view, insets) -> {
-            int topInset = insets.getSystemWindowInsetTop();
+            int topInset = Math.max(fallbackTopInset, insets.getSystemWindowInsetTop());
             view.setPadding(baseLeft, baseTop + topInset, baseRight, baseBottom);
             return insets;
         });
@@ -4362,37 +4366,46 @@ public class MainActivity extends Activity {
     }
 
     private void loadEpg() {
-        if (epgLoading) return;
+        if (epgLoading || isFinishing() || isDestroyed() || io.isShutdown()) return;
         epgLoading = true;
-        nowPlaying.setText("●  PROGRAM REHBERİ   Türkiye EPG verisi yükleniyor...");
-        io.execute(() -> {
-            try {
-                EpgGuide loaded = EpgGuide.download();
-                runOnUiThread(() -> {
-                    epgGuide = loaded;
-                    epgLoading = false;
-                    if (selectedChannel >= 0 && selectedChannel < channels.size()) {
-                        updateNowPlayingForChannel(channels.get(selectedChannel));
-                    } else if (!selectedHomeCategory.isEmpty()) {
-                        updateCategoryNowPlaying();
-                    } else {
-                        nowPlaying.setText("●  PROGRAM REHBERİ   EPG hazır · Kategori seçin");
-                    }
-                });
-            } catch (Exception error) {
-                android.util.Log.w("CanliTV", "EPG load failed", error);
-                runOnUiThread(() -> {
-                    epgLoading = false;
-                    if (selectedChannel >= 0 && selectedChannel < channels.size()) {
-                        updateNowPlayingForChannel(channels.get(selectedChannel));
-                    } else if (!selectedHomeCategory.isEmpty()) {
-                        updateCategoryNowPlaying();
-                    } else {
-                        nowPlaying.setText("●  PROGRAM REHBERİ   Rehber şu anda alınamadı");
-                    }
-                });
-            }
-        });
+        if (nowPlaying != null) nowPlaying.setText("●  PROGRAM REHBERİ   Türkiye EPG verisi yükleniyor...");
+        try {
+            io.execute(() -> {
+                try {
+                    EpgGuide loaded = EpgGuide.download();
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        epgGuide = loaded;
+                        epgLoading = false;
+                        if (selectedChannel >= 0 && selectedChannel < channels.size()) {
+                            updateNowPlayingForChannel(channels.get(selectedChannel));
+                        } else if (!selectedHomeCategory.isEmpty()) {
+                            updateCategoryNowPlaying();
+                        } else if (nowPlaying != null) {
+                            nowPlaying.setText("●  PROGRAM REHBERİ   EPG hazır · Kategori seçin");
+                        }
+                    });
+                } catch (Exception error) {
+                    android.util.Log.w("CanliTV", "EPG load failed", error);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        epgLoading = false;
+                        if (selectedChannel >= 0 && selectedChannel < channels.size()) {
+                            updateNowPlayingForChannel(channels.get(selectedChannel));
+                        } else if (!selectedHomeCategory.isEmpty()) {
+                            updateCategoryNowPlaying();
+                        } else if (nowPlaying != null) {
+                            nowPlaying.setText("●  PROGRAM REHBERİ   Rehber şu anda alınamadı");
+                        }
+                    });
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException rejected) {
+            // Activity destruction may shut down the shared IO executor after a
+            // playlist callback was queued but before its EPG follow-up executes.
+            epgLoading = false;
+            android.util.Log.i("CanliTV", "EPG task skipped: IO executor already stopped", rejected);
+        }
     }
 
     private void updateNowPlayingForChannel(Channel channel) {
