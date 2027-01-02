@@ -730,6 +730,17 @@ public class MainActivity extends Activity {
         playerView.setControllerShowTimeoutMs(3800);
         playerView.setControllerHideOnTouch(true);
         videoFrame.addView(playerView,new FrameLayout.LayoutParams(-1,-1));
+        // Re-evaluate the video viewport after Android has measured the real player
+        // bounds. Some phones report portrait DisplayMetrics briefly after rotation;
+        // using the measured viewport prevents a 16:9 picture floating inside a wide
+        // landscape screen with unused top and side margins.
+        playerView.addOnLayoutChangeListener((view, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                applyScreenMode(screenMode);
+            }
+        });
+        playerView.post(() -> applyScreenMode(screenMode));
 
         qualityButton = new TextView(this);
         qualityButton.setText("◉  ÇÖZÜNÜRLÜK");
@@ -4246,9 +4257,11 @@ public class MainActivity extends Activity {
         screenMode = Math.max(0, Math.min(2, mode));
         if (playerView != null) {
             android.util.DisplayMetrics display = getResources().getDisplayMetrics();
+            int viewportWidth = playerView.getWidth() > 0 ? playerView.getWidth() : display.widthPixels;
+            int viewportHeight = playerView.getHeight() > 0 ? playerView.getHeight() : display.heightPixels;
             boolean compactPhoneLandscape = !isTelevisionDevice()
-                    && Math.min(display.widthPixels, display.heightPixels) / display.density < 600f
-                    && display.widthPixels > display.heightPixels;
+                    && Math.min(viewportWidth, viewportHeight) / display.density < 600f
+                    && viewportWidth > viewportHeight;
             // Geniş en-boy oranlı telefonlarda FIT, görüntüyü küçük bir 16:9 kutuya
             // sıkıştırıp üst/yan boşluk bırakabiliyor. Otomatik modda görüntüyü
             // oranını bozmadan yatay ekranı dolduracak şekilde merkezden kırp.
