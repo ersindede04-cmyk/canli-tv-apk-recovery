@@ -27,7 +27,7 @@ final class EpgGuide {
         }
     }
 
-    private final Map<String, String> channelIdByName = new HashMap<>();
+    private final Map<String, ArrayList<String>> channelIdsByName = new HashMap<>();
     private final Map<String, ArrayList<Programme>> programmesById = new HashMap<>();
     private final Map<String, ArrayList<Programme>> programmesByCanonicalId = new HashMap<>();
 
@@ -74,9 +74,9 @@ final class EpgGuide {
                     if ("display-name".equals(tag) && id != null && !value.isEmpty()) {
                         String key = normalize(value);
                         if (!key.isEmpty()) {
-                            String previous = guide.channelIdByName.get(key);
-                            // Preserve the first ID; candidate selection later checks real schedule coverage.
-                            if (previous == null) guide.channelIdByName.put(key, id);
+                            ArrayList<String> ids = guide.channelIdsByName.get(key);
+                            if (ids == null) { ids = new ArrayList<>(); guide.channelIdsByName.put(key, ids); }
+                            if (!ids.contains(id)) ids.add(id);
                         }
                     } else if ("title".equals(tag) && !value.isEmpty()) {
                         title = value;
@@ -137,12 +137,33 @@ final class EpgGuide {
             list = canonical.isEmpty() ? null : programmesByCanonicalId.get(canonical);
         }
         if (list == null || list.isEmpty()) {
-            String key = normalize(name);
-            String mappedId = channelIdByName.get(key);
-            list = mappedId == null ? null : programmesById.get(mappedId);
+            list = bestNameMatch(name);
         }
         if (list == null || list.isEmpty()) return new Programme[0];
         return currentAndNext(list);
+    }
+
+
+    private ArrayList<Programme> bestNameMatch(String name) {
+        ArrayList<String> ids = channelIdsByName.get(normalize(name));
+        if (ids == null || ids.isEmpty()) return null;
+        ArrayList<Programme> best = null;
+        int bestScore = -1;
+        long now = System.currentTimeMillis();
+        for (String id : ids) {
+            ArrayList<Programme> candidate = programmesById.get(id);
+            if (candidate == null || candidate.isEmpty()) continue;
+            int score = 0;
+            for (Programme p : candidate) {
+                if (p.startMillis <= now && p.endMillis > now) { score += 1000; break; }
+            }
+            for (Programme p : candidate) {
+                if (p.startMillis > now) { score += 500; break; }
+            }
+            score += Math.min(candidate.size(), 100);
+            if (score > bestScore) { bestScore = score; best = candidate; }
+        }
+        return best;
     }
 
     private static Programme[] currentAndNext(ArrayList<Programme> list) {
