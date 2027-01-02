@@ -81,17 +81,17 @@ jobs:
           APK="independent-player/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee apk-badging.txt
-          grep -F "package: name='com.canlitv.independent' versionCode='110' versionName='1.8.85'" apk-badging.txt
+          grep -F "package: name='com.canlitv.independent' versionCode='110' versionName='1.8.86'" apk-badging.txt
 
       - name: Create full source archive
         run: |
-          git archive --format=zip --output=UMUT-TV-source-v1.8.85-code110.zip HEAD
-          test -s UMUT-TV-source-v1.8.85-code109.zip
+          git archive --format=zip --output=UMUT-TV-source-v1.8.86-code110.zip HEAD
+          test -s UMUT-TV-source-v1.8.86-code110.zip
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UMUT-TV-debug-APK-v1.8.85-code109
+          name: UMUT-TV-debug-APK-v1.8.86-code110
           path: independent-player/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -99,7 +99,7 @@ jobs:
       - name: Upload source ZIP artifact
         uses: actions/upload-artifact@v4
         with:
-          name: UMUT-TV-source-v1.8.85-code109
-          path: UMUT-TV-source-v1.8.85-code109.zip
+          name: UMUT-TV-source-v1.8.86-code110
+          path: UMUT-TV-source-v1.8.86-code110.zip
           if-no-files-found: error
           retention-days: 30
