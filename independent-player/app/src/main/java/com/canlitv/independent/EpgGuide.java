@@ -127,6 +127,8 @@ final class EpgGuide {
         return guide;
     }
 
+    int getProgrammeChannelCount() { return programmesById.size(); }
+
     Programme[] forChannel(String name) { return forChannel(name, ""); }
 
     Programme[] forChannel(String name, String tvgId) {
