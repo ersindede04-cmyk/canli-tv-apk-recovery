@@ -153,3 +153,20 @@
 
 ### Yeni oturum için devir notu
 Bu dosyayı baştan sona oku. Önceki görevler ve kalıcı mimari kurallar geçerlidir. Son teyit edilen kategori düzeltmesi 1.8.76'dır; yeni APK veya görsel düzenleme yapılmış varsayma. Kullanıcı yeni oturumda görselleri gönderecek; önce görselleri incele, sonra birlikte karar ver. Gerçek cihaz X96 Max Amlogic, Android 9, Slim TV Box ROM. Kaynak kodu, CI derlemesi ve cihaz testi ayrı ayrı doğrulanmalıdır.
+
+
+## 1.8.77 — Telefon güvenli alanı ve YouTube kanal tutamacı (2027-01-02)
+
+- [x] Telefon arayüzünde Android durum çubuğunun uygulama üst başlığıyla çakışmasını önlemek için gerçek üst sistem inset'i telefon ana ekranına ve oynatıcı kök görünümüne uygulandı.
+- [x] Sistem inset uygulaması TV/TV Box cihazlarını kapsam dışında bırakır; X96 Max yatay yerleşimi ve kumanda koordinatları değiştirilmedi.
+- [x] YouTube yayınına geçerken kanal çekmecesi kapalı duruma alınır; eski açık çekmece durumu yeni WebView yayınına taşınmaz.
+- [x] YouTube tam ekranında kanal çekmecesi kapatıldığında sol kenar tutamacı gizlenir. Video alanına yeniden dokunulduğunda yerel kontroller ve tutamaç kısa süreliğine tekrar gösterilir.
+- [x] YouTube sayfası yönlendirme/yükleme callback'i geldiğinde yerel kontrol gizleme zamanlayıcısı yeniden kurulur; eski sayfa callback'inin tutamacı kalıcı açık bırakması önlenir.
+- [ ] Gradle/CI derlemesi ve APK paket-sürüm doğrulaması.
+- [ ] Telefon dikey kullanımında durum çubuğu, güç simgesi ve üst başlık çakışma testi.
+- [ ] X96 Max Android 9 TV Box'ta yatay arayüz ve kumanda regresyon testi.
+- [ ] CNN Türk ve diğer YouTube destekli kanallarda tam ekran, kanal çekmecesi aç/kapat, sayfa yönlendirmesi ve HLS kanala dönüş testi.
+- [ ] Gerçek cihaz testleri kullanıcı tarafından doğrulanmadan sürüm kararlılığı tamamlandı sayılmayacak.
+
+**Kaynak commit:** `f7460601825e2675da3e654d3eb73e896a7ede5f` (MainActivity.java).
+**Hedef sürüm:** 1.8.77 / versionCode 101.
