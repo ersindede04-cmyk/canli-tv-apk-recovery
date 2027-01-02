@@ -102,10 +102,12 @@ final class EpgGuide {
 
     Programme[] forChannel(String name, String tvgId) {
         String id = tvgId == null ? "" : tvgId.trim();
-        if (id.isEmpty() || !programmesById.containsKey(id)) id = channelIdByName.get(normalize(name));
-        if (id == null || id.isEmpty()) return new Programme[0];
-        ArrayList<Programme> list = programmesById.get(id);
-        if (list == null) return new Programme[0];
+        ArrayList<Programme> list = id.isEmpty() ? null : programmesById.get(id);
+        if (list == null || list.isEmpty()) {
+            id = channelIdByName.get(normalize(name));
+            list = id == null ? null : programmesById.get(id);
+        }
+        if (list == null || list.isEmpty()) return new Programme[0];
         long now = System.currentTimeMillis();
         Programme current = null, next = null;
         for (Programme p : list) {
