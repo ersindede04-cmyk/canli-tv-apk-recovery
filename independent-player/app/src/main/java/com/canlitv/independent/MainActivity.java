@@ -4524,6 +4524,9 @@ public class MainActivity extends Activity {
             if (screenModeButton != null) screenModeButton.setVisibility(View.GONE);
             if (epgButton != null) epgButton.setVisibility(View.GONE);
             if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.GONE);
+            if (fullscreen && (tvLayoutActive || remoteNavigationActive) && !overlayVisible) {
+                showZapOnlyMode();
+            }
         };
         controlsHandler.postDelayed(hidePlayerOverlays, 4500);
     }
