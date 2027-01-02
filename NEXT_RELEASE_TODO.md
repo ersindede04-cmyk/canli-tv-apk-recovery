@@ -170,3 +170,21 @@ Bu dosyayı baştan sona oku. Önceki görevler ve kalıcı mimari kurallar geç
 
 **Kaynak commit:** `f7460601825e2675da3e654d3eb73e896a7ede5f` (MainActivity.java).
 **Hedef sürüm:** 1.8.77 / versionCode 101.
+
+
+## 1.8.78 — EPG executor yaşam döngüsü ve telefon üst güvenli alanı (2027-01-02)
+
+- [x] Tam kapanma kaydı incelendi: `RejectedExecutionException`, `MainActivity.loadEpg:4368`, çağrı zinciri `loadPlaylist:2116`; IO executor `onDestroy:5024` içinde kapatılmışken gecikmiş playlist callback'i EPG görevini göndermeye çalışıyordu.
+- [x] `loadEpg()` Activity kapanıyor/yok edilmişse veya IO executor kapatılmışsa çalışmayı başlatmadan çıkar.
+- [x] IO executor kapatma ile görev gönderme arasındaki reddedilme durumu ayrıca yakalanır; uygulamanın kapanmasına neden olmaz.
+- [x] EPG tamamlanma/hata callback'leri Activity yok edildiyse UI'ye dokunmaz.
+- [x] Telefon üst sistem boşluğu için Android kaynaklarından status bar yüksekliği yedek değer olarak alınır; gerçek WindowInsets daha büyükse o kullanılır. TV Box cihazları kapsam dışıdır.
+- [ ] Android derlemesi, APK indirme ve paket/sürüm doğrulaması.
+- [ ] HONOR Android 16 açılış/EPG yükleme ve tekrar açma testi.
+- [ ] Telefon dikey/yatay güç simgesi ve durum çubuğu çakışma testi.
+- [ ] X96 Max Android 9 TV Box kumanda, kategori ve yayın regresyon testi.
+- [ ] YouTube destekli kanallarda sol menü otomatik kapanma testi.
+- [ ] Gerçek cihaz testleri kullanıcı tarafından doğrulanmadan tamamlandı sayılmayacak.
+
+**Kaynak commit:** `dcf862b706a44c1b7e3f76664568bb2f793ab6e2`.
+**Hedef sürüm:** 1.8.78 / versionCode 102.
