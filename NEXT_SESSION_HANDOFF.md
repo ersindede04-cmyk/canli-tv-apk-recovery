@@ -1,3 +1,16 @@
+# 2027-01-02 SON KULLANICI GERİ BİLDİRİMİ — 1.8.83 / code107
+
+- Kullanıcı mobil oynatıcı ekran görüntüsünde 1536×710 yatay ekranda yayın görüntüsünün 16:9 kutu içinde kaldığını, üstte ve yanlarda gereksiz boşluk oluştuğunu belirtti.
+- Teşhis: telefon yatay ekranında `RESIZE_MODE_FIT` ekranın geniş en-boy oranına göre letterbox bırakıyor. `screenMode=0` otomatik modunda yalnızca kompakt telefon yatay kullanımına `RESIZE_MODE_ZOOM` uygulanacak; en-boy oranı korunur, yan boşluklar kalkar, görüntünün üst/altından bir miktar kırpma olabilir. Tablet ve TV Box modları etkilenmez. Ekran modu etiketi bu durumda `TAM EKRAN`.
+- TV Box: temiz zap görünümündeyken OK/DPAD_CENTER/ENTER/NUMPAD_ENTER/BUTTON_A tuşu oynatıcı kontrollerini gösterir. Mevcut `showPlayerOverlays()` 4.5 saniye sonra kontrolleri kapatıp zap-only görünüme döndürür. Kanal çekmecesi veya kanal satırı odaklıysa OK'nin normal seçim davranışı korunur.
+- Kaynak commit: `2fe4c32030f4bb497f9fb51fbb4bbaf170ac3992` (OK + mobil yatay ölçekleme).
+- Sürüm: `1.8.83` / versionCode `107`.
+- APK workflow commit: `8d806ce4ec09e0fbf19cc7d4900ae6d18c50f7c4`; run `53286596303` kuyruğa alındı.
+- Açılış görseli: onaylı 3D uzay temalı UMUT TV görseli henüz Android drawable'a eklenmedi. Canvas SplashView hâlâ mevcut; bu iş tamamlandı diye işaretlenmemeli. Kullanıcının görseli tekrar gönderdiği sohbet mesajında görünen görsel, önceki orijinal splash dosyasının kendisi değil, EPG/video oynatma ekranı görüntüsüdür.
+- Cihaz testi yapılmadı. X96 Max Android 9'da OK göster/gizle, CH+/CH− alt şerit, D-pad sol/sağ alanlar ve mobil yatay ekranda kırpma/boşluk kontrolü bekliyor.
+
+---
+
 # GÜNCEL DEVAM NOKTASI — 2027-01-02 EPG / TV Box arayüzü / açılış görseli
 
 Önce `EPG_TV_OVERLAY_SPLASH_HANDOFF_2027-01-02.md` dosyasını oku. Bu bölüm önceki tarihli sürüm notlarının önüne geçer.
