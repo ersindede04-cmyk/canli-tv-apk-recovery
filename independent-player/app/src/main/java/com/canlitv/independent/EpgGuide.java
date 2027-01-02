@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.text.SimpleDateFormat;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -54,7 +55,8 @@ final class EpgGuide {
         EpgGuide guide = new EpgGuide();
         XmlPullParser parser = Xml.newPullParser();
         parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
-        parser.setInput(input, "UTF-8");
+        // Let the XML declaration choose the encoding; hard-coding UTF-8 can corrupt legacy Turkish feeds.
+        parser.setInput(input, null);
         String id = null, title = "", description = "";
         long start = 0, end = 0;
         int event = parser.getEventType();
@@ -185,12 +187,31 @@ final class EpgGuide {
     }
 
     private static long parseXmltvTime(String value) {
-        if (value == null || value.length() < 14) return 0;
+        if (value == null) return 0;
+        String stamp = value.trim();
+        if (stamp.length() < 14) return 0;
         try {
-            String pattern = value.length() > 14 ? "yyyyMMddHHmmss Z" : "yyyyMMddHHmmss";
-            SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
-            if (value.length() == 14) format.setTimeZone(TimeZone.getTimeZone("UTC"));
-            return format.parse(value).getTime();
+            SimpleDateFormat format;
+            if (stamp.length() == 14) {
+                format = new SimpleDateFormat("yyyyMMddHHmmss", Locale.US);
+                format.setTimeZone(TimeZone.getTimeZone("UTC"));
+            } else {
+                // XMLTV normally uses "yyyyMMddHHmmss +0300", but some feeds omit
+                // the space or use an ISO-style +03:00 offset. Accept all three.
+                String compact = stamp.replaceAll("\\s+", "");
+                if (compact.endsWith("Z")) {
+                    format = new SimpleDateFormat("yyyyMMddHHmmss'Z'", Locale.US);
+                    format.setTimeZone(TimeZone.getTimeZone("UTC"));
+                } else {
+                    compact = compact.replaceAll("([+-]\\d{2}):(\\d{2})$", "$1$2");
+                    format = new SimpleDateFormat("yyyyMMddHHmmssZ", Locale.US);
+                    stamp = compact;
+                }
+            }
+            format.setLenient(false);
+            java.text.ParsePosition position = new java.text.ParsePosition(0);
+            java.util.Date parsed = format.parse(stamp, position);
+            return parsed != null && position.getIndex() == stamp.length() ? parsed.getTime() : 0;
         } catch (Exception ignored) { return 0; }
     }
 
@@ -204,12 +225,12 @@ final class EpgGuide {
 
     private static String normalize(String value) {
         if (value == null) return "";
-        String normalized = value.toLowerCase(Locale.forLanguageTag("tr-TR"))
-                .replace('ı','i').replace('ğ','g').replace('ü','u')
-                .replace('ş','s').replace('ö','o').replace('ç','c')
-                .replace('â','a').replace('î','i').replace('û','u')
+        String normalized = Normalizer.normalize(value.toLowerCase(Locale.forLanguageTag("tr-TR")),
+                    Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .replace('ı','i')
                 .replaceAll("\\s*\\([^)]*\\)", "")
-                .replaceAll("\\s+(sd|hd|uhd|fhd|1080p|720p|576p|480p|360p)$", "")
+                .replaceAll("\\s+(sd|hd|uhd|fhd|1080p|720p|576p|480p|360p|turkiye|turkey)$", "")
                 .replaceAll("[^a-z0-9]", "");
         // Common broadcaster naming variants between M3U and XMLTV display-name fields.
         if (normalized.equals("tv2")) return "teve2";
