@@ -1167,34 +1167,55 @@ public class MainActivity extends Activity {
                 new int[]{0x4430AFFF,0x18205BBD,0x00020817},null,Shader.TileMode.CLAMP));
             c.drawRect(0,0,w,h,p); p.setShader(null);
 
-            // Energetic U/play emblem with metallic body and a cyan orbital ring.
-            final float iconSize=unit*(landscape?.47f:.43f);
+            // Cinematic broadcast atmosphere: soft star field, radial light and a luminous horizon.
+            p.setStyle(Paint.Style.FILL);
+            p.setShader(new RadialGradient(cx,cy+unit*.12f,unit*.78f,
+                new int[]{0x3320AFFF,0x16205DCE,0x00020A1C},null,Shader.TileMode.CLAMP));
+            c.drawRect(0,0,w,h,p); p.setShader(null);
+            for (int row=0;row<7;row++) {
+                for (int col=0;col<13;col++) {
+                    float dx=w*(.08f+col*.07f)+(row%2)*unit*.012f;
+                    float dy=h*(.22f+row*.075f);
+                    float radius=Math.max(dp(.45f),unit*(.0014f+(col%3)*.00045f));
+                    p.setColor((col+row)%4==0?0x6675DFFF:0x334D9DDA);
+                    c.drawCircle(dx,dy,radius,p);
+                }
+            }
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(dp(1),unit*.0022f));
+            p.setColor(0x4438CFFF);
+            c.drawArc(new RectF(-w*.32f,h*.70f,w*1.32f,h*1.22f),190,160,false,p);
+            p.setShader(new LinearGradient(0,h*.78f,w,h*.94f,
+                new int[]{0x00006BFF,0xAA087BFF,0xCC00DFFF,0x00006BFF},null,Shader.TileMode.CLAMP));
+            p.setStrokeWidth(Math.max(dp(2),unit*.004f));
+            c.drawArc(new RectF(-w*.16f,h*.72f,w*1.16f,h*1.18f),195,150,false,p);
+            p.setShader(null); p.setStyle(Paint.Style.FILL);
+
+            // Sculpted metallic U/play emblem. The open U silhouette replaces the generic app tile.
+            final float iconSize=unit*(landscape?.49f:.46f);
             final float ix=landscape?cx-iconSize*.78f:cx;
             final float iy=landscape?cy:cy-unit*.19f;
-            final float left=ix-iconSize*.34f, right=ix+iconSize*.34f;
-            final float top=iy-iconSize*.39f, bottom=iy+iconSize*.39f;
-            RectF emblem=new RectF(left,top,right,bottom);
-            p.setStyle(Paint.Style.FILL);
-            p.setShadowLayer(unit*.025f,0,unit*.012f,0xAA087BFF);
-            p.setShader(new LinearGradient(left,top,right,bottom,
-                new int[]{0xFFFFFFFF,0xFFB9D7F2,0xFF547DAB},null,Shader.TileMode.CLAMP));
-            c.drawRoundRect(emblem,iconSize*.13f,iconSize*.13f,p);
-            p.setShader(null); p.clearShadowLayer();
-            // Dark inner U cutout.
-            RectF cut=new RectF(left+iconSize*.105f,top+iconSize*.09f,
-                right-iconSize*.105f,bottom-iconSize*.12f);
-            p.setColor(0xFF061331); c.drawRoundRect(cut,iconSize*.075f,iconSize*.075f,p);
-            RectF inner=new RectF(cut.left+iconSize*.045f,cut.top+iconSize*.035f,
-                cut.right-iconSize*.045f,cut.bottom-iconSize*.045f);
-            p.setShader(new LinearGradient(inner.left,inner.top,inner.right,inner.bottom,
-                new int[]{0xFF00E5FF,0xFF0878F9,0xFF102E8D},null,Shader.TileMode.CLAMP));
-            c.drawRoundRect(inner,iconSize*.045f,iconSize*.045f,p); p.setShader(null);
+            Path uMark=new Path();
+            uMark.moveTo(ix-iconSize*.30f,iy-iconSize*.37f);
+            uMark.lineTo(ix-iconSize*.30f,iy+iconSize*.12f);
+            uMark.quadTo(ix-iconSize*.30f,iy+iconSize*.40f,ix,iy+iconSize*.40f);
+            uMark.quadTo(ix+iconSize*.30f,iy+iconSize*.40f,ix+iconSize*.30f,iy+iconSize*.12f);
+            uMark.lineTo(ix+iconSize*.30f,iy-iconSize*.37f);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND); p.setStrokeWidth(iconSize*.105f);
+            p.setShadowLayer(unit*.035f,0,unit*.012f,0xCC087BFF);
+            p.setShader(new LinearGradient(ix-iconSize*.34f,iy-iconSize*.4f,
+                ix+iconSize*.34f,iy+iconSize*.4f,
+                new int[]{0xFFFFFFFF,0xFFB9D7F2,0xFF6C9AC8,0xFFEAF8FF},null,Shader.TileMode.CLAMP));
+            c.drawPath(uMark,p); p.setShader(null); p.clearShadowLayer();
             Path play=new Path();
             play.moveTo(ix-iconSize*.075f,iy-iconSize*.16f);
             play.lineTo(ix+iconSize*.19f,iy);
             play.lineTo(ix-iconSize*.075f,iy+iconSize*.16f);
             play.close();
-            p.setColor(Color.WHITE); c.drawPath(play,p);
+            p.setStyle(Paint.Style.FILL);
+            p.setShader(new LinearGradient(ix,iy-iconSize*.18f,ix,iy+iconSize*.18f,
+                new int[]{0xFFFFFFFF,0xFFBCEBFF},null,Shader.TileMode.CLAMP));
+            c.drawPath(play,p); p.setShader(null);
 
             // Sweeping orbital highlight.
             p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
