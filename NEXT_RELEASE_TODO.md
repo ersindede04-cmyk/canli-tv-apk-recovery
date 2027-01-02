@@ -211,3 +211,14 @@ Bu dosyayı baştan sona oku. Önceki görevler ve kalıcı mimari kurallar geç
 - [ ] Telefon, tablet ve TV Box üzerinde kanal geçiş şeridi konum, logo okunabilirliği ve alt kontrollerle çakışma kontrolü.
 - [ ] EPG verisi, kanal sıralaması, kategori üyeliği, yayın URL'leri, oynatma ve D-pad regresyonları.
 - [ ] Gerçek cihaz testi kullanıcı tarafından yapılacak; derleme başarısı cihaz uyumluluğu kanıtı değildir.
+
+
+## 1.8.79 — CI derlemesi doğrulandı (2027-01-02)
+- [x] GitHub Actions run #518 / ID 53273480561 başarılı tamamlandı.
+- [x] Kaynak HEAD: 5a2de26566d0fd81f465524947d5947b59c9c1c2.
+- [x] APK package/version doğrulama adımı başarılı: com.canlitv.independent, versionName 1.8.79, versionCode 103.
+- [x] APK artifact: UMUT-TV-debug-APK-v1.8.79-code103; artifact ID 18455313655; APK 4,949,127 byte; SHA-256 2f76bdda223e1afd7cee3818b63886b357ea130bb79ab3f19dc048635ea83a14.
+- [x] Kaynak ZIP artifact: UMUT-TV-source-v1.8.79-code103; artifact ID 18455368343.
+- [ ] Telefon dikey/yatay, tablet dikey/yatay ve X96 Max Android 9 gerçek cihaz regresyon testleri kullanıcı tarafından yapılacak.
+- [ ] Açılış ekranı ve kanal geçiş şeridi görsel değerlendirmesi kullanıcıdan alınacak.
+- [ ] Cihaz testleri gelmeden çoklu ekran uyumluluğu veya yayın kararlılığı tamamlandı sayılmayacak.
