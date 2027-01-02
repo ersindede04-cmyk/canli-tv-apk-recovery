@@ -1176,7 +1176,7 @@ public class MainActivity extends Activity {
                 for (int col=0;col<13;col++) {
                     float dx=w*(.08f+col*.07f)+(row%2)*unit*.012f;
                     float dy=h*(.22f+row*.075f);
-                    float radius=Math.max((float)dp(.45f),unit*(.0014f+(col%3)*.00045f));
+                    float radius=Math.max((float)dp(1),unit*(.0014f+(col%3)*.00045f));
                     p.setColor((col+row)%4==0?0x6675DFFF:0x334D9DDA);
                     c.drawCircle(dx,dy,radius,p);
                 }
