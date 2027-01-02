@@ -1,3 +1,17 @@
+# GÜNCEL DEVAM NOKTASI — 2027-01-02 EPG / TV Box arayüzü / açılış görseli
+
+Önce `EPG_TV_OVERLAY_SPLASH_HANDOFF_2027-01-02.md` dosyasını oku. Bu bölüm önceki tarihli sürüm notlarının önüne geçer.
+
+- Aktif dal: `feature/tivimate-interface-redesign`.
+- En son kaynak değişikliği: A Para için doğrulanmış FreeEPG kimliği `APara.tr`; commit `aaf071bcd83c5132ae8e06c9b505c8873b5b03b4`.
+- EPG eşleştirmesi `@SD/@HD/@FHD` kimlik eklerini normalize ediyor; kimliği olmayan kanallarda XMLTV display-name eşleştirmesi var. EPG eşleşme sayısı cihaz loguna yazılıyor.
+- TV Box kanal geçişinde alt EPG şeridi dışındaki köşe kontrolleri gizleniyor; oynatma sonrası yeniden görünme ve D-pad odak çakışması için düzeltmeler eklendi.
+- APK build run `53283102040` kontrol edilmeli; başarılı build ve artifact doğrulaması olmadan APK hazır denmeyecek.
+- Onaylı UMUT TV uzay temalı 3D açılış görselinin ikili dosyası bu oturumda erişilebilir Library/konuşma dosyalarında bulunamadı. `Neon Mavi Canlı TV Yayını.png` farklı dikey CANLI TV afişidir, yerine kullanılmayacak. Orijinal onaylı görsel dosyası yeniden erişilebilir olduğunda SplashView Canvas çizimi kaldırılıp bitmap birebir kullanılacak.
+- Sürüm yapılandırması şimdilik 1.8.81 / code105; açılış görseli entegrasyonu ve son build doğrulaması tamamlanmadan yeni sürüm numarası verilmesin.
+
+---
+
 # NEXT_SESSION_HANDOFF.md — Yeni ChatGPT oturumu için devir
 
 ## 2027-01-01 — YouTube'dan normal kanala dönüşte kategori kontrollerini geri yükleme (v1.8.46 / code70)
