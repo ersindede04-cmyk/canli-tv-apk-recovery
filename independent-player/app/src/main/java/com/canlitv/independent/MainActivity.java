@@ -1121,6 +1121,7 @@ public class MainActivity extends Activity {
         screenModeButton.setFocusableInTouchMode(false);
         videoFrame.addView(screenModeButton,screenModeLp);
         screenModeButton.setOnClickListener(v -> { showPlayerOverlays(); showScreenModeDialog(); });
+        applyScreenMode(screenMode);
 
         epgButton = new TextView(this);
         epgButton.setText("▦  REHBER");
@@ -4310,8 +4311,14 @@ public class MainActivity extends Activity {
     // Apply the same AUTO / FIT / CROP / STRETCH preference to publisher video elements in WebView.
     private void applyYouTubeVideoScale() {
         if (youtubeWebView == null) return;
+        android.util.DisplayMetrics display = getResources().getDisplayMetrics();
+        int width = youtubeWebView.getWidth() > 0 ? youtubeWebView.getWidth() : display.widthPixels;
+        int height = youtubeWebView.getHeight() > 0 ? youtubeWebView.getHeight() : display.heightPixels;
+        boolean compactPhoneLandscape = !isTelevisionDevice()
+                && Math.min(width, height) / display.density < 600f && width > height;
         final String objectFit = screenMode == 1 ? "cover"
-                : screenMode == 2 ? "fill" : "contain";
+                : screenMode == 2 ? "fill"
+                : screenMode == 0 && compactPhoneLandscape ? "cover" : "contain";
         final String script = "(function(){"
                 + "var fit='" + objectFit + "';"
                 + "function apply(){try{document.querySelectorAll('video').forEach(function(v){"
