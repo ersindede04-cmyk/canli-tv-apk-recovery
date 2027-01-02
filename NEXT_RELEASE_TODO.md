@@ -200,3 +200,14 @@ Bu dosyayı baştan sona oku. Önceki görevler ve kalıcı mimari kurallar geç
 - [ ] Her form faktöründe YouTube destekli yayınlara geçişte sol kanal menüsünün takılı kalmaması kontrol edilmeli.
 - [ ] Gerçek cihaz/emülatör test sonucu alınmadan telefon, tablet veya TV Box uyumluluğu başarılı ilan edilmemeli.
 
+
+
+## 1.8.79 — Marka kimliği ve kanal geçişi görsel iyileştirmesi (2027-01-02)
+- [x] Açılış ekranı eski sade TV ikonundan neon/krom U-play amblemine ve enerjik UMUT TV tipografisine geçirildi.
+- [x] Açılış sloganı “TÜRKİYE’NİN EN İYİ DİJİTAL EKRANI” olarak güncellendi.
+- [x] Kanal geçiş logosu iç içe kutu görünümünden çıkarıldı; logo doğrudan, çerçevesiz ve doğal oranında gösteriliyor.
+- [x] Kanal geçişi için yarı saydam yatay yayın şeridi, turkuaz ayraç ve canlı yayın etiketi eklendi.
+- [ ] Telefon dikey/yatay, tablet dikey/yatay ve Android TV Box üzerinde açılış logosu ölçek/taşma kontrolü.
+- [ ] Telefon, tablet ve TV Box üzerinde kanal geçiş şeridi konum, logo okunabilirliği ve alt kontrollerle çakışma kontrolü.
+- [ ] EPG verisi, kanal sıralaması, kategori üyeliği, yayın URL'leri, oynatma ve D-pad regresyonları.
+- [ ] Gerçek cihaz testi kullanıcı tarafından yapılacak; derleme başarısı cihaz uyumluluğu kanıtı değildir.
