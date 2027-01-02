@@ -1,5 +1,5 @@
 name: Build independent APK
-# Single maintained Android build workflow for Umut TV 1.8.80.
+# Single maintained Android build workflow for Umut TV 1.8.80. Compile retry after splash radius type fix.
 on:
   workflow_dispatch:
   push:
