@@ -689,3 +689,15 @@ Bu bölüm eski sürüm ve build notlarından önceliklidir.
 - Kaynak commit: `dcf862b706a44c1b7e3f76664568bb2f793ab6e2`.
 - Hedef sürüm: 1.8.78 / versionCode 102.
 - Derleme ve gerçek cihaz testleri henüz doğrulanmadı.
+
+
+## 2027-01-02 — Tablet test kapsamı eklendi
+
+Kullanıcı onayıyla 1.8.78 doğrulama kapsamı telefon + tablet + TV Box olarak genişletildi.
+
+- Telefon dikey/yatay: güç simgesi, başlık ve Android sistem göstergeleri çakışma kontrolü.
+- Tablet dikey: video üstte, kanal listesi altta; kategori kartları, taşma ve güvenli alan kontrolü.
+- Tablet yatay: solda kanal listesi, sağda yayın alanı; mevcut 270 dp kanal sütunu, gezinme ve taşma kontrolü.
+- X96 Max Android 9: D-pad, kategori/kanal gezinmesi ve yayın regresyonu.
+- YouTube destekli yayınlarda sol menü kapanma davranışı tüm form faktörlerinde kontrol edilecek.
+- Hiçbir cihaz testi yapılmadan başarılı kabul edilmeyecek.
