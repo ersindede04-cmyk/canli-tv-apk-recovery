@@ -1,3 +1,17 @@
+# 2027-01-02 SON DURUM — UMUT TV 1.8.84 / code108
+
+- Marka adı kesin olarak **UMUT TV**; Ümit TV veya başka varyant kullanılmayacak.
+- Aktif dal: `feature/tivimate-interface-redesign`.
+- Sürüm: `1.8.84`, versionCode `108`, paket `com.canlitv.independent`.
+- Son kaynak değişikliği: `MainActivity.java` içinde mobil video görünümü gerçek ölçülen PlayerView boyutları değiştikçe yeniden hesaplanıyor. Telefon yatay ekranda otomatik mod ZOOM ile en-boy oranını koruyarak görüntüyü kullanılabilir genişliğe yaymalı; üst/yan letterbox boşluklarını azaltır. Tablet ve TV Box 600dp eşik/TV tespiti nedeniyle kapsam dışında kalır.
+- TV Box OK/DPAD_CENTER/ENTER/BUTTON_A davranışı önceki kaynakta zaten mevcut: tam ekran temiz görünümde OK menüyü gösterir, 4.5 saniye sonra gizler ve zap-only alt EPG şeridine döner. Kullanıcı bu davranışı henüz gerçek cihazda test ettiğini bildirmedi.
+- Onaylı görsel `/mnt/data/umut-tv-splash-approved.png` (1152×1536) çalışma ortamında var. Ancak repo'da henüz yok; Android'de hâlâ Canvas `SplashView` çiziliyor. GitHub MCP dosya yazma aracı yalnızca metin kabul ediyor; `create_blob` base64 kabul ediyor ancak çalışma ortamındaki dosya içeriğini fonksiyon çalışma alanına aktaramıyor. Bu nedenle PNG henüz repo'ya eklenemedi ve bu sürümde splash entegrasyonu tamamlandı denemez. Sahte/benzer bir görselle değiştirme.
+- APK workflow run: `53286972721`; derleme, package/version doğrulaması ve artifact yüklemesi takip edilmeli.
+- Kaynak/Gradle/workflow değişiklikleri commit edildi. Gerçek cihaz testi yapılmadı.
+- Son kullanıcı talebi: yalnızca onaylı 3D uzay temalı UMUT TV başlangıç görselinin birebir entegrasyonu ve mobil ekranda yayın görüntüsünün üst/yan boşluk bırakmadan doğru ölçeklenmesi. Başka iş ekleme.
+
+---
+
 # 2027-01-02 SON KULLANICI GERİ BİLDİRİMİ — 1.8.83 / code107
 
 - Kullanıcı mobil oynatıcı ekran görüntüsünde 1536×710 yatay ekranda yayın görüntüsünün 16:9 kutu içinde kaldığını, üstte ve yanlarda gereksiz boşluk oluştuğunu belirtti.
