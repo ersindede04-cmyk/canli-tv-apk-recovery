@@ -1849,8 +1849,8 @@ public class MainActivity extends Activity {
         super.onConfigurationChanged(newConfig);
         contentLayout.post(() -> {
             adaptResponsiveLayout();
-            // Recalculate the actual measured video viewport after rotation/reparenting.
-            if (playerView != null) playerView.post(() -> applyScreenMode(screenMode));
+            // Recalculate the measured viewport after rotation and parent re-layout.
+            scheduleVideoScaleRefresh();
         });
     }
 
@@ -4162,17 +4162,6 @@ public class MainActivity extends Activity {
         playerView.post(() -> applyScreenMode(screenMode));
         playerView.postDelayed(() -> applyScreenMode(screenMode), 120L);
         playerView.postDelayed(() -> applyScreenMode(screenMode), 360L);
-    }
-
-    @Override
-    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
-        if (playerView == null) return;
-        // Let the parent layout settle before reading the actual PlayerView bounds.
-        playerView.post(() -> {
-            adaptResponsiveLayout();
-            scheduleVideoScaleRefresh();
-        });
     }
 
     // AUTO uses the measured video viewport, not stale display metrics captured
