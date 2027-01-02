@@ -4256,42 +4256,62 @@ public class MainActivity extends Activity {
     }
 
 
-    // Display modes are persisted and applied consistently after orientation/layout changes.
+    // Four persistent display modes. AUTO is aspect-ratio aware: it fills compact
+    // phone landscape viewports without stretching, while preserving the full frame elsewhere.
+    // Existing preference values 0..2 retain their previous meaning.
     private void applyScreenMode(int mode) {
-        screenMode = Math.max(0, Math.min(2, mode));
+        screenMode = Math.max(0, Math.min(3, mode));
+        android.util.DisplayMetrics display = getResources().getDisplayMetrics();
+        int viewportWidth = playerView != null && playerView.getWidth() > 0
+                ? playerView.getWidth() : display.widthPixels;
+        int viewportHeight = playerView != null && playerView.getHeight() > 0
+                ? playerView.getHeight() : display.heightPixels;
+        boolean compactPhoneLandscape = !isTelevisionDevice()
+                && Math.min(viewportWidth, viewportHeight) / display.density < 600f
+                && viewportWidth > viewportHeight;
+
         if (playerView != null) {
-            android.util.DisplayMetrics display = getResources().getDisplayMetrics();
-            int viewportWidth = playerView.getWidth() > 0 ? playerView.getWidth() : display.widthPixels;
-            int viewportHeight = playerView.getHeight() > 0 ? playerView.getHeight() : display.heightPixels;
-            boolean compactPhoneLandscape = !isTelevisionDevice()
-                    && Math.min(viewportWidth, viewportHeight) / display.density < 600f
-                    && viewportWidth > viewportHeight;
-            // Geniş en-boy oranlı telefonlarda FIT, görüntüyü küçük bir 16:9 kutuya
-            // sıkıştırıp üst/yan boşluk bırakabiliyor. Otomatik modda görüntüyü
-            // oranını bozmadan yatay ekranı dolduracak şekilde merkezden kırp.
-            int resizeMode = screenMode == 1 || (screenMode == 0 && compactPhoneLandscape)
-                ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                : screenMode == 2
-                    ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
-                    : androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT;
+            int resizeMode;
+            switch (screenMode) {
+                case 1:
+                    resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM;
+                    break;
+                case 2:
+                    resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL;
+                    break;
+                case 3:
+                    resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT;
+                    break;
+                case 0:
+                default:
+                    resizeMode = compactPhoneLandscape
+                            ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                            : androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT;
+                    break;
+            }
             playerView.setResizeMode(resizeMode);
+            playerView.setKeepContentOnPlayerReset(false);
         }
         if (screenModeButton != null) {
-            android.util.DisplayMetrics display = getResources().getDisplayMetrics();
-            boolean compactPhoneLandscape = !isTelevisionDevice()
-                    && Math.min(display.widthPixels, display.heightPixels) / display.density < 600f
-                    && display.widthPixels > display.heightPixels;
-            screenModeButton.setText(screenMode == 1 ? "▣  KIRP" : screenMode == 2 ? "▣  ESNET"
-                    : compactPhoneLandscape ? "▣  TAM EKRAN" : "▣  SIĞDIR");
+            String label;
+            switch (screenMode) {
+                case 1: label = "▣  KIRP"; break;
+                case 2: label = "▣  ESNET"; break;
+                case 3: label = "▣  SIĞDIR"; break;
+                default: label = compactPhoneLandscape ? "▣  AKILLI YATAY" : "▣  OTOMATİK"; break;
+            }
+            screenModeButton.setText(label);
+            screenModeButton.setContentDescription("Görüntü boyutlandırma: " + label);
         }
         if (youtubeWebView != null) applyYouTubeVideoScale();
         if (prefs != null) prefs.edit().putInt("screen_mode", screenMode).apply();
     }
 
-    // Apply the same FIT / CROP / STRETCH preference to publisher video elements in WebView.
+    // Apply the same AUTO / FIT / CROP / STRETCH preference to publisher video elements in WebView.
     private void applyYouTubeVideoScale() {
         if (youtubeWebView == null) return;
-        final String objectFit = screenMode == 1 ? "cover" : screenMode == 2 ? "fill" : "contain";
+        final String objectFit = screenMode == 1 ? "cover"
+                : screenMode == 2 ? "fill" : "contain";
         final String script = "(function(){"
                 + "var fit='" + objectFit + "';"
                 + "function apply(){try{document.querySelectorAll('video').forEach(function(v){"
@@ -4306,7 +4326,12 @@ public class MainActivity extends Activity {
     }
 
     private void showScreenModeDialog() {
-        final String[] modes = {"Sığdır · görüntünün tamamı", "Kırp · ekranı doldur", "Esnet · tüm alana yay"};
+        final String[] modes = {
+                "Akıllı · yatay telefonda ekranı doldur, diğerinde sığdır",
+                "Kırp · oranı koruyarak ekranı doldur",
+                "Esnet · görüntüyü tüm alana yay (oran değişebilir)",
+                "Sığdır · görüntünün tamamını göster"
+        };
         new AlertDialog.Builder(this)
             .setTitle("Görüntü boyutlandırma")
             .setSingleChoiceItems(modes, screenMode, (dialog, which) -> {
