@@ -1,42 +1,58 @@
-# Umut TV — EPG / TV kumanda arayüzü / açılış görseli devri
+# UMUT TV — EPG / TV kumanda / mobil ölçek / açılış görseli devir notu
 Tarih: 2027-01-02
-Dal: feature/tivimate-interface-redesign
-Paket: com.canlitv.independent
-Mevcut sürüm yapılandırması: 1.8.81 / versionCode 105 (henüz değiştirilmedi)
+Dal: `feature/tivimate-interface-redesign`
+Paket: `com.canlitv.independent`
+Kaynakta tanımlı sürüm: 1.8.84 / versionCode 108 (final sürüm değildir)
 
-## Bu oturumda kaynakta yapılan gerçek değişiklikler
+## Bu oturumda yapılan gerçek kaynak değişiklikleri
 
-### EPG
-- EPG kimliği karşılaştırması artık M3U'daki `@SD`, `@HD`, `@FHD` gibi kalite eklerini temizleyerek FreeEPG kanal kimliğiyle karşılaştırıyor.
-- Kimlik karşılaştırması büyük/küçük harf ve noktalama farklarına dayanıklı kanonik biçim üzerinden yapılıyor.
-- Aynı kanonik kimliğe sahip kalite varyantlarının program kayıtları birleştiriliyor ve mükerrer program aralıkları ayıklanıyor.
-- `tvg-id` bulunmayan kanallar için XMLTV `display-name` eşleştirmesi kullanılıyor; aynı görünen ada birden fazla kanal bağlıysa güncel/sonraki programı bulunan ve daha dolu rehber kaydı tercih ediliyor.
-- Yaygın ad farkları için eşleştirme normalizasyonu genişletildi: Habertürk TV/Habertürk, Bengü Türk/Bengütürk TV, Spacetoon/Spacetoon Turkey, TRT EBA varyantı vb.
-- EPG indirildikten sonra uygulama loguna gerçek kapsam sayıları yazılıyor: feed program kanalı sayısı, uygulama kanal sayısı, güncel/sonraki program eşleşmesi olan kanal sayısı ve şu anda programı bulunan kanal sayısı.
-- Gerçek program kaydı bulunmayan kanala sahte program adı veya saat yazılmayacak. Mevcut “ŞİMDİ YAYINDA” geri dönüşü korunuyor.
+### EPG ayrıştırma ve eşleştirme
+- `EpgGuide.java`: XML kodlaması artık sabit UTF-8 varsayılmak yerine XML bildirimi üzerinden algılanıyor. Bu, Türkçe karakterlerin yanlış çözümlenmesi nedeniyle oluşabilecek kanal adı eşleşme kayıplarını azaltır.
+- XMLTV zaman damgası okuyucusu boşluklu `+0300`, boşluksuz `+0300`, ISO `+03:00` ve `Z` biçimlerini destekleyecek şekilde genişletildi. Geçersiz tarih/saat verisi reddedilir.
+- Türkçe harfler Unicode normalizasyonu ile sadeleştiriliyor; SD/HD/FHD ve ülke etiketi gibi son ekler eşleşme öncesi temizleniyor.
+- FreeEPG adlarıyla yerel M3U etiketleri arasındaki AS TV/Bursa AS TV ve TürkHaber/TürkHaber TV varyantları için alias eklendi.
+- Yerleşik `channels-tr.m3u` listesine doğrulanmış FreeEPG kimlikleri eklendi:
+  - FB TV → `FBTV.tr`
+  - TRT Genç → `TRTGenc.tr`
+  - Spacetoon → `SpacetoonTurkey.tr`
+- Kaynak dosyanın mevcut sürümünde 100 kanal girdisi var; 16 girdinin `tvg-id` alanı boştu. Bu nedenle eski “17 kanal” sayısı güncel kaynakla birebir örtüşmüyor. Boş kimlikli kanalların bir kısmı ad eşleştirmesiyle çözülebilir; FreeEPG'de hiç program verisi bulunmayan kanallar için sahte EPG üretilemez.
+- EPG indirme sonrası günlük kaydına eşleşen kanal sayısı, güncel programı bulunan kanal sayısı ve eşleşmeyen kanal adları/kimlikleri yazdırılıyor.
+- EPG indirmesi ilk kanal geçişinden sonra tamamlanırsa, tam ekran TV Box'ta aktif kanalın alt zap şeridi EPG bilgisiyle yenileniyor.
 
-### TV Box kanal geçişi / D-pad
-- CH+/CH− ile kanal geçişinde alt kanal/EPG şeridi dışındaki köşe kontrolleri, kategori başlığı, oynatıcı kontrolleri ve yan panel gizleniyor.
-- Gizlenen kontrollerin D-pad odağı alması engelleniyor.
-- Kanal açılışındaki `showPlayerOverlays()` çağrısının zap-only görünümünü bozması engellendi.
-- Sağ yön tuşuyla kontroller açıldığında D-pad odaklanabilirliği geri veriliyor.
-- Kontroller zaman aşımıyla kapandığında TV Box temiz zap görünümüne dönüyor.
-- Sol yön tuşuyla kanal çekmecesi açma akışı korunuyor.
+### Mobil yatay video ölçeklendirme
+- Cihaz yönü değiştikten ve responsive yerleşim yeniden kurulduktan sonra gerçek ölçülmüş PlayerView alanına göre ekran modu yeniden uygulanıyor.
+- Mevcut otomatik telefon-yatay ZOOM davranışı korunuyor. TV Box ve tablet yerleşim mantığı değiştirilmedi.
+- Fiziksel telefon testi yapılmadı; kullanıcı cihazında üst boşluk sorununun giderildiği henüz doğrulanmış değil.
 
-## Açılış görseli — henüz tamamlanmadı
-Kullanıcının istediği görsel, metalik 3D U/oynat simgesi, mavi-mor neon yörünge, Dünya/uzay arka planı ve “UMUT TV” yazısı olan daha önce onaylanmış yatay/dikey uyumlu görseldir. Bu oturumda Library ve konuşma dosyaları tarandı; tam bu görselin ikili dosyası bulunamadı. Bulunan `Neon Mavi Canlı TV Yayını.png` farklı, dikey CANLI TV afişidir ve onaylı UMUT TV uzay görselinin yerine kullanılmamalıdır. Mevcut Canvas SplashView da onaylı görselin birebir karşılığı değildir.
-- Tam görsel dosyası yeniden erişilebilir olduğunda, dosya pikselleri değiştirilmeden drawable/asset olarak eklenecek.
-- SplashView Canvas çizimi kaldırılıp aynı bitmap/image resource kullanılacak.
-- TV Box yatay, tablet yatay/dikey ve telefon dikey ekranlarında kırpmadan fitCenter/letterbox yaklaşımı uygulanacak.
-- Görsel entegrasyonu yapılmadan splash tamamlandı denmeyecek.
+### TV Box kumanda davranışı
+- CH+/CH− sırasında yalnızca alt kanal/EPG şeridi kalır; köşe kontrolleri ve yan panel gizlenir.
+- OK/merkez tuşu gizli oynatıcı kontrollerini kısa süreli açar; 4,5 saniye sonra otomatik gizleme mantığı korunur.
+- EPG yüklemesi sonradan tamamlanırsa aktif kanalın zap şeridi güncellenir.
 
-## Derleme ve test
-- Bu değişiklikler için GitHub Actions APK derlemesi tetiklendi. En son kaynak değişiklikleri: EPG eşleştirme, EPG kapsam logu, TV zap-only overlay/focus yönetimi.
-- Build run sonucu ve APK artifact'i henüz doğrulanmış değil. En son run, branch'in güncel HEAD commit'i üzerinden kontrol edilmeli.
-- Derleme başarısı gerçek X96 Max / Android 9 kumanda testi yerine geçmez.
-- EPG için cihaz testinde Star TV ve Show TV referans olarak korunmalı; TRT Haber, A Haber, A Para, NTV, Kanal D, ATV, TRT Çocuk, TRT Haber, Habertürk, Bengü Türk, CNBC-e, Haber Global, FB TV, Çiftçi TV, TRT World, TRT Genç, İlke TV ve Spacetoon gibi feed kataloğunda bulunan kanallar ayrıca denenmeli.
-- FreeEPG'de gerçek program kaydı olmayan kanallar için veri uydurulmayacak. Uygulamanın logundaki eşleşme sayısı ile FreeEPG kanal kataloğunun gerçek kapsamı ayrı raporlanacak.
+## FreeEPG kaynak kapsamı
+- FreeEPG Türkiye oynatma listesi 163 kanal gösteriyor; ülke kataloğu 445 kanal listeliyor.
+- FreeEPG sayfasında ATV ve TRT Haber için EPG mevcut olarak işaretlenmiş. FB TV, TRT Genç ve Spacetoon için de kanal sayfaları EPG mevcut olarak gösteriyor.
+- Katalog sayısı, uygulamadaki her kanal için o anda geçerli program bulunduğu anlamına gelmez. FreeEPG kendi sitesinde veri bütünlüğü/tamlık garantisi vermiyor.
+- Uygulama EPG kaynağı: `https://free-epg.de/api/epg/tr.xml.gz`
+
+## Commit ve derleme durumu
+- EPG kodlaması/zaman damgası iyileştirmesi commit: `4139ee2d5bb6a857b93e6b1342dc52c25d92b841`
+- EPG tanılama ve rotasyon sonrası ölçek yenileme commit: `b2988c984b86f1f33e0dea36ac3babfcb88bbf63`
+- EPG yüklemesi sonrası TV Box zap şeridi yenileme commit: `05d18e1a8827f7e2b0832c11d5940904f55ea7a8`
+- AS TV/TürkHaber alias commit: `53f590cf1c8221209072cb57251d35f3879af65d`
+- FB TV/TRT Genç/Spacetoon tvg-id commit: `b92e07b4d2910a0fd62f0c2ed8ce35a48d002eaa`
+- İlk derleme (commit `b2988c9...`, sürüm 1.8.84/code108) başarılı; APK ve source ZIP artifact'leri oluştu.
+- En son kaynak commit'i `b92e07b...` için Android APK derlemesi çalışıyor. Bu not yazılırken tamamlanmamıştı. En son run branch'te kontrol edilmeli.
+- APK, güncel son commit için başarılı derleme ve version/badging doğrulaması tamamlanmadan kullanıcıya final APK diye verilmemeli.
+
+## Açılış görseli — halen engelli
+- İstenen görsel, metalik 3D U/oynat işareti, mavi-mor neon yörünge, Dünya/uzay arka planı, UMUT TV yazısı ve yayın kategorisi simgeleri bulunan daha önce onaylanmış orijinal görseldir.
+- Erişilebilir Library dosyaları ve GitHub deposundaki tüm dalların dosya ağaçları kontrol edildi; orijinal görsel dosyası bulunamadı. Kaydedilmiş referans görsel listesi de boş.
+- `Neon Mavi Canlı TV Yayını.png` farklı bir eski CANLI TV afişidir; onaylı UMUT TV görseli yerine kullanılmamalı.
+- Kaynakta hâlâ Canvas ile çizilen temsili `SplashView` var. Orijinal bitmap dosyası olmadan birebir entegrasyon yapılamaz; Canvas çizimi veya yeni bir yaklaşık tasarım final diye sunulmamalı.
+- Görsel dosyası yeniden erişilebilir olduğunda Android drawable/asset içine değiştirilmeden eklenmeli; TV Box, tablet yatay/dikey ve telefon dikeyde kırpmadan ölçeklenmeli. Ardından splash Canvas sınıfı kaldırılmalı.
 
 ## Korunacak sınırlar
-- Kanal sırası, kategori üyeliği, yayın URL'leri, alternatif yayınlar, Media3/ExoPlayer ve mevcut mobil/tablet yerleşimleri bu iş kapsamında gereksiz yere değiştirilmemeli.
-- Sadece istenen TV Box zap görünümü ve onaylı görsel entegrasyonu yapılmalı.
+- Kanal sırası, kategori üyelikleri, yayın URL'leri, alternatif yayınlar, Media3/ExoPlayer ve TV Box D-pad davranışı istenmeyen biçimde değiştirilmemeli.
+- Kullanıcının fiziksel cihaz testi yerine geçecek iddia kurulmasın.
+- EPG'de gerçek veri yoksa program adı/saat uydurulmasın.
