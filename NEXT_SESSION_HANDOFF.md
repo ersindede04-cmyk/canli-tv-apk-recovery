@@ -701,3 +701,14 @@ Kullanıcı onayıyla 1.8.78 doğrulama kapsamı telefon + tablet + TV Box olara
 - X96 Max Android 9: D-pad, kategori/kanal gezinmesi ve yayın regresyonu.
 - YouTube destekli yayınlarda sol menü kapanma davranışı tüm form faktörlerinde kontrol edilecek.
 - Hiçbir cihaz testi yapılmadan başarılı kabul edilmeyecek.
+
+
+## 2027-01-02 — 1.8.79 marka ve yayın şeridi görsel güncellemesi
+- Hedef: 1.8.79 / versionCode 103.
+- Aktif dal: feature/tivimate-interface-redesign.
+- MainActivity.java commit: df15489a8e7b1d8c5a8fe275946d6773c28c9617.
+- SplashView artık koyu lacivert, metalik U/play amblemli, neon yörünge vurgulu UMUT TV tipografisi ve “TÜRKİYE’NİN EN İYİ DİJİTAL EKRANI” sloganını çiziyor. Dikey/yatay için farklı kompozisyon kullanıyor.
+- showChannelLogoOverlay: kanal logosu çerçevesiz ve doğal oranında; alt bölümde yarı saydam yatay şerit, kanal adı ve “ŞİMDİ YAYINDA” göstergesi.
+- EPG verisi, kanal kataloğu, sıralama, kategori filtreleri, yayın URL'leri ve oynatıcı mantığına bilerek dokunulmadı.
+- Gradle/workflow sürüm değerleri 1.8.79 / code103 olarak güncellendi. Build sonrası APK ve kaynak arşivi doğrulanacak.
+- Gerçek cihaz testi yapılmadı. Telefon, tablet ve Android TV Box testleri kullanıcıya ait.
