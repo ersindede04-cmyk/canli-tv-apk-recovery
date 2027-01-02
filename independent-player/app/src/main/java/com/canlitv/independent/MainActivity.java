@@ -4154,19 +4154,44 @@ public class MainActivity extends Activity {
     }
 
 
-    // Four persistent display modes. AUTO is aspect-ratio aware: it fills compact
-    // phone landscape viewports without stretching, while preserving the full frame elsewhere.
-    // Existing preference values 0..2 retain their previous meaning.
+    // Re-evaluate after Android finishes rotating and measuring the player.
+    // configChanges keeps this Activity alive, so relying on the initial layout pass
+    // can leave Media3 using the previous orientation's viewport.
+    private void scheduleVideoScaleRefresh() {
+        if (playerView == null) return;
+        playerView.post(() -> applyScreenMode(screenMode));
+        playerView.postDelayed(() -> applyScreenMode(screenMode), 120L);
+        playerView.postDelayed(() -> applyScreenMode(screenMode), 360L);
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (playerView == null) return;
+        // Let the parent layout settle before reading the actual PlayerView bounds.
+        playerView.post(() -> {
+            adaptResponsiveLayout();
+            scheduleVideoScaleRefresh();
+        });
+    }
+
+    // AUTO uses the measured video viewport, not stale display metrics captured
+    // before rotation. Phone landscape fills by cropping without stretching;
+    // portrait, tablet and TV preserve the complete frame.
     private void applyScreenMode(int mode) {
         screenMode = Math.max(0, Math.min(3, mode));
         android.util.DisplayMetrics display = getResources().getDisplayMetrics();
+        View decor = getWindow() == null ? null : getWindow().getDecorView();
+        int fallbackWidth = decor != null && decor.getWidth() > 0 ? decor.getWidth() : display.widthPixels;
+        int fallbackHeight = decor != null && decor.getHeight() > 0 ? decor.getHeight() : display.heightPixels;
         int viewportWidth = playerView != null && playerView.getWidth() > 0
-                ? playerView.getWidth() : display.widthPixels;
+                ? playerView.getWidth() : fallbackWidth;
         int viewportHeight = playerView != null && playerView.getHeight() > 0
-                ? playerView.getHeight() : display.heightPixels;
+                ? playerView.getHeight() : fallbackHeight;
+        boolean landscapeViewport = viewportWidth > viewportHeight;
         boolean compactPhoneLandscape = !isTelevisionDevice()
-                && Math.min(viewportWidth, viewportHeight) / display.density < 600f
-                && viewportWidth > viewportHeight;
+                && Math.min(viewportWidth, viewportHeight) / Math.max(1f, display.density) < 600f
+                && landscapeViewport;
 
         if (playerView != null) {
             int resizeMode;
