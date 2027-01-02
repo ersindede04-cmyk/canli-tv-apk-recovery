@@ -219,6 +219,7 @@ final class EpgGuide {
         if (normalized.equals("benguturktv")) return "benguturk";
         if (normalized.equals("haberturktv")) return "haberturk";
         if (normalized.equals("trteba")) return "trtebaortaokul";
+        if (normalized.equals("spacetoon")) return "spacetoonturkey";
         if (normalized.equals("show")) return "showtv";
         if (normalized.equals("star")) return "startv";
         if (normalized.equals("a haber")) return "ahaber";
