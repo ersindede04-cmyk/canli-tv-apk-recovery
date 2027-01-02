@@ -4491,6 +4491,18 @@ public class MainActivity extends Activity {
         if (screenModeButton != null) screenModeButton.setVisibility(View.VISIBLE);
         if (epgButton != null) epgButton.setVisibility(View.VISIBLE);
         if (channelEdgeToggle != null) channelEdgeToggle.setVisibility(View.VISIBLE);
+        View[] focusableControls = { qualityButton, fullscreenButton, orientationButton,
+                screenModeButton, epgButton, channelEdgeToggle };
+        for (View control : focusableControls) {
+            if (control != null) {
+                control.setFocusable(true);
+                control.setFocusableInTouchMode(false);
+            }
+        }
+        if (categoryAccordionHeader != null && categoryAccordionHeader.getVisibility() == View.VISIBLE) {
+            categoryAccordionHeader.setFocusable(true);
+            categoryAccordionHeader.setFocusableInTouchMode(false);
+        }
         qualityButton.setAlpha(1f);
         fullscreenButton.setAlpha(1f);
         if (orientationButton != null) orientationButton.setAlpha(1f);
