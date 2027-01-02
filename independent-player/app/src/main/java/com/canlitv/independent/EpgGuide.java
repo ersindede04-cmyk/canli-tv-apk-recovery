@@ -232,9 +232,18 @@ final class EpgGuide {
                 .replaceAll("\\p{M}+", "")
                 .replace('ı','i')
                 .replaceAll("\\s*\\([^)]*\\)", "")
-                .replaceAll("\\s+(sd|hd|uhd|fhd|1080p|720p|576p|480p|360p|turkiye|turkey)$", "")
+                .replaceAll("\\s*(sd|hd|uhd|fhd|1080p|720p|576p|480p|360p|turkiye|turkey)$", "")
                 .replaceAll("[^a-z0-9]", "");
         // Common broadcaster naming variants between M3U and XMLTV display-name fields.
+        if (normalized.equals("atvhd")) return "atv";
+        if (normalized.equals("kanaldturkiye")) return "kanald";
+        if (normalized.equals("startvhd")) return "startv";
+        if (normalized.equals("showtvhd")) return "showtv";
+        if (normalized.equals("tv8hd")) return "tv8";
+        if (normalized.equals("trt1hd")) return "trt1";
+        if (normalized.equals("ntvhd")) return "ntv";
+        if (normalized.equals("tv100hd")) return "tv100";
+        if (normalized.equals("cnbcehd")) return "cnbce";
         if (normalized.equals("tv2")) return "teve2";
         if (normalized.equals("360tv")) return "360";
         if (normalized.equals("mavikaradeniz")) return "mavikaradeniztv";
