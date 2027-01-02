@@ -222,3 +222,23 @@ Bu dosyayı baştan sona oku. Önceki görevler ve kalıcı mimari kurallar geç
 - [ ] Telefon dikey/yatay, tablet dikey/yatay ve X96 Max Android 9 gerçek cihaz regresyon testleri kullanıcı tarafından yapılacak.
 - [ ] Açılış ekranı ve kanal geçiş şeridi görsel değerlendirmesi kullanıcıdan alınacak.
 - [ ] Cihaz testleri gelmeden çoklu ekran uyumluluğu veya yayın kararlılığı tamamlandı sayılmayacak.
+
+
+## 1.8.81 — EPG ve kumanda kanal geçişi (2027-01-02)
+
+- [x] M3U `tvg-id` alanı kanal modeline alındı ve yerel kanal önbelleğinde saklanıyor.
+- [x] EPG eşleştirmesi önce `tvg-id`, eşleşme/saat verisi yoksa normalize kanal adı üzerinden yapılıyor.
+- [x] Alt kanal geçiş şeridinde gerçek program başlığı, yayın saat aralığı ve mevcutsa sonraki program gösteriliyor.
+- [x] EPG verisi olmayan kanallarda sade **ŞİMDİ YAYINDA** ibaresi ve kanal adı korunuyor; sahte program adı veya hata metni gösterilmiyor.
+- [x] Kumandadaki CH+/CH− geçişinde sol/sağ kontrol kutuları ve yan menüler gizlenerek yalnızca alt kanal/EPG şeridi gösteriliyor.
+- [x] D-pad sol kanal çekmecesini, sağ oynatıcı kontrollerini yeniden açabiliyor.
+- [x] Sürüm 1.8.81 / versionCode 105; package `com.canlitv.independent`.
+- [x] GitHub Actions run ID `53280880508` başarılı: derleme, APK paket/sürüm doğrulaması, kaynak ZIP oluşturma ve iki artifact yükleme adımları geçti.
+- [x] APK artifact ID `18459426181`; kaynak ZIP artifact ID `18459157051`.
+- [ ] Kullanıcının onayladığı özel açılış görselinin orijinal dosyası mevcut çalışma alanında/repo’da bulunamadı. Bu nedenle görselin birebir entegrasyonu henüz yapılmadı; mevcut Canvas tabanlı splash korunuyor. Görsel dosyası olmadan bu madde tamamlandı sayılmayacak.
+- [ ] Telefon dikey/yatay, tablet dikey/yatay ve X96 Max Android 9 gerçek cihaz testleri kullanıcı tarafından yapılacak. CI derlemesi cihaz testi değildir.
+
+**Kaynak HEAD:** `ef2d64dbe27c1c16fec6fc49719ff6f66b2b7e8f`.
+**APK SHA-256:** `35d337ac6b459785f077ab4e6b1b6a478086738dd6136a99c6134a678d517167`.
+**APK:** `UMUT-TV-1.8.81-code105.apk`.
+**Kaynak arşivi:** `UMUT-TV-source-v1.8.81-code105.zip`.
