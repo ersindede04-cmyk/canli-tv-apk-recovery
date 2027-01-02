@@ -712,3 +712,16 @@ Kullanıcı onayıyla 1.8.78 doğrulama kapsamı telefon + tablet + TV Box olara
 - EPG verisi, kanal kataloğu, sıralama, kategori filtreleri, yayın URL'leri ve oynatıcı mantığına bilerek dokunulmadı.
 - Gradle/workflow sürüm değerleri 1.8.79 / code103 olarak güncellendi. Build sonrası APK ve kaynak arşivi doğrulanacak.
 - Gerçek cihaz testi yapılmadı. Telefon, tablet ve Android TV Box testleri kullanıcıya ait.
+
+
+## CANLI DEVAM NOKTASI — 2027-01-02, 1.8.79 APK hazır
+- Aktif dal: feature/tivimate-interface-redesign.
+- HEAD: 5a2de26566d0fd81f465524947d5947b59c9c1c2.
+- Sürüm: 1.8.79 / versionCode 103; package com.canlitv.independent.
+- Son workflow run #518 / ID 53273480561 completed/success.
+- APK artifact ID 18455313655, adı UMUT-TV-debug-APK-v1.8.79-code103; içindeki app-debug.apk 4,949,127 byte. SHA-256: 2f76bdda223e1afd7cee3818b63886b357ea130bb79ab3f19dc048635ea83a14.
+- Kaynak ZIP artifact ID 18455368343, adı UMUT-TV-source-v1.8.79-code103.
+- 1.8.79 görsel değişiklikleri: neon/krom UMUT TV açılış ekranı ve çerçevesiz logolu yarı saydam kanal geçiş şeridi. EPG, kanal katalog/sıralama, kategori filtreleri, yayın URL'leri ve oynatıcı mantığı değiştirilmedi.
+- Build ve package/version doğrulaması başarılıdır. Gerçek cihaz testi yapılmamıştır.
+- Sonraki adım: kullanıcıdan 1.8.79 APK'yı telefon, tablet ve X96 Max TV Box'ta denemesini bekle; cihaz bazında görsel taşma, logo okunabilirliği, alt kontrollerle çakışma, D-pad/kumanda ve yayın regresyonlarını kaydet. Test sonucu olmadan cihaz uyumluluğunu onaylama.
+- Sonraki görsel sürümde mevcut ana ekranların geri kalanını yeniden tasarlama; kullanıcı yalnızca açılış kimliği ve kanal geçiş şeridi iyileştirmesini istemişti.
