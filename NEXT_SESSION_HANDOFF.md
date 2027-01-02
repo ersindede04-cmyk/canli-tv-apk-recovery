@@ -669,3 +669,13 @@ Bu bölüm eski sürüm ve build notlarından önceliklidir.
 
 ### İlk sonraki işlem
 Önce run #402 ve branch HEAD'i tekrar canlı kontrol et. Runner engeli devam ediyorsa yeni build/retry başlatma; kullanıcıya 1.8.53 APK'nın henüz oluşmadığını açıkça bildir. Runner tekrar kullanılabilir hâle geldiğinde tek bir build çalıştır, APK ve kaynak ZIP'i indirip package/version/size/SHA-256 doğrula. Ardından kullanıcıdan TV Box, tablet ve telefon test sonuçlarını al; gerçek cihaz testlerini ayrı kaydet.
+
+
+## 2027-01-02 — 1.8.77 görsel ve YouTube menü rötuşu
+
+- Kullanıcı onayıyla telefon dikey ekranda sistem durum çubuğu ile uygulama üst başlığı/güç simgesi çakışmasını gidermek üzere telefon ana ekranı ve oynatıcı kök görünümüne üst sistem inset desteği eklendi. TV Box düzeni bu inset işleminden hariç tutuldu.
+- YouTube WebView yayınına geçerken kanal çekmecesi kapalı duruma alınır. YouTube tam ekranında çekmece kapatıldığında kenar tutamacı gizlenir; video alanına dokununca kısa süreliğine yeniden gösterilir. WebView sayfa yükleme callback'i kontrol gizleme zamanlayıcısını yeniden kurar.
+- Ana kaynak commit: `f7460601825e2675da3e654d3eb73e896a7ede5f`.
+- Hedef sürüm: 1.8.77 / versionCode 101.
+- Gradle ve workflow sürüm alanları güncellenmiştir; CI sonucu henüz doğrulanmadı.
+- Gerçek telefon ve X96 Max Android 9 cihaz testleri yapılmadı. Bunlar tamamlandı diye raporlanmamalıdır.
