@@ -188,3 +188,15 @@ Bu dosyayı baştan sona oku. Önceki görevler ve kalıcı mimari kurallar geç
 
 **Kaynak commit:** `dcf862b706a44c1b7e3f76664568bb2f793ab6e2`.
 **Hedef sürüm:** 1.8.78 / versionCode 102.
+
+
+## 1.8.78 — Çoklu ekran form faktörü doğrulaması (2027-01-02)
+
+- [ ] **Telefon:** Dikey/yatay kullanımda güç simgesi ve uygulama başlığı Android durum çubuğu göstergeleriyle çakışmamalı.
+- [ ] **Tablet dikey:** Üstte video, altta kanal listesi yerleşimi; kategori kartı sütunları, okunabilirlik, taşma ve güvenli alan kontrolü.
+- [ ] **Tablet yatay:** Solda kanal listesi (mevcut 270 dp sütun tasarımı), sağda yayın alanı; oran, taşma, kumanda/dokunma ve güvenli alan kontrolü.
+- [ ] **TV Box (X96 Max / Android 9):** Mevcut geniş ekran yerleşimi, D-pad odağı, kategori/kanal gezinmesi ve yayın oynatma regresyon testi.
+- [ ] Telefon için eklenen status bar yüksekliği yedek hesabının tablet dikey/yatay düzenlerini bozmadığı doğrulanmalı.
+- [ ] Her form faktöründe YouTube destekli yayınlara geçişte sol kanal menüsünün takılı kalmaması kontrol edilmeli.
+- [ ] Gerçek cihaz/emülatör test sonucu alınmadan telefon, tablet veya TV Box uyumluluğu başarılı ilan edilmemeli.
+
