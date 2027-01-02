@@ -98,8 +98,11 @@ final class EpgGuide {
         return guide;
     }
 
-    Programme[] forChannel(String name) {
-        String id = channelIdByName.get(normalize(name));
+    Programme[] forChannel(String name) { return forChannel(name, ""); }
+
+    Programme[] forChannel(String name, String tvgId) {
+        String id = tvgId == null ? "" : tvgId.trim();
+        if (id.isEmpty() || !programmesById.containsKey(id)) id = channelIdByName.get(normalize(name));
         if (id == null || id.isEmpty()) return new Programme[0];
         ArrayList<Programme> list = programmesById.get(id);
         if (list == null) return new Programme[0];
@@ -109,6 +112,7 @@ final class EpgGuide {
             if (p.startMillis <= now && p.endMillis > now) current = p;
             else if (p.startMillis > now && (next == null || p.startMillis < next.startMillis)) next = p;
         }
+        if (current == null && next == null) return new Programme[0];
         return new Programme[]{current, next};
     }
 
