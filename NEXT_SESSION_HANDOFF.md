@@ -725,3 +725,18 @@ Kullanıcı onayıyla 1.8.78 doğrulama kapsamı telefon + tablet + TV Box olara
 - Build ve package/version doğrulaması başarılıdır. Gerçek cihaz testi yapılmamıştır.
 - Sonraki adım: kullanıcıdan 1.8.79 APK'yı telefon, tablet ve X96 Max TV Box'ta denemesini bekle; cihaz bazında görsel taşma, logo okunabilirliği, alt kontrollerle çakışma, D-pad/kumanda ve yayın regresyonlarını kaydet. Test sonucu olmadan cihaz uyumluluğunu onaylama.
 - Sonraki görsel sürümde mevcut ana ekranların geri kalanını yeniden tasarlama; kullanıcı yalnızca açılış kimliği ve kanal geçiş şeridi iyileştirmesini istemişti.
+
+
+## CANLI DEVAM NOKTASI — 2027-01-02, Umut TV 1.8.81 / code105
+
+- Aktif repo: `ersindede04-cmyk/canli-tv-apk-recovery`; branch: `feature/tivimate-interface-redesign`.
+- HEAD: `ef2d64dbe27c1c16fec6fc49719ff6f66b2b7e8f`.
+- Sürüm: `1.8.81`, versionCode `105`, package `com.canlitv.independent`.
+- EPG: M3U `tvg-id` saklanıyor; XMLTV eşleştirmesi önce ID, sonra normalize kanal adı. Alt kanal geçiş şeridi gerçek program/saat ve varsa sonraki programı gösteriyor. EPG yoksa kanal adı + **ŞİMDİ YAYINDA** kalıyor.
+- Kumanda: CH+/CH− geçişinde yan mini menüler/oynatıcı kontrolleri gizlenip alt kanal/EPG şeridi bırakılıyor. D-pad sol kanal çekmecesini, sağ oynatıcı kontrollerini açıyor.
+- CI run ID `53280880508` completed/success. APK verify ve kaynak ZIP upload dahil bütün adımlar başarılı.
+- APK artifact ID `18459426181`; indirilen APK `/mnt/data/UMUT-TV-1.8.81-code105.apk`; SHA-256 `35d337ac6b459785f077ab4e6b1b6a478086738dd6136a99c6134a678d517167`.
+- Source artifact ID `18459157051`; yerel ZIP `/mnt/data/UMUT-TV-source-v1.8.81-code105.zip`.
+- Önemli açık madde: Kullanıcının birebir kullanılmasını istediği metalik U/play + neon yörünge + dünya/uzay arka planlı UMUT TV açılış görselinin orijinal binary dosyası bu oturumun çalışma alanında veya repo’da yok. Mevcut Canvas SplashView değiştirilmedi. Görsel yeniden erişilebilir olduğunda birebir resource olarak entegre edilip yeni build alınmalı; benzerini yeniden çizme/üretme.
+- Fiziksel cihaz testi yapılmadı. Telefon, tablet ve X96 Max Android 9 testini kullanıcı yapacak. CI başarısı gerçek cihaz uyumluluğu anlamına gelmez.
+- Çalışan kanal listeleri, kategori üyelikleri/sıralaması, stream URL’leri, alternatif kaynaklar, ExoPlayer ve mevcut layout akışları bu sürüm kapsamı dışında tutuldu.
