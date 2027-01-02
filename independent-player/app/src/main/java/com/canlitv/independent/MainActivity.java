@@ -1949,7 +1949,11 @@ public class MainActivity extends Activity {
 
     @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        contentLayout.post(this::adaptResponsiveLayout);
+        contentLayout.post(() -> {
+            adaptResponsiveLayout();
+            // Recalculate the actual measured video viewport after rotation/reparenting.
+            if (playerView != null) playerView.post(() -> applyScreenMode(screenMode));
+        });
     }
 
     private android.graphics.drawable.Drawable createPremiumEdgeControlBackground(boolean channelControl) {
@@ -4584,17 +4588,23 @@ public class MainActivity extends Activity {
                         epgLoading = false;
                         int matchedChannels = 0;
                         int currentProgrammeCount = 0;
+                        StringBuilder unmatchedChannels = new StringBuilder();
                         for (Channel item : channels) {
                             EpgGuide.Programme[] available = loaded.forChannel(item.name, item.tvgId);
                             if (available.length > 0) {
                                 matchedChannels++;
                                 if (available[0] != null) currentProgrammeCount++;
+                            } else if (unmatchedChannels.length() < 1200) {
+                                if (unmatchedChannels.length() > 0) unmatchedChannels.append(" | ");
+                                unmatchedChannels.append(item.name).append("[")
+                                        .append(item.tvgId == null ? "" : item.tvgId).append("]");
                             }
                         }
                         android.util.Log.i("CanliTV-EPG", "feedChannels=" + loaded.getProgrammeChannelCount()
                                 + " playlistChannels=" + channels.size()
                                 + " matchedCurrentOrNext=" + matchedChannels
-                                + " currentProgramme=" + currentProgrammeCount);
+                                + " currentProgramme=" + currentProgrammeCount
+                                + " unmatched=" + unmatchedChannels);
                         if (selectedChannel >= 0 && selectedChannel < channels.size()) {
                             updateNowPlayingForChannel(channels.get(selectedChannel));
                         } else if (!selectedHomeCategory.isEmpty()) {
