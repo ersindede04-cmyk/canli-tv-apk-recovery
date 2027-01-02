@@ -3863,16 +3863,54 @@ public class MainActivity extends Activity {
         name.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));
         name.setMaxLines(1);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        EpgGuide.Programme[] zapProgrammes = epgGuide == null
+                ? new EpgGuide.Programme[0] : epgGuide.forChannel(channel.name, channel.tvgId);
+        EpgGuide.Programme currentProgramme = zapProgrammes.length > 0 ? zapProgrammes[0] : null;
+        EpgGuide.Programme nextProgramme = zapProgrammes.length > 1 ? zapProgrammes[1] : null;
         TextView live = new TextView(this);
-        live.setText("●  ŞİMDİ YAYINDA");
+        String liveText = "●  ŞİMDİ YAYINDA";
+        if (currentProgramme != null) {
+            liveText += "  ·  " + EpgGuide.formatTime(currentProgramme.startMillis)
+                    + "–" + EpgGuide.formatTime(currentProgramme.endMillis);
+        }
+        live.setText(liveText);
         live.setTextColor(0xFF45DFFF);
         live.setTextSize(9);
         live.setTypeface(Typeface.DEFAULT_BOLD);
-        live.setLetterSpacing(.10f);
+        live.setLetterSpacing(.06f);
+        live.setMaxLines(1);
+        live.setEllipsize(android.text.TextUtils.TruncateAt.END);
         details.addView(name,new LinearLayout.LayoutParams(-1,-2));
-        LinearLayout.LayoutParams liveLp=new LinearLayout.LayoutParams(-2,-2);
-        liveLp.topMargin=dp(3);
+        LinearLayout.LayoutParams liveLp=new LinearLayout.LayoutParams(-1,-2);
+        liveLp.topMargin=dp(2);
         details.addView(live,liveLp);
+        if (currentProgramme != null) {
+            TextView programmeTitle = new TextView(this);
+            programmeTitle.setText(currentProgramme.title);
+            programmeTitle.setTextColor(0xFFF1F8FF);
+            programmeTitle.setTextSize(11);
+            programmeTitle.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+            programmeTitle.setMaxLines(1);
+            programmeTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams programmeLp=new LinearLayout.LayoutParams(-1,-2);
+            programmeLp.topMargin=dp(1);
+            details.addView(programmeTitle,programmeLp);
+        } else if (epgLoading) {
+            TextView programmeStatus = new TextView(this);
+            programmeStatus.setText("Program bilgisi güncelleniyor");
+            programmeStatus.setTextColor(0xFFB5C9DC);
+            programmeStatus.setTextSize(10);
+            details.addView(programmeStatus,new LinearLayout.LayoutParams(-1,-2));
+        }
+        if (nextProgramme != null) {
+            TextView next = new TextView(this);
+            next.setText("SONRA  " + EpgGuide.formatTime(nextProgramme.startMillis) + "  " + nextProgramme.title);
+            next.setTextColor(0xFFB5C9DC);
+            next.setTextSize(9);
+            next.setMaxLines(1);
+            next.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            details.addView(next,new LinearLayout.LayoutParams(-1,-2));
+        }
         strip.addView(details,new LinearLayout.LayoutParams(0,-2,1f));
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1,dp(82),
