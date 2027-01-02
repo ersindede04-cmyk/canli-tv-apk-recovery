@@ -243,6 +243,9 @@ final class EpgGuide {
         if (normalized.equals("haberturktv")) return "haberturk";
         if (normalized.equals("trteba")) return "trtebaortaokul";
         if (normalized.equals("spacetoon")) return "spacetoonturkey";
+        // The local M3U uses these short labels while FreeEPG publishes the full names.
+        if (normalized.equals("astv")) return "bursaastv";
+        if (normalized.equals("turkhabertv")) return "turkhaber";
         if (normalized.equals("show")) return "showtv";
         if (normalized.equals("star")) return "startv";
         if (normalized.equals("a haber")) return "ahaber";
