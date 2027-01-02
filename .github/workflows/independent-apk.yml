@@ -1,5 +1,5 @@
 name: Build independent APK
-# Single maintained Android build workflow for Umut TV 1.8.85. Compile retry after splash radius type fix.
+# Single maintained Android build workflow for Umut TV 1.8.86. Compile retry after splash radius type fix.
 on:
   workflow_dispatch:
   push:
@@ -57,6 +57,21 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" version
           echo 'Toolchain checks passed'
 
+      - name: Install device-specific Umut TV splash artwork
+        run: |
+          set -eu
+          ZIP="input/UMUT-TV-red-splash-3-devices.zip"
+          test -s "$ZIP"
+          unzip -Z1 "$ZIP" | grep -Fx 'splash_phone.webp'
+          unzip -Z1 "$ZIP" | grep -Fx 'splash_tablet.webp'
+          unzip -Z1 "$ZIP" | grep -Fx 'splash_tvbox.webp'
+          mkdir -p independent-player/app/src/main/res/drawable-nodpi
+          unzip -jo "$ZIP" 'splash_phone.webp' 'splash_tablet.webp' 'splash_tvbox.webp' -d independent-player/app/src/main/res/drawable-nodpi
+          test -s independent-player/app/src/main/res/drawable-nodpi/splash_phone.webp
+          test -s independent-player/app/src/main/res/drawable-nodpi/splash_tablet.webp
+          test -s independent-player/app/src/main/res/drawable-nodpi/splash_tvbox.webp
+          echo 'All three splash assets installed'
+
       - name: Build debug APK
         working-directory: independent-player
         run: gradle --no-daemon --stacktrace assembleDebug
@@ -66,11 +81,11 @@ jobs:
           APK="independent-player/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee apk-badging.txt
-          grep -F "package: name='com.canlitv.independent' versionCode='109' versionName='1.8.85'" apk-badging.txt
+          grep -F "package: name='com.canlitv.independent' versionCode='110' versionName='1.8.85'" apk-badging.txt
 
       - name: Create full source archive
         run: |
-          git archive --format=zip --output=UMUT-TV-source-v1.8.85-code109.zip HEAD
+          git archive --format=zip --output=UMUT-TV-source-v1.8.85-code110.zip HEAD
           test -s UMUT-TV-source-v1.8.85-code109.zip
 
       - name: Upload APK artifact
