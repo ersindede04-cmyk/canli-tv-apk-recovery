@@ -679,3 +679,13 @@ Bu bölüm eski sürüm ve build notlarından önceliklidir.
 - Hedef sürüm: 1.8.77 / versionCode 101.
 - Gradle ve workflow sürüm alanları güncellenmiştir; CI sonucu henüz doğrulanmadı.
 - Gerçek telefon ve X96 Max Android 9 cihaz testleri yapılmadı. Bunlar tamamlandı diye raporlanmamalıdır.
+
+
+## 2027-01-02 — 1.8.78 hata kaydı sonrası düzeltme
+
+- Kullanıcının tam çökme kaydı, EPG görevinin `loadPlaylist()` callback'inden `loadEpg()` metoduna gönderildiğini ve Activity `onDestroy()` sırasında kapatılmış `io` executor'ına takıldığını doğruladı.
+- EPG görevi artık Activity yaşam döngüsü ve executor durumu kontrol edilerek başlatılıyor; RejectedExecutionException yakalanıyor; geç gelen UI callback'leri yok edilmiş Activity'ye erişmiyor.
+- Telefon üst güvenli alan hesabına Android status_bar_height yedek değeri eklendi; TV Box cihazları hariç tutuluyor.
+- Kaynak commit: `dcf862b706a44c1b7e3f76664568bb2f793ab6e2`.
+- Hedef sürüm: 1.8.78 / versionCode 102.
+- Derleme ve gerçek cihaz testleri henüz doğrulanmadı.
