@@ -140,3 +140,16 @@
 - Bu ayrım, ileride kategori sayısı, kanal sayısı veya özel sıralama büyüse de korunacak; performans optimizasyonu kategori doğruluğunu değiştirmeyecek.
 
 **Yeni oturum başlangıç notu:** Umut TV'de Ulusal/Haber kategori sorununun temel dersi, kategori üyeliği belirleme ile kişisel kanal sıralamasının aynı işlemde karıştırılmamasıdır. Kullanıcı, bu ayrım gözetilerek yapılan düzeltme sonrasında Ulusal ve Haber'in cihazında yayına sorunsuz başladığını teyit etmiştir. Yeni geliştirme bu doğrulanmış davranışı korumalıdır.
+
+
+## Son oturum — görsel tasarım ve YouTube menüsü (2027-01-02)
+
+- [x] Kullanıcı 1.8.76 sonrasında Ulusal ve Haber kategorilerinin yayın akışına başladığını teyit etti. Kategori üyeliği ve kişisel sıralama ayrımı kalıcı kuraldır.
+- [x] YouTube üzerinden açılan CNN Türk yayınında kanal değiştirme akışı kullanıcıya göre iyi çalışıyor.
+- [ ] YouTube yayınına geçildiğinde sol kanal menüsü açık kalıyor. Kullanıcı bunun ikinci tarayıcı/pencere ile ilişkili olabileceğini düşünüyor; henüz doğrulanmadı. YouTube açılışında menünün kapanması ve geri dönüş davranışı incelenecek.
+- [ ] Açılış ekranında Umut TV logosu ve yazısı arasındaki boşluk iyileştirilecek; U harfinin ikonla çakışması giderilecek.
+- [ ] Daha teknolojik görünümlü yazı tipi değerlendirilecek. Kullanıcı görselleri yeni oturumda gönderecek; görseller birlikte incelenip tasarım kararı verilmeden değişiklik yapılmayacak.
+- [ ] Önceki çalışan kategori ve yayın akışları korunacak; görsel değişiklikler oynatıcı ve kategori mantığından ayrı tutulacak.
+
+### Yeni oturum için devir notu
+Bu dosyayı baştan sona oku. Önceki görevler ve kalıcı mimari kurallar geçerlidir. Son teyit edilen kategori düzeltmesi 1.8.76'dır; yeni APK veya görsel düzenleme yapılmış varsayma. Kullanıcı yeni oturumda görselleri gönderecek; önce görselleri incele, sonra birlikte karar ver. Gerçek cihaz X96 Max Amlogic, Android 9, Slim TV Box ROM. Kaynak kodu, CI derlemesi ve cihaz testi ayrı ayrı doğrulanmalıdır.
