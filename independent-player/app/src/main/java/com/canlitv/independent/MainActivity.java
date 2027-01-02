@@ -4606,7 +4606,13 @@ public class MainActivity extends Activity {
                                 + " currentProgramme=" + currentProgrammeCount
                                 + " unmatched=" + unmatchedChannels);
                         if (selectedChannel >= 0 && selectedChannel < channels.size()) {
-                            updateNowPlayingForChannel(channels.get(selectedChannel));
+                            Channel activeChannel = channels.get(selectedChannel);
+                            updateNowPlayingForChannel(activeChannel);
+                            // EPG may finish downloading after the first zap strip was drawn.
+                            // Refresh that strip once so TV Box users see the newly loaded programme.
+                            if (fullscreen && tvLayoutActive && !overlayVisible && !youtubePlaybackActive) {
+                                showChannelLogoOverlay(activeChannel);
+                            }
                         } else if (!selectedHomeCategory.isEmpty()) {
                             updateCategoryNowPlaying();
                         } else if (nowPlaying != null) {
