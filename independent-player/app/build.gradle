@@ -1,4 +1,4 @@
-// Build target: 1.8.85; EPG ID matching and remote zap-only overlay.
+// Build target: 1.8.86; device-specific branded splash artwork; EPG ID matching and remote zap-only overlay.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
@@ -7,8 +7,8 @@ android {
         applicationId 'com.canlitv.independent'
         minSdk 23
         targetSdk 35
-        versionCode 109
-        versionName '1.8.85'
+        versionCode 110
+        versionName '1.8.86'
     }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
