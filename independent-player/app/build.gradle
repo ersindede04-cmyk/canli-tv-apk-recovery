@@ -1,4 +1,4 @@
-// Build target: 1.8.86; device-specific branded splash artwork; EPG ID matching and remote zap-only overlay.
+// Build target: 1.8.86; device-specific branded splash artwork; workflow trigger; EPG ID matching and remote zap-only overlay.
 plugins { id 'com.android.application' }
 android {
     namespace 'com.canlitv.independent'
