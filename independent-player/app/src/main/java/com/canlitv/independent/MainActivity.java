@@ -243,8 +243,15 @@ public class MainActivity extends Activity {
         if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
         hidePlayerOverlays = null;
         View[] controls = { qualityButton, fullscreenButton, orientationButton, screenModeButton,
-                epgButton, channelEdgeToggle, categoryHorizontalScroll };
-        for (View control : controls) if (control != null) control.setVisibility(View.GONE);
+                epgButton, channelEdgeToggle, categoryHorizontalScroll, categoryAccordionHeader,
+                statusView, nowPlayingView, titleView, playlistEntry };
+        for (View control : controls) {
+            if (control != null) {
+                control.setVisibility(View.GONE);
+                control.setFocusable(false);
+                control.setFocusableInTouchMode(false);
+            }
+        }
         if (overlayPanel != null) overlayPanel.setVisibility(View.GONE);
         overlayVisible = false;
         quickChannelHoldTriggered = false;
@@ -4444,6 +4451,12 @@ public class MainActivity extends Activity {
 
     private void showPlayerOverlays() {
         if (qualityButton == null || fullscreenButton == null) return;
+        // A channel zap must remain in the clean lower-strip-only state even when
+        // play() starts the next stream and asks to refresh player overlays.
+        if (remoteZapOnlyMode && fullscreen && !overlayVisible && !youtubePlaybackActive) {
+            showZapOnlyMode();
+            return;
+        }
         if (youtubePlaybackActive) {
             // YouTube kontrollerini gizle; kanal tutamacı gerektiğinde açılabilsin
             // ve çekmece tüm resmî canlı kanallarda aynı şekilde otomatik kapansın.
