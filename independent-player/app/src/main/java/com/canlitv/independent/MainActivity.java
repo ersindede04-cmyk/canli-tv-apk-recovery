@@ -1193,6 +1193,7 @@ public class MainActivity extends Activity {
 
 
     // 1.6.6: Tam ekran açılış: CANLI TV marka işareti, yayın açılırken kısa süre gösterilir.
+    // 1.8.86: cihaz türüne uygun yüksek çözünürlüklü Umut TV açılış görseli.
     private void showSplashThenOpenPlayer() {
         homeDashboardPending = true;
         final int immersive = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -1200,128 +1201,24 @@ public class MainActivity extends Activity {
             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
         getWindow().getDecorView().setSystemUiVisibility(immersive);
-        setContentView(new SplashView());
+
+        final boolean tvBox = getPackageManager().hasSystemFeature("android.software.leanback");
+        final boolean tablet = getResources().getConfiguration().smallestScreenWidthDp >= 600;
+        final int splashResource = tvBox ? R.drawable.splash_tvbox
+                : (tablet ? R.drawable.splash_tablet : R.drawable.splash_phone);
+        ImageView splash = new ImageView(this);
+        splash.setBackgroundColor(0xFF08090D);
+        splash.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        splash.setImageResource(splashResource);
+        splash.setContentDescription("Umut TV");
+        setContentView(splash);
+
         new Handler().postDelayed(() -> {
             if (isFinishing() || isDestroyed()) return;
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
             homeDashboardPending = false;
             if (!homeScreenActive) showHomeDashboard();
         }, 1700L);
-    }
-
-    private final class SplashView extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        SplashView() { super(MainActivity.this); setLayerType(View.LAYER_TYPE_SOFTWARE, null); }
-
-        @Override protected void onDraw(Canvas c) {
-            super.onDraw(c);
-            final float w=getWidth(), h=getHeight(), cx=w*.5f, cy=h*.5f;
-            final float unit=Math.min(w,h);
-            final boolean landscape=w>h*1.15f;
-            c.drawColor(0xFF030817);
-            p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0,0,w,h,
-                new int[]{0xFF071B4B,0xFF050D27,0xFF020611},null,Shader.TileMode.CLAMP));
-            c.drawRect(0,0,w,h,p); p.setShader(null);
-            p.setShader(new RadialGradient(cx,cy,Math.max(w,h)*.68f,
-                new int[]{0x4430AFFF,0x18205BBD,0x00020817},null,Shader.TileMode.CLAMP));
-            c.drawRect(0,0,w,h,p); p.setShader(null);
-
-            // Cinematic broadcast atmosphere: soft star field, radial light and a luminous horizon.
-            p.setStyle(Paint.Style.FILL);
-            p.setShader(new RadialGradient(cx,cy+unit*.12f,unit*.78f,
-                new int[]{0x3320AFFF,0x16205DCE,0x00020A1C},null,Shader.TileMode.CLAMP));
-            c.drawRect(0,0,w,h,p); p.setShader(null);
-            for (int row=0;row<7;row++) {
-                for (int col=0;col<13;col++) {
-                    float dx=w*(.08f+col*.07f)+(row%2)*unit*.012f;
-                    float dy=h*(.22f+row*.075f);
-                    float radius=Math.max((float)dp(1),unit*(.0014f+(col%3)*.00045f));
-                    p.setColor((col+row)%4==0?0x6675DFFF:0x334D9DDA);
-                    c.drawCircle(dx,dy,radius,p);
-                }
-            }
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(dp(1),unit*.0022f));
-            p.setColor(0x4438CFFF);
-            c.drawArc(new RectF(-w*.32f,h*.70f,w*1.32f,h*1.22f),190,160,false,p);
-            p.setShader(new LinearGradient(0,h*.78f,w,h*.94f,
-                new int[]{0x00006BFF,0xAA087BFF,0xCC00DFFF,0x00006BFF},null,Shader.TileMode.CLAMP));
-            p.setStrokeWidth(Math.max(dp(2),unit*.004f));
-            c.drawArc(new RectF(-w*.16f,h*.72f,w*1.16f,h*1.18f),195,150,false,p);
-            p.setShader(null); p.setStyle(Paint.Style.FILL);
-
-            // Sculpted metallic U/play emblem. The open U silhouette replaces the generic app tile.
-            final float iconSize=unit*(landscape?.49f:.46f);
-            final float ix=landscape?cx-iconSize*.78f:cx;
-            final float iy=landscape?cy:cy-unit*.19f;
-            Path uMark=new Path();
-            uMark.moveTo(ix-iconSize*.30f,iy-iconSize*.37f);
-            uMark.lineTo(ix-iconSize*.30f,iy+iconSize*.12f);
-            uMark.quadTo(ix-iconSize*.30f,iy+iconSize*.40f,ix,iy+iconSize*.40f);
-            uMark.quadTo(ix+iconSize*.30f,iy+iconSize*.40f,ix+iconSize*.30f,iy+iconSize*.12f);
-            uMark.lineTo(ix+iconSize*.30f,iy-iconSize*.37f);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
-            p.setStrokeJoin(Paint.Join.ROUND); p.setStrokeWidth(iconSize*.105f);
-            p.setShadowLayer(unit*.035f,0,unit*.012f,0xCC087BFF);
-            p.setShader(new LinearGradient(ix-iconSize*.34f,iy-iconSize*.4f,
-                ix+iconSize*.34f,iy+iconSize*.4f,
-                new int[]{0xFFFFFFFF,0xFFB9D7F2,0xFF6C9AC8,0xFFEAF8FF},null,Shader.TileMode.CLAMP));
-            c.drawPath(uMark,p); p.setShader(null); p.clearShadowLayer();
-            Path play=new Path();
-            play.moveTo(ix-iconSize*.075f,iy-iconSize*.16f);
-            play.lineTo(ix+iconSize*.19f,iy);
-            play.lineTo(ix-iconSize*.075f,iy+iconSize*.16f);
-            play.close();
-            p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(ix,iy-iconSize*.18f,ix,iy+iconSize*.18f,
-                new int[]{0xFFFFFFFF,0xFFBCEBFF},null,Shader.TileMode.CLAMP));
-            c.drawPath(play,p); p.setShader(null);
-
-            // Sweeping orbital highlight.
-            p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
-            p.setStrokeWidth(Math.max(dp(3),iconSize*.045f));
-            p.setShadowLayer(unit*.018f,0,0,0xCC00BFFF);
-            p.setShader(new LinearGradient(cx-iconSize,iy+iconSize*.30f,cx+iconSize,iy-iconSize*.12f,
-                new int[]{0xFFB900FF,0xFF087BFF,0xFF00F1FF},null,Shader.TileMode.CLAMP));
-            c.save(); c.rotate(-13,ix,iy);
-            c.drawOval(new RectF(ix-iconSize*.69f,iy-iconSize*.22f,ix+iconSize*.69f,iy+iconSize*.36f),p);
-            c.restore(); p.setShader(null); p.clearShadowLayer(); p.setStyle(Paint.Style.FILL);
-
-            final float textCx=landscape?cx+iconSize*.48f:cx;
-            final float titleY=landscape?cy+unit*.045f:iy+iconSize*.72f;
-            final float titleSize=unit*(landscape?.112f:.105f);
-            p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD_ITALIC));
-            p.setTextSize(titleSize); p.setTextAlign(Paint.Align.LEFT);
-            final float umutWidth=p.measureText("UMUT");
-            final float tvWidth=p.measureText("TV");
-            final float total=umutWidth+tvWidth+titleSize*.13f;
-            final float brandLeft=textCx-total*.5f;
-            p.setShadowLayer(unit*.012f,0,unit*.006f,0xAA168BFF);
-            p.setShader(new LinearGradient(0,titleY-titleSize,0,titleY,
-                new int[]{0xFFFFFFFF,0xFFB7D9F5,0xFF6D91B9},null,Shader.TileMode.CLAMP));
-            c.drawText("UMUT",brandLeft,titleY,p); p.setShader(null);
-            p.setShader(new LinearGradient(0,titleY-titleSize,0,titleY,
-                new int[]{0xFF8FFFFF,0xFF00D9FF,0xFF0879FF},null,Shader.TileMode.CLAMP));
-            c.drawText("TV",brandLeft+umutWidth+titleSize*.13f,titleY,p);
-            p.setShader(null); p.clearShadowLayer();
-
-            final float lineY=titleY+unit*(landscape?.075f:.065f);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(dp(1),unit*.0025f));
-            p.setShader(new LinearGradient(cx-unit*.42f,lineY,cx+unit*.42f,lineY,
-                new int[]{0x0000CFFF,0xFF00DFFF,0xFF168BFF,0x0000CFFF},null,Shader.TileMode.CLAMP));
-            c.drawLine(cx-unit*.42f,lineY,cx+unit*.42f,lineY,p); p.setShader(null);
-            p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.CENTER);
-            p.setTypeface(Typeface.create("sans-serif-medium",Typeface.BOLD));
-            p.setTextSize(unit*(landscape?.027f:.026f));
-            p.setColor(0xFFE5F5FF);
-            c.drawText("TÜRKİYE’NİN EN İYİ DİJİTAL EKRANI",textCx,
-                lineY+unit*(landscape?.060f:.055f),p);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(dp(1),unit*.002f));
-            p.setColor(0x5531BFFF);
-            c.drawArc(new RectF(-w*.30f,h*.70f,w*1.30f,h*1.20f),190,155,false,p);
-            c.drawArc(new RectF(-w*.30f,-h*.20f,w*1.30f,h*.30f),15,155,false,p);
-            p.setStyle(Paint.Style.FILL);
-        }
     }
 
     private android.graphics.drawable.Drawable categoryChipBackground(boolean focused) {
