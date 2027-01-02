@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
     }
 
     static class Channel {
-        String name, url, group, logo;
+        String name, url, group, logo, tvgId = "";
         ArrayList<StreamVariant> variants = new ArrayList<>();
         Channel(String n, String u, String g, String l) { name=n; url=u; group=g; logo=l; }
     }
@@ -235,6 +235,27 @@ public class MainActivity extends Activity {
 
     // TV kumandalarında kanal tuşları ve oynatıcı kapalıyken yön tuşlarıyla
     // listedeki bir önceki/sonraki kanala anında geç.
+    // CH+/CH- sırasında ekranda yalnızca alt kanal/EPG şeridi kalır.
+    // D-pad ile sol kanal alanı veya sağ kontrol alanına gidildiğinde ilgili kontroller açılır.
+    private boolean remoteZapOnlyMode = false;
+    private void showZapOnlyMode() {
+        remoteZapOnlyMode = true;
+        if (hidePlayerOverlays != null) controlsHandler.removeCallbacks(hidePlayerOverlays);
+        hidePlayerOverlays = null;
+        View[] controls = { qualityButton, fullscreenButton, orientationButton, screenModeButton,
+                epgButton, channelEdgeToggle, categoryHorizontalScroll };
+        for (View control : controls) if (control != null) control.setVisibility(View.GONE);
+        if (overlayPanel != null) overlayPanel.setVisibility(View.GONE);
+        overlayVisible = false;
+        quickChannelHoldTriggered = false;
+        cancelChannelOverlayAutoHide();
+    }
+
+    private void showDirectionalControls() {
+        remoteZapOnlyMode = false;
+        if (fullscreen && !overlayVisible) showPlayerOverlays();
+    }
+
     private void changeChannelByRemote(int direction) {
         ArrayList<Integer> order = visibleChannelOrder();
         if (order.isEmpty()) return;
@@ -245,6 +266,7 @@ public class MainActivity extends Activity {
         pendingRemoteChannelIndex = order.get(nextPosition);
         quickChannelHoldTriggered = false;
         if (fullscreen && overlayVisible) hideQuickChannelOverlay();
+        if (fullscreen) showZapOnlyMode();
         if (pendingRemoteChannelSwitch != null) remoteChannelSwitchHandler.removeCallbacks(pendingRemoteChannelSwitch);
         pendingRemoteChannelSwitch = () -> {
             int target = pendingRemoteChannelIndex;
@@ -433,6 +455,11 @@ public class MainActivity extends Activity {
             }
             if (fullscreen && key == android.view.KeyEvent.KEYCODE_DPAD_LEFT && !overlayVisible) {
                 showQuickChannelOverlay();
+                return true;
+            }
+            if (fullscreen && key == android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+                    && !overlayVisible && remoteZapOnlyMode) {
+                showDirectionalControls();
                 return true;
             }
             // DPAD yukarı/aşağı artık kanal değiştirmez; yalnızca açık hızlı kanal
@@ -1958,6 +1985,7 @@ public class MainActivity extends Activity {
                 item.put("url", channel.url);
                 item.put("group", channel.group == null ? "" : channel.group);
                 item.put("logo", channel.logo == null ? "" : channel.logo);
+                item.put("tvgId", channel.tvgId == null ? "" : channel.tvgId);
                 org.json.JSONArray variants = new org.json.JSONArray();
                 for (StreamVariant variant : channel.variants) {
                     if (variant == null || variant.url == null) continue;
@@ -1991,6 +2019,7 @@ public class MainActivity extends Activity {
                 if (name.isEmpty() || isExcludedChannelName(name)
                         || !(url.startsWith("http://") || url.startsWith("https://"))) continue;
                 Channel channel = new Channel(name, url, item.optString("group", ""), item.optString("logo", ""));
+                channel.tvgId = item.optString("tvgId", "");
                 org.json.JSONArray variants = item.optJSONArray("variants");
                 if (variants != null) {
                     for (int v = 0; v < variants.length(); v++) {
@@ -2049,7 +2078,7 @@ public class MainActivity extends Activity {
                     if (response < 200 || response >= 300) throw new Exception("HTTP " + response);
                     reader = new BufferedReader(new InputStreamReader(connection.getInputStream(),"UTF-8"));
                 }
-                String line, name = "Kanal", group = "", logo = "";
+                String line, name = "Kanal", group = "", logo = "", tvgId = "";
                 while ((line = reader.readLine()) != null) {
                     line = line.trim();
                     if (line.startsWith("#EXTINF")) {
@@ -2057,6 +2086,7 @@ public class MainActivity extends Activity {
                         name = comma >= 0 ? line.substring(comma+1).trim() : "Kanal";
                         group = attribute(line,"group-title");
                         logo = attribute(line,"tvg-logo");
+                        tvgId = attribute(line,"tvg-id");
                     } else if (!line.isEmpty() && !line.startsWith("#")) {
                         try {
                             String stream = URI.create(address).resolve(line).toString();
@@ -2067,10 +2097,12 @@ public class MainActivity extends Activity {
                             if (channelKey.equals("dmax") && stream.toLowerCase(Locale.US).contains("/tlc/")) continue;
                             if (channelKey.equals("tlc") && stream.toLowerCase(Locale.US).contains("/dmax/")) continue;
                             if (stream.startsWith("http://") || stream.startsWith("https://")) {
-                                found.add(new Channel(name,stream,group,logo));
+                                Channel parsedChannel = new Channel(name,stream,group,logo);
+                                parsedChannel.tvgId = tvgId;
+                                found.add(parsedChannel);
                             }
                         } catch (Exception ignored) { }
-                        name = "Kanal"; group = ""; logo = "";
+                        name = "Kanal"; group = ""; logo = ""; tvgId = "";
                     }
                 }
                 reader.close();
@@ -2087,6 +2119,7 @@ public class MainActivity extends Activity {
                     ArrayList<Channel> firstPaint = new ArrayList<>(found.size());
                     for (Channel source : found) {
                         Channel copy = new Channel(source.name, source.url, source.group, source.logo);
+                        copy.tvgId = source.tvgId;
                         copy.variants.addAll(source.variants);
                         firstPaint.add(copy);
                     }
@@ -4478,19 +4511,16 @@ public class MainActivity extends Activity {
     private void updateNowPlayingForChannel(Channel channel) {
         if (channel == null) return;
         if (epgGuide == null) {
-            nowPlaying.setText("●  ŞİMDİ YAYINDA   " + channel.name +
-                    (epgLoading ? "\nPROGRAM REHBERİ   Yükleniyor..." : "\nPROGRAM REHBERİ   Bilgi bulunamadı"));
+            nowPlaying.setText("●  ŞİMDİ YAYINDA   " + channel.name);
             return;
         }
-        EpgGuide.Programme[] items = epgGuide.forChannel(channel.name);
+        EpgGuide.Programme[] items = epgGuide.forChannel(channel.name, channel.tvgId);
         EpgGuide.Programme current = items.length > 0 ? items[0] : null;
         EpgGuide.Programme next = items.length > 1 ? items[1] : null;
         StringBuilder text = new StringBuilder("●  ŞİMDİ YAYINDA   ").append(channel.name);
         if (current != null) {
             text.append("\nŞİMDİ  ").append(EpgGuide.formatTime(current.startMillis)).append("–")
                     .append(EpgGuide.formatTime(current.endMillis)).append("  ").append(current.title);
-        } else {
-            text.append("\nŞİMDİ  Program bilgisi bulunamadı");
         }
         if (next != null) text.append("\nSONRA  ").append(EpgGuide.formatTime(next.startMillis)).append("  ").append(next.title);
         nowPlaying.setText(text.toString());
@@ -4504,7 +4534,7 @@ public class MainActivity extends Activity {
                     .setPositiveButton("Tamam", null).show();
             return;
         }
-        EpgGuide.Programme[] items = epgGuide.forChannel(channel.name);
+        EpgGuide.Programme[] items = epgGuide.forChannel(channel.name, channel.tvgId);
         StringBuilder message = new StringBuilder();
         if (items.length > 0 && items[0] != null) {
             EpgGuide.Programme p = items[0];
