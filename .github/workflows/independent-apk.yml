@@ -1,5 +1,5 @@
 name: Build independent APK
-# Single maintained Android build workflow for Umut TV 1.8.80. Compile retry after splash radius type fix.
+# Single maintained Android build workflow for Umut TV 1.8.81. Compile retry after splash radius type fix.
 on:
   workflow_dispatch:
   push:
@@ -66,11 +66,11 @@ jobs:
           APK="independent-player/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee apk-badging.txt
-          grep -F "package: name='com.canlitv.independent' versionCode='104' versionName='1.8.80'" apk-badging.txt
+          grep -F "package: name='com.canlitv.independent' versionCode='105' versionName='1.8.81'" apk-badging.txt
 
       - name: Create full source archive
         run: |
-          git archive --format=zip --output=UMUT-TV-source-v1.8.80-code104.zip HEAD
+          git archive --format=zip --output=UMUT-TV-source-v1.8.81-code105.zip HEAD
           test -s UMUT-TV-source-v1.8.80-code104.zip
 
       - name: Upload APK artifact
