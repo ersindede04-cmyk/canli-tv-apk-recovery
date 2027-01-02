@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
     private boolean manualOrientationSet = false;
     private boolean manualLandscape = false;
     private boolean fullscreen = false;
-    private int screenMode = 0; // 0=fit, 1=crop, 2=stretch
+    private int screenMode = 0; // 0=smart auto, 1=crop, 2=stretch, 3=fit
     private EditText playlistUrl;
     private TextView status, nowPlaying, overlayToggle, qualityButton, favoriteToggle;
     private final Set<String> favorites = new HashSet<>();
