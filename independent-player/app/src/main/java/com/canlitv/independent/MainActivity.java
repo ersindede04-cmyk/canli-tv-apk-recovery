@@ -386,6 +386,20 @@ public class MainActivity extends Activity {
                 commitRemoteChannelNumber();
                 return true;
             }
+
+            // Tam ekran yayında OK tuşu, gizli oynatıcı menüsünü kısa süreli açar.
+            // Mevcut kanal çekmecesi/kanal satırı odağı varsa normal OK davranışı korunur.
+            boolean remoteConfirm = key == android.view.KeyEvent.KEYCODE_DPAD_CENTER
+                    || key == android.view.KeyEvent.KEYCODE_ENTER
+                    || key == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER
+                    || key == android.view.KeyEvent.KEYCODE_BUTTON_A;
+            if (remoteConfirm && fullscreen && !overlayVisible && remoteZapOnlyMode
+                    && !youtubePlaybackActive && findChannelRowForView(focusedForCategory) == null
+                    && !categoryChipFocused) {
+                remoteZapOnlyMode = false;
+                showPlayerOverlays();
+                return true;
+            }
             // Bazı Android TV Box kumandaları OK tuşunu standart View
             // click mekanizmasına iletmiyor. Odaktaki kanal satırını açıkça
             // tıklatarak DPAD_CENTER / ENTER / NUMPAD_ENTER / BUTTON_A
@@ -4231,7 +4245,14 @@ public class MainActivity extends Activity {
     private void applyScreenMode(int mode) {
         screenMode = Math.max(0, Math.min(2, mode));
         if (playerView != null) {
-            int resizeMode = screenMode == 1
+            android.util.DisplayMetrics display = getResources().getDisplayMetrics();
+            boolean compactPhoneLandscape = !isTelevisionDevice()
+                    && Math.min(display.widthPixels, display.heightPixels) / display.density < 600f
+                    && display.widthPixels > display.heightPixels;
+            // Geniş en-boy oranlı telefonlarda FIT, görüntüyü küçük bir 16:9 kutuya
+            // sıkıştırıp üst/yan boşluk bırakabiliyor. Otomatik modda görüntüyü
+            // oranını bozmadan yatay ekranı dolduracak şekilde merkezden kırp.
+            int resizeMode = screenMode == 1 || (screenMode == 0 && compactPhoneLandscape)
                 ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                 : screenMode == 2
                     ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
@@ -4239,7 +4260,12 @@ public class MainActivity extends Activity {
             playerView.setResizeMode(resizeMode);
         }
         if (screenModeButton != null) {
-            screenModeButton.setText(screenMode == 1 ? "▣  KIRP" : screenMode == 2 ? "▣  ESNET" : "▣  SIĞDIR");
+            android.util.DisplayMetrics display = getResources().getDisplayMetrics();
+            boolean compactPhoneLandscape = !isTelevisionDevice()
+                    && Math.min(display.widthPixels, display.heightPixels) / display.density < 600f
+                    && display.widthPixels > display.heightPixels;
+            screenModeButton.setText(screenMode == 1 ? "▣  KIRP" : screenMode == 2 ? "▣  ESNET"
+                    : compactPhoneLandscape ? "▣  TAM EKRAN" : "▣  SIĞDIR");
         }
         if (youtubeWebView != null) applyYouTubeVideoScale();
         if (prefs != null) prefs.edit().putInt("screen_mode", screenMode).apply();
