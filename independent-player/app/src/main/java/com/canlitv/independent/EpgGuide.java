@@ -178,6 +178,8 @@ final class EpgGuide {
             else if (p.startMillis > now && (next == null || p.startMillis < next.startMillis)) next = p;
         }
         if (current == null && next == null) return new Programme[0];
+        // Keep fixed [current, next] positions. If a feed has a gap before the
+        // next programme, callers must not mistake that next item for "now".
         return new Programme[]{current, next};
     }
 
@@ -237,7 +239,7 @@ final class EpgGuide {
         if (normalized.equals("360tv")) return "360";
         if (normalized.equals("mavikaradeniz")) return "mavikaradeniztv";
         if (normalized.equals("htspor")) return "htsportv";
-        if (normalized.equals("nowtv")) return "now";
+        if (normalized.equals("nowtv") || normalized.equals("nowturkiye")) return "now";
         if (normalized.equals("powerturk")) return "powerturktv";
         if (normalized.equals("benguturktv")) return "benguturk";
         if (normalized.equals("haberturktv")) return "haberturk";
