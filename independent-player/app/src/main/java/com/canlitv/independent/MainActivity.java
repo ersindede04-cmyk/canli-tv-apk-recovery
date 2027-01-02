@@ -561,6 +561,7 @@ public class MainActivity extends Activity {
 
         rootLayout = new LinearLayout(this);
         rootLayout.setOrientation(LinearLayout.VERTICAL);
+        applyPhoneTopSystemInset(rootLayout);
         rootLayout.setBackgroundColor(Color.rgb(10,15,23));
 
         LinearLayout topBar = new LinearLayout(this);
@@ -1572,12 +1573,14 @@ public class MainActivity extends Activity {
         if (channelEdgeToggle != null) {
             channelEdgeToggle.setText("▤");
             channelEdgeToggle.setContentDescription("Kanal panelini aç");
-        }
-        if (youtubePlaybackActive && channelEdgeToggle != null) {
-            channelEdgeToggle.setVisibility(View.VISIBLE);
-            channelEdgeToggle.setText("▤");
-            channelEdgeToggle.setContentDescription("Kanal panelini aç");
-            channelEdgeToggle.bringToFront();
+            if (youtubePlaybackActive && fullscreen) {
+                // YouTube drawer is closed; do not leave its edge handle floating
+                // indefinitely. A tap on the video reveals it again.
+                channelEdgeToggle.setVisibility(View.GONE);
+            } else if (youtubePlaybackActive) {
+                channelEdgeToggle.setVisibility(View.VISIBLE);
+                channelEdgeToggle.bringToFront();
+            }
         }
         if (fullscreen && !youtubePlaybackActive) showPlayerOverlays();
     }
@@ -3200,8 +3203,27 @@ public class MainActivity extends Activity {
 
     private void showHomeDashboard() {
         homeScreenActive = true;
-        setContentView(buildHomeDashboard());
+        View dashboard = buildHomeDashboard();
+        setContentView(dashboard);
+        applyPhoneTopSystemInset(dashboard);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+    }
+
+    // Android 15+ edge-to-edge windows can place the app header underneath the
+    // status icons. Apply the real top system inset on phones only; TV Box layout
+    // and its remote-control geometry remain unchanged.
+    private void applyPhoneTopSystemInset(View target) {
+        if (target == null || isTelevisionDevice()) return;
+        final int baseLeft = target.getPaddingLeft();
+        final int baseTop = target.getPaddingTop();
+        final int baseRight = target.getPaddingRight();
+        final int baseBottom = target.getPaddingBottom();
+        target.setOnApplyWindowInsetsListener((view, insets) -> {
+            int topInset = insets.getSystemWindowInsetTop();
+            view.setPadding(baseLeft, baseTop + topInset, baseRight, baseBottom);
+            return insets;
+        });
+        target.requestApplyInsets();
     }
 
     // Dokunma ve kumanda seçimi için kabartmalı yüzey + ripple efekti.
@@ -4301,6 +4323,9 @@ public class MainActivity extends Activity {
                     screenModeButton.setFocusable(true);
                     screenModeButton.setFocusableInTouchMode(false);
                 }
+                if (channelEdgeToggle != null && fullscreen && !overlayVisible) {
+                    channelEdgeToggle.setVisibility(View.GONE);
+                }
             };
             controlsHandler.postDelayed(hidePlayerOverlays, 3500);
             return;
@@ -4493,7 +4518,9 @@ public class MainActivity extends Activity {
                     android.util.Log.i("CanliTV", "YouTube page loaded: " + url);
                     if (youtubePlaybackActive) {
                         applyYouTubeVideoScale();
-                        hideYouTubeAppChrome();
+                        // Re-arm the short-lived native controls after WebView navigation;
+                        // stale YouTube page callbacks must not leave the drawer handle stuck.
+                        showPlayerOverlays();
                         if (fullscreenButton != null) fullscreenButton.setVisibility(View.GONE);
                         if (screenModeButton != null) {
                             // TV Box'ta uzaktan kumandayla FIT/CROP/STRETCH erişimi korunur.
@@ -4593,6 +4620,15 @@ public class MainActivity extends Activity {
                 }
             });
             youtubePlaybackActive = true;
+            // Enter YouTube with the drawer closed. Its native edge handle is shown
+            // briefly by showPlayerOverlays(), then hidden until the video is tapped.
+            overlayVisible = false;
+            if (overlayPanel != null) {
+                overlayPanel.animate().cancel();
+                overlayPanel.setAlpha(1f);
+                overlayPanel.setVisibility(View.GONE);
+            }
+            if (channelScroll != null) channelScroll.setVisibility(View.GONE);
             videoFrame.addView(webView, 0, new FrameLayout.LayoutParams(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT,
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT));
